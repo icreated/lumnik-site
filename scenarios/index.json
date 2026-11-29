@@ -1979,7 +1979,7 @@
       },
       "edition": "open",
       "replayedAt": "2026-11-29",
-      "evidenceDigest": "sha256:04efbea58d855de2eb93c67f08b16a35f494508091912d11472e6c710ad8bfca"
+      "evidenceDigest": "sha256:d348cd2548b6c35222fe0b7cb46c342247909f6231bc143f0ceaf4873bbafd39"
     },
     {
       "slug": "struts-displaytag-export",

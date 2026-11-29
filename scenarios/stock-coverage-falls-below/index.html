@@ -34,22 +34,22 @@
   <div class="views">
     <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
     <div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/10-erp.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-reappro-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [reappro-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2235</span><span class="line">    <span class="key">user</span>: magasin</span><span class="line hl">    <span class="key">path</span>: /exports/etat-stock.csv      <span class="comment"># one file, overwritten every morning: each run reads the day&#x27;s stock</span></span><span class="line">    <span class="key">password_env</span>: SCENARIO_REAPPRO_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: stock, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-number: { column: conso_jour, decimal-separator: <span class="str">&quot;.&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/20-stock.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioReapproStockA</span><span class="line"><span class="key">match</span>: [ligne]</span><span class="line"><span class="key">scopes</span>: [reappro-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_reappro_a</span><span class="line">    <span class="key">map</span>:</span><span class="line">      <span class="key">ligne</span>: ligne</span><span class="line">      <span class="key">jour</span>: jour</span><span class="line">      <span class="key">entrepot</span>: entrepot</span><span class="line">      <span class="key">article</span>: article</span><span class="line">      <span class="key">libelle</span>: libelle</span><span class="line">      <span class="key">stock</span>: stock</span><span class="line">      <span class="key">conso_jour</span>: conso_jour</span></code></pre><div class="file"><span class="filename">manifests/30-couverture.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_reappro_couverture_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: reappro-a</span><span class="line">  <span class="key">title</span>: Couverture de stock par article (suivie)</span><span class="line">  <span class="key">description</span>: Les jours de stock de chaque article dans chaque entrepôt, au rythme de sa consommation moyenne.</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioReapproStockA</span><span class="line hl">  <span class="key">materialize</span>: true                    <span class="comment"># the hub keeps each new result: the process compares one with the next</span></span><span class="line">  <span class="key">by</span>: [entrepot, article, libelle]</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">stock</span>:      { sum: stock, unit: u }</span><span class="line">    <span class="key">conso</span>:      { sum: conso_jour, unit: u }</span><span class="line hl">    <span class="key">couverture</span>: { formula: <span class="str">&quot;round(stock / conso, 1)&quot;</span>, unit: j }   <span class="comment"># days of stock at the average daily consumption</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-erp.yaml</span>
-<span class="out">Applied connector &quot;scenario-reappro-r1129&quot; — 1 endpoint</span>
+<span class="out">Applied connector &quot;scenario-reappro-rg1129&quot; — 1 endpoint</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-reappro-r1129</span>
-<span class="out">run scheduled: da207390-3e77-45e7-90d8-c8a4f1edd227</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-reappro-rg1129</span>
+<span class="out">run scheduled: 9d2cd92a-bab7-4d79-988e-b7f963776eae</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get da207390-3e77-45e7-90d8-c8a4f1edd227 --wait-evaluated</span>
-<span class="out">ID        CONNECTOR               ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             EVALUATED
-da207390  scenario-reappro-r1129  default   Completed  16  16   0        0             2026-11-29 14:04  2026-11-29 14:04  yes</span>
+<span class="cmd"><span class="prompt">$</span> lm run get 9d2cd92a-bab7-4d79-988e-b7f963776eae --wait-evaluated</span>
+<span class="out">ID        CONNECTOR                ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             EVALUATED
+9d2cd92a  scenario-reappro-rg1129  default   Completed  16  16   0        0             2026-11-29 16:43  2026-11-29 16:43  yes</span>
 
 <span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-stock.yaml</span>
-<span class="out">Applied entity &quot;ScenarioReapproStockR1129&quot; → connector.&quot;v_scenarioreapprostockr1129&quot;</span>
+<span class="out">Applied entity &quot;ScenarioReapproStockRg1129&quot; → connector.&quot;v_scenarioreapprostockrg1129&quot;</span>
 
 <span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-couverture.yaml</span>
-<span class="out">Applied metric &quot;scenario_reappro_couverture_r1129&quot; (definition version 1)</span>
+<span class="out">Applied metric &quot;scenario_reappro_couverture_rg1129&quot; (definition version 1)</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_reappro_couverture_r1129</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_reappro_couverture_rg1129</span>
 <span class="out">Couverture de stock par article (suivie)
 
 ENTREPOT  ARTICLE  LIBELLE                    STOCK  CONSO  COUVERTURE  _DISPUTED
@@ -76,8 +76,8 @@ Lyon      A-1008   Graisse EP2 (cartouche)    120    6      20.0        0
   stock = sum(stock), by entrepot, article, libelle
   conso = sum(conso_jour), by entrepot, article, libelle
   couverture = formula(round(stock / conso, 1)), by entrepot, article, libelle
-  data as of: 2026-11-29T13:04:05.674318Z (last completed run)
-  computed 2026-11-29T13:04:12.025439Z</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>run (morning 1)</dt><dd>IN 16 · OUT 16 · cell errors 0</dd><dt>under 15 days</dt><dd>Lille A-1005 · Lyon A-1003 · Lyon A-1007</dd></dl><p class="sources">preuves: replay.log, 00-check-crossings.txt, 01-run.json, 04-metric.json, 05-inbox.txt, 06-run.json, 07-metric.json, 09-decision.json, 10-detail.txt, 10-detail.json, 11-run.json, 12-metric.json, 13-inbox.txt · transform v1</p></div>
+  data as of: 2026-11-29T15:43:51.574848Z (last completed run)
+  computed 2026-11-29T15:44:00.032589Z</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>run (morning 1)</dt><dd>IN 16 · OUT 16 · cell errors 0</dd><dt>under 15 days</dt><dd>Lille A-1005 · Lyon A-1003 · Lyon A-1007</dd></dl><p class="sources">preuves: replay.log, 00-check-crossings.txt, 01-run.json, 04-metric.json, 05-inbox.txt, 06-run.json, 07-metric.json, 09-decision.json, 10-detail.txt, 10-detail.json, 11-run.json, 12-metric.json, 13-inbox.txt · transform v1</p></div>
   </div>
 </section>
 <section class="step" id="step-watch" aria-labelledby="watch-title" data-inactive>
@@ -92,17 +92,17 @@ Lyon      A-1008   Graisse EP2 (cartouche)    120    6      20.0        0
   <div class="views">
     <div role="tablist" class="view-tabs" aria-label="Veiller"><button type="button" role="tab" id="watch-manifest-tab" data-view="manifest" aria-controls="watch-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="watch-commands-tab" data-view="commands" aria-controls="watch-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="watch-result-tab" data-view="result" aria-controls="watch-result" aria-selected="false" tabindex="-1">Résultat</button></div>
     <div role="tabpanel" class="view-panel view-panel-manifest" id="watch-manifest" aria-labelledby="watch-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/40-sous-15-jours.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: article-sous-15-jours-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: reappro-a</span><span class="line">  <span class="key">on</span>:</span><span class="line hl">    <span class="key">event</span>: metric.published            <span class="comment"># each new result of the metric, after a morning&#x27;s report lands</span></span><span class="line">    <span class="key">metric</span>: scenario_reappro_couverture_a</span><span class="line hl">  <span class="key">when</span>:</span><span class="line">    - couverture &lt; 15                  <span class="comment"># decides when an item falls under 15 days, never while it stays there</span></span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.article-sous-15-jours-a</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{article} ({libelle}) à {entrepot}: {couverture} jours de stock, {stock} unités pour {conso} par jour&quot;</span></span></code></pre><div class="file"><span class="filename">manifests/50-app.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line hl"><span class="key">kind</span>: App</span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: reappro-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">title</span>: Approvisionnement</span><span class="line">  <span class="key">scope</span>: reappro-a</span><span class="line">  <span class="key">icon</span>: stock</span><span class="line">  <span class="key">tabs</span>: [inbox, metrics]</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="watch-commands" aria-labelledby="watch-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm process apply -f 40-sous-15-jours.yaml</span>
-<span class="out">Applied process &quot;article-sous-15-jours-r1129&quot; → metric scenario_reappro_couverture_r1129, emits decision.article-sous-15-jours-r1129</span>
+<span class="out">Applied process &quot;article-sous-15-jours-rg1129&quot; → metric scenario_reappro_couverture_rg1129, emits decision.article-sous-15-jours-rg1129</span>
 
 <span class="cmd"><span class="prompt">$</span> lm process list</span>
 <span class="out">NAME                                   ON                                         EMIT                                       ENABLED  STATE
-article-sous-15-jours-r1129            metric scenario_reappro_couverture_r1129   decision.article-sous-15-jours-r1129       true     observing</span>
+article-sous-15-jours-rg1129           metric scenario_reappro_couverture_rg1129  decision.article-sous-15-jours-rg1129      true     observing</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox --process article-sous-15-jours-r1129</span>
+<span class="cmd"><span class="prompt">$</span> lm inbox --process article-sous-15-jours-rg1129</span>
 <span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span>
 
 <span class="cmd"><span class="prompt">$</span> lm app apply -f 50-app.yaml</span>
-<span class="out">Applied app &quot;reappro-r1129&quot; → scope reappro-r1129
+<span class="out">Applied app &quot;reappro-rg1129&quot; → scope reappro-rg1129
   tabs: inbox, metrics</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="watch-result" aria-labelledby="watch-result-tab" tabindex="0" hidden><dl class="facts"><dt>process</dt><dd>observing</dd><dt>decisions</dt><dd>0</dd></dl><p class="sources">preuves: replay.log, 00-check-crossings.txt, 01-run.json, 04-metric.json, 05-inbox.txt, 06-run.json, 07-metric.json, 09-decision.json, 10-detail.txt, 10-detail.json, 11-run.json, 12-metric.json, 13-inbox.txt · transform v1</p></div>
   </div>
 </section>
@@ -133,18 +133,18 @@ LIL-A-1004;2026-11-26;Lille;A-1004;Filtre à huile FH-200;195;10
 LIL-A-1005;2026-11-26;Lille;A-1005;Fusible 10 A;980;35
 LIL-A-1006;2026-11-26;Lille;A-1006;Câble 3G1,5 (m);290;12
 LIL-A-1007;2026-11-26;Lille;A-1007;Vis M8x30 (boîte);218;9
-LIL-A-1008;2026-11-26;Lille;A-1008;Graisse EP2 (cartouche);97;5</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="day2-commands" aria-labelledby="day2-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-reappro-r1129</span>
-<span class="out">run scheduled: 8dffaac2-25e3-4150-935a-70c3bf007d34</span>
+LIL-A-1008;2026-11-26;Lille;A-1008;Graisse EP2 (cartouche);97;5</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="day2-commands" aria-labelledby="day2-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-reappro-rg1129</span>
+<span class="out">run scheduled: 03b70cf2-a29b-4a98-8727-d430884b40b8</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get 8dffaac2-25e3-4150-935a-70c3bf007d34 --wait-evaluated</span>
-<span class="out">ID        CONNECTOR               ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             EVALUATED
-8dffaac2  scenario-reappro-r1129  default   Completed  16  16   0        0             2026-11-29 14:04  2026-11-29 14:04  yes</span>
+<span class="cmd"><span class="prompt">$</span> lm run get 03b70cf2-a29b-4a98-8727-d430884b40b8 --wait-evaluated</span>
+<span class="out">ID        CONNECTOR                ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             EVALUATED
+03b70cf2  scenario-reappro-rg1129  default   Completed  16  16   0        0             2026-11-29 16:44  2026-11-29 16:44  yes</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox --process article-sous-15-jours-r1129</span>
-<span class="out">ID     WHEN      PROCESS                      MESSAGE                                                                        ENTITY_KEY
-34657  just now  article-sous-15-jours-r1129  A-1002 (Roulement 6204) à Lyon: 8 jours de stock, 240 unités pour 30 par jour  {&quot;entrepot&quot;:&quot;Lyon&quot;,&quot;article&quot;:&quot;A-1002&quot;,&quot;libelle&quot;:&quot;Roulement 6204&quot;}</span>
+<span class="cmd"><span class="prompt">$</span> lm inbox --process article-sous-15-jours-rg1129</span>
+<span class="out">ID     WHEN      PROCESS                       MESSAGE                                                                        ENTITY_KEY
+34734  just now  article-sous-15-jours-rg1129  A-1002 (Roulement 6204) à Lyon: 8 jours de stock, 240 unités pour 30 par jour  {&quot;entrepot&quot;:&quot;Lyon&quot;,&quot;article&quot;:&quot;A-1002&quot;,&quot;libelle&quot;:&quot;Roulement 6204&quot;}</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_reappro_couverture_r1129</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_reappro_couverture_rg1129</span>
 <span class="out">Couverture de stock par article (suivie)
 
 ENTREPOT  ARTICLE  LIBELLE                    STOCK  CONSO  COUVERTURE  _DISPUTED
@@ -171,22 +171,22 @@ Lyon      A-1008   Graisse EP2 (cartouche)    96     6      16.0        0
   stock = sum(stock), by entrepot, article, libelle
   conso = sum(conso_jour), by entrepot, article, libelle
   couverture = formula(round(stock / conso, 1)), by entrepot, article, libelle
-  data as of: 2026-11-29T13:04:14.489780Z (last completed run)
-  computed 2026-11-29T13:04:17.004330Z</span>
+  data as of: 2026-11-29T15:44:02.061932Z (last completed run)
+  computed 2026-11-29T15:44:05.008676Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox --process article-sous-15-jours-r1129 -o json</span>
+<span class="cmd"><span class="prompt">$</span> lm inbox --process article-sous-15-jours-rg1129 -o json</span>
 <span class="out">[
   {
-    &quot;id&quot;: 34657,
-    &quot;occurredAt&quot;: &quot;2026-11-29T13:04:17.023333Z&quot;,
-    &quot;type&quot;: &quot;decision.article-sous-15-jours-r1129&quot;,
-    &quot;process&quot;: &quot;article-sous-15-jours-r1129&quot;,
+    &quot;id&quot;: 34734,
+    &quot;occurredAt&quot;: &quot;2026-11-29T15:44:05.031193Z&quot;,
+    &quot;type&quot;: &quot;decision.article-sous-15-jours-rg1129&quot;,
+    &quot;process&quot;: &quot;article-sous-15-jours-rg1129&quot;,
     &quot;message&quot;: &quot;A-1002 (Roulement 6204) à Lyon: 8 jours de stock, 240 unités pour 30 par jour&quot;,
-    &quot;entity&quot;: &quot;connector.metric_scenario_reappro_couverture_r1129&quot;,
+    &quot;entity&quot;: &quot;connector.metric_scenario_reappro_couverture_rg1129&quot;,
     &quot;entityKey&quot;: &quot;{\&quot;entrepot\&quot;:\&quot;Lyon\&quot;,\&quot;article\&quot;:\&quot;A-1002\&quot;,\&quot;libelle\&quot;:\&quot;Roulement 6204\&quot;}&quot;,
     &quot;acked&quot;: false,
     &quot;evidence&quot;: {
-      &quot;scope&quot;: &quot;reappro-r1129&quot;,
+      &quot;scope&quot;: &quot;reappro-rg1129&quot;,
       &quot;margin&quot;: {
         &quot;value&quot;: 8.0,
         &quot;column&quot;: &quot;couverture&quot;,
@@ -195,11 +195,16 @@ Lyon      A-1008   Graisse EP2 (cartouche)    96     6      16.0        0
         &quot;distance_inside&quot;: 7.0
       },
       &quot;metric&quot;: {
-        &quot;name&quot;: &quot;scenario_reappro_couverture_r1129&quot;,
-        &quot;as_of&quot;: &quot;2026-11-29T13:04:14.489780Z&quot;,
+        &quot;by&quot;: [
+          &quot;entrepot&quot;,
+          &quot;article&quot;,
+          &quot;libelle&quot;
+        ],
+        &quot;name&quot;: &quot;scenario_reappro_couverture_rg1129&quot;,
+        &quot;as_of&quot;: &quot;2026-11-29T15:44:02.061932Z&quot;,
         &quot;title&quot;: &quot;Couverture de stock par article (suivie)&quot;,
-        &quot;generation&quot;: 9,
-        &quot;computed_at&quot;: &quot;2026-11-29T13:04:17.004330Z&quot;,
+        &quot;generation&quot;: 12,
+        &quot;computed_at&quot;: &quot;2026-11-29T15:44:05.008676Z&quot;,
         &quot;definition_version&quot;: 1
       },
       &quot;values&quot;: [
@@ -220,7 +225,7 @@ Lyon      A-1008   Graisse EP2 (cartouche)    96     6      16.0        0
         &quot;couverture &lt; 15&quot;
       ],
       &quot;entered_since&quot;: {
-        &quot;last_outside_generation&quot;: 8
+        &quot;last_outside_generation&quot;: 11
       }
     }
   }
@@ -238,15 +243,15 @@ Lyon      A-1008   Graisse EP2 (cartouche)    96     6      16.0        0
   </aside>
   <div class="views">
     <div role="tablist" class="view-tabs" aria-label="Lire"><button type="button" role="tab" id="detail-commands-tab" data-view="commands" aria-controls="detail-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="detail-result-tab" data-view="result" aria-controls="detail-result" aria-selected="false" tabindex="-1">Résultat</button><button type="button" role="tab" id="detail-screenshots-tab" data-view="screenshots" aria-controls="detail-screenshots" aria-selected="false" tabindex="-1">Captures</button></div>
-    <div role="tabpanel" class="view-panel view-panel-commands" id="detail-commands" aria-labelledby="detail-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm inbox get 34657</span>
-<span class="out">DECISION   34657 · article-sous-15-jours-r1129 · 2026-11-29 14:04 · open
+    <div role="tabpanel" class="view-panel view-panel-commands" id="detail-commands" aria-labelledby="detail-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm inbox get 34734</span>
+<span class="out">DECISION   34734 · article-sous-15-jours-rg1129 · 2026-11-29 16:44 · open
 MESSAGE    A-1002 (Roulement 6204) à Lyon: 8 jours de stock, 240 unités pour 30 par jour
-METRIC     Couverture de stock par article (suivie) · result 9 · as of 2026-11-29 14:04
-SUBJECT    article A-1002 · libelle Roulement 6204 · entrepot Lyon
+METRIC     Couverture de stock par article (suivie) · result 12 · as of 2026-11-29 16:44
+SUBJECT    entrepot Lyon · article A-1002 · libelle Roulement 6204
 WHY        couverture &lt; 15: 8.0 j, 7.0 inside  (formula(round(stock / conso, 1)), by entrepot, article, libelle)
-SINCE      not met at result 8
+SINCE      not met at result 11
 ENDS WHEN  couverture &gt;= 15
-DISPUTED   0</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="detail-result" aria-labelledby="detail-result-tab" tabindex="0" hidden><dl class="facts"><dt>WHY</dt><dd>couverture &lt; 15: 8.0 j, 7.0 inside  (formula(round(stock / conso, 1)), by entrepot, article, libelle)</dd><dt>SINCE</dt><dd>not met at result 8</dd><dt>ENDS WHEN</dt><dd>couverture &gt;= 15</dd><dt>margin</dt><dd>7.0 inside the threshold 15</dd><dt>reading</dt><dd>endOperator &gt;= · operand numeric 15</dd></dl><p class="sources">preuves: replay.log, 00-check-crossings.txt, 01-run.json, 04-metric.json, 05-inbox.txt, 06-run.json, 07-metric.json, 09-decision.json, 10-detail.txt, 10-detail.json, 11-run.json, 12-metric.json, 13-inbox.txt · transform v1</p></div><div role="tabpanel" class="view-panel view-panel-screenshots" id="detail-screenshots" aria-labelledby="detail-screenshots-tab" tabindex="0" hidden><figure class="shot"><img src="evidence/screenshots/decision-a1002.png" alt="La décision ouverte dans l&#x27;app Approvisionnement: pourquoi, le résultat lu, le groupe, depuis quand, ce qui y mettrait fin, et Traiter" loading="lazy"><figcaption>La décision ouverte dans l&#x27;app Approvisionnement: pourquoi, le résultat lu, le groupe, depuis quand, ce qui y mettrait fin, et Traiter</figcaption></figure></div>
+DISPUTED   0</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="detail-result" aria-labelledby="detail-result-tab" tabindex="0" hidden><dl class="facts"><dt>SUBJECT</dt><dd>entrepot Lyon · article A-1002 · libelle Roulement 6204</dd><dt>WHY</dt><dd>couverture &lt; 15: 8.0 j, 7.0 inside  (formula(round(stock / conso, 1)), by entrepot, article, libelle)</dd><dt>SINCE</dt><dd>not met at result 11</dd><dt>ENDS WHEN</dt><dd>couverture &gt;= 15</dd><dt>margin</dt><dd>7.0 inside the threshold 15</dd><dt>reading</dt><dd>endOperator &gt;= · operand numeric 15</dd></dl><p class="sources">preuves: replay.log, 00-check-crossings.txt, 01-run.json, 04-metric.json, 05-inbox.txt, 06-run.json, 07-metric.json, 09-decision.json, 10-detail.txt, 10-detail.json, 11-run.json, 12-metric.json, 13-inbox.txt · transform v1</p></div><div role="tabpanel" class="view-panel view-panel-screenshots" id="detail-screenshots" aria-labelledby="detail-screenshots-tab" tabindex="0" hidden><figure class="shot"><img src="evidence/screenshots/decision-a1002.png" alt="La décision ouverte dans l&#x27;app Approvisionnement: pourquoi, le résultat lu, le groupe, depuis quand, ce qui y mettrait fin, et Traiter" loading="lazy"><figcaption>La décision ouverte dans l&#x27;app Approvisionnement: pourquoi, le résultat lu, le groupe, depuis quand, ce qui y mettrait fin, et Traiter</figcaption></figure></div>
   </div>
 </section>
 <section class="step" id="step-day3" aria-labelledby="day3-title" data-inactive>
@@ -260,18 +265,18 @@ DISPUTED   0</span></code></pre></div><div role="tabpanel" class="view-panel vie
   </aside>
   <div class="views">
     <div role="tablist" class="view-tabs" aria-label="Troisième matin"><button type="button" role="tab" id="day3-commands-tab" data-view="commands" aria-controls="day3-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="day3-result-tab" data-view="result" aria-controls="day3-result" aria-selected="false" tabindex="-1">Résultat</button></div>
-    <div role="tabpanel" class="view-panel view-panel-commands" id="day3-commands" aria-labelledby="day3-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-reappro-r1129</span>
-<span class="out">run scheduled: 9a0ac5d9-6459-4723-a4b1-c3213ca6c00e</span>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="day3-commands" aria-labelledby="day3-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-reappro-rg1129</span>
+<span class="out">run scheduled: 38728c6b-1afc-4be0-881d-91a67560d833</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get 9a0ac5d9-6459-4723-a4b1-c3213ca6c00e --wait-evaluated</span>
-<span class="out">ID        CONNECTOR               ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             EVALUATED
-9a0ac5d9  scenario-reappro-r1129  default   Completed  16  16   0        0             2026-11-29 14:04  2026-11-29 14:04  yes</span>
+<span class="cmd"><span class="prompt">$</span> lm run get 38728c6b-1afc-4be0-881d-91a67560d833 --wait-evaluated</span>
+<span class="out">ID        CONNECTOR                ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             EVALUATED
+38728c6b  scenario-reappro-rg1129  default   Completed  16  16   0        0             2026-11-29 16:44  2026-11-29 16:44  yes</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox --process article-sous-15-jours-r1129</span>
-<span class="out">ID     WHEN      PROCESS                      MESSAGE                                                                        ENTITY_KEY
-34657  just now  article-sous-15-jours-r1129  A-1002 (Roulement 6204) à Lyon: 8 jours de stock, 240 unités pour 30 par jour  {&quot;entrepot&quot;:&quot;Lyon&quot;,&quot;article&quot;:&quot;A-1002&quot;,&quot;libelle&quot;:&quot;Roulement 6204&quot;}</span>
+<span class="cmd"><span class="prompt">$</span> lm inbox --process article-sous-15-jours-rg1129</span>
+<span class="out">ID     WHEN      PROCESS                       MESSAGE                                                                        ENTITY_KEY
+34734  just now  article-sous-15-jours-rg1129  A-1002 (Roulement 6204) à Lyon: 8 jours de stock, 240 unités pour 30 par jour  {&quot;entrepot&quot;:&quot;Lyon&quot;,&quot;article&quot;:&quot;A-1002&quot;,&quot;libelle&quot;:&quot;Roulement 6204&quot;}</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_reappro_couverture_r1129</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_reappro_couverture_rg1129</span>
 <span class="out">Couverture de stock par article (suivie)
 
 ENTREPOT  ARTICLE  LIBELLE                    STOCK  CONSO  COUVERTURE  _DISPUTED
@@ -298,8 +303,8 @@ Lyon      A-1008   Graisse EP2 (cartouche)    90     6      15.0        0
   stock = sum(stock), by entrepot, article, libelle
   conso = sum(conso_jour), by entrepot, article, libelle
   couverture = formula(round(stock / conso, 1)), by entrepot, article, libelle
-  data as of: 2026-11-29T13:04:29.198536Z (last completed run)
-  computed 2026-11-29T13:04:32.006923Z</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="day3-result" aria-labelledby="day3-result-tab" tabindex="0" hidden><dl class="facts"><dt>run (morning 3)</dt><dd>IN 16 · OUT 16 · cell errors 0</dd><dt>Lyon A-1002</dt><dd>6.5 days, still under</dd><dt>Lyon A-1008</dt><dd>15.0 days, not under 15</dd><dt>decisions</dt><dd>1</dd></dl><p class="sources">preuves: replay.log, 00-check-crossings.txt, 01-run.json, 04-metric.json, 05-inbox.txt, 06-run.json, 07-metric.json, 09-decision.json, 10-detail.txt, 10-detail.json, 11-run.json, 12-metric.json, 13-inbox.txt · transform v1</p></div>
+  data as of: 2026-11-29T15:44:16.872335Z (last completed run)
+  computed 2026-11-29T15:44:20.011229Z</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="day3-result" aria-labelledby="day3-result-tab" tabindex="0" hidden><dl class="facts"><dt>run (morning 3)</dt><dd>IN 16 · OUT 16 · cell errors 0</dd><dt>Lyon A-1002</dt><dd>6.5 days, still under</dd><dt>Lyon A-1008</dt><dd>15.0 days, not under 15</dd><dt>decisions</dt><dd>1</dd></dl><p class="sources">preuves: replay.log, 00-check-crossings.txt, 01-run.json, 04-metric.json, 05-inbox.txt, 06-run.json, 07-metric.json, 09-decision.json, 10-detail.txt, 10-detail.json, 11-run.json, 12-metric.json, 13-inbox.txt · transform v1</p></div>
   </div>
 </section>
   <section class="limits"><h2>Limites</h2><ul><li>Pas de prévision: la couverture divise le stock du jour par une consommation moyenne. Elle ne dit pas quand l&#x27;article sera épuisé.</li><li>Aucune action: aucune commande n&#x27;est créée, rien n&#x27;est écrit dans l&#x27;ERP. La décision attend dans les Décisions et dans lm inbox. Un webhook ne la reçoit que s&#x27;il est abonné.</li><li>La consommation moyenne est celle de l&#x27;export: lumnik ne la recalcule pas.</li><li>Un état par matin: une sortie faite à midi attend l&#x27;état du lendemain.</li><li>Une remontée au-dessus de 15 jours ne décide rien: ce process veille les entrées.</li><li>Deux entrepôts, huit articles et trois matins synthétiques.</li></ul></section>
