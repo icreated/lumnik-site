@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIMS legacy: une décision pour l&#x27;instrument qui entre en Q4 et aucune pour ceux qui y sont déjà — lumnik</title>
+<meta name="description" content="Être prévenu le mois où un instrument entre dans le quartile supérieur des lots non conformes de son site, avec les chiffres qui le prouvent, et rien pour ceux qui y sont déjà. Les trois sites du scénario précédent déposent maintenant un relevé qualité par mois. Le quartile supérieur est connu: six instruments, deux par site. Une alerte «en Q4» redirait ces six noms chaque mois. Un process veille la métrique et décide à l&#x27;entrée dans Q4. Novembre: une décision, NTE-MS-01 entre dans le Q4 de Nantes. Les cinq qui restent en Q4 ne disent rien, NTE-GC-02 qui en sort non plus.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/lab-instrument-enters-q4/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/lab-instrument-enters-q4/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>LIMS legacy: une décision pour l&#x27;instrument qui entre en Q4 et aucune pour ceux qui y sont déjà</h1>
+    <p class="goal"><strong>Objectif</strong> Être prévenu le mois où un instrument entre dans le quartile supérieur des lots non conformes de son site, avec les chiffres qui le prouvent, et rien pour ceux qui y sont déjà.</p>
+    <p class="lede">Les trois sites du scénario précédent déposent maintenant un relevé qualité par mois. Le quartile supérieur est connu: six instruments, deux par site. Une alerte «en Q4» redirait ces six noms chaque mois.</p><ul class="lede-list"><li>un process veille la métrique et décide à l&#x27;entrée dans Q4</li><li>novembre: une décision, NTE-MS-01 entre dans le Q4 de Nantes</li><li>les cinq qui restent en Q4 ne disent rien, NTE-GC-02 qui en sort non plus</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Laboratoires</li><li class="tag">LIMS</li><li class="tag">Qualité</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Metric</li><li class="tag kind">Process</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-declare" data-step="declare" aria-current="step"><span class="num">1 · Déclarer</span><span class="sub">Métrique matérialisée</span></a><a href="#step-watch" data-step="watch"><span class="num">2 · Veiller</span><span class="sub">Process</span></a><a href="#step-november" data-step="november"><span class="num">3 · Novembre</span><span class="sub">Une entrée</span></a><a href="#step-evidence" data-step="evidence"><span class="num">4 · Prouver</span><span class="sub">Les preuves</span></a></nav>
+  <section class="step" id="step-declare" aria-labelledby="declare-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="declare-title">Le quartile gardé après chaque relevé</h2>
+      <p>Six relevés mensuels arrivent par SFTP, un fichier par mois. La métrique est celle du scénario précédent, avec une ligne de plus.</p><ul class="prose-list"><li>path: releves-qc-*.csv: chaque lecture prend les fichiers déposés depuis la précédente</li><li>materialize: true: le hub calcule la métrique après chaque relevé et garde chaque résultat</li><li>within: [site]: un instrument est comparé aux instruments de son site</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Jusqu&#x27;à octobre</strong><p>Q4 contient six instruments: LYO-HPLC-02, LYO-GC-02, NTE-HPLC-01, NTE-GC-02, LIL-ICP-01, LIL-KF-01.</p></div></li><li><span class="n">2</span><div><strong>Un résultat gardé</strong><p>Le process compare chaque nouveau résultat au précédent. Une métrique calculée à la lecture ne garde rien à comparer.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une métrique devient un état suivi en une ligne.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/10-lims.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-veille-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [veille-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2234</span><span class="line">    <span class="key">user</span>: qualite</span><span class="line hl">    <span class="key">path</span>: /exports/releves-qc-*.csv    <span class="comment"># one file per month; a run reads the files written since the last one</span></span><span class="line">    <span class="key">password_env</span>: SCENARIO_VEILLE_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: lots_analyses, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-number: { column: lots_non_conformes, decimal-separator: <span class="str">&quot;.&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/20-releve.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioVeilleRelevesA</span><span class="line"><span class="key">match</span>: [releve]</span><span class="line"><span class="key">scopes</span>: [veille-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_veille_a</span><span class="line">    <span class="key">map</span>:</span><span class="line">      <span class="key">releve</span>: releve</span><span class="line">      <span class="key">site</span>: site</span><span class="line">      <span class="key">instrument</span>: instrument</span><span class="line">      <span class="key">mise_en_service</span>: mise_en_service</span><span class="line">      <span class="key">mois</span>: mois</span><span class="line">      <span class="key">lots_analyses</span>: lots_analyses</span><span class="line">      <span class="key">lots_non_conformes</span>: lots_non_conformes</span></code></pre><div class="file"><span class="filename">manifests/30-quartile.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_veille_quartile_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: veille-a</span><span class="line">  <span class="key">title</span>: Lots non conformes par instrument (suivi)</span><span class="line">  <span class="key">description</span>: Le quartile de chaque instrument, dans son site, par nombre de lots non conformes depuis mai.</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioVeilleRelevesA</span><span class="line hl">  <span class="key">materialize</span>: true                    <span class="comment"># the hub keeps each new result: the process compares one with the next</span></span><span class="line">  <span class="key">by</span>: [site, instrument, mise_en_service]</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">lots_nc</span>: { sum: lots_non_conformes, unit: lots }</span><span class="line">    <span class="key">lots</span>:    { sum: lots_analyses, unit: lots }</span><span class="line">  <span class="key">across</span>:</span><span class="line hl">    <span class="key">within</span>: [site]                     <span class="comment"># an instrument is compared with its own site&#x27;s, never across sites</span></span><span class="line">    <span class="key">nc_quartile</span>: { quantile: lots_nc, bounds: [25, 50, 75], labels: [Q4, Q3, Q2, Q1] }</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-lims.yaml</span>
+<span class="out">Applied connector &quot;scenario-veille-v1129&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-veille-v1129</span>
+<span class="out">run scheduled: 8979f494-b436-458e-9719-592886cc725a</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 8979f494-b436-458e-9719-592886cc725a --wait-evaluated</span>
+<span class="out">ID        CONNECTOR              ENDPOINT  STATUS     IN   OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             EVALUATED
+8979f494  scenario-veille-v1129  default   Completed  132  132  0        0             2026-11-29 08:00  2026-11-29 08:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-releve.yaml</span>
+<span class="out">Applied entity &quot;ScenarioVeilleRelevesV1129&quot; → connector.&quot;v_scenarioveillerelevesv1129&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-quartile.yaml</span>
+<span class="out">Applied metric &quot;scenario_veille_quartile_v1129&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_veille_quartile_v1129</span>
+<span class="out">Lots non conformes par instrument (suivi)
+
+SITE    INSTRUMENT   MISE_EN_SERVICE  LOTS_NC  LOTS  NC_QUARTILE  NC_QUARTILE_BEFORE   NC_QUARTILE_COUNT  NC_QUARTILE_COUNT_SHARE  NC_QUARTILE_SHARE    NC_QUARTILE_POPULATION  NC_QUARTILE_UNCLASSIFIED  _DISPUTED
+Lille   LIL-GC-01    2006             4        300   Q1           83.3333333333333333  1                  16.6666666666666667      3.8461538461538462   6                       0                         0
+Lille   LIL-HPLC-01  2014             19       900   Q3           33.3333333333333333  1                  16.6666666666666667      18.2692307692307692  6                       0                         0
+Lille   LIL-ICP-01   2019             33       1500  Q4           0                    2                  33.3333333333333333      56.7307692307692308  6                       0                         0
+Lille   LIL-KF-01    2012             26       420   Q4           16.6666666666666667  2                  33.3333333333333333      56.7307692307692308  6                       0                         0
+Lille   LIL-MS-01    2021             13       520   Q2           50.0000000000000000  2                  33.3333333333333333      21.1538461538461538  6                       0                         0
+Lille   LIL-UV-01    2016             9        600   Q2           66.6666666666666667  2                  33.3333333333333333      21.1538461538461538  6                       0                         0
+Lyon    LYO-GC-01    2008             6        500   Q1           87.5000000000000000  2                  25.0000000000000000      9.0909090909090909   8                       0                         0
+Lyon    LYO-GC-02    2016             41       900   Q4           12.5000000000000000  2                  25.0000000000000000      57.7922077922077922  8                       0                         0
+Lyon    LYO-HPLC-01  2009             9        600   Q2           62.5000000000000000  2                  25.0000000000000000      12.9870129870129870  8                       0                         0
+Lyon    LYO-HPLC-02  2021             48       2400  Q4           0                    2                  25.0000000000000000      57.7922077922077922  8                       0                         0
+Lyon    LYO-ICP-01   2012             14       700   Q3           37.5000000000000000  2                  25.0000000000000000      20.1298701298701299  8                       0                         0
+Lyon    LYO-KF-01    2010             11       400   Q2           50.0000000000000000  2                  25.0000000000000000      12.9870129870129870  8                       0                         0
+Lyon    LYO-MS-01    2018             17       650   Q3           25.0000000000000000  2                  25.0000000000000000      20.1298701298701299  8                       0                         0
+Lyon    LYO-UV-01    2019             8        800   Q1           75.0000000000000000  2                  25.0000000000000000      9.0909090909090909   8                       0                         0
+Nantes  NTE-GC-01    2007             7        450   Q1           75.0000000000000000  2                  25.0000000000000000      8.7591240875912409   8                       0                         0
+Nantes  NTE-GC-02    2015             29       800   Q4           12.5000000000000000  2                  25.0000000000000000      48.1751824817518248  8                       0                         0
+Nantes  NTE-HPLC-01  2011             37       1100  Q4           0                    2                  25.0000000000000000      48.1751824817518248  8                       0                         0
+Nantes  NTE-HPLC-02  2020             12       1300  Q2           50.0000000000000000  2                  25.0000000000000000      16.0583941605839416  8                       0                         0
+Nantes  NTE-ICP-01   2013             10       600   Q2           62.5000000000000000  2                  25.0000000000000000      16.0583941605839416  8                       0                         0
+Nantes  NTE-KF-01    2018             5        350   Q1           87.5000000000000000  2                  25.0000000000000000      8.7591240875912409   8                       0                         0
+Nantes  NTE-MS-01    2017             22       700   Q3           25.0000000000000000  2                  25.0000000000000000      27.0072992700729927  8                       0                         0
+Nantes  NTE-UV-01    2022             15       950   Q3           37.5000000000000000  2                  25.0000000000000000      27.0072992700729927  8                       0                         0
+
+  lots_nc: lots
+  lots: lots
+  nc_quartile_before: %
+  nc_quartile_count_share: %
+  nc_quartile_share: %
+  lots_nc = sum(lots_non_conformes), by site, instrument, mise_en_service
+  lots = sum(lots_analyses), by site, instrument, mise_en_service
+  nc_quartile = quantile(lots_nc, bounds [25, 50, 75], labels [Q4, Q3, Q2, Q1]) within site, prior headcount, null unclassified
+  data as of: 2026-11-29T07:00:27.112555Z (last completed run)
+  computed 2026-11-29T07:00:35.032453Z</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>run (May-Oct)</dt><dd>IN 132 · OUT 132 · cell errors 0</dd><dt>Q4 through October</dt><dd>Lille LIL-ICP-01 · Lille LIL-KF-01 · Lyon LYO-GC-02 · Lyon LYO-HPLC-02 · Nantes NTE-GC-02 · Nantes NTE-HPLC-01</dd></dl><p class="sources">preuves: replay.log, 00-check-entries.txt, 01-run.json, 04-metric.json, 05-inbox.txt, 06-run.json, 07-metric.json, 09-decision.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-watch" aria-labelledby="watch-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="watch-title">Ce qui est déjà en Q4 ne décide rien</h2>
+      <p>Le process écoute chaque nouveau résultat de la métrique.</p><ul class="prose-list"><li>on: metric.published: après chaque relevé calculé</li><li>when: nc_quartile=Q4: décide quand un instrument entre en Q4, jamais tant qu&#x27;il y reste</li><li>message: les colonnes de la ligne de la métrique</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Point de départ</strong><p>Appliqué, le process prend les six instruments déjà en Q4 comme point de départ: observing, aucune décision.</p></div></li><li><span class="n">2</span><div><strong>Pas de clé à écrire</strong><p>La décision porte sur le groupe de la métrique: site, instrument, année de mise en service.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une alerte qui ne répète pas l&#x27;état connu.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Veiller"><button type="button" role="tab" id="watch-manifest-tab" data-view="manifest" aria-controls="watch-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="watch-commands-tab" data-view="commands" aria-controls="watch-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="watch-result-tab" data-view="result" aria-controls="watch-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-manifest" id="watch-manifest" aria-labelledby="watch-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/40-entre-q4.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: instrument-entre-q4-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: veille-a</span><span class="line">  <span class="key">on</span>:</span><span class="line hl">    <span class="key">event</span>: metric.published            <span class="comment"># each new result of the metric, after a report lands</span></span><span class="line">    <span class="key">metric</span>: scenario_veille_quartile_a</span><span class="line hl">  <span class="key">when</span>:</span><span class="line">    - nc_quartile=Q4                   <span class="comment"># decides when an instrument enters Q4, never while it stays there</span></span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.instrument-entre-q4-a</span><span class="line hl">    <span class="key">message</span>: <span class="str">&quot;{instrument} entre en Q4 à {site}: {lots_nc} lots non conformes sur {lots}&quot;</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="watch-commands" aria-labelledby="watch-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm process apply -f 40-entre-q4.yaml</span>
+<span class="out">Applied process &quot;instrument-entre-q4-v1129&quot; → metric scenario_veille_quartile_v1129, emits decision.instrument-entre-q4-v1129</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process list</span>
+<span class="out">NAME                                   ON                                        EMIT                                       ENABLED  STATE
+instrument-entre-q4-v1129              metric scenario_veille_quartile_v1129     decision.instrument-entre-q4-v1129         true     observing</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process instrument-entre-q4-v1129</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="watch-result" aria-labelledby="watch-result-tab" tabindex="0" hidden><dl class="facts"><dt>process</dt><dd>observing</dd><dt>decisions</dt><dd>0</dd></dl><p class="sources">preuves: replay.log, 00-check-entries.txt, 01-run.json, 04-metric.json, 05-inbox.txt, 06-run.json, 07-metric.json, 09-decision.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-november" aria-labelledby="november-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="november-title">NTE-MS-01 entre dans le Q4 de Nantes</h2>
+      <p>Le relevé de novembre est déposé. La lecture ne prend que lui: 22 lignes.</p><ul class="prose-list"><li>NTE-MS-01: 12 lots non conformes sur 117 en novembre, 3 % jusque-là</li><li>depuis mai: 34 lots, devant NTE-GC-02 (33)</li><li>une décision, deux secondes après la fin de la lecture</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Le silence</strong><p>Les cinq instruments restés en Q4 ne décident rien. NTE-GC-02 sort de Q4 sans décision: ce process veille les entrées.</p></div></li><li><span class="n">2</span><div><strong>Vérifié à part</strong><p>data/check_entries.py classe les instruments avec son propre code, avant et après novembre: une entrée, la même.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une décision par changement, pas par relevé.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Novembre"><button type="button" role="tab" id="november-source-tab" data-view="source" aria-controls="november-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="november-commands-tab" data-view="commands" aria-controls="november-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="november-result-tab" data-view="result" aria-controls="november-result" aria-selected="false" tabindex="-1">Résultat</button><button type="button" role="tab" id="november-screenshots-tab" data-view="screenshots" aria-controls="november-screenshots" aria-selected="false" tabindex="-1">Captures</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="november-source" aria-labelledby="november-source-tab" tabindex="0"><figure class="source"><figcaption>releves-qc-2026-11.csv</figcaption><pre class="code">releve;site;instrument;mise_en_service;mois;lots_analyses;lots_non_conformes
+LYO-HPLC-01-2026-11;Lyon;LYO-HPLC-01;2009;2026-11;100;1
+LYO-HPLC-02-2026-11;Lyon;LYO-HPLC-02;2021;2026-11;400;8
+LYO-GC-01-2026-11;Lyon;LYO-GC-01;2008;2026-11;83;1
+LYO-GC-02-2026-11;Lyon;LYO-GC-02;2016;2026-11;150;7
+LYO-ICP-01-2026-11;Lyon;LYO-ICP-01;2012;2026-11;117;2
+LYO-KF-01-2026-11;Lyon;LYO-KF-01;2010;2026-11;67;2
+LYO-UV-01-2026-11;Lyon;LYO-UV-01;2019;2026-11;133;1
+LYO-MS-01-2026-11;Lyon;LYO-MS-01;2018;2026-11;108;3
+NTE-HPLC-01-2026-11;Nantes;NTE-HPLC-01;2011;2026-11;183;6
+NTE-HPLC-02-2026-11;Nantes;NTE-HPLC-02;2020;2026-11;217;2
+NTE-GC-01-2026-11;Nantes;NTE-GC-01;2007;2026-11;75;1
+NTE-GC-02-2026-11;Nantes;NTE-GC-02;2015;2026-11;133;4
+NTE-ICP-01-2026-11;Nantes;NTE-ICP-01;2013;2026-11;100;2
+NTE-KF-01-2026-11;Nantes;NTE-KF-01;2018;2026-11;58;1
+NTE-UV-01-2026-11;Nantes;NTE-UV-01;2022;2026-11;158;3
+NTE-MS-01-2026-11;Nantes;NTE-MS-01;2017;2026-11;117;12
+LIL-HPLC-01-2026-11;Lille;LIL-HPLC-01;2014;2026-11;150;3
+LIL-GC-01-2026-11;Lille;LIL-GC-01;2006;2026-11;50;1
+LIL-ICP-01-2026-11;Lille;LIL-ICP-01;2019;2026-11;250;6</pre><p class="source-more">… 3 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="november-commands" aria-labelledby="november-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-veille-v1129</span>
+<span class="out">run scheduled: 66f54604-af0a-484c-b618-19cc884ad330</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 66f54604-af0a-484c-b618-19cc884ad330 --wait-evaluated</span>
+<span class="out">ID        CONNECTOR              ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             EVALUATED
+66f54604  scenario-veille-v1129  default   Completed  22  22   0        0             2026-11-29 08:00  2026-11-29 08:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process instrument-entre-q4-v1129</span>
+<span class="out">ID     WHEN      PROCESS                    MESSAGE                                                        ENTITY_KEY
+34489  just now  instrument-entre-q4-v1129  NTE-MS-01 entre en Q4 à Nantes: 34 lots non conformes sur 817  {&quot;site&quot;:&quot;Nantes&quot;,&quot;instrument&quot;:&quot;NTE-MS-01&quot;,&quot;mise_en_service&quot;:&quot;2017&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_veille_quartile_v1129</span>
+<span class="out">Lots non conformes par instrument (suivi)
+
+SITE    INSTRUMENT   MISE_EN_SERVICE  LOTS_NC  LOTS  NC_QUARTILE  NC_QUARTILE_BEFORE   NC_QUARTILE_COUNT  NC_QUARTILE_COUNT_SHARE  NC_QUARTILE_SHARE    NC_QUARTILE_POPULATION  NC_QUARTILE_UNCLASSIFIED  _DISPUTED
+Lille   LIL-GC-01    2006             5        350   Q1           83.3333333333333333  1                  16.6666666666666667      4.0983606557377049   6                       0                         0
+Lille   LIL-HPLC-01  2014             22       1050  Q3           33.3333333333333333  1                  16.6666666666666667      18.0327868852459016  6                       0                         0
+Lille   LIL-ICP-01   2019             39       1750  Q4           0                    2                  33.3333333333333333      56.5573770491803279  6                       0                         0
+Lille   LIL-KF-01    2012             30       490   Q4           16.6666666666666667  2                  33.3333333333333333      56.5573770491803279  6                       0                         0
+Lille   LIL-MS-01    2021             15       607   Q2           50.0000000000000000  2                  33.3333333333333333      21.3114754098360656  6                       0                         0
+Lille   LIL-UV-01    2016             11       700   Q2           66.6666666666666667  2                  33.3333333333333333      21.3114754098360656  6                       0                         0
+Lyon    LYO-GC-01    2008             7        583   Q1           87.5000000000000000  2                  25.0000000000000000      8.9385474860335196   8                       0                         0
+Lyon    LYO-GC-02    2016             48       1050  Q4           12.5000000000000000  2                  25.0000000000000000      58.1005586592178771  8                       0                         0
+Lyon    LYO-HPLC-01  2009             10       700   Q2           62.5000000000000000  2                  25.0000000000000000      12.8491620111731844  8                       0                         0
+Lyon    LYO-HPLC-02  2021             56       2800  Q4           0                    2                  25.0000000000000000      58.1005586592178771  8                       0                         0
+Lyon    LYO-ICP-01   2012             16       817   Q3           37.5000000000000000  2                  25.0000000000000000      20.1117318435754190  8                       0                         0
+Lyon    LYO-KF-01    2010             13       467   Q2           50.0000000000000000  2                  25.0000000000000000      12.8491620111731844  8                       0                         0
+Lyon    LYO-MS-01    2018             20       758   Q3           25.0000000000000000  2                  25.0000000000000000      20.1117318435754190  8                       0                         0
+Lyon    LYO-UV-01    2019             9        933   Q1           75.0000000000000000  2                  25.0000000000000000      8.9385474860335196   8                       0                         0
+Nantes  NTE-GC-01    2007             8        525   Q1           75.0000000000000000  2                  25.0000000000000000      8.3333333333333333   8                       0                         0
+Nantes  NTE-GC-02    2015             33       933   Q3           25.0000000000000000  2                  25.0000000000000000      30.3571428571428571  8                       0                         0
+Nantes  NTE-HPLC-01  2011             43       1283  Q4           0                    2                  25.0000000000000000      45.8333333333333333  8                       0                         0
+Nantes  NTE-HPLC-02  2020             14       1517  Q2           50.0000000000000000  2                  25.0000000000000000      15.4761904761904762  8                       0                         0
+Nantes  NTE-ICP-01   2013             12       700   Q2           62.5000000000000000  2                  25.0000000000000000      15.4761904761904762  8                       0                         0
+Nantes  NTE-KF-01    2018             6        408   Q1           87.5000000000000000  2                  25.0000000000000000      8.3333333333333333   8                       0                         0
+Nantes  NTE-MS-01    2017             34       817   Q4           12.5000000000000000  2                  25.0000000000000000      45.8333333333333333  8                       0                         0
+Nantes  NTE-UV-01    2022             18       1108  Q3           37.5000000000000000  2                  25.0000000000000000      30.3571428571428571  8                       0                         0
+
+  lots_nc: lots
+  lots: lots
+  nc_quartile_before: %
+  nc_quartile_count_share: %
+  nc_quartile_share: %
+  lots_nc = sum(lots_non_conformes), by site, instrument, mise_en_service
+  lots = sum(lots_analyses), by site, instrument, mise_en_service
+  nc_quartile = quantile(lots_nc, bounds [25, 50, 75], labels [Q4, Q3, Q2, Q1]) within site, prior headcount, null unclassified
+  data as of: 2026-11-29T07:00:37.876051Z (last completed run)
+  computed 2026-11-29T07:00:40.005940Z</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="november-result" aria-labelledby="november-result-tab" tabindex="0" hidden><dl class="facts"><dt>run (November)</dt><dd>IN 22 · OUT 22 · cell errors 0</dd><dt>decision</dt><dd>NTE-MS-01 entre en Q4 à Nantes: 34 lots non conformes sur 817</dd><dt>NTE-MS-01 in November</dt><dd>12 / 117 lots</dd><dt>NTE-MS-01 since May</dt><dd>34 / 817 lots</dd><dt>leaves Q4, no decision</dt><dd>Nantes NTE-GC-02</dd><dt>Q4 with November</dt><dd>Lille LIL-ICP-01 · Lille LIL-KF-01 · Lyon LYO-GC-02 · Lyon LYO-HPLC-02 · Nantes NTE-HPLC-01 · Nantes NTE-MS-01</dd><dt>check_entries.py</dt><dd>enters Nantes NTE-MS-01</dd></dl><p class="sources">preuves: replay.log, 00-check-entries.txt, 01-run.json, 04-metric.json, 05-inbox.txt, 06-run.json, 07-metric.json, 09-decision.json · transform v1</p></div><div role="tabpanel" class="view-panel view-panel-screenshots" id="november-screenshots" aria-labelledby="november-screenshots-tab" tabindex="0" hidden><figure class="shot"><img src="evidence/screenshots/decision-ms01.png" alt="L&#x27;onglet Décisions de l&#x27;app Qualité labo: «NTE-MS-01 entre en Q4 à Nantes: 34 lots non conformes sur 817», à traiter" loading="lazy"><figcaption>L&#x27;onglet Décisions de l&#x27;app Qualité labo: «NTE-MS-01 entre en Q4 à Nantes: 34 lots non conformes sur 817», à traiter</figcaption></figure></div>
+  </div>
+</section>
+<section class="step" id="step-evidence" aria-labelledby="evidence-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="evidence-title">Ce que la décision cite</h2>
+      <p>-o json montre les preuves de la décision. Chaque chiffre vient de la métrique.</p><ul class="prose-list"><li>metric: l&#x27;identifiant du résultat lu, as_of (fin de la lecture de novembre), computed_at</li><li>subject: site, instrument, année</li><li>values: la classe Q4, avec la définition du quantile</li><li>entered_since: le résultat d&#x27;avant, où NTE-MS-01 était hors de Q4</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Pas de marge</strong><p>Une classe n&#x27;a pas de distance: margin n&#x27;apparaît que pour une comparaison avec un nombre.</p></div></li><li><span class="n">2</span><div><strong>Pas un modèle</strong><p>Aucun champ ne vient d&#x27;un modèle de langage: la décision se relit et se recalcule.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une décision qu&#x27;on peut vérifier, champ par champ.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Prouver"><button type="button" role="tab" id="evidence-commands-tab" data-view="commands" aria-controls="evidence-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="evidence-result-tab" data-view="result" aria-controls="evidence-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="evidence-commands" aria-labelledby="evidence-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm inbox --process instrument-entre-q4-v1129 -o json</span>
+<span class="out">[
+  {
+    &quot;id&quot;: 34489,
+    &quot;occurredAt&quot;: &quot;2026-11-29T07:00:40.025939Z&quot;,
+    &quot;type&quot;: &quot;decision.instrument-entre-q4-v1129&quot;,
+    &quot;process&quot;: &quot;instrument-entre-q4-v1129&quot;,
+    &quot;message&quot;: &quot;NTE-MS-01 entre en Q4 à Nantes: 34 lots non conformes sur 817&quot;,
+    &quot;entity&quot;: &quot;connector.metric_scenario_veille_quartile_v1129&quot;,
+    &quot;entityKey&quot;: &quot;{\&quot;site\&quot;:\&quot;Nantes\&quot;,\&quot;instrument\&quot;:\&quot;NTE-MS-01\&quot;,\&quot;mise_en_service\&quot;:\&quot;2017\&quot;}&quot;,
+    &quot;acked&quot;: false,
+    &quot;evidence&quot;: {
+      &quot;scope&quot;: &quot;veille-v1129&quot;,
+      &quot;metric&quot;: {
+        &quot;name&quot;: &quot;scenario_veille_quartile_v1129&quot;,
+        &quot;as_of&quot;: &quot;2026-11-29T07:00:37.876051Z&quot;,
+        &quot;title&quot;: &quot;Lots non conformes par instrument (suivi)&quot;,
+        &quot;generation&quot;: 4,
+        &quot;computed_at&quot;: &quot;2026-11-29T07:00:40.005940Z&quot;,
+        &quot;definition_version&quot;: 1
+      },
+      &quot;values&quot;: [
+        {
+          &quot;unit&quot;: null,
+          &quot;value&quot;: &quot;Q4&quot;,
+          &quot;column&quot;: &quot;nc_quartile&quot;,
+          &quot;definition&quot;: &quot;quantile(lots_nc, bounds [25, 50, 75], labels [Q4, Q3, Q2, Q1]) within site, prior headcount, null unclassified: this group&#x27;s class; null when unclassified&quot;
+        }
+      ],
+      &quot;subject&quot;: {
+        &quot;site&quot;: &quot;Nantes&quot;,
+        &quot;instrument&quot;: &quot;NTE-MS-01&quot;,
+        &quot;mise_en_service&quot;: &quot;2017&quot;
+      },
+      &quot;disputed&quot;: 0,
+      &quot;condition&quot;: [
+        &quot;nc_quartile=Q4&quot;
+      ],
+      &quot;entered_since&quot;: {
+        &quot;last_outside_generation&quot;: 3
+      }
+    }
+  }
+]</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="evidence-result" aria-labelledby="evidence-result-tab" tabindex="0" hidden><dl class="facts"><dt>metric</dt><dd>scenario_veille_quartile_v1129 · result 4 · as_of 2026-11-29T07:00:37.876051Z</dd><dt>subject</dt><dd>site Nantes · instrument NTE-MS-01 · mise_en_service 2017</dd><dt>condition</dt><dd>nc_quartile=Q4</dd><dt>value</dt><dd>nc_quartile = Q4 — quantile(lots_nc, bounds [25, 50, 75], labels [Q4, Q3, Q2, Q1]) within site, prior headcount, null unclassified: this group&#x27;s class; null when unclassified</dd><dt>entered_since</dt><dd>result 3</dd><dt>margin</dt><dd>absent: a class has no distance</dd></dl><p class="sources">preuves: replay.log, 00-check-entries.txt, 01-run.json, 04-metric.json, 05-inbox.txt, 06-run.json, 07-metric.json, 09-decision.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>Pas de prévision: la décision dit que novembre a mis NTE-MS-01 dans le Q4 de Nantes. Elle ne dit pas qu&#x27;il y restera.</li><li>Aucune action: la décision attend dans les Décisions et dans lm inbox. Aucun instrument n&#x27;est arrêté, aucun ticket n&#x27;est ouvert dans le LIMS. Un webhook ne la reçoit que s&#x27;il est abonné.</li><li>Ce n&#x27;est pas un taux: le quartile compte les lots non conformes. Un instrument très utilisé peut entrer en Q4 par son volume.</li><li>Un cumul depuis mai: un mois ancien pèse autant que novembre.</li><li>Une sortie ne décide rien: ce process veille les entrées.</li><li>Pas de cause: pourquoi NTE-MS-01 faillit en novembre, le laboratoire le cherche.</li><li>Trois sites, 22 instruments et sept mois synthétiques.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>

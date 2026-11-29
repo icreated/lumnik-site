@@ -934,6 +934,28 @@
       "evidenceDigest": "sha256:011475bb49e03bdfe8a987e15f9e9e98503d0adb249c38a7c2dfca69b03616f6"
     },
     {
+      "slug": "lab-instrument-enters-q4",
+      "title": "LIMS legacy: une décision pour l'instrument qui entre en Q4 et aucune pour ceux qui y sont déjà",
+      "goal": "Être prévenu le mois où un instrument entre dans le quartile supérieur des lots non conformes de son site, avec les chiffres qui le prouvent, et rien pour ceux qui y sont déjà.",
+      "lede": "Les trois sites du scénario précédent déposent maintenant un relevé qualité par mois. Le quartile supérieur est connu: six instruments, deux par site. Une alerte «en Q4» redirait ces six noms chaque mois.\n- un process veille la métrique et décide à l'entrée dans Q4\n- novembre: une décision, NTE-MS-01 entre dans le Q4 de Nantes\n- les cinq qui restent en Q4 ne disent rien, NTE-GC-02 qui en sort non plus",
+      "tags": {
+        "domain": [
+          "Laboratoires",
+          "LIMS",
+          "Qualité"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Process"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-11-29",
+      "evidenceDigest": "sha256:fc69002b9ae5edcaa954e8629cb791fca2ee0ab0ffffc521c33d7ac3644c2f6c"
+    },
+    {
       "slug": "lab-instruments-quartile",
       "title": "Trois LIMS legacy: le quart des instruments qui fait la moitié des lots non conformes",
       "goal": "Savoir, dans chaque site, quels instruments appartiennent au quartile supérieur du nombre de lots non conformes, et les revoir en premier.",
