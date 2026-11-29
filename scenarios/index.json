@@ -1959,6 +1959,29 @@
       "evidenceDigest": "sha256:e710f9511d13fa0b1195f95cd4cceb6254340f9072fe6d4a8715656130f0ebbd"
     },
     {
+      "slug": "stock-coverage-falls-below",
+      "title": "ERP legacy: une décision pour l'article qui passe sous 15 jours de stock et aucune pour ceux qui y sont déjà",
+      "goal": "Être prévenu le matin où un article passe sous 15 jours de stock, avec la raison et ce qui y mettrait fin, et rien pour ceux qui y sont déjà.",
+      "lede": "L'ERP dépose chaque matin son état des stocks: un fichier, écrasé chaque jour. Trois articles sont déjà sous 15 jours. Une alerte «sous le seuil» redirait leurs noms chaque matin.\n- un process veille la couverture et décide quand un article passe sous 15 jours\n- deuxième matin: une décision, A-1002 à Lyon passe de 18 à 8 jours\n- la décision se lit en entier: pourquoi, 7 jours sous le seuil, ce qui y mettrait fin",
+      "tags": {
+        "domain": [
+          "Industrie",
+          "ERP",
+          "Approvisionnement"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Process",
+          "App"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-11-29",
+      "evidenceDigest": "sha256:d348cd2548b6c35222fe0b7cb46c342247909f6231bc143f0ceaf4873bbafd39"
+    },
+    {
       "slug": "struts-displaytag-export",
       "title": "Struts 1 sans API: les retours SAV qui attendent une pièce",
       "goal": "Lire les retours clients par l'export CSV de l'écran, seule sortie de l'application, et être prévenu quand un retour attend une pièce depuis plus de 30 jours.",
