@@ -2090,6 +2090,28 @@
       "evidenceDigest": "sha256:da72848c7a8284282d09de7dff01b18683d12ec376bf6ef77aa57f80a195948a"
     },
     {
+      "slug": "supplier-receives-its-coverage",
+      "title": "ERP legacy: chaque fournisseur reçoit la couverture de ses articles à chaque nouveau calcul",
+      "goal": "Déposer sur le SFTP de chaque fournisseur la couverture de ses seuls articles à chaque nouveau résultat, jamais deux fois les mêmes octets, et seulement le plus récent après une panne.",
+      "lede": "Un fournisseur gère lui-même le stock des magasins. Il veut la couverture de ses articles, les jours de stock au rythme de la consommation moyenne, à chaque nouveau calcul, sur son propre serveur SFTP. Jusqu'ici, quelqu'un exportait l'état du stock à la main, découpait les lignes de chaque fournisseur et les envoyait par mail.\n- la métrique calcule la couverture par fournisseur, entrepôt et article\n- un Export par fournisseur s'abonne à sa publication: un fichier par résultat\n- mêmes octets que le dernier fichier: rien ne part\n- serveur en panne: seul le résultat le plus récent part à son retour",
+      "tags": {
+        "domain": [
+          "Approvisionnement",
+          "ERP",
+          "Fournisseurs"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Export"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-01",
+      "evidenceDigest": "sha256:b9cda6b204f1cc3f77ebe30092d9f79b251d0a1184e78327181bac5f608ea542"
+    },
+    {
       "slug": "town-hall-request-durations",
       "title": "Logiciel de suivi des demandes legacy: quatre types de demande font 83 % du temps de traitement d'une mairie",
       "goal": "Savoir quels types de demande concentrent le temps de traitement, de l'ouverture à la clôture.",
