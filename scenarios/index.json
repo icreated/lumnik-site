@@ -2,6 +2,28 @@
   "locale": "fr",
   "scenarios": [
     {
+      "slug": "abc-class-back-to-the-erp",
+      "title": "ERP legacy: la classification ABC revient dans l'ERP seulement quand elle change",
+      "goal": "Mettre à jour la classe ABC des articles dans l'ERP à partir de ses propres ventes, par un fichier qui ne part que quand la classification exportée change.",
+      "lede": "L'ERP a un champ «classe ABC» sur chaque article, lu par ses paramètres de réapprovisionnement. Il n'est plus tenu à jour: il a été saisi il y a des années, à la main. Les ventes qui devraient le fixer sont dans l'ERP lui-même, exportées chaque mois.\n- la métrique calcule la valeur vendue de chaque article et sa classe ABC\n- l'Export renvoie [article, classe] dans le dossier d'import de l'ERP\n- sans la valeur ni les parts dans le fichier: il ne part que si la classification exportée change",
+      "tags": {
+        "domain": [
+          "Achats",
+          "ERP",
+          "Réapprovisionnement"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Export"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-01",
+      "evidenceDigest": "sha256:fcfb58739fa249a25a62b766e5205df58a2361942f8fa0d2b4b9a8654d073fda"
+    },
+    {
       "slug": "aged-balance-print",
       "title": "La balance âgée disponible seulement en fichier d'impression",
       "goal": "Lire chaque facture de la balance âgée imprimée avec son client, même quand un saut de page les sépare, pour suivre les retards sans ressaisir l'état.",
