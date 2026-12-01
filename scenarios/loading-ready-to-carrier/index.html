@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WMS legacy: chaque passage d&#x27;un chargement à READY envoie ses colis au transporteur — lumnik</title>
+<meta name="description" content="Déposer sur le SFTP du transporteur un fichier par passage d&#x27;un chargement à READY, avec ses seuls colis, jamais deux pour un même passage et sans perte quand son serveur tombe. Le WMS passe un chargement à READY quand ses colis sont prêts. Le transporteur veut un fichier par chargement sur son SFTP, à ce moment-là, et jamais deux pour un même passage. Jusqu&#x27;ici, quelqu&#x27;un exportait les colis à la main, nommait le fichier, et le renvoyait dans le doute. Le Workflow déclare l&#x27;entrée pret-a-partir: READY ou SHIPPED. L&#x27;Export s&#x27;abonne à cette entrée: un fichier par entrée, au nom du chargement. Un chargement sans colis échoue seul, une clé avec / reste un seul nom. Le serveur du transporteur tombe: la file attend, puis livre dans l&#x27;ordre, sans geste.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/loading-ready-to-carrier/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/loading-ready-to-carrier/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>WMS legacy: chaque passage d&#x27;un chargement à READY envoie ses colis au transporteur</h1>
+    <p class="goal"><strong>Objectif</strong> Déposer sur le SFTP du transporteur un fichier par passage d&#x27;un chargement à READY, avec ses seuls colis, jamais deux pour un même passage et sans perte quand son serveur tombe.</p>
+    <p class="lede">Le WMS passe un chargement à READY quand ses colis sont prêts. Le transporteur veut un fichier par chargement sur son SFTP, à ce moment-là, et jamais deux pour un même passage. Jusqu&#x27;ici, quelqu&#x27;un exportait les colis à la main, nommait le fichier, et le renvoyait dans le doute.</p><ul class="lede-list"><li>le Workflow déclare l&#x27;entrée pret-a-partir: READY ou SHIPPED</li><li>l&#x27;Export s&#x27;abonne à cette entrée: un fichier par entrée, au nom du chargement</li><li>un chargement sans colis échoue seul, une clé avec / reste un seul nom</li><li>le serveur du transporteur tombe: la file attend, puis livre dans l&#x27;ordre, sans geste</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Logistique</li><li class="tag">WMS</li><li class="tag">Transport</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Workflow</li><li class="tag kind">Export</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-declare" data-step="declare" aria-current="step"><span class="num">1 · Déclarer</span><span class="sub">Connecteur, entité, Workflow, Export</span></a><a href="#step-first" data-step="first"><span class="num">2 · Premier départ</span><span class="sub">Une entrée</span></a><a href="#step-edges" data-step="edges"><span class="num">3 · Cas limites</span><span class="sub">Sans colis, clé avec /</span></a><a href="#step-again" data-step="again"><span class="num">4 · Retour</span><span class="sub">Deuxième entrée</span></a><a href="#step-outage" data-step="outage"><span class="num">5 · Panne</span><span class="sub">Pause et reprise</span></a></nav>
+  <section class="step" id="step-declare" aria-labelledby="declare-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="declare-title">LD-0041 déjà prêt n&#x27;envoie rien</h2>
+      <p>La base du WMS est lue en JDBC. Le Workflow déclare le moment où un chargement est prêt. L&#x27;Export s&#x27;y abonne.</p><ul class="prose-list"><li>watermark_column: maj_le: chaque lecture prend ce qui a changé, le WMS horodate chaque changement</li><li>pk_columns: une ligne par chargement: un statut qui revient est une nouvelle version de la ligne</li><li>entries: pret-a-partir [READY, SHIPPED]: un chargement qui y entre est un fait</li><li>on: workflow.entered: l&#x27;Export livre sur cette entrée</li><li>equals: ${doc_key}: les colis de ce chargement seulement</li><li>path: loading-${doc_key}-${entry_seq}.csv: un nom par entrée</li><li>deux tables: chaque lecture donne deux runs; celui de la table qu&#x27;un passage n&#x27;a pas changée lit 0 ligne, la page ne le montre pas</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Dans cet ordre</strong><p>Première lecture, puis le Workflow prend son point de départ (observing), puis l&#x27;Export. Appliqué avant la lecture, le Workflow verrait LD-0041 pour la première fois en READY: une entrée.</p></div></li><li><span class="n">2</span><div><strong>Point de départ</strong><p>LD-0041 est déjà READY quand l&#x27;entrée démarre: aucun run, aucun fichier chez le transporteur.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Ce qui est déjà prêt au départ n&#x27;est pas une nouvelle.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/10-wms.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line hl"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-wms-a</span><span class="line">  <span class="key">connector_type</span>: jdbc-generic</span><span class="line">  <span class="key">scopes</span>: [logistique-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line hl">  <span class="key">connection</span>:</span><span class="line">    <span class="key">url</span>: jdbc:postgresql://host.docker.internal:55437/wms</span><span class="line">    <span class="key">user</span>: lumnik_reader</span><span class="line">    <span class="key">password_env</span>: SCENARIO_WMS_A_DB</span><span class="line">  <span class="key">defaults</span>:</span><span class="line">    <span class="key">schema</span>: public</span><span class="line">    <span class="key">mode</span>: watermark             <span class="comment"># each run reads what changed since the last one</span></span><span class="line hl">    <span class="key">watermark_column</span>: maj_le    <span class="comment"># the WMS stamps it on every change: a status updated in place is read again</span></span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">tables</span>:</span><span class="line">      <span class="dash">-</span> <span class="key">name</span>: chargement</span><span class="line hl">        <span class="key">pk_columns</span>: [no_chargement]   <span class="comment"># one row per loading: a status it comes back to is a new version of it</span></span><span class="line">        <span class="key">target</span>: wms_chargement_a</span><span class="line">      <span class="dash">-</span> <span class="key">name</span>: colis</span><span class="line hl">        <span class="key">pk_columns</span>: [no_colis]</span><span class="line">        <span class="key">target</span>: wms_colis_a</span></code></pre><div class="file"><span class="filename">manifests/20-colis.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioColisA</span><span class="line"><span class="key">match</span>: [no_colis]</span><span class="line"><span class="key">scopes</span>: [logistique-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_wms_colis_a</span><span class="line">    <span class="key">map</span>:</span><span class="line">      <span class="key">no_colis</span>: no_colis</span><span class="line">      <span class="key">no_chargement</span>: no_chargement</span><span class="line">      <span class="key">poids_kg</span>: poids_kg</span><span class="line">      <span class="key">destinataire</span>: destinataire</span></code></pre><div class="file"><span class="filename">manifests/30-chargement.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line hl"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Workflow</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: chargement-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: logistique-a</span><span class="line">  <span class="key">provenance</span>: declared</span><span class="line hl">  <span class="key">on</span>:</span><span class="line">    <span class="key">table</span>: connector.t_wms_chargement_a</span><span class="line">    <span class="key">column</span>: statut</span><span class="line">    <span class="key">key</span>: no_chargement</span><span class="line">  <span class="key">states</span>:</span><span class="line">    <span class="dash">-</span> <span class="key">code</span>: PREPARING</span><span class="line">      <span class="key">initial</span>: true</span><span class="line">    <span class="dash">-</span> <span class="key">code</span>: READY</span><span class="line">    <span class="dash">-</span> <span class="key">code</span>: SHIPPED</span><span class="line">      <span class="key">terminal</span>: true</span><span class="line">  <span class="key">transitions</span>:</span><span class="line">    - { from: [PREPARING], to: READY }</span><span class="line">    - { from: [READY], to: SHIPPED }</span><span class="line">    - { from: [READY], to: PREPARING }</span><span class="line hl">  <span class="key">entries</span>:</span><span class="line">    <span class="dash">-</span> <span class="key">name</span>: pret-a-partir</span><span class="line">      <span class="key">states</span>: [READY, SHIPPED]       <span class="comment"># PREPARING → READY is one entry; READY → SHIPPED stays inside</span></span></code></pre><div class="file"><span class="filename">manifests/40-transporteur.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line hl"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Export</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: transporteur-colis-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: logistique-a</span><span class="line hl">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: workflow.entered</span><span class="line">    <span class="key">workflow</span>: chargement-a</span><span class="line">    <span class="key">entry</span>: pret-a-partir</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioColisA</span><span class="line">  <span class="key">columns</span>: [no_colis, no_chargement, poids_kg, destinataire]</span><span class="line">  <span class="key">filter</span>:</span><span class="line">    <span class="dash">-</span> <span class="key">column</span>: no_chargement</span><span class="line hl">      <span class="key">equals</span>: ${doc_key}              <span class="comment"># this loading&#x27;s parcels only</span></span><span class="line">  <span class="key">order</span>: [no_colis]</span><span class="line">  <span class="key">format</span>: { kind: csv }</span><span class="line">  <span class="key">mode</span>: snapshot</span><span class="line hl">  <span class="key">destination</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2241</span><span class="line">    <span class="key">user</span>: transporteur</span><span class="line hl">    <span class="key">path</span>: /inbound/loading-${doc_key}-${entry_seq}.csv   <span class="comment"># one file per entry: -1, then -2 if it comes back</span></span><span class="line">    <span class="key">password_env</span>: SCENARIO_CARRIER_A_SFTP</span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-wms.yaml</span>
+<span class="out">Applied connector &quot;scenario-wms-r1202&quot; — 2 endpoints</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-wms-r1202</span>
+<span class="out">run scheduled: f887b246-3c10-4f3f-acea-b956387ab3bf
+run scheduled: 5f425fa1-6166-4436-8882-d63880852217</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get f887b246-3c10-4f3f-acea-b956387ab3bf</span>
+<span class="out">ID        CONNECTOR           ENDPOINT    STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED
+f887b246  scenario-wms-r1202  chargement  Completed  3   3    0        0             2026-12-01 08:42  2026-12-01 08:42</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 5f425fa1-6166-4436-8882-d63880852217</span>
+<span class="out">ID        CONNECTOR           ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED
+5f425fa1  scenario-wms-r1202  colis     Completed  3   3    0        0             2026-12-01 08:42  2026-12-01 08:42</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-colis.yaml</span>
+<span class="out">Applied entity &quot;ScenarioColisR1202&quot; → connector.&quot;v_scenariocolisr1202&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm workflow apply -f 30-chargement.yaml</span>
+<span class="out">Applied workflow &quot;chargement-r1202&quot; → connector.t_wms_chargement_r1202.statut, scope logistique-r1202
+  entry pret-a-partir [READY, SHIPPED]: unknown
+  declared, not in the data: SHIPPED</span>
+<span class="note">warning: entry pret-a-partir: new definition — documents already inside are its starting point, not news</span>
+<span class="note">warning: not indexed for chat: the AI is switched off (LUMNIK_AI_ENABLED=false); apply it again once it is on</span>
+
+<span class="cmd"><span class="prompt">$</span> lm workflow list</span>
+<span class="out">NAME              TABLE                             COLUMN  SCOPE             ENABLED  ENTRIES
+chargement-r1202  connector.t_wms_chargement_r1202  statut  logistique-r1202  true     pret-a-partir (observing)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export apply -f 40-transporteur.yaml</span>
+<span class="out">Applied export &quot;transporteur-colis-r1202&quot; → entity ScenarioColisR1202, scope logistique-r1202</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>chargement</dt><dd>IN 3 · OUT 3</dd><dt>colis</dt><dd>IN 3 · OUT 3</dd><dt>pret-a-partir</dt><dd>observing</dd><dt>LD-0041</dt><dd>READY before the entry started: no run, no file</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 01-runs-declare.json, 03-workflow-list.txt, 05-runs-declare.json, 05-carrier.txt, 13-carrier.txt, 25-carrier.txt, 32-export-runs.json, 43-carrier.txt, 50-fingerprint-before.txt, 53-export-list.json, 55-export-list.json, 56-export-runs.json, 57-fingerprint-after.txt, 59-carrier.txt, 90-carrier.json, 91-runs.json, 92-list.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-first" aria-labelledby="first-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="first-title">LD-0042 passe READY et son fichier part</h2>
+      <p>Le WMS passe LD-0042 de PREPARING à READY et LD-0041 de READY à SHIPPED. Une lecture.</p><ul class="prose-list"><li>LD-0042: loading-LD-0042-1.csv, ses deux colis</li><li>LD-0041: rien, il était déjà dans l&#x27;ensemble</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Ses colis seulement</strong><p>Le filtre lit no_chargement = LD-0042: les colis des autres chargements restent au WMS.</p></div></li><li><span class="n">2</span><div><strong>Vérifié à part</strong><p>data/check_entries.py annonce, avant le rejeu, chaque fichier et ses octets. Ceux du transporteur sont identiques.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une entrée, un fichier, au nom du chargement.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Premier départ"><button type="button" role="tab" id="first-commands-tab" data-view="commands" aria-controls="first-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="first-result-tab" data-view="result" aria-controls="first-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="first-commands" aria-labelledby="first-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-wms-r1202</span>
+<span class="out">run scheduled: 676bba63-0593-4166-99e1-d044e8f7797c
+run scheduled: ebd5fd0e-e07a-4278-9d2a-abaee16e0668</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 676bba63-0593-4166-99e1-d044e8f7797c</span>
+<span class="out">ID        CONNECTOR           ENDPOINT    STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED
+676bba63  scenario-wms-r1202  chargement  Completed  2   2    0        0             2026-12-01 08:42  2026-12-01 08:42</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs transporteur-colis-r1202</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT    ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+8ffb4b0b  Completed  entry    LD-0042 #1  1        2     149    2026-12-01 08:42  2026-12-01 08:42  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="first-result" aria-labelledby="first-result-tab" tabindex="0" hidden><dl class="facts"><dt>LD-0042 PREPARING → READY</dt><dd>loading-LD-0042-1.csv · 2 parcels · attempt 1</dd><dt>LD-0041 READY → SHIPPED</dt><dd>nothing: it was already inside</dd><dt>carrier</dt><dd>loading-LD-0042-1.csv</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 01-runs-declare.json, 03-workflow-list.txt, 05-runs-declare.json, 05-carrier.txt, 13-carrier.txt, 25-carrier.txt, 32-export-runs.json, 43-carrier.txt, 50-fingerprint-before.txt, 53-export-list.json, 55-export-list.json, 56-export-runs.json, 57-fingerprint-after.txt, 59-carrier.txt, 90-carrier.json, 91-runs.json, 92-list.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-edges" aria-labelledby="edges-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="edges-title">Un chargement sans colis échoue seul et le suivant part</h2>
+      <p>Deux passages, une lecture chacun.</p><ul class="prose-list"><li>LD-0044 passe READY sans aucun colis: le run échoue empty, rien n&#x27;est publié</li><li>WH/OUT/0050 passe READY: loading-WH%2FOUT%2F0050-1.csv</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>La file continue</strong><p>L&#x27;échec appartient au document: la file n&#x27;est pas mise en pause, WH/OUT/0050 part quelques secondes après sa lecture.</p></div></li><li><span class="n">2</span><div><strong>Un seul nom de fichier</strong><p>Le / de la clé est encodé %2F: aucun sous-dossier n&#x27;apparaît chez le transporteur. lm export runs montre WH/OUT/0050.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>L&#x27;échec d&#x27;un document n&#x27;arrête pas les autres.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Cas limites"><button type="button" role="tab" id="edges-commands-tab" data-view="commands" aria-controls="edges-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="edges-result-tab" data-view="result" aria-controls="edges-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="edges-commands" aria-labelledby="edges-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-wms-r1202</span>
+<span class="out">run scheduled: c2504fe6-b8eb-45fd-99ee-d1374a81b12e
+run scheduled: 0f563b7b-07c2-44f1-bc40-a6669bf3b518</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get c2504fe6-b8eb-45fd-99ee-d1374a81b12e</span>
+<span class="out">ID        CONNECTOR           ENDPOINT    STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED
+c2504fe6  scenario-wms-r1202  chargement  Completed  1   1    0        0             2026-12-01 08:42  2026-12-01 08:42</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs transporteur-colis-r1202</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT    ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+21a3c56d  Failed     entry    LD-0044 #1  1                     2026-12-01 08:42  2026-12-01 08:42  empty
+8ffb4b0b  Completed  entry    LD-0042 #1  1        2     149    2026-12-01 08:42  2026-12-01 08:42  </span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-wms-r1202</span>
+<span class="out">run scheduled: 6df4141f-a831-4993-bac9-be41a53a99fd
+run scheduled: 05e3c8ef-7fff-4a8c-a64d-1efce021bfcc</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 6df4141f-a831-4993-bac9-be41a53a99fd</span>
+<span class="out">ID        CONNECTOR           ENDPOINT    STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED
+6df4141f  scenario-wms-r1202  chargement  Completed  1   1    0        0             2026-12-01 08:42  2026-12-01 08:42</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 05e3c8ef-7fff-4a8c-a64d-1efce021bfcc</span>
+<span class="out">ID        CONNECTOR           ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED
+05e3c8ef  scenario-wms-r1202  colis     Completed  1   1    0        0             2026-12-01 08:42  2026-12-01 08:42</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs transporteur-colis-r1202</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT        ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+09118e46  Completed  entry    WH/OUT/0050 #1  1        1     102    2026-12-01 08:42  2026-12-01 08:42  
+21a3c56d  Failed     entry    LD-0044 #1      1                     2026-12-01 08:42  2026-12-01 08:42  empty
+8ffb4b0b  Completed  entry    LD-0042 #1      1        2     149    2026-12-01 08:42  2026-12-01 08:42  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="edges-result" aria-labelledby="edges-result-tab" tabindex="0" hidden><dl class="facts"><dt>LD-0044, no parcel</dt><dd>Failed · empty · nothing published</dd><dt>WH/OUT/0050</dt><dd>loading-WH%2FOUT%2F0050-1.csv · 1 parcel · attempt 1</dd><dt>carrier</dt><dd>loading-LD-0042-1.csv · loading-WH%2FOUT%2F0050-1.csv</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 01-runs-declare.json, 03-workflow-list.txt, 05-runs-declare.json, 05-carrier.txt, 13-carrier.txt, 25-carrier.txt, 32-export-runs.json, 43-carrier.txt, 50-fingerprint-before.txt, 53-export-list.json, 55-export-list.json, 56-export-runs.json, 57-fingerprint-after.txt, 59-carrier.txt, 90-carrier.json, 91-runs.json, 92-list.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-again" aria-labelledby="again-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="again-title">LD-0042 revient à READY et un fichier -2 part</h2>
+      <p>LD-0042 repasse PREPARING, un colis s&#x27;ajoute. Puis READY à nouveau.</p><ul class="prose-list"><li>retour à PREPARING: rien</li><li>READY à nouveau: loading-LD-0042-2.csv, trois colis</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Jamais écrasé</strong><p>Le fichier -1 reste tel quel. La deuxième entrée a son propre nom.</p></div></li><li><span class="n">2</span><div><strong>Rien pour PREPARING</strong><p>Juste après le retour à PREPARING, les runs de l&#x27;Export sont exactement ceux annoncés jusqu&#x27;au passage 2b: rien n&#x27;est parti.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Chaque entrée a son propre fichier.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Retour"><button type="button" role="tab" id="again-commands-tab" data-view="commands" aria-controls="again-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="again-result-tab" data-view="result" aria-controls="again-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="again-commands" aria-labelledby="again-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-wms-r1202</span>
+<span class="out">run scheduled: 82fe5006-dd84-4966-806d-ad3b19bc1cc1
+run scheduled: 788665d7-5eef-4d23-a9ae-788b5cb249d3</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 82fe5006-dd84-4966-806d-ad3b19bc1cc1</span>
+<span class="out">ID        CONNECTOR           ENDPOINT    STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED
+82fe5006  scenario-wms-r1202  chargement  Completed  1   1    0        0             2026-12-01 08:43  2026-12-01 08:43</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 788665d7-5eef-4d23-a9ae-788b5cb249d3</span>
+<span class="out">ID        CONNECTOR           ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED
+788665d7  scenario-wms-r1202  colis     Completed  1   1    0        0             2026-12-01 08:43  2026-12-01 08:43</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-wms-r1202</span>
+<span class="out">run scheduled: 260b4b00-e854-4ea8-bd2e-66cd43f6988a
+run scheduled: 2c1add6b-74fd-4cb9-b5ad-83ba0ce30537</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 260b4b00-e854-4ea8-bd2e-66cd43f6988a</span>
+<span class="out">ID        CONNECTOR           ENDPOINT    STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED
+260b4b00  scenario-wms-r1202  chargement  Completed  1   1    0        0             2026-12-01 08:43  2026-12-01 08:43</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs transporteur-colis-r1202</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT        ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+ef074f62  Completed  entry    LD-0042 #2      1        3     189    2026-12-01 08:43  2026-12-01 08:43  
+09118e46  Completed  entry    WH/OUT/0050 #1  1        1     102    2026-12-01 08:42  2026-12-01 08:42  
+21a3c56d  Failed     entry    LD-0044 #1      1                     2026-12-01 08:42  2026-12-01 08:42  empty
+8ffb4b0b  Completed  entry    LD-0042 #1      1        2     149    2026-12-01 08:42  2026-12-01 08:42  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="again-result" aria-labelledby="again-result-tab" tabindex="0" hidden><dl class="facts"><dt>LD-0042 READY → PREPARING</dt><dd>nothing: right after it, the runs are LD-0042 #1 · LD-0044 #1 · WH/OUT/0050 #1</dd><dt>LD-0042 PREPARING → READY</dt><dd>loading-LD-0042-2.csv · 3 parcels · attempt 1</dd><dt>carrier</dt><dd>loading-LD-0042-1.csv · loading-LD-0042-2.csv · loading-WH%2FOUT%2F0050-1.csv</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 01-runs-declare.json, 03-workflow-list.txt, 05-runs-declare.json, 05-carrier.txt, 13-carrier.txt, 25-carrier.txt, 32-export-runs.json, 43-carrier.txt, 50-fingerprint-before.txt, 53-export-list.json, 55-export-list.json, 56-export-runs.json, 57-fingerprint-after.txt, 59-carrier.txt, 90-carrier.json, 91-runs.json, 92-list.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-outage" aria-labelledby="outage-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="outage-title">Le SFTP du transporteur tombe et la file livre dans l&#x27;ordre à son retour</h2>
+      <p>Le serveur du transporteur est arrêté. LD-0045 puis LD-0046 passent READY.</p><ul class="prose-list"><li>premier échec: file en pause, 2 livraisons en attente, nouvel essai 1 min plus tard</li><li>deuxième échec: nouvel essai 2 min plus tard</li><li>le serveur revient: LD-0045 part à son troisième essai, puis LD-0046</li><li>aucun lm export resume, aucun nouvel apply</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Sans geste</strong><p>La file reprend seule à l&#x27;échéance. LD-0046 attend derrière LD-0045, jamais tenté pendant la panne.</p></div></li><li><span class="n">2</span><div><strong>Le même serveur</strong><p>La clé d&#x27;hôte est la même après le redémarrage. Une autre clé serait un refus: la file serait suspendue, pas mise en pause.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une panne ne coûte pas un geste par livraison.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Panne"><button type="button" role="tab" id="outage-commands-tab" data-view="commands" aria-controls="outage-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="outage-result-tab" data-view="result" aria-controls="outage-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="outage-commands" aria-labelledby="outage-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-wms-r1202</span>
+<span class="out">run scheduled: 1bd84dea-c670-458d-8f72-9ee4e903c88a
+run scheduled: 5429a41a-6a10-46b5-94ae-f64ba4030719</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 1bd84dea-c670-458d-8f72-9ee4e903c88a</span>
+<span class="out">ID        CONNECTOR           ENDPOINT    STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED
+1bd84dea  scenario-wms-r1202  chargement  Completed  1   1    0        0             2026-12-01 08:43  2026-12-01 08:43</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 5429a41a-6a10-46b5-94ae-f64ba4030719</span>
+<span class="out">ID        CONNECTOR           ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED
+5429a41a  scenario-wms-r1202  colis     Completed  2   2    0        0             2026-12-01 08:43  2026-12-01 08:43</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-wms-r1202</span>
+<span class="out">run scheduled: 29208533-b857-4a3e-9805-7d1bf50aac9f
+run scheduled: 52b30d83-2ddf-4871-bc37-836b298e1dcf</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 29208533-b857-4a3e-9805-7d1bf50aac9f</span>
+<span class="out">ID        CONNECTOR           ENDPOINT    STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED
+29208533  scenario-wms-r1202  chargement  Completed  1   1    0        0             2026-12-01 08:43  2026-12-01 08:43</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 52b30d83-2ddf-4871-bc37-836b298e1dcf</span>
+<span class="out">ID        CONNECTOR           ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED
+52b30d83  scenario-wms-r1202  colis     Completed  1   1    0        0             2026-12-01 08:43  2026-12-01 08:43</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export list</span>
+<span class="out">NAME                      ENTITY              SCOPE             DESTINATION  ON                              STATE
+transporteur-colis-r1202  ScenarioColisR1202  logistique-r1202  sftp         chargement-r1202/pret-a-partir  paused: 2 waiting, next attempt 2026-12-01 08:44</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export status transporteur-colis-r1202</span>
+<span class="out">Run            da8e6871-6e6b-44dc-a692-cbf4a783ef74
+Export         transporteur-colis-r1202
+Entity         ScenarioColisR1202
+Scope          logistique-r1202
+Destination    sftp
+Status         Failed
+Trigger        entry
+Document       LD-0045 #1
+Attempt        1
+Started        2026-12-01 08:43:34
+Ended          2026-12-01 08:43:34
+Failure        publication
+Reason         SFTP destination: 127.0.0.1:2241 is unreachable (ConnectException)
+Queue          paused since 2026-12-01 08:43:34
+Waiting        2 deliveries
+Next attempt   2026-12-01 08:44:34
+Resume         lm export resume transporteur-colis-r1202</span>
+<span class="note">✖ export run da8e6871-6e6b-44dc-a692-cbf4a783ef74 failed (publication): SFTP destination: 127.0.0.1:2241 is unreachable (ConnectException) — its queue is paused: lm export resume transporteur-colis-r1202</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export list</span>
+<span class="out">NAME                      ENTITY              SCOPE             DESTINATION  ON                              STATE
+transporteur-colis-r1202  ScenarioColisR1202  logistique-r1202  sftp         chargement-r1202/pret-a-partir  paused: 2 waiting, next attempt 2026-12-01 08:46</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs transporteur-colis-r1202</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT        ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+-         Pending    entry    LD-0045 #1                                                                
+-         Pending    entry    LD-0046 #1                                                                
+4b8914e6  Failed     entry    LD-0045 #1      2                     2026-12-01 08:44  2026-12-01 08:44  publication
+da8e6871  Failed     entry    LD-0045 #1      1                     2026-12-01 08:43  2026-12-01 08:43  publication
+ef074f62  Completed  entry    LD-0042 #2      1        3     189    2026-12-01 08:43  2026-12-01 08:43  
+09118e46  Completed  entry    WH/OUT/0050 #1  1        1     102    2026-12-01 08:42  2026-12-01 08:42  
+21a3c56d  Failed     entry    LD-0044 #1      1                     2026-12-01 08:42  2026-12-01 08:42  empty
+8ffb4b0b  Completed  entry    LD-0042 #1      1        2     149    2026-12-01 08:42  2026-12-01 08:42  </span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs transporteur-colis-r1202</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT        ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+af5898d3  Completed  entry    LD-0046 #1      1        1     95     2026-12-01 08:46  2026-12-01 08:46  
+ae19cb88  Completed  entry    LD-0045 #1      3        2     143    2026-12-01 08:46  2026-12-01 08:46  
+4b8914e6  Failed     entry    LD-0045 #1      2                     2026-12-01 08:44  2026-12-01 08:44  publication
+da8e6871  Failed     entry    LD-0045 #1      1                     2026-12-01 08:43  2026-12-01 08:43  publication
+ef074f62  Completed  entry    LD-0042 #2      1        3     189    2026-12-01 08:43  2026-12-01 08:43  
+09118e46  Completed  entry    WH/OUT/0050 #1  1        1     102    2026-12-01 08:42  2026-12-01 08:42  
+21a3c56d  Failed     entry    LD-0044 #1      1                     2026-12-01 08:42  2026-12-01 08:42  empty
+8ffb4b0b  Completed  entry    LD-0042 #1      1        2     149    2026-12-01 08:42  2026-12-01 08:42  </span>
+
+<span class="cmd"><span class="prompt">$</span> lm export list</span>
+<span class="out">NAME                      ENTITY              SCOPE             DESTINATION  ON                              STATE
+transporteur-colis-r1202  ScenarioColisR1202  logistique-r1202  sftp         chargement-r1202/pret-a-partir  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="outage-result" aria-labelledby="outage-result-tab" tabindex="0" hidden><dl class="facts"><dt>first failure</dt><dd>paused · waiting 2 · next attempt 60 s later</dd><dt>second failure</dt><dd>failures 2 · next attempt 120 s after it started</dd><dt>host key</dt><dd>the same after the restart</dd><dt>LD-0045</dt><dd>loading-LD-0045-1.csv · 2 parcels · attempt 3</dd><dt>LD-0046</dt><dd>loading-LD-0046-1.csv · 1 parcel · attempt 1</dd><dt>carrier</dt><dd>loading-LD-0042-1.csv · loading-LD-0042-2.csv · loading-LD-0045-1.csv · loading-LD-0046-1.csv · loading-WH%2FOUT%2F0050-1.csv</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 01-runs-declare.json, 03-workflow-list.txt, 05-runs-declare.json, 05-carrier.txt, 13-carrier.txt, 25-carrier.txt, 32-export-runs.json, 43-carrier.txt, 50-fingerprint-before.txt, 53-export-list.json, 55-export-list.json, 56-export-runs.json, 57-fingerprint-after.txt, 59-carrier.txt, 90-carrier.json, 91-runs.json, 92-list.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>Ce que le WMS fait entre deux lectures n&#x27;est pas vu: un chargement passé READY puis revenu à PREPARING entre deux runs n&#x27;envoie rien.</li><li>Le WMS horodate chaque changement (maj_le). Sans une telle colonne, une ligne modifiée sur place n&#x27;est pas relue.</li><li>Les colis sont lus au départ du run, pas figés à l&#x27;instant où le chargement est devenu prêt.</li><li>Une livraison par entrée, avec ses essais et son reçu. Savoir si le transporteur a lu le fichier demande son accusé de réception.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>

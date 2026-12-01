@@ -1062,6 +1062,28 @@
       "evidenceDigest": "sha256:fc46f83260ffc482e80ae0b19ad93aac0d6fafd4b69a18994ea87b6a0e1da7d7"
     },
     {
+      "slug": "loading-ready-to-carrier",
+      "title": "WMS legacy: chaque passage d'un chargement à READY envoie ses colis au transporteur",
+      "goal": "Déposer sur le SFTP du transporteur un fichier par passage d'un chargement à READY, avec ses seuls colis, jamais deux pour un même passage et sans perte quand son serveur tombe.",
+      "lede": "Le WMS passe un chargement à READY quand ses colis sont prêts. Le transporteur veut un fichier par chargement sur son SFTP, à ce moment-là, et jamais deux pour un même passage. Jusqu'ici, quelqu'un exportait les colis à la main, nommait le fichier, et le renvoyait dans le doute.\n- le Workflow déclare l'entrée pret-a-partir: READY ou SHIPPED\n- l'Export s'abonne à cette entrée: un fichier par entrée, au nom du chargement\n- un chargement sans colis échoue seul, une clé avec / reste un seul nom\n- le serveur du transporteur tombe: la file attend, puis livre dans l'ordre, sans geste",
+      "tags": {
+        "domain": [
+          "Logistique",
+          "WMS",
+          "Transport"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Workflow",
+          "Export"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-01",
+      "evidenceDigest": "sha256:170dc5f4e43f7c3e8674ba5f051c302581f9df0b6559db2b4a96e8b6b147d834"
+    },
+    {
       "slug": "mail-relay-password-changed",
       "title": "Les alertes de chambre froide bloquées par un mot de passe SMTP changé",
       "goal": "Envoyer par mail les sorties de plage d'une chambre froide, savoir le jour même qu'un mail n'est pas parti et pourquoi, puis le renvoyer sans doublon.",
