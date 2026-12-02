@@ -34,12 +34,28 @@
     <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un résultat publié avant l&#x27;apply n&#x27;est pas envoyé.</p></div>
   </aside>
   <div class="views">
-    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
-    <div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/10-erp.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-erp.yaml — the ERP&#x27;s sales lines, read from its export server.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Every month the ERP overwrites lignes-vente.csv: every sales line since January. The connector reads the month&#x27;s</span></span><span class="line"><span class="comment"># file whole; the amount is typed at the door.</span></span><span class="line hl"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-erp-ventes-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [abc-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2246</span><span class="line">    <span class="key">user</span>: erp</span><span class="line hl">    <span class="key">path</span>: /export/lignes-vente.csv     <span class="comment"># one file, overwritten each month: every sales line since January</span></span><span class="line">    <span class="key">password_env</span>: SCENARIO_ERP_EXPORT_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: montant, decimal-separator: <span class="str">&quot;.&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/20-ligne.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-ligne.yaml — one sales line, matched on its number: a line read again next month is the same line.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioLigneVenteA</span><span class="line"><span class="key">match</span>: [ligne]</span><span class="line"><span class="key">scopes</span>: [abc-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_erp_ventes_a</span><span class="line">    <span class="key">map</span>:</span><span class="line">      <span class="key">ligne</span>: ligne</span><span class="line">      <span class="key">article</span>: article</span><span class="line">      <span class="key">date</span>: date</span><span class="line">      <span class="key">montant</span>: montant</span></code></pre><div class="file"><span class="filename">manifests/30-abc.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-abc.yaml — each article&#x27;s sales since January, and its ABC class.</span></span><span class="line"><span class="comment">#</span></span><span class="line hl"><span class="comment"># The abc preset: A while the value of the articles before it is under 80 % of the total, B under 95 %, else C.</span></span><span class="line hl"><span class="comment"># materialize: true stores the newest result and publishes each new one (metric.published).</span></span><span class="line hl"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_abc_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: abc-a</span><span class="line">  <span class="key">title</span>: Classe ABC des articles</span><span class="line hl">  <span class="key">description</span>: La valeur vendue de chaque article depuis janvier, et sa classe ABC.</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioLigneVenteA</span><span class="line hl">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">by</span>: [article]</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">valeur</span>: { sum: montant, unit: EUR }</span><span class="line">  <span class="key">across</span>:</span><span class="line hl">    <span class="key">classe</span>: { preset: abc, of: valeur }</span></code></pre><div class="file"><span class="filename">manifests/40-vers-erp.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-vers-erp.yaml — the ABC classification back to the ERP&#x27;s import folder, only when it changes.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Each publication of the metric renders [article, classe] for every article. The value and the shares stay out of</span></span><span class="line"><span class="comment"># the file: its bytes change only when the exported classification changes. A file with the same bytes as the last</span></span><span class="line"><span class="comment"># one delivered here is not sent again (Unchanged).</span></span><span class="line hl"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Export</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: classe-abc-vers-erp-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: abc-a</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">metric</span>: scenario_abc_a</span><span class="line hl">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_abc_a</span><span class="line hl">  <span class="key">columns</span>: [article, classe]</span><span class="line">  <span class="key">order</span>: [article]</span><span class="line">  <span class="key">format</span>: { kind: csv }</span><span class="line">  <span class="key">mode</span>: snapshot</span><span class="line hl">  <span class="key">destination</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2247</span><span class="line">    <span class="key">user</span>: import</span><span class="line hl">    <span class="key">path</span>: /import/classe-abc-${generation}.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_ERP_IMPORT_A_SFTP</span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-erp.yaml</span>
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-source-tab" data-view="source" aria-controls="declare-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="declare-source" aria-labelledby="declare-source-tab" tabindex="0"><figure class="source"><figcaption>lignes-vente-2026-02.csv</figcaption><pre class="code">ligne;article;date;montant
+V0016;ART-108;2026-02-17;40.00
+V0015;ART-108;2026-01-20;60.00
+V0014;ART-107;2026-02-17;80.00
+V0013;ART-107;2026-01-20;120.00
+V0012;ART-106;2026-02-17;200.00
+V0011;ART-106;2026-01-20;300.00
+V0010;ART-105;2026-02-17;280.00
+V0009;ART-105;2026-01-20;420.00
+V0008;ART-104;2026-02-17;440.00
+V0007;ART-104;2026-01-20;660.00
+V0006;ART-103;2026-02-17;640.00
+V0005;ART-103;2026-01-20;960.00
+V0004;ART-102;2026-02-17;960.00
+V0003;ART-102;2026-01-20;1440.00
+V0002;ART-101;2026-02-17;1360.00
+V0001;ART-101;2026-01-20;2040.00</pre></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-erp.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-erp.yaml — the ERP&#x27;s sales lines, read from its export server.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Every month the ERP overwrites lignes-vente.csv: every sales line since January. The connector reads the month&#x27;s</span></span><span class="line"><span class="comment"># file whole; the amount is typed at the door.</span></span><span class="line hl"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-erp-ventes-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [abc-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2246</span><span class="line">    <span class="key">user</span>: erp</span><span class="line hl">    <span class="key">path</span>: /export/lignes-vente.csv     <span class="comment"># one file, overwritten each month: every sales line since January</span></span><span class="line">    <span class="key">password_env</span>: SCENARIO_ERP_EXPORT_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: montant, decimal-separator: <span class="str">&quot;.&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/20-ligne.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-ligne.yaml — one sales line, matched on its number: a line read again next month is the same line.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioLigneVenteA</span><span class="line"><span class="key">match</span>: [ligne]</span><span class="line"><span class="key">scopes</span>: [abc-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_erp_ventes_a</span><span class="line">    <span class="key">map</span>:</span><span class="line">      <span class="key">ligne</span>: ligne</span><span class="line">      <span class="key">article</span>: article</span><span class="line">      <span class="key">date</span>: date</span><span class="line">      <span class="key">montant</span>: montant</span></code></pre><div class="file"><span class="filename">manifests/30-abc.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-abc.yaml — each article&#x27;s sales since January, and its ABC class.</span></span><span class="line"><span class="comment">#</span></span><span class="line hl"><span class="comment"># The abc preset: A while the value of the articles before it is under 80 % of the total, B under 95 %, else C.</span></span><span class="line hl"><span class="comment"># materialize: true stores the newest result and publishes each new one (metric.published).</span></span><span class="line hl"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_abc_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: abc-a</span><span class="line">  <span class="key">title</span>: Classe ABC des articles</span><span class="line hl">  <span class="key">description</span>: La valeur vendue de chaque article depuis janvier, et sa classe ABC.</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioLigneVenteA</span><span class="line hl">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">by</span>: [article]</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">valeur</span>: { sum: montant, unit: EUR }</span><span class="line">  <span class="key">across</span>:</span><span class="line hl">    <span class="key">classe</span>: { preset: abc, of: valeur }</span></code></pre><div class="file"><span class="filename">manifests/40-vers-erp.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-vers-erp.yaml — the ABC classification back to the ERP&#x27;s import folder, only when it changes.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Each publication of the metric renders [article, classe] for every article. The value and the shares stay out of</span></span><span class="line"><span class="comment"># the file: its bytes change only when the exported classification changes. A file with the same bytes as the last</span></span><span class="line"><span class="comment"># one delivered here is not sent again (Unchanged).</span></span><span class="line hl"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Export</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: classe-abc-vers-erp-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: abc-a</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">metric</span>: scenario_abc_a</span><span class="line hl">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_abc_a</span><span class="line hl">  <span class="key">columns</span>: [article, classe]</span><span class="line">  <span class="key">order</span>: [article]</span><span class="line">  <span class="key">format</span>: { kind: csv }</span><span class="line">  <span class="key">mode</span>: snapshot</span><span class="line hl">  <span class="key">destination</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2247</span><span class="line">    <span class="key">user</span>: import</span><span class="line hl">    <span class="key">path</span>: /import/classe-abc-${generation}.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_ERP_IMPORT_A_SFTP</span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-erp.yaml</span>
 <span class="out">Applied connector &quot;scenario-erp-ventes-r1401&quot; — 1 endpoint</span>
 
 <span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-ventes-r1401</span>
-<span class="out">run scheduled: 83f21a13-c32e-4c2e-b243-941e0c8b5c80</span>
+<span class="out">run scheduled: f44c2b92-ab6d-490d-9296-432d460125cd</span>
 
 <span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-ligne.yaml</span>
 <span class="out">Applied entity &quot;ScenarioLigneVenteR1401&quot; → connector.&quot;v_scenarioligneventer1401&quot;</span>
@@ -66,8 +82,8 @@ ART-108  100     C       99.0000000000000000  2             25.0000000000000000 
   classe_share: %
   valeur = sum(montant), by article
   classe = pareto(valeur, bounds [80, 95], labels [A, B, C]) over every group, prior mass, null and ≤ 0 unclassified
-  data as of: 2026-12-01T20:38:21.645012Z (last completed run)
-  computed 2026-12-01T20:38:27.067483Z</span>
+  data as of: 2026-12-02T11:09:31.243190Z (last completed run)
+  computed 2026-12-02T11:09:35.068232Z</span>
 
 <span class="cmd"><span class="prompt">$</span> lm export apply -f 40-vers-erp.yaml</span>
 <span class="out">Applied export &quot;classe-abc-vers-erp-r1401&quot; → metric scenario_abc_r1401, scope abc-r1401</span>
@@ -87,14 +103,22 @@ classe-abc-vers-erp-r1401  metric scenario_abc_r1401  abc-r1401  sftp         ne
     <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un fichier par résultat, au nom du résultat.</p></div>
   </aside>
   <div class="views">
-    <div role="tablist" class="view-tabs" aria-label="Premier envoi"><button type="button" role="tab" id="first-commands-tab" data-view="commands" aria-controls="first-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="first-result-tab" data-view="result" aria-controls="first-result" aria-selected="false" tabindex="-1">Résultat</button></div>
-    <div role="tabpanel" class="view-panel view-panel-commands" id="first-commands" aria-labelledby="first-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm export run classe-abc-vers-erp-r1401</span>
-<span class="out">delivery 6e96ec01 of export classe-abc-vers-erp-r1401 waiting</span>
+    <div role="tablist" class="view-tabs" aria-label="Premier envoi"><button type="button" role="tab" id="first-source-tab" data-view="source" aria-controls="first-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="first-commands-tab" data-view="commands" aria-controls="first-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="first-result-tab" data-view="result" aria-controls="first-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="first-source" aria-labelledby="first-source-tab" tabindex="0"><figure class="source"><figcaption>classe-abc-1.csv</figcaption><pre class="code">&quot;article&quot;,&quot;classe&quot;
+&quot;ART-101&quot;,&quot;A&quot;
+&quot;ART-102&quot;,&quot;A&quot;
+&quot;ART-103&quot;,&quot;A&quot;
+&quot;ART-104&quot;,&quot;A&quot;
+&quot;ART-105&quot;,&quot;B&quot;
+&quot;ART-106&quot;,&quot;B&quot;
+&quot;ART-107&quot;,&quot;C&quot;
+&quot;ART-108&quot;,&quot;C&quot;</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="first-commands" aria-labelledby="first-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm export run classe-abc-vers-erp-r1401</span>
+<span class="out">delivery c73688b1 of export classe-abc-vers-erp-r1401 waiting</span>
 <span class="note">• the hub sends the metric&#x27;s current result — follow it with: lm export runs classe-abc-vers-erp-r1401</span>
 
 <span class="cmd"><span class="prompt">$</span> lm export runs classe-abc-vers-erp-r1401</span>
 <span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
-5ed346fb  Completed  metric   #1        1        8     140    2026-12-01 21:38  2026-12-01 21:38  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="first-result" aria-labelledby="first-result-tab" tabindex="0" hidden><dl class="facts"><dt>lm export run</dt><dd>classe-abc-1.csv · 8 articles</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 13-metric.txt, 14-runs.json, 14-import.txt, 22-metric.txt, 32-metric.txt, 42-metric.txt, 52-metric.txt, 90-runs.json, 91-files.json, 92-silent.json · transform v1</p></div>
+0c872e90  Completed  metric   #1        1        8     140    2026-12-02 12:09  2026-12-02 12:09  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="first-result" aria-labelledby="first-result-tab" tabindex="0" hidden><dl class="facts"><dt>lm export run</dt><dd>classe-abc-1.csv · 8 articles</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 13-metric.txt, 14-runs.json, 14-import.txt, 22-metric.txt, 32-metric.txt, 42-metric.txt, 52-metric.txt, 90-runs.json, 91-files.json, 92-silent.json · transform v1</p></div>
   </div>
 </section>
 <section class="step" id="step-steady" aria-labelledby="steady-title" data-inactive>
@@ -107,9 +131,28 @@ classe-abc-vers-erp-r1401  metric scenario_abc_r1401  abc-r1401  sftp         ne
     <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un nouveau résultat ne fait pas un nouveau fichier.</p></div>
   </aside>
   <div class="views">
-    <div role="tablist" class="view-tabs" aria-label="Mois sans changement"><button type="button" role="tab" id="steady-commands-tab" data-view="commands" aria-controls="steady-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="steady-result-tab" data-view="result" aria-controls="steady-result" aria-selected="false" tabindex="-1">Résultat</button></div>
-    <div role="tabpanel" class="view-panel view-panel-commands" id="steady-commands" aria-labelledby="steady-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-ventes-r1401</span>
-<span class="out">run scheduled: a797293a-004d-4eba-aef4-90f877284859</span>
+    <div role="tablist" class="view-tabs" aria-label="Mois sans changement"><button type="button" role="tab" id="steady-source-tab" data-view="source" aria-controls="steady-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="steady-commands-tab" data-view="commands" aria-controls="steady-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="steady-result-tab" data-view="result" aria-controls="steady-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="steady-source" aria-labelledby="steady-source-tab" tabindex="0"><figure class="source"><figcaption>lignes-vente-2026-03.csv</figcaption><pre class="code">ligne;article;date;montant
+V0024;ART-108;2026-03-16;50.00
+V0023;ART-107;2026-03-16;100.00
+V0022;ART-106;2026-03-16;250.00
+V0021;ART-105;2026-03-16;350.00
+V0020;ART-104;2026-03-16;550.00
+V0019;ART-103;2026-03-16;800.00
+V0018;ART-102;2026-03-16;1200.00
+V0017;ART-101;2026-03-16;1700.00
+V0016;ART-108;2026-02-17;40.00
+V0015;ART-108;2026-01-20;60.00
+V0014;ART-107;2026-02-17;80.00
+V0013;ART-107;2026-01-20;120.00
+V0012;ART-106;2026-02-17;200.00
+V0011;ART-106;2026-01-20;300.00
+V0010;ART-105;2026-02-17;280.00
+V0009;ART-105;2026-01-20;420.00
+V0008;ART-104;2026-02-17;440.00
+V0007;ART-104;2026-01-20;660.00
+V0006;ART-103;2026-02-17;640.00</pre><p class="source-more">… 5 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="steady-commands" aria-labelledby="steady-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-ventes-r1401</span>
+<span class="out">run scheduled: 2404be03-8eac-4911-a331-03d05a7902a1</span>
 
 <span class="cmd"><span class="prompt">$</span> lm metric get scenario_abc_r1401</span>
 <span class="out">Classe ABC des articles
@@ -130,13 +173,13 @@ ART-108  150     C       99.0000000000000000  2             25.0000000000000000 
   classe_share: %
   valeur = sum(montant), by article
   classe = pareto(valeur, bounds [80, 95], labels [A, B, C]) over every group, prior mass, null and ≤ 0 unclassified
-  data as of: 2026-12-01T20:38:52.079445Z (last completed run)
-  computed 2026-12-01T20:38:57.015803Z</span>
+  data as of: 2026-12-02T11:09:59.590215Z (last completed run)
+  computed 2026-12-02T11:10:00.003593Z</span>
 
 <span class="cmd"><span class="prompt">$</span> lm export runs classe-abc-vers-erp-r1401</span>
 <span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
-dc58b8ad  Unchanged  metric   #2        1        8     140    2026-12-01 21:39  2026-12-01 21:39  same bytes as /import/classe-abc-1.csv
-5ed346fb  Completed  metric   #1        1        8     140    2026-12-01 21:38  2026-12-01 21:38  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="steady-result" aria-labelledby="steady-result-tab" tabindex="0" hidden><dl class="facts"><dt>March</dt><dd>Unchanged · same bytes as classe-abc-1.csv · nothing sent</dd><dt>classes moved</dt><dd>none</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 13-metric.txt, 14-runs.json, 14-import.txt, 22-metric.txt, 32-metric.txt, 42-metric.txt, 52-metric.txt, 90-runs.json, 91-files.json, 92-silent.json · transform v1</p></div>
+f2160724  Unchanged  metric   #2        1        8     140    2026-12-02 12:10  2026-12-02 12:10  same bytes as /import/classe-abc-1.csv
+0c872e90  Completed  metric   #1        1        8     140    2026-12-02 12:09  2026-12-02 12:09  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="steady-result" aria-labelledby="steady-result-tab" tabindex="0" hidden><dl class="facts"><dt>March</dt><dd>Unchanged · same bytes as classe-abc-1.csv · nothing sent</dd><dt>classes moved</dt><dd>none</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 13-metric.txt, 14-runs.json, 14-import.txt, 22-metric.txt, 32-metric.txt, 42-metric.txt, 52-metric.txt, 90-runs.json, 91-files.json, 92-silent.json · transform v1</p></div>
   </div>
 </section>
 <section class="step" id="step-moves" aria-labelledby="moves-title" data-inactive>
@@ -149,9 +192,36 @@ dc58b8ad  Unchanged  metric   #2        1        8     140    2026-12-01 21:39  
     <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une classe se lit dans sa population.</p></div>
   </aside>
   <div class="views">
-    <div role="tablist" class="view-tabs" aria-label="Deux classes bougent"><button type="button" role="tab" id="moves-commands-tab" data-view="commands" aria-controls="moves-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="moves-result-tab" data-view="result" aria-controls="moves-result" aria-selected="false" tabindex="-1">Résultat</button></div>
-    <div role="tabpanel" class="view-panel view-panel-commands" id="moves-commands" aria-labelledby="moves-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-ventes-r1401</span>
-<span class="out">run scheduled: 86858dc9-7428-4967-b8b4-450922c64f98</span>
+    <div role="tablist" class="view-tabs" aria-label="Deux classes bougent"><button type="button" role="tab" id="moves-source-tab" data-view="source" aria-controls="moves-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="moves-commands-tab" data-view="commands" aria-controls="moves-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="moves-result-tab" data-view="result" aria-controls="moves-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="moves-source" aria-labelledby="moves-source-tab" tabindex="0"><figure class="source"><figcaption>lignes-vente-2026-04.csv</figcaption><pre class="code">ligne;article;date;montant
+V0025;ART-105;2026-04-08;1500.00
+V0024;ART-108;2026-03-16;50.00
+V0023;ART-107;2026-03-16;100.00
+V0022;ART-106;2026-03-16;250.00
+V0021;ART-105;2026-03-16;350.00
+V0020;ART-104;2026-03-16;550.00
+V0019;ART-103;2026-03-16;800.00
+V0018;ART-102;2026-03-16;1200.00
+V0017;ART-101;2026-03-16;1700.00
+V0016;ART-108;2026-02-17;40.00
+V0015;ART-108;2026-01-20;60.00
+V0014;ART-107;2026-02-17;80.00
+V0013;ART-107;2026-01-20;120.00
+V0012;ART-106;2026-02-17;200.00
+V0011;ART-106;2026-01-20;300.00
+V0010;ART-105;2026-02-17;280.00
+V0009;ART-105;2026-01-20;420.00
+V0008;ART-104;2026-02-17;440.00
+V0007;ART-104;2026-01-20;660.00</pre><p class="source-more">… 6 lignes de plus</p></figure><figure class="source"><figcaption>classe-abc-3.csv</figcaption><pre class="code">&quot;article&quot;,&quot;classe&quot;
+&quot;ART-101&quot;,&quot;A&quot;
+&quot;ART-102&quot;,&quot;A&quot;
+&quot;ART-103&quot;,&quot;A&quot;
+&quot;ART-104&quot;,&quot;B&quot;
+&quot;ART-105&quot;,&quot;A&quot;
+&quot;ART-106&quot;,&quot;B&quot;
+&quot;ART-107&quot;,&quot;C&quot;
+&quot;ART-108&quot;,&quot;C&quot;</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="moves-commands" aria-labelledby="moves-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-ventes-r1401</span>
+<span class="out">run scheduled: b42b4e85-c983-41f5-beac-1b3f3ce973bc</span>
 
 <span class="cmd"><span class="prompt">$</span> lm metric get scenario_abc_r1401</span>
 <span class="out">Classe ABC des articles
@@ -172,14 +242,14 @@ ART-108  150     C       99.0909090909090909  2             25.0000000000000000 
   classe_share: %
   valeur = sum(montant), by article
   classe = pareto(valeur, bounds [80, 95], labels [A, B, C]) over every group, prior mass, null and ≤ 0 unclassified
-  data as of: 2026-12-01T20:39:04.677366Z (last completed run)
-  computed 2026-12-01T20:39:07.012054Z</span>
+  data as of: 2026-12-02T11:10:06.035434Z (last completed run)
+  computed 2026-12-02T11:10:10.017430Z</span>
 
 <span class="cmd"><span class="prompt">$</span> lm export runs classe-abc-vers-erp-r1401</span>
 <span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
-5d50f4a5  Completed  metric   #3        1        8     140    2026-12-01 21:39  2026-12-01 21:39  
-dc58b8ad  Unchanged  metric   #2        1        8     140    2026-12-01 21:39  2026-12-01 21:39  same bytes as /import/classe-abc-1.csv
-5ed346fb  Completed  metric   #1        1        8     140    2026-12-01 21:38  2026-12-01 21:38  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="moves-result" aria-labelledby="moves-result-tab" tabindex="0" hidden><dl class="facts"><dt>April</dt><dd>classe-abc-3.csv · 8 articles</dd><dt>ART-104 A → B</dt><dd>1650 EUR · 82.7 % before it</dd><dt>ART-105 B → A</dt><dd>2550 EUR · 52.7 % before it</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 13-metric.txt, 14-runs.json, 14-import.txt, 22-metric.txt, 32-metric.txt, 42-metric.txt, 52-metric.txt, 90-runs.json, 91-files.json, 92-silent.json · transform v1</p></div>
+96019571  Completed  metric   #3        1        8     140    2026-12-02 12:10  2026-12-02 12:10  
+f2160724  Unchanged  metric   #2        1        8     140    2026-12-02 12:10  2026-12-02 12:10  same bytes as /import/classe-abc-1.csv
+0c872e90  Completed  metric   #1        1        8     140    2026-12-02 12:09  2026-12-02 12:09  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="moves-result" aria-labelledby="moves-result-tab" tabindex="0" hidden><dl class="facts"><dt>April</dt><dd>classe-abc-3.csv · 8 articles</dd><dt>ART-104 A → B</dt><dd>1650 EUR · 82.7 % before it</dd><dt>ART-105 B → A</dt><dd>2550 EUR · 52.7 % before it</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 13-metric.txt, 14-runs.json, 14-import.txt, 22-metric.txt, 32-metric.txt, 42-metric.txt, 52-metric.txt, 90-runs.json, 91-files.json, 92-silent.json · transform v1</p></div>
   </div>
 </section>
 <section class="step" id="step-quiet" aria-labelledby="quiet-title" data-inactive>
@@ -192,9 +262,28 @@ dc58b8ad  Unchanged  metric   #2        1        8     140    2026-12-01 21:39  
     <div class="proves"><h3>Ce que prouve cette étape</h3><p>Le fichier suit la classification, pas le calendrier.</p></div>
   </aside>
   <div class="views">
-    <div role="tablist" class="view-tabs" aria-label="Mois calme"><button type="button" role="tab" id="quiet-commands-tab" data-view="commands" aria-controls="quiet-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="quiet-result-tab" data-view="result" aria-controls="quiet-result" aria-selected="false" tabindex="-1">Résultat</button></div>
-    <div role="tabpanel" class="view-panel view-panel-commands" id="quiet-commands" aria-labelledby="quiet-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-ventes-r1401</span>
-<span class="out">run scheduled: a4044099-9756-4bf3-b473-b654bd59c243</span>
+    <div role="tablist" class="view-tabs" aria-label="Mois calme"><button type="button" role="tab" id="quiet-source-tab" data-view="source" aria-controls="quiet-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="quiet-commands-tab" data-view="commands" aria-controls="quiet-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="quiet-result-tab" data-view="result" aria-controls="quiet-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="quiet-source" aria-labelledby="quiet-source-tab" tabindex="0"><figure class="source"><figcaption>lignes-vente-2026-05.csv</figcaption><pre class="code">ligne;article;date;montant
+V0029;ART-108;2026-05-27;30.00
+V0028;ART-106;2026-05-21;40.00
+V0027;ART-103;2026-05-19;80.00
+V0026;ART-101;2026-05-12;120.00
+V0025;ART-105;2026-04-08;1500.00
+V0024;ART-108;2026-03-16;50.00
+V0023;ART-107;2026-03-16;100.00
+V0022;ART-106;2026-03-16;250.00
+V0021;ART-105;2026-03-16;350.00
+V0020;ART-104;2026-03-16;550.00
+V0019;ART-103;2026-03-16;800.00
+V0018;ART-102;2026-03-16;1200.00
+V0017;ART-101;2026-03-16;1700.00
+V0016;ART-108;2026-02-17;40.00
+V0015;ART-108;2026-01-20;60.00
+V0014;ART-107;2026-02-17;80.00
+V0013;ART-107;2026-01-20;120.00
+V0012;ART-106;2026-02-17;200.00
+V0011;ART-106;2026-01-20;300.00</pre><p class="source-more">… 10 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="quiet-commands" aria-labelledby="quiet-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-ventes-r1401</span>
+<span class="out">run scheduled: 39d66912-3ce7-4289-bb4b-83e16a4b1829</span>
 
 <span class="cmd"><span class="prompt">$</span> lm metric get scenario_abc_r1401</span>
 <span class="out">Classe ABC des articles
@@ -215,15 +304,15 @@ ART-108  180     C       98.9266547406082290  2             25.0000000000000000 
   classe_share: %
   valeur = sum(montant), by article
   classe = pareto(valeur, bounds [80, 95], labels [A, B, C]) over every group, prior mass, null and ≤ 0 unclassified
-  data as of: 2026-12-01T20:39:15.120484Z (last completed run)
-  computed 2026-12-01T20:39:17.015867Z</span>
+  data as of: 2026-12-02T11:10:18.560234Z (last completed run)
+  computed 2026-12-02T11:10:20.007453Z</span>
 
 <span class="cmd"><span class="prompt">$</span> lm export runs classe-abc-vers-erp-r1401</span>
 <span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
-888fc497  Unchanged  metric   #4        1        8     140    2026-12-01 21:39  2026-12-01 21:39  same bytes as /import/classe-abc-3.csv
-5d50f4a5  Completed  metric   #3        1        8     140    2026-12-01 21:39  2026-12-01 21:39  
-dc58b8ad  Unchanged  metric   #2        1        8     140    2026-12-01 21:39  2026-12-01 21:39  same bytes as /import/classe-abc-1.csv
-5ed346fb  Completed  metric   #1        1        8     140    2026-12-01 21:38  2026-12-01 21:38  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="quiet-result" aria-labelledby="quiet-result-tab" tabindex="0" hidden><dl class="facts"><dt>May</dt><dd>Unchanged · same bytes as classe-abc-3.csv · nothing sent</dd><dt>classes moved</dt><dd>none</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 13-metric.txt, 14-runs.json, 14-import.txt, 22-metric.txt, 32-metric.txt, 42-metric.txt, 52-metric.txt, 90-runs.json, 91-files.json, 92-silent.json · transform v1</p></div>
+082f0c05  Unchanged  metric   #4        1        8     140    2026-12-02 12:10  2026-12-02 12:10  same bytes as /import/classe-abc-3.csv
+96019571  Completed  metric   #3        1        8     140    2026-12-02 12:10  2026-12-02 12:10  
+f2160724  Unchanged  metric   #2        1        8     140    2026-12-02 12:10  2026-12-02 12:10  same bytes as /import/classe-abc-1.csv
+0c872e90  Completed  metric   #1        1        8     140    2026-12-02 12:09  2026-12-02 12:09  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="quiet-result" aria-labelledby="quiet-result-tab" tabindex="0" hidden><dl class="facts"><dt>May</dt><dd>Unchanged · same bytes as classe-abc-3.csv · nothing sent</dd><dt>classes moved</dt><dd>none</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 13-metric.txt, 14-runs.json, 14-import.txt, 22-metric.txt, 32-metric.txt, 42-metric.txt, 52-metric.txt, 90-runs.json, 91-files.json, 92-silent.json · transform v1</p></div>
   </div>
 </section>
 <section class="step" id="step-new-article" aria-labelledby="new-article-title" data-inactive>
@@ -236,9 +325,37 @@ dc58b8ad  Unchanged  metric   #2        1        8     140    2026-12-01 21:39  
     <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un article qui apparaît change la classification exportée.</p></div>
   </aside>
   <div class="views">
-    <div role="tablist" class="view-tabs" aria-label="Nouvel article"><button type="button" role="tab" id="new-article-commands-tab" data-view="commands" aria-controls="new-article-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="new-article-result-tab" data-view="result" aria-controls="new-article-result" aria-selected="false" tabindex="-1">Résultat</button></div>
-    <div role="tabpanel" class="view-panel view-panel-commands" id="new-article-commands" aria-labelledby="new-article-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-ventes-r1401</span>
-<span class="out">run scheduled: 177676cc-77e5-446e-8864-2182258d21eb</span>
+    <div role="tablist" class="view-tabs" aria-label="Nouvel article"><button type="button" role="tab" id="new-article-source-tab" data-view="source" aria-controls="new-article-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="new-article-commands-tab" data-view="commands" aria-controls="new-article-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="new-article-result-tab" data-view="result" aria-controls="new-article-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="new-article-source" aria-labelledby="new-article-source-tab" tabindex="0"><figure class="source"><figcaption>lignes-vente-2026-06.csv</figcaption><pre class="code">ligne;article;date;montant
+V0030;ART-109;2026-06-09;90.00
+V0029;ART-108;2026-05-27;30.00
+V0028;ART-106;2026-05-21;40.00
+V0027;ART-103;2026-05-19;80.00
+V0026;ART-101;2026-05-12;120.00
+V0025;ART-105;2026-04-08;1500.00
+V0024;ART-108;2026-03-16;50.00
+V0023;ART-107;2026-03-16;100.00
+V0022;ART-106;2026-03-16;250.00
+V0021;ART-105;2026-03-16;350.00
+V0020;ART-104;2026-03-16;550.00
+V0019;ART-103;2026-03-16;800.00
+V0018;ART-102;2026-03-16;1200.00
+V0017;ART-101;2026-03-16;1700.00
+V0016;ART-108;2026-02-17;40.00
+V0015;ART-108;2026-01-20;60.00
+V0014;ART-107;2026-02-17;80.00
+V0013;ART-107;2026-01-20;120.00
+V0012;ART-106;2026-02-17;200.00</pre><p class="source-more">… 11 lignes de plus</p></figure><figure class="source"><figcaption>classe-abc-5.csv</figcaption><pre class="code">&quot;article&quot;,&quot;classe&quot;
+&quot;ART-101&quot;,&quot;A&quot;
+&quot;ART-102&quot;,&quot;A&quot;
+&quot;ART-103&quot;,&quot;A&quot;
+&quot;ART-104&quot;,&quot;B&quot;
+&quot;ART-105&quot;,&quot;A&quot;
+&quot;ART-106&quot;,&quot;B&quot;
+&quot;ART-107&quot;,&quot;C&quot;
+&quot;ART-108&quot;,&quot;C&quot;
+&quot;ART-109&quot;,&quot;C&quot;</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="new-article-commands" aria-labelledby="new-article-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-ventes-r1401</span>
+<span class="out">run scheduled: df3c899e-7165-4e9f-8056-8b5ce685b222</span>
 
 <span class="cmd"><span class="prompt">$</span> lm metric get scenario_abc_r1401</span>
 <span class="out">Classe ABC des articles
@@ -260,16 +377,16 @@ ART-109  90      C       99.4661921708185053  3             33.3333333333333333 
   classe_share: %
   valeur = sum(montant), by article
   classe = pareto(valeur, bounds [80, 95], labels [A, B, C]) over every group, prior mass, null and ≤ 0 unclassified
-  data as of: 2026-12-01T20:39:23.601705Z (last completed run)
-  computed 2026-12-01T20:39:27.004756Z</span>
+  data as of: 2026-12-02T11:10:27.035050Z (last completed run)
+  computed 2026-12-02T11:10:30.008100Z</span>
 
 <span class="cmd"><span class="prompt">$</span> lm export runs classe-abc-vers-erp-r1401</span>
 <span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
-7eaf23e7  Completed  metric   #5        1        9     155    2026-12-01 21:39  2026-12-01 21:39  
-888fc497  Unchanged  metric   #4        1        8     140    2026-12-01 21:39  2026-12-01 21:39  same bytes as /import/classe-abc-3.csv
-5d50f4a5  Completed  metric   #3        1        8     140    2026-12-01 21:39  2026-12-01 21:39  
-dc58b8ad  Unchanged  metric   #2        1        8     140    2026-12-01 21:39  2026-12-01 21:39  same bytes as /import/classe-abc-1.csv
-5ed346fb  Completed  metric   #1        1        8     140    2026-12-01 21:38  2026-12-01 21:38  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="new-article-result" aria-labelledby="new-article-result-tab" tabindex="0" hidden><dl class="facts"><dt>June</dt><dd>classe-abc-5.csv · 9 articles</dd><dt>ART-109 — → C</dt><dd>90 EUR · 99.5 % before it</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 13-metric.txt, 14-runs.json, 14-import.txt, 22-metric.txt, 32-metric.txt, 42-metric.txt, 52-metric.txt, 90-runs.json, 91-files.json, 92-silent.json · transform v1</p></div>
+9c37ddbe  Completed  metric   #5        1        9     155    2026-12-02 12:10  2026-12-02 12:10  
+082f0c05  Unchanged  metric   #4        1        8     140    2026-12-02 12:10  2026-12-02 12:10  same bytes as /import/classe-abc-3.csv
+96019571  Completed  metric   #3        1        8     140    2026-12-02 12:10  2026-12-02 12:10  
+f2160724  Unchanged  metric   #2        1        8     140    2026-12-02 12:10  2026-12-02 12:10  same bytes as /import/classe-abc-1.csv
+0c872e90  Completed  metric   #1        1        8     140    2026-12-02 12:09  2026-12-02 12:09  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="new-article-result" aria-labelledby="new-article-result-tab" tabindex="0" hidden><dl class="facts"><dt>June</dt><dd>classe-abc-5.csv · 9 articles</dd><dt>ART-109 — → C</dt><dd>90 EUR · 99.5 % before it</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 13-metric.txt, 14-runs.json, 14-import.txt, 22-metric.txt, 32-metric.txt, 42-metric.txt, 52-metric.txt, 90-runs.json, 91-files.json, 92-silent.json · transform v1</p></div>
   </div>
 </section>
   <section class="limits"><h2>Limites</h2><ul><li>L&#x27;ERP doit savoir importer un nouveau fichier depuis un dossier. Savoir s&#x27;il l&#x27;a fait demande son journal d&#x27;import.</li><li>Le fichier porte toute la classification. Un ERP qui ne veut que les changements compare de son côté.</li><li>Un nom de fichier n&#x27;est jamais réutilisé (${generation}). Un import qui lit un nom fixe demande un renommage côté ERP.</li><li>La classe est l&#x27;ABC de la valeur vendue depuis janvier. Elle ne dit rien de la régularité de la demande: c&#x27;est une autre analyse, le XYZ.</li><li>Un article qui disparaît de la classification n&#x27;est pas joué: la source ne fait qu&#x27;ajouter des lignes.</li></ul></section>
