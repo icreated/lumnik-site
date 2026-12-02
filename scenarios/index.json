@@ -24,6 +24,29 @@
       "evidenceDigest": "sha256:fcfb58739fa249a25a62b766e5205df58a2361942f8fa0d2b4b9a8654d073fda"
     },
     {
+      "slug": "abc-xyz-back-to-the-erp",
+      "title": "ERP legacy: la classification ABC × XYZ revient dans l'ERP seulement quand elle change",
+      "goal": "Remettre dans l'ERP les deux lettres de chaque article, valeur (ABC) et régularité de la demande (XYZ), et prévenir l'acheteur quand une demande devient irrégulière.",
+      "lede": "L'ERP règle le réapprovisionnement de chaque article sur deux lettres qui ne sont plus tenues à jour: ce que pèse l'article (ABC) et la régularité de sa demande (XYZ). Les ventes qui devraient les fixer sont dans l'ERP lui-même, exportées chaque lundi matin.\n- une métrique calcule les deux lettres: une table, une ligne par article\n- l'Export renvoie [article, abc_class, xyz] dans le dossier d'import de l'ERP, seulement si la classification exportée change\n- le Process prévient l'acheteur quand un article entre en Z\n- un export bloqué fige les deux lettres: une semaine que le hub n'a pas vue ne compte jamais comme une semaine sans demande",
+      "tags": {
+        "domain": [
+          "Achats",
+          "ERP",
+          "Réapprovisionnement"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Export",
+          "Process"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-02",
+      "evidenceDigest": "sha256:1f3988aefdf6c999a6ea55da5c2abf646b44d824a463df7a45fc86d762ee3f9b"
+    },
+    {
       "slug": "aged-balance-print",
       "title": "La balance âgée disponible seulement en fichier d'impression",
       "goal": "Lire chaque facture de la balance âgée imprimée avec son client, même quand un saut de page les sépare, pour suivre les retards sans ressaisir l'état.",

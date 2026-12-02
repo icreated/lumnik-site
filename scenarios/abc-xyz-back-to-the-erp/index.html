@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERP legacy: la classification ABC × XYZ revient dans l&#x27;ERP seulement quand elle change — lumnik</title>
+<meta name="description" content="Remettre dans l&#x27;ERP les deux lettres de chaque article, valeur (ABC) et régularité de la demande (XYZ), et prévenir l&#x27;acheteur quand une demande devient irrégulière. L&#x27;ERP règle le réapprovisionnement de chaque article sur deux lettres qui ne sont plus tenues à jour: ce que pèse l&#x27;article (ABC) et la régularité de sa demande (XYZ). Les ventes qui devraient les fixer sont dans l&#x27;ERP lui-même, exportées chaque lundi matin. Une métrique calcule les deux lettres: une table, une ligne par article. L&#x27;Export renvoie [article, abc_class, xyz] dans le dossier d&#x27;import de l&#x27;ERP, seulement si la classification exportée change. Le Process prévient l&#x27;acheteur quand un article entre en Z. Un export bloqué fige les deux lettres: une semaine que le hub n&#x27;a pas vue ne compte jamais comme une semaine sans demande.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/abc-xyz-back-to-the-erp/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/abc-xyz-back-to-the-erp/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>ERP legacy: la classification ABC × XYZ revient dans l&#x27;ERP seulement quand elle change</h1>
+    <p class="goal"><strong>Objectif</strong> Remettre dans l&#x27;ERP les deux lettres de chaque article, valeur (ABC) et régularité de la demande (XYZ), et prévenir l&#x27;acheteur quand une demande devient irrégulière.</p>
+    <p class="lede">L&#x27;ERP règle le réapprovisionnement de chaque article sur deux lettres qui ne sont plus tenues à jour: ce que pèse l&#x27;article (ABC) et la régularité de sa demande (XYZ). Les ventes qui devraient les fixer sont dans l&#x27;ERP lui-même, exportées chaque lundi matin.</p><ul class="lede-list"><li>une métrique calcule les deux lettres: une table, une ligne par article</li><li>l&#x27;Export renvoie [article, abc_class, xyz] dans le dossier d&#x27;import de l&#x27;ERP, seulement si la classification exportée change</li><li>le Process prévient l&#x27;acheteur quand un article entre en Z</li><li>un export bloqué fige les deux lettres: une semaine que le hub n&#x27;a pas vue ne compte jamais comme une semaine sans demande</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Achats</li><li class="tag">ERP</li><li class="tag">Réapprovisionnement</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Metric</li><li class="tag kind">Export</li><li class="tag kind">Process</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-declare" data-step="declare" aria-current="step"><span class="num">1 · Déclarer</span><span class="sub">Connecteur, entité, métrique</span></a><a href="#step-table" data-step="table"><span class="num">2 · La table</span><span class="sub">Douze semaines</span></a><a href="#step-steady" data-step="steady"><span class="num">3 · Semaine sans changement</span><span class="sub">Semaine du 28 septembre</span></a><a href="#step-irregular" data-step="irregular"><span class="num">4 · Demande irrégulière</span><span class="sub">Semaine du 5 octobre</span></a><a href="#step-stuck" data-step="stuck"><span class="num">5 · Export bloqué</span><span class="sub">Semaine du 12 octobre</span></a></nav>
+  <section class="step" id="step-declare" aria-labelledby="declare-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="declare-title">Une métrique porte les deux lettres de chaque article</h2>
+      <p>L&#x27;ERP dépose chaque lundi à 05:00 UTC lignes-vente.csv sur son serveur d&#x27;export: toutes les lignes depuis juillet, les plus récentes d&#x27;abord, avec la quantité et le montant.</p><ul class="prose-list"><li>parse-date: la date devient une date, la semaine se lit dessus</li><li>across: abc_class: preset abc sur la valeur vendue depuis juillet</li><li>over_time: xyz: preset xyz sur la quantité par semaine</li><li>horizon: 12: les douze semaines complètes avant ce que le fichier atteste; sous 8 semaines, pas de classe</li><li>materialize: true: chaque nouveau résultat est gardé et publié</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>L&#x27;heure du fichier</strong><p>Le fichier atteste l&#x27;heure où l&#x27;ERP l&#x27;a écrit: lundi 28 septembre 05:00 UTC. La semaine du 28 n&#x27;est pas finie: la série s&#x27;arrête à celle du 21.</p></div></li><li><span class="n">2</span><div><strong>Deux bouts de l&#x27;ERP</strong><p>Le serveur d&#x27;export et le dossier d&#x27;import sont deux serveurs SFTP, avec deux identifiants.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>La série est coupée à l&#x27;heure du fichier, pas à l&#x27;heure du run.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-source-tab" data-view="source" aria-controls="declare-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="declare-source" aria-labelledby="declare-source-tab" tabindex="0"><figure class="source"><figcaption>lignes-vente-2026-09-28.csv</figcaption><pre class="code">ligne;article;date;qte;montant
+V0085;ART-210;2026-09-26;2;88.88
+V0084;ART-209;2026-09-25;18;331.56
+V0083;ART-208;2026-09-24;6;84.36
+V0082;ART-207;2026-09-23;4;88.88
+V0081;ART-205;2026-09-26;1;58.44
+V0080;ART-204;2026-09-25;10;454.50
+V0079;ART-202;2026-09-23;12;2571.48
+V0078;ART-201;2026-09-22;21;2389.59
+V0077;ART-210;2026-09-19;4;177.76
+V0076;ART-209;2026-09-18;2;36.84
+V0075;ART-207;2026-09-16;4;88.88
+V0074;ART-206;2026-09-15;3;205.89
+V0073;ART-205;2026-09-19;12;701.28
+V0072;ART-204;2026-09-18;14;636.30
+V0071;ART-202;2026-09-16;12;2571.48
+V0070;ART-201;2026-09-15;26;2958.54
+V0069;ART-210;2026-09-12;3;133.32
+V0068;ART-208;2026-09-10;6;84.36
+V0067;ART-207;2026-09-09;4;88.88</pre><p class="source-more">… 66 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-erp.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-erp.yaml — the ERP&#x27;s weekly sales lines, read from its export server.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Every Monday morning the ERP overwrites lignes-vente.csv: every sales line since July. The connector reads the</span></span><span class="line"><span class="comment"># week&#x27;s file whole; the quantity, the amount and the date are typed at the door. The file&#x27;s modification time is</span></span><span class="line"><span class="comment"># what a run attests: the week the file closes is over, the next one is not.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-erp-ventes-xyz-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [abcxyz-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2256</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /export/lignes-vente.csv     <span class="comment"># one file, overwritten each week: every sales line since July</span></span><span class="line">    <span class="key">password_env</span>: SCENARIO_ERP_EXPORT_XYZ_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: qte, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-number: { column: montant, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line hl">      - parse-date: { column: date, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/20-ligne.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-ligne.yaml — one sales line, matched on its number: a line read again next week is the same line.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioLigneVenteXyzA</span><span class="line"><span class="key">match</span>: [ligne]</span><span class="line"><span class="key">scopes</span>: [abcxyz-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_erp_ventes_xyz_a</span><span class="line">    <span class="key">map</span>:</span><span class="line">      <span class="key">ligne</span>: ligne</span><span class="line">      <span class="key">article</span>: article</span><span class="line">      <span class="key">date</span>: date</span><span class="line">      <span class="key">qte</span>: qte</span><span class="line">      <span class="key">montant</span>: montant</span></code></pre><div class="file"><span class="filename">manifests/30-abc-xyz.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-abc-xyz.yaml — one row per article, two letters: how much it weighs (ABC) and how regular its demand is (XYZ).</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># abc_class: the abc preset over the value sold since July — A while the value of the articles before it is under 80 %</span></span><span class="line"><span class="comment"># of the total, B under 95 %, else C. xyz: the xyz preset over the weekly quantity — the 12 complete weeks before what</span></span><span class="line"><span class="comment"># the export attests, from the article&#x27;s first week, a week with no line counting 0; cv = the spread over the mean,</span></span><span class="line hl"><span class="comment"># X under 0.5, Y under 1, else Z; no class under 8 weeks. materialize: true keeps each result and publishes it</span></span><span class="line"><span class="comment"># (metric.published).</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_abc_xyz_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: abcxyz-a</span><span class="line">  <span class="key">title</span>: ABC × XYZ des articles</span><span class="line">  <span class="key">description</span>: La valeur vendue de chaque article depuis juillet et sa classe ABC; la régularité de sa demande par semaine et sa classe XYZ.</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioLigneVenteXyzA</span><span class="line hl">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">by</span>: [article]</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">valeur</span>: { sum: montant, unit: EUR }</span><span class="line">    <span class="key">qte</span>: { sum: qte, unit: pièces }</span><span class="line hl">  <span class="key">across</span>:</span><span class="line">    <span class="key">abc_class</span>: { preset: abc, of: valeur }</span><span class="line hl">  <span class="key">over_time</span>:</span><span class="line hl">    <span class="key">xyz</span>: { preset: xyz, of: qte, period: { week: date }, horizon: 12 }</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-erp.yaml</span>
+<span class="out">Applied connector &quot;scenario-erp-ventes-xyz-r1402&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-ventes-xyz-r1402</span>
+<span class="out">run scheduled: 94803c0d-4d13-4ee4-a374-39aff85d80f7</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-ligne.yaml</span>
+<span class="out">Applied entity &quot;ScenarioLigneVenteXyzR1402&quot; → connector.&quot;v_scenarioligneventexyzr1402&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-abc-xyz.yaml</span>
+<span class="out">Applied metric &quot;scenario_abc_xyz_r1402&quot; (definition version 1)</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>the ERP&#x27;s sales</dt><dd>IN 85 · OUT 85</dd><dt>the first result&#x27;s coverage (the file&#x27;s time)</dt><dd>2026-09-28T05:00:00Z</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 14-runs.json, 14-import.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 32-metric.json, 40-before.json, 41-file-before.txt, 41-file-after.txt, 41-run.json, 44-after.json, 90-runs.json, 91-files.json, 92-silent.json, 93-inbox.json, webhook-events.jsonl · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-table" aria-labelledby="table-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="table-title">Neuf articles remplissent les neuf cases ABC × XYZ</h2>
+      <p>Le premier résultat: une ligne par article, ses deux lettres, son cv et ses semaines. Neuf articles, un par case du 3 × 3.</p><ul class="prose-list"><li>ART-210, le dixième, n&#x27;est vendu que depuis trois semaines: son cv est calculé, pas sa classe XYZ; son champ reste vide dans le fichier</li><li>columns: [article, abc_class, xyz]: ni la valeur, ni le cv</li><li>when: xyz=Z: une décision quand un article entre en Z, jamais tant qu&#x27;il y reste</li><li>tabs: [inbox, metrics]: l&#x27;app Achats montre les deux lettres et les décisions</li><li>lm export run envoie la classification complète</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Pas une nouvelle</strong><p>Vingt secondes après chaque apply: aucun run, dossier d&#x27;import vide, aucune décision. Les trois articles déjà en Z sont le point de départ du Process.</p></div></li><li><span class="n">2</span><div><strong>Ce que disent les cases</strong><p>En pratique courante: AX, forte valeur et demande régulière, stock de sécurité bas; AZ, forte valeur mais demande irrégulière, à suivre de près; CZ, faible valeur et demande irrégulière, à la commande. lumnik ne fixe aucun stock.</p></div></li><li><span class="n">3</span><div><strong>Vérifié à part</strong><p>data/check_abc_xyz.py calcule seul les deux lettres, par les règles documentées des presets, et annonce avant le rejeu les octets de chaque fichier et chaque décision.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Ce qui est vrai à l&#x27;apply est un point de départ.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="La table"><button type="button" role="tab" id="table-manifest-tab" data-view="manifest" aria-controls="table-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="table-commands-tab" data-view="commands" aria-controls="table-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="table-result-tab" data-view="result" aria-controls="table-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-manifest" id="table-manifest" aria-labelledby="table-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/40-vers-erp.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-vers-erp.yaml — the two letters back to the ERP&#x27;s import folder, only when the exported classification changes.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Each publication of the metric renders [article, abc_class, xyz] for every article. The value, the cv and the weeks</span></span><span class="line"><span class="comment"># stay out of the file: its bytes change only when a letter moves or an article comes. A file with the same bytes as</span></span><span class="line"><span class="comment"># the last one delivered here is not sent again (Unchanged). An article with no XYZ class yet has an empty field.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Export</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: abc-xyz-vers-erp-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: abcxyz-a</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">metric</span>: scenario_abc_xyz_a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_abc_xyz_a</span><span class="line hl">  <span class="key">columns</span>: [article, abc_class, xyz]</span><span class="line">  <span class="key">order</span>: [article]</span><span class="line">  <span class="key">format</span>: { kind: csv }</span><span class="line">  <span class="key">mode</span>: snapshot</span><span class="line">  <span class="key">destination</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2257</span><span class="line">    <span class="key">user</span>: import</span><span class="line">    <span class="key">path</span>: /import/abc-xyz-${generation}.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_ERP_IMPORT_XYZ_A_SFTP</span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span></code></pre><div class="file"><span class="filename">manifests/50-entre-en-z.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 50-entre-en-z.yaml — the buyer told when an article&#x27;s demand turns irregular: once, when it enters Z.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># The process reads each new result of the metric. An article that is in Z decides when it enters, never while it</span></span><span class="line"><span class="comment"># stays there: the articles already in Z when the process is applied are its starting point. The message names the</span></span><span class="line"><span class="comment"># cv and the weeks it was computed over; the decision&#x27;s evidence cites the class it read.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: article-entre-en-z-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: abcxyz-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_abc_xyz_a</span><span class="line hl">  <span class="key">when</span>:</span><span class="line">    - xyz=Z</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.article-entre-en-z-a</span><span class="line hl">    <span class="key">message</span>: <span class="str">&quot;{article} entre en Z: cv {xyz_cv} sur {xyz_period_count} semaines&quot;</span></span></code></pre><div class="file"><span class="filename">manifests/60-app.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 60-app.yaml — the buyer&#x27;s app: the two letters in the Metrics tab, the decisions in the Décisions tab.</span></span><span class="line"><span class="key">kind</span>: App</span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: achats-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">title</span>: Achats</span><span class="line">  <span class="key">scope</span>: abcxyz-a</span><span class="line">  <span class="key">icon</span>: generic</span><span class="line hl">  <span class="key">tabs</span>: [inbox, metrics]</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="table-commands" aria-labelledby="table-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm metric get scenario_abc_xyz_r1402</span>
+<span class="out">ABC × XYZ des articles
+
+ARTICLE  VALEUR    QTE  ABC_CLASS  ABC_CLASS_BEFORE     ABC_CLASS_COUNT  ABC_CLASS_COUNT_SHARE  ABC_CLASS_SHARE      ABC_CLASS_POPULATION  ABC_CLASS_UNCLASSIFIED  XYZ  XYZ_CV  XYZ_MEAN             XYZ_STDDEV              XYZ_NEGATIVE_PERIODS  XYZ_PERIOD_START  XYZ_PERIOD_END  XYZ_PERIOD_COUNT  XYZ_COVERAGE_AS_OF             _DISPUTED
+ART-201  32999.10  290  A          0                    3                30.0000000000000000    82.1719790888306363  10                    0                       X    0.0938  24.1666666666666667  2.2669117514559072      0                     2026-07-06        2026-09-21      12                2026-09-28T05:00:00.000+00:00  0
+ART-202  27000.54  126  A          32.8682776811733937  3                30.0000000000000000    82.1719790888306363  10                    0                       Y    0.7143  10.5000000000000000  7.5000000000000000      0                     2026-07-06        2026-09-21      12                2026-09-28T05:00:00.000+00:00  0
+ART-203  22499.4   132  A          59.7617761784545153  3                30.0000000000000000    82.1719790888306363  10                    0                       Z    1.6787  11.0000000000000000  18.4661853126193879     0                     2026-07-06        2026-09-21      12                2026-09-28T05:00:00.000+00:00  0
+ART-204  6499.35   143  B          82.1719790888306363  3                30.0000000000000000    14.4418784354512171  10                    0                       X    0.1431  11.9166666666666667  1.7057907908715600      0                     2026-07-06        2026-09-21      12                2026-09-28T05:00:00.000+00:00  0
+ART-205  4499.88   77   B          88.6455629304243251  3                30.0000000000000000    14.4418784354512171  10                    0                       Y    0.8918  6.4166666666666667   5.7221548000342979      0                     2026-07-06        2026-09-21      12                2026-09-28T05:00:00.000+00:00  0
+ART-206  3500.13   51   B          93.1276035124995493  3                30.0000000000000000    14.4418784354512171  10                    0                       Z    1.4823  4.2500000000000000   6.2998015841770763      0                     2026-07-06        2026-09-21      12                2026-09-28T05:00:00.000+00:00  0
+ART-207  1399.86   63   C          96.6138575242818534  4                40.0000000000000000    3.3861424757181466   10                    0                       X    0.2217  5.2500000000000000   1.1636866703140784      0                     2026-07-06        2026-09-21      12                2026-09-28T05:00:00.000+00:00  0
+ART-208  899.84    64   C          98.0081678901635710  4                40.0000000000000000    3.3861424757181466   10                    0                       Y    0.7275  5.3333333333333333   3.8801489089409385      0                     2026-07-06        2026-09-21      12                2026-09-28T05:00:00.000+00:00  0
+ART-209  699.96    38   C          98.9044405457398463  4                40.0000000000000000    3.3861424757181466   10                    0                       Z    2.1020  3.1666666666666667   6.6562418492386194      0                     2026-07-06        2026-09-21      12                2026-09-28T05:00:00.000+00:00  0
+ART-210  399.96    9    C          99.6016256097480807  4                40.0000000000000000    3.3861424757181466   10                    0                            0.2722  3.0000000000000000   0.81649658092772603273  0                     2026-09-07        2026-09-21      3                 2026-09-28T05:00:00.000+00:00  0
+
+  valeur: EUR
+  qte: pièces
+  abc_class_before: %
+  abc_class_count_share: %
+  abc_class_share: %
+  xyz_mean: pièces
+  xyz_stddev: pièces
+  valeur = sum(montant), by article
+  qte = sum(qte), by article
+  abc_class = pareto(valeur, bounds [80, 95], labels [A, B, C]) over every group, prior mass, null and ≤ 0 unclassified
+  xyz = series of qte by week of date (UTC): the 12 complete weeks before the sources&#x27; coverage, from the group&#x27;s first week, a week with no row counting 0; class X when its cv (stddev / mean, to 4 decimals) is under 0.5, Y under 1, Z from 1; no class under 8 periods, with a mean of 0 or less, or a negative period
+  data as of: 2026-12-02T10:45:49.358262Z (last completed run)
+  computed 2026-12-02T10:45:52.056151Z
+  coverage 2026-09-28T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export apply -f 40-vers-erp.yaml</span>
+<span class="out">Applied export &quot;abc-xyz-vers-erp-r1402&quot; → metric scenario_abc_xyz_r1402, scope abcxyz-r1402</span>
+
+<span class="cmd"><span class="prompt">$</span> lm integration add acheteur-r1402 --url http://127.0.0.1:18094/events --events decision.article-entre-en-z-r1402 --secret-stdin</span>
+<span class="out">registered: acheteur-r1402 (id 1000) — forwards subscribed events from now on</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 50-entre-en-z.yaml</span>
+<span class="out">Applied process &quot;article-entre-en-z-r1402&quot; → metric scenario_abc_xyz_r1402, emits decision.article-entre-en-z-r1402</span>
+
+<span class="cmd"><span class="prompt">$</span> lm app apply -f 60-app.yaml</span>
+<span class="out">Applied app &quot;achats-r1402&quot; → scope abcxyz-r1402
+  tabs: inbox, metrics</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process list</span>
+<span class="out">NAME                      ON                             EMIT                               ENABLED  STATE
+article-entre-en-z-r1402  metric scenario_abc_xyz_r1402  decision.article-entre-en-z-r1402  true     observing</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run abc-xyz-vers-erp-r1402</span>
+<span class="out">delivery 89fcb268 of export abc-xyz-vers-erp-r1402 waiting</span>
+<span class="note">• the hub sends the metric&#x27;s current result — follow it with: lm export runs abc-xyz-vers-erp-r1402</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs abc-xyz-vers-erp-r1402</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+ea47337b  Completed  metric   #1        1        10    216    2026-12-02 11:46  2026-12-02 11:46  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="table-result" aria-labelledby="table-result-tab" tabindex="0" hidden><dl class="facts"><dt>A</dt><dd>X ART-201 (cv 0.0938) · Y ART-202 (cv 0.7143) · Z ART-203 (cv 1.6787)</dd><dt>B</dt><dd>X ART-204 (cv 0.1431) · Y ART-205 (cv 0.8918) · Z ART-206 (cv 1.4823)</dd><dt>C</dt><dd>X ART-207 (cv 0.2217) · Y ART-208 (cv 0.7275) · Z ART-209 (cv 2.1020)</dd><dt>no XYZ class yet</dt><dd>ART-210 · 3 weeks · cv 0.2722, no class under 8 weeks</dd><dt>the Export and the Process applied after it</dt><dd>no run · the import folder empty · no decision</dd><dt>lm export run</dt><dd>abc-xyz-1.csv · 10 articles</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 14-runs.json, 14-import.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 32-metric.json, 40-before.json, 41-file-before.txt, 41-file-after.txt, 41-run.json, 44-after.json, 90-runs.json, 91-files.json, 92-silent.json, 93-inbox.json, webhook-events.jsonl · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-steady" aria-labelledby="steady-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="steady-title">Une semaine de plus ne change aucune lettre</h2>
+      <p>La fenêtre glisse d&#x27;une semaine: le fichier du 5 octobre ajoute la semaine du 28 septembre, en tête. Les cv bougent, aucune lettre.</p><ul class="prose-list"><li>un nouveau résultat est publié</li><li>le run de l&#x27;Export finit Unchanged: mêmes octets que le premier fichier</li><li>aucune décision</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Comparé aux octets</strong><p>Le fichier est rendu en entier, puis comparé au dernier livré à la même adresse. Le cv n&#x27;y est pas: tant qu&#x27;aucune lettre ne bouge et qu&#x27;aucun article n&#x27;apparaît, les octets sont les mêmes.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un nouveau résultat aux mêmes lettres ne fait pas de nouveau fichier.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Semaine sans changement"><button type="button" role="tab" id="steady-source-tab" data-view="source" aria-controls="steady-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="steady-commands-tab" data-view="commands" aria-controls="steady-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="steady-result-tab" data-view="result" aria-controls="steady-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="steady-source" aria-labelledby="steady-source-tab" tabindex="0"><figure class="source"><figcaption>lignes-vente-2026-10-05.csv</figcaption><pre class="code">ligne;article;date;qte;montant
+V0094;ART-210;2026-10-03;5;222.20
+V0093;ART-209;2026-10-02;18;331.56
+V0092;ART-208;2026-10-01;8;112.48
+V0091;ART-207;2026-09-30;7;155.54
+V0090;ART-205;2026-10-03;6;350.64
+V0089;ART-204;2026-10-02;14;636.30
+V0088;ART-203;2026-10-01;54;9204.30
+V0087;ART-202;2026-09-30;6;1285.74
+V0086;ART-201;2026-09-29;28;3186.12
+V0085;ART-210;2026-09-26;2;88.88
+V0084;ART-209;2026-09-25;18;331.56
+V0083;ART-208;2026-09-24;6;84.36
+V0082;ART-207;2026-09-23;4;88.88
+V0081;ART-205;2026-09-26;1;58.44
+V0080;ART-204;2026-09-25;10;454.50
+V0079;ART-202;2026-09-23;12;2571.48
+V0078;ART-201;2026-09-22;21;2389.59
+V0077;ART-210;2026-09-19;4;177.76
+V0076;ART-209;2026-09-18;2;36.84</pre><p class="source-more">… 75 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="steady-commands" aria-labelledby="steady-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-ventes-xyz-r1402</span>
+<span class="out">run scheduled: 59f78a75-e96c-46a0-a412-3c54e1f29165</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_abc_xyz_r1402</span>
+<span class="out">ABC × XYZ des articles
+
+ARTICLE  VALEUR    QTE  ABC_CLASS  ABC_CLASS_BEFORE     ABC_CLASS_COUNT  ABC_CLASS_COUNT_SHARE  ABC_CLASS_SHARE      ABC_CLASS_POPULATION  ABC_CLASS_UNCLASSIFIED  XYZ  XYZ_CV  XYZ_MEAN             XYZ_STDDEV           XYZ_NEGATIVE_PERIODS  XYZ_PERIOD_START  XYZ_PERIOD_END  XYZ_PERIOD_COUNT  XYZ_COVERAGE_AS_OF             _DISPUTED
+ART-201  36185.22  318  A          0                    3                30.0000000000000000    82.9934356147455751  10                    0                       X    0.1011  24.3333333333333333  2.4608038433722334   0                     2026-07-13        2026-09-28      12                2026-10-05T05:00:00.000+00:00  0
+ART-202  28286.28  132  A          58.5840706437274179  3                30.0000000000000000    82.9934356147455751  10                    0                       Y    0.7410  10.2500000000000000  7.5952287654816560   0                     2026-07-13        2026-09-28      12                2026-10-05T05:00:00.000+00:00  0
+ART-203  31703.7   186  A          31.2256769549260503  3                30.0000000000000000    82.9934356147455751  10                    0                       Z    1.4560  15.0000000000000000  21.8403296678415548  0                     2026-07-13        2026-09-28      12                2026-10-05T05:00:00.000+00:00  0
+ART-204  7135.65   157  B          82.9934356147455751  3                30.0000000000000000    13.3637490949915820  10                    0                       X    0.1253  12.3333333333333333  1.5456030825826173   0                     2026-07-13        2026-09-28      12                2026-10-05T05:00:00.000+00:00  0
+ART-205  4850.52   83   B          89.1510740583813488  3                30.0000000000000000    13.3637490949915820  10                    0                       Y    0.9124  5.7500000000000000   5.2460302451790471   0                     2026-07-13        2026-09-28      12                2026-10-05T05:00:00.000+00:00  0
+ART-206  3500.13   51   B          93.3367822172210050  3                30.0000000000000000    13.3637490949915820  10                    0                       Z    1.7510  2.7500000000000000   4.8153400710645557   0                     2026-07-13        2026-09-28      12                2026-10-05T05:00:00.000+00:00  0
+ART-207  1555.40   70   C          96.3571847097371571  4                40.0000000000000000    3.6428152902628429   10                    0                       X    0.2217  5.2500000000000000   1.1636866703140784   0                     2026-07-13        2026-09-28      12                2026-10-05T05:00:00.000+00:00  0
+ART-208  1012.32   72   C          98.5895416838895126  4                40.0000000000000000    3.6428152902628429   10                    0                       Y    0.6880  5.0000000000000000   3.4399612400917155   0                     2026-07-13        2026-09-28      12                2026-10-05T05:00:00.000+00:00  0
+ART-209  1031.52   56   C          97.6994017236365331  4                40.0000000000000000    3.6428152902628429   10                    0                       Z    2.1020  3.1666666666666667   6.6562418492386194   0                     2026-07-13        2026-09-28      12                2026-10-05T05:00:00.000+00:00  0
+ART-210  622.16    14   C          99.4631131944402496  4                40.0000000000000000    3.6428152902628429   10                    0                            0.3194  3.5000000000000000   1.1180339887498948   0                     2026-09-07        2026-09-28      4                 2026-10-05T05:00:00.000+00:00  0
+
+  valeur: EUR
+  qte: pièces
+  abc_class_before: %
+  abc_class_count_share: %
+  abc_class_share: %
+  xyz_mean: pièces
+  xyz_stddev: pièces
+  valeur = sum(montant), by article
+  qte = sum(qte), by article
+  abc_class = pareto(valeur, bounds [80, 95], labels [A, B, C]) over every group, prior mass, null and ≤ 0 unclassified
+  xyz = series of qte by week of date (UTC): the 12 complete weeks before the sources&#x27; coverage, from the group&#x27;s first week, a week with no row counting 0; class X when its cv (stddev / mean, to 4 decimals) is under 0.5, Y under 1, Z from 1; no class under 8 periods, with a mean of 0 or less, or a negative period
+  data as of: 2026-12-02T10:46:37.526896Z (last completed run)
+  computed 2026-12-02T10:46:38.009575Z
+  coverage 2026-10-05T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs abc-xyz-vers-erp-r1402</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+9feec926  Unchanged  metric   #2        1        10    216    2026-12-02 11:46  2026-12-02 11:46  same bytes as /import/abc-xyz-1.csv
+ea47337b  Completed  metric   #1        1        10    216    2026-12-02 11:46  2026-12-02 11:46  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="steady-result" aria-labelledby="steady-result-tab" tabindex="0" hidden><dl class="facts"><dt>the week of 28 September</dt><dd>Unchanged · same bytes as abc-xyz-1.csv · nothing sent</dd><dt>letters moved</dt><dd>none</dd><dt>ART-205</dt><dd>cv 0.8918 → 0.9124 · still Y</dd><dt>decisions</dt><dd>none</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 14-runs.json, 14-import.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 32-metric.json, 40-before.json, 41-file-before.txt, 41-file-after.txt, 41-run.json, 44-after.json, 90-runs.json, 91-files.json, 92-silent.json, 93-inbox.json, webhook-events.jsonl · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-irregular" aria-labelledby="irregular-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="irregular-title">ART-205 ne vend rien une semaine et entre en Z</h2>
+      <p>ART-205 est en B, assez régulier pour Y: cv 0,9124. La semaine du 5 octobre, il ne vend rien: aucune ligne ART-205 en tête du fichier du 12 octobre.</p><ul class="prose-list"><li>son cv passe à 1,0777: Z</li><li>sa lettre ABC reste B</li><li>un fichier part: une lettre a changé</li><li>une décision part vers l&#x27;acheteur</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Trois preuves</strong><p>Le message cite le cv et les semaines. Le webhook reçoit fields.xyz_cv et fields.xyz_period_count. La preuve evidence.values ne porte que la colonne lue par when: xyz à Z; entered_since nomme le résultat d&#x27;avant.</p></div></li><li><span class="n">2</span><div><strong>Annoncé avant</strong><p>Les tests de l&#x27;oracle prouvent, sur les chiffres du scénario, que cette semaine bouge ART-205 seul, et qu&#x27;aucune part ni aucun cv n&#x27;est près d&#x27;une borne.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une décision dit pourquoi, avec les chiffres de la métrique.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Demande irrégulière"><button type="button" role="tab" id="irregular-source-tab" data-view="source" aria-controls="irregular-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="irregular-commands-tab" data-view="commands" aria-controls="irregular-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="irregular-result-tab" data-view="result" aria-controls="irregular-result" aria-selected="false" tabindex="-1">Résultat</button><button type="button" role="tab" id="irregular-screenshots-tab" data-view="screenshots" aria-controls="irregular-screenshots" aria-selected="false" tabindex="-1">Captures</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="irregular-source" aria-labelledby="irregular-source-tab" tabindex="0"><figure class="source"><figcaption>lignes-vente-2026-10-12.csv</figcaption><pre class="code">ligne;article;date;qte;montant
+V0101;ART-210;2026-10-10;3;133.32
+V0100;ART-208;2026-10-08;8;112.48
+V0099;ART-207;2026-10-07;7;155.54
+V0098;ART-206;2026-10-06;3;205.89
+V0097;ART-204;2026-10-09;10;454.50
+V0096;ART-202;2026-10-07;3;642.87
+V0095;ART-201;2026-10-06;20;2275.80
+V0094;ART-210;2026-10-03;5;222.20
+V0093;ART-209;2026-10-02;18;331.56
+V0092;ART-208;2026-10-01;8;112.48
+V0091;ART-207;2026-09-30;7;155.54
+V0090;ART-205;2026-10-03;6;350.64
+V0089;ART-204;2026-10-02;14;636.30
+V0088;ART-203;2026-10-01;54;9204.30
+V0087;ART-202;2026-09-30;6;1285.74
+V0086;ART-201;2026-09-29;28;3186.12
+V0085;ART-210;2026-09-26;2;88.88
+V0084;ART-209;2026-09-25;18;331.56
+V0083;ART-208;2026-09-24;6;84.36</pre><p class="source-more">… 82 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="irregular-commands" aria-labelledby="irregular-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-ventes-xyz-r1402</span>
+<span class="out">run scheduled: ffa2b839-947f-4cbf-bc51-4c1bd749bdc2</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_abc_xyz_r1402</span>
+<span class="out">ABC × XYZ des articles
+
+ARTICLE  VALEUR    QTE  ABC_CLASS  ABC_CLASS_BEFORE     ABC_CLASS_COUNT  ABC_CLASS_COUNT_SHARE  ABC_CLASS_SHARE      ABC_CLASS_POPULATION  ABC_CLASS_UNCLASSIFIED  XYZ  XYZ_CV  XYZ_MEAN             XYZ_STDDEV           XYZ_NEGATIVE_PERIODS  XYZ_PERIOD_START  XYZ_PERIOD_END  XYZ_PERIOD_COUNT  XYZ_COVERAGE_AS_OF             _DISPUTED
+ART-201  38461.02  338  A          0                    3                30.0000000000000000    82.6724026453468243  10                    0                       X    0.1121  23.8333333333333333  2.6718699236468996   0                     2026-07-20        2026-10-05      12                2026-10-12T05:00:00.000+00:00  0
+ART-202  28929.15  135  A          58.5372837223737374  3                30.0000000000000000    82.6724026453468243  10                    0                       Y    0.7410  10.2500000000000000  7.5952287654816560   0                     2026-07-20        2026-10-05      12                2026-10-12T05:00:00.000+00:00  0
+ART-203  31703.7   186  A          32.0874028998033593  3                30.0000000000000000    82.6724026453468243  10                    0                       Z    1.4560  15.0000000000000000  21.8403296678415548  0                     2026-07-20        2026-10-05      12                2026-10-12T05:00:00.000+00:00  0
+ART-204  7590.15   167  B          82.6724026453468243  3                30.0000000000000000    13.4709206237438816  10                    0                       X    0.1318  12.0000000000000000  1.5811388300841897   0                     2026-07-20        2026-10-05      12                2026-10-12T05:00:00.000+00:00  0
+ART-205  4850.52   83   B          89.0047412343895087  3                30.0000000000000000    13.4709206237438816  10                    0                       Z    1.0777  4.9166666666666667   5.2987157773265107   0                     2026-07-20        2026-10-05      12                2026-10-12T05:00:00.000+00:00  0
+ART-206  3706.02   54   B          93.0514511113910596  3                30.0000000000000000    13.4709206237438816  10                    0                       Z    1.7510  2.7500000000000000   4.8153400710645557   0                     2026-07-20        2026-10-05      12                2026-10-12T05:00:00.000+00:00  0
+ART-207  1710.94   77   C          96.1433232690907058  4                40.0000000000000000    3.8566767309092942   10                    0                       X    0.2217  5.2500000000000000   1.1636866703140784   0                     2026-07-20        2026-10-05      12                2026-10-12T05:00:00.000+00:00  0
+ART-208  1124.80   80   C          97.5707326596214187  4                40.0000000000000000    3.8566767309092942   10                    0                       Y    0.6188  5.5000000000000000   3.4034296427770228   0                     2026-07-20        2026-10-05      12                2026-10-12T05:00:00.000+00:00  0
+ART-209  1031.52   56   C          98.5091349896089962  4                40.0000000000000000    3.8566767309092942   10                    0                       Z    2.1020  3.1666666666666667   6.6562418492386194   0                     2026-07-20        2026-10-05      12                2026-10-12T05:00:00.000+00:00  0
+ART-210  755.48    17   C          99.3697153340513735  4                40.0000000000000000    3.8566767309092942   10                    0                            0.2999  3.4000000000000000   1.0198039027185570   0                     2026-09-07        2026-10-05      5                 2026-10-12T05:00:00.000+00:00  0
+
+  valeur: EUR
+  qte: pièces
+  abc_class_before: %
+  abc_class_count_share: %
+  abc_class_share: %
+  xyz_mean: pièces
+  xyz_stddev: pièces
+  valeur = sum(montant), by article
+  qte = sum(qte), by article
+  abc_class = pareto(valeur, bounds [80, 95], labels [A, B, C]) over every group, prior mass, null and ≤ 0 unclassified
+  xyz = series of qte by week of date (UTC): the 12 complete weeks before the sources&#x27; coverage, from the group&#x27;s first week, a week with no row counting 0; class X when its cv (stddev / mean, to 4 decimals) is under 0.5, Y under 1, Z from 1; no class under 8 periods, with a mean of 0 or less, or a negative period
+  data as of: 2026-12-02T10:46:46.286073Z (last completed run)
+  computed 2026-12-02T10:46:48.010491Z
+  coverage 2026-10-12T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs abc-xyz-vers-erp-r1402</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+a27f9f34  Completed  metric   #3        1        10    216    2026-12-02 11:46  2026-12-02 11:46  
+9feec926  Unchanged  metric   #2        1        10    216    2026-12-02 11:46  2026-12-02 11:46  same bytes as /import/abc-xyz-1.csv
+ea47337b  Completed  metric   #1        1        10    216    2026-12-02 11:46  2026-12-02 11:46  </span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process article-entre-en-z-r1402</span>
+<span class="out">ID  WHEN      PROCESS                   MESSAGE                                        ENTITY_KEY
+16  just now  article-entre-en-z-r1402  ART-205 entre en Z: cv 1.0777 sur 12 semaines  {&quot;article&quot;:&quot;ART-205&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 16</span>
+<span class="out">DECISION   16 · article-entre-en-z-r1402 · 2026-12-02 11:46 · open
+MESSAGE    ART-205 entre en Z: cv 1.0777 sur 12 semaines
+METRIC     ABC × XYZ des articles · result 3 · as of 2026-12-02 11:46
+SUBJECT    article ART-205
+WHY        xyz = Z: Z  (series of qte by week of date (UTC): the 12 complete weeks before the sources&#x27; coverage, from the group&#x27;s first week, a week with no row counting 0; class X when its cv (stddev / mean, to 4 decimals) is under 0.5, Y under 1, Z from 1; no class under 8 periods, with a mean of 0 or less, or a negative period: the regularity of this group&#x27;s demand: X, Y or Z, empty when its series allows no class)
+SINCE      not met at result 2
+ENDS WHEN  xyz is no longer Z
+DISPUTED   0</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="irregular-result" aria-labelledby="irregular-result-tab" tabindex="0" hidden><dl class="facts"><dt>the week of 5 October</dt><dd>abc-xyz-3.csv · 10 articles</dd><dt>ART-205&#x27;s 12 weeks to the week of 2026-09-28 (pièces)</dt><dd>10 1 12 0 10 2 1 14 0 12 1 6 · cv 0.9124</dd><dt>ART-205&#x27;s 12 weeks to the week of 2026-10-05 (pièces)</dt><dd>1 12 0 10 2 1 14 0 12 1 6 0 · cv 1.0777</dd><dt>ART-205</dt><dd>Y → Z · cv 0.9124 → 1.0777 · 12 weeks · still B</dd><dt>the decision&#x27;s message</dt><dd>ART-205 entre en Z: cv 1.0777 sur 12 semaines</dd><dt>its fields at the webhook</dt><dd>xyz_cv 1.0777 · xyz_period_count 12</dd><dt>its evidence.values</dt><dd>xyz = Z</dd><dt>its entered_since</dt><dd>result 2</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 14-runs.json, 14-import.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 32-metric.json, 40-before.json, 41-file-before.txt, 41-file-after.txt, 41-run.json, 44-after.json, 90-runs.json, 91-files.json, 92-silent.json, 93-inbox.json, webhook-events.jsonl · transform v1</p></div><div role="tabpanel" class="view-panel view-panel-screenshots" id="irregular-screenshots" aria-labelledby="irregular-screenshots-tab" tabindex="0" hidden><figure class="shot"><img src="evidence/screenshots/classe-b.png" alt="La classe B ouverte dans l&#x27;app Achats: ART-205 en xyz Z, cv 1,0777, entre ART-204 en X et ART-206 en Z" loading="lazy"><figcaption>La classe B ouverte dans l&#x27;app Achats: ART-205 en xyz Z, cv 1,0777, entre ART-204 en X et ART-206 en Z</figcaption></figure><figure class="shot"><img src="evidence/screenshots/decision-art-205.png" alt="La décision ouverte dans l&#x27;app Achats: pourquoi (xyz = Z), le résultat lu, l&#x27;article, depuis quand, ce qui y mettrait fin" loading="lazy"><figcaption>La décision ouverte dans l&#x27;app Achats: pourquoi (xyz = Z), le résultat lu, l&#x27;article, depuis quand, ce qui y mettrait fin</figcaption></figure></div>
+  </div>
+</section>
+<section class="step" id="step-stuck" aria-labelledby="stuck-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="stuck-title">Un export bloqué ne fait ni fichier ni décision</h2>
+      <p>Le job d&#x27;export de l&#x27;ERP s&#x27;arrête. Le fichier reste sur le serveur, daté du 12 octobre 05:00 UTC: c&#x27;est toujours celui-ci.</p><ul class="prose-list"><li>le connecteur tourne et n&#x27;en lit aucune ligne: IN 0, OUT 0</li><li>la couverture reste au 12 octobre: aucune semaine ne se complète</li><li>data as of avance: le hub a regardé</li><li>le résultat, sa couverture, les runs de l&#x27;Export, le dossier et les décisions restent les mêmes</li><li>l&#x27;app dit toujours: 12 semaines complètes avant la couverture du 12/10/2026</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Pas de demande ou pas de données?</strong><p>Une semaine que le hub n&#x27;a pas vue ne compte jamais 0. Sinon chaque article glisserait vers Z, et l&#x27;ERP comme l&#x27;acheteur le recevraient.</p></div></li><li><span class="n">2</span><div><strong>Avant et après</strong><p>Le runner relève le résultat servi, sa couverture, les runs de l&#x27;Export, le dossier d&#x27;import et les décisions avant le run, puis après. La page est refusée si l&#x27;un a bougé.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un flux arrêté fige les lettres.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Export bloqué"><button type="button" role="tab" id="stuck-source-tab" data-view="source" aria-controls="stuck-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="stuck-commands-tab" data-view="commands" aria-controls="stuck-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="stuck-result-tab" data-view="result" aria-controls="stuck-result" aria-selected="false" tabindex="-1">Résultat</button><button type="button" role="tab" id="stuck-screenshots-tab" data-view="screenshots" aria-controls="stuck-screenshots" aria-selected="false" tabindex="-1">Captures</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="stuck-source" aria-labelledby="stuck-source-tab" tabindex="0"><figure class="source"><figcaption>lignes-vente-2026-10-12.csv</figcaption><pre class="code">ligne;article;date;qte;montant
+V0101;ART-210;2026-10-10;3;133.32
+V0100;ART-208;2026-10-08;8;112.48
+V0099;ART-207;2026-10-07;7;155.54
+V0098;ART-206;2026-10-06;3;205.89
+V0097;ART-204;2026-10-09;10;454.50
+V0096;ART-202;2026-10-07;3;642.87
+V0095;ART-201;2026-10-06;20;2275.80
+V0094;ART-210;2026-10-03;5;222.20
+V0093;ART-209;2026-10-02;18;331.56
+V0092;ART-208;2026-10-01;8;112.48
+V0091;ART-207;2026-09-30;7;155.54
+V0090;ART-205;2026-10-03;6;350.64
+V0089;ART-204;2026-10-02;14;636.30
+V0088;ART-203;2026-10-01;54;9204.30
+V0087;ART-202;2026-09-30;6;1285.74
+V0086;ART-201;2026-09-29;28;3186.12
+V0085;ART-210;2026-09-26;2;88.88
+V0084;ART-209;2026-09-25;18;331.56
+V0083;ART-208;2026-09-24;6;84.36</pre><p class="source-more">… 82 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="stuck-commands" aria-labelledby="stuck-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-ventes-xyz-r1402</span>
+<span class="out">run scheduled: dbadd5f4-6cc9-402f-b956-388cc1d3fdb2</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get dbadd5f4-6cc9-402f-b956-388cc1d3fdb2</span>
+<span class="out">ID        CONNECTOR                      ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED
+dbadd5f4  scenario-erp-ventes-xyz-r1402  default   Completed  0   0    0        0             2026-12-02 11:46  2026-12-02 11:46</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_abc_xyz_r1402</span>
+<span class="out">ABC × XYZ des articles
+
+ARTICLE  VALEUR    QTE  ABC_CLASS  ABC_CLASS_BEFORE     ABC_CLASS_COUNT  ABC_CLASS_COUNT_SHARE  ABC_CLASS_SHARE      ABC_CLASS_POPULATION  ABC_CLASS_UNCLASSIFIED  XYZ  XYZ_CV  XYZ_MEAN             XYZ_STDDEV           XYZ_NEGATIVE_PERIODS  XYZ_PERIOD_START  XYZ_PERIOD_END  XYZ_PERIOD_COUNT  XYZ_COVERAGE_AS_OF             _DISPUTED
+ART-201  38461.02  338  A          0                    3                30.0000000000000000    82.6724026453468243  10                    0                       X    0.1121  23.8333333333333333  2.6718699236468996   0                     2026-07-20        2026-10-05      12                2026-10-12T05:00:00.000+00:00  0
+ART-202  28929.15  135  A          58.5372837223737374  3                30.0000000000000000    82.6724026453468243  10                    0                       Y    0.7410  10.2500000000000000  7.5952287654816560   0                     2026-07-20        2026-10-05      12                2026-10-12T05:00:00.000+00:00  0
+ART-203  31703.7   186  A          32.0874028998033593  3                30.0000000000000000    82.6724026453468243  10                    0                       Z    1.4560  15.0000000000000000  21.8403296678415548  0                     2026-07-20        2026-10-05      12                2026-10-12T05:00:00.000+00:00  0
+ART-204  7590.15   167  B          82.6724026453468243  3                30.0000000000000000    13.4709206237438816  10                    0                       X    0.1318  12.0000000000000000  1.5811388300841897   0                     2026-07-20        2026-10-05      12                2026-10-12T05:00:00.000+00:00  0
+ART-205  4850.52   83   B          89.0047412343895087  3                30.0000000000000000    13.4709206237438816  10                    0                       Z    1.0777  4.9166666666666667   5.2987157773265107   0                     2026-07-20        2026-10-05      12                2026-10-12T05:00:00.000+00:00  0
+ART-206  3706.02   54   B          93.0514511113910596  3                30.0000000000000000    13.4709206237438816  10                    0                       Z    1.7510  2.7500000000000000   4.8153400710645557   0                     2026-07-20        2026-10-05      12                2026-10-12T05:00:00.000+00:00  0
+ART-207  1710.94   77   C          96.1433232690907058  4                40.0000000000000000    3.8566767309092942   10                    0                       X    0.2217  5.2500000000000000   1.1636866703140784   0                     2026-07-20        2026-10-05      12                2026-10-12T05:00:00.000+00:00  0
+ART-208  1124.80   80   C          97.5707326596214187  4                40.0000000000000000    3.8566767309092942   10                    0                       Y    0.6188  5.5000000000000000   3.4034296427770228   0                     2026-07-20        2026-10-05      12                2026-10-12T05:00:00.000+00:00  0
+ART-209  1031.52   56   C          98.5091349896089962  4                40.0000000000000000    3.8566767309092942   10                    0                       Z    2.1020  3.1666666666666667   6.6562418492386194   0                     2026-07-20        2026-10-05      12                2026-10-12T05:00:00.000+00:00  0
+ART-210  755.48    17   C          99.3697153340513735  4                40.0000000000000000    3.8566767309092942   10                    0                            0.2999  3.4000000000000000   1.0198039027185570   0                     2026-09-07        2026-10-05      5                 2026-10-12T05:00:00.000+00:00  0
+
+  valeur: EUR
+  qte: pièces
+  abc_class_before: %
+  abc_class_count_share: %
+  abc_class_share: %
+  xyz_mean: pièces
+  xyz_stddev: pièces
+  valeur = sum(montant), by article
+  qte = sum(qte), by article
+  abc_class = pareto(valeur, bounds [80, 95], labels [A, B, C]) over every group, prior mass, null and ≤ 0 unclassified
+  xyz = series of qte by week of date (UTC): the 12 complete weeks before the sources&#x27; coverage, from the group&#x27;s first week, a week with no row counting 0; class X when its cv (stddev / mean, to 4 decimals) is under 0.5, Y under 1, Z from 1; no class under 8 periods, with a mean of 0 or less, or a negative period
+  data as of: 2026-12-02T10:46:59.147690Z (last completed run)
+  computed 2026-12-02T10:46:48.010491Z
+  coverage 2026-10-12T05:00:00Z</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="stuck-result" aria-labelledby="stuck-result-tab" tabindex="0" hidden><dl class="facts"><dt>the export file, before and after the run</dt><dd>3528 bytes, modified 2026-10-12 05:00:00.000000000 +0000</dd><dt>the run</dt><dd>Completed · IN 0 · OUT 0</dd><dt>data as of</dt><dd>2026-12-02T10:46:46.286073Z → 2026-12-02T10:46:59.147690Z</dd><dt>computed · coverage</dt><dd>2026-12-02T10:46:48.010491Z · 2026-10-12T05:00:00Z, before and after</dd><dt>Export runs · files · decisions</dt><dd>3 · 2 · 1, before and after</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 14-runs.json, 14-import.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 32-metric.json, 40-before.json, 41-file-before.txt, 41-file-after.txt, 41-run.json, 44-after.json, 90-runs.json, 91-files.json, 92-silent.json, 93-inbox.json, webhook-events.jsonl · transform v1</p></div><div role="tabpanel" class="view-panel view-panel-screenshots" id="stuck-screenshots" aria-labelledby="stuck-screenshots-tab" tabindex="0" hidden><figure class="shot"><img src="evidence/screenshots/xyz-distribution.png" alt="La répartition XYZ dans l&#x27;app Achats après la semaine bloquée: X 3, Y 2, Z 4, 1 non classé, toujours coupée à la couverture du 12/10/2026" loading="lazy"><figcaption>La répartition XYZ dans l&#x27;app Achats après la semaine bloquée: X 3, Y 2, Z 4, 1 non classé, toujours coupée à la couverture du 12/10/2026</figcaption></figure></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>Les lettres sont les règles des presets sur cette fenêtre. Elles ne fixent aucun stock: ce que chaque case veut dire pour le réapprovisionnement relève de la pratique courante.</li><li>L&#x27;ERP doit savoir importer un nouveau fichier depuis un dossier. Savoir s&#x27;il l&#x27;a fait demande son journal d&#x27;import. Un nom de fichier n&#x27;est jamais réutilisé (${generation}).</li><li>Un export bloqué fige les lettres jusqu&#x27;au prochain export; chaque ligne dit la couverture où elle a été coupée. Aucune alerte sur un flux arrêté ici: c&#x27;est un Process sur les runs du connecteur, une autre page.</li><li>Sur un dossier SFTP, le run d&#x27;une semaine bloquée se lit comme un run qui n&#x27;a trouvé aucun fichier (IN 0, OUT 0): lm run get dit «not read again» pour un dossier local seulement. C&#x27;est le fichier, toujours daté du 12 octobre, qui montre qu&#x27;il était là.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>
