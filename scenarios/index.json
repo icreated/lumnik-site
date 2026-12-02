@@ -900,8 +900,8 @@
         ]
       },
       "edition": "open",
-      "replayedAt": "2026-11-03",
-      "evidenceDigest": "sha256:400faba3dd0f1e5917b581ab68329cb495867651a8e3e0564af130e8f8eae0e5"
+      "replayedAt": "2026-12-02",
+      "evidenceDigest": "sha256:463ae9fa916484e7e524ed278c86c509465561b0848db30963028b8e88b1a9a3"
     },
     {
       "slug": "invoice-payment-deadlines",
