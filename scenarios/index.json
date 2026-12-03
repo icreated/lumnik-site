@@ -650,6 +650,28 @@
       "evidenceDigest": "sha256:70336c22436e96e4fbc85464a773bb62e4830def557b57dcf444e84337e773c4"
     },
     {
+      "slug": "einvoice-issued-never-booked",
+      "title": "Compta legacy: la facture émise sur la plateforme et jamais comptabilisée devient une décision",
+      "goal": "Rapprocher la plateforme de facturation et la comptabilité clients, distinguer une facture jamais vue en comptabilité d'une facture vue mais pas prise en charge, et envoyer à la compta ce qu'elle n'a pas encore.",
+      "lede": "Une facture déposée sur la plateforme agréée doit arriver en comptabilité. Celle qui n'y arrive jamais n'est dans aucune balance, aucune relance: une créance qui ne sera jamais réclamée. La plateforme ne le dit pas, la comptabilité non plus.\n- une Entity rapproche les deux exports, la comptabilité en premier\n- suivi dit où la facture a été vue: PLATEFORME tant que seule la plateforme l'a montrée\n- deux cycles de vie, deux questions: dans nos livres? prise en charge par le client?\n- la compta reçoit le fichier de ce qu'elle n'a pas encore comptabilisé",
+      "tags": {
+        "domain": [
+          "Finance",
+          "Comptabilité",
+          "Facturation électronique"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Workflow",
+          "Export"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-03",
+      "evidenceDigest": "sha256:8bf2953fb102a487bd2e191738d803a3a0527b53ce0cd68f13005a73a2e0107c"
+    },
+    {
       "slug": "einvoice-not-taken-in-charge",
       "title": "Une facture électronique mise à disposition jamais prise en charge",
       "goal": "Savoir quelle facture électronique est arrivée chez l'acheteur depuis une semaine sans être prise en charge, à partir des statuts de cycle de vie de la plateforme agréée.",
