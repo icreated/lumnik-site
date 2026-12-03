@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERP legacy: l&#x27;export comptable qui ne vient pas devient une décision, pas un zéro — lumnik</title>
+<meta name="description" content="Déclarer quand un export est attendu, distinguer un export vide d&#x27;un export absent, et ouvrir une seule décision quand le fichier ne vient pas. Un export qui s&#x27;arrête ne dit rien. Le run est Completed, la table garde les lignes de la veille, et rien ne dit que le fichier n&#x27;est pas venu. Zéro ligne ne prouve rien non plus: un lendemain de jour férié, l&#x27;export vide est normal. Chaque filiale déclare son échéance: expects: every: day, by. Un fichier écrit avant l&#x27;échéance est livré, même vide. Un fichier absent ouvre une seule décision, qui cite le dernier fichier lu. Le fichier en retard remet l&#x27;observation au vert; la décision reste comme trace.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/expected-export-did-not-come/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/expected-export-did-not-come/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>ERP legacy: l&#x27;export comptable qui ne vient pas devient une décision, pas un zéro</h1>
+    <p class="goal"><strong>Objectif</strong> Déclarer quand un export est attendu, distinguer un export vide d&#x27;un export absent, et ouvrir une seule décision quand le fichier ne vient pas.</p>
+    <p class="lede">Un export qui s&#x27;arrête ne dit rien. Le run est Completed, la table garde les lignes de la veille, et rien ne dit que le fichier n&#x27;est pas venu. Zéro ligne ne prouve rien non plus: un lendemain de jour férié, l&#x27;export vide est normal.</p><ul class="lede-list"><li>chaque filiale déclare son échéance: expects: every: day, by</li><li>un fichier écrit avant l&#x27;échéance est livré, même vide</li><li>un fichier absent ouvre une seule décision, qui cite le dernier fichier lu</li><li>le fichier en retard remet l&#x27;observation au vert; la décision reste comme trace</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Finance</li><li class="tag">Comptabilité</li><li class="tag">ERP</li><li class="tag kind">Connector</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-declare" data-step="declare" aria-current="step"><span class="num">1 · Déclarer</span><span class="sub">Deux connecteurs, une échéance</span></a><a href="#step-history" data-step="history"><span class="num">2 · L&#x27;historique</span><span class="sub">Les trois matins d&#x27;avant</span></a><a href="#step-morning" data-step="morning"><span class="num">3 · Ce matin</span><span class="sub">Un export vide, un export absent</span></a><a href="#step-decided" data-step="decided"><span class="num">4 · La décision</span><span class="sub">Une seule, pour le sud</span></a><a href="#step-late" data-step="late"><span class="num">5 · En retard</span><span class="sub">Le fichier du sud arrive</span></a></nav>
+  <section class="step" id="step-declare" aria-labelledby="declare-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="declare-title">Les deux exports sont attendus à la même heure</h2>
+      <p>Deux filiales déposent chaque matin ecritures-&lt;jour&gt;.csv sur le serveur SFTP du groupe: les écritures de la veille. La trésorerie attend les deux avant la même échéance.</p><ul class="prose-list"><li>expects: every: day, by: &quot;07:00&quot;: le fichier est attendu chaque jour, avant 07:00 UTC</li><li>un dossier de dépôt: chaque nouveau fichier est lu une fois</li><li>le rejeu fixe l&#x27;échéance quelques minutes après son départ (18:50 UTC): une échéance se juge sur l&#x27;horloge réelle</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Déclarée, jamais devinée</strong><p>Sans expects, lumnik ne juge rien. Un connecteur base de données ou REST refuse expects: son run dit quand lumnik a demandé, pas quand la source a produit.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>L&#x27;échéance appartient au connecteur, écrite comme le reste du manifeste.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/10-compta-nord.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-compta-nord.yaml — the north subsidiary&#x27;s daily journal export, read from the group&#x27;s SFTP server. A drop folder:</span></span><span class="line"><span class="comment"># each new file is read once. The cash team expects one every day by 07:00 UTC (the replay sets a deadline a few</span></span><span class="line"><span class="comment"># minutes ahead, see the README); a file written before the deadline is on time, even when it holds no entry.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-compta-nord-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [compta-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2265</span><span class="line">    <span class="key">user</span>: compta</span><span class="line">    <span class="key">path</span>: /nord/ecritures-*.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_COMPTA_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line hl">  <span class="key">expects</span>:</span><span class="line hl">    <span class="key">every</span>: day</span><span class="line hl">    <span class="key">by</span>: <span class="str">&quot;07:00&quot;</span></span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: montant, decimal-separator: <span class="str">&quot;.&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/11-compta-sud.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 11-compta-sud.yaml — the south subsidiary&#x27;s daily journal export, read from the group&#x27;s SFTP server. A drop folder:</span></span><span class="line"><span class="comment"># each new file is read once. The cash team expects one every day by 07:00 UTC (the replay sets a deadline a few</span></span><span class="line"><span class="comment"># minutes ahead, see the README); a file written before the deadline is on time, even when it holds no entry.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-compta-sud-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [compta-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2265</span><span class="line">    <span class="key">user</span>: compta</span><span class="line">    <span class="key">path</span>: /sud/ecritures-*.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_COMPTA_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line hl">  <span class="key">expects</span>:</span><span class="line hl">    <span class="key">every</span>: day</span><span class="line hl">    <span class="key">by</span>: <span class="str">&quot;07:00&quot;</span></span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: montant, decimal-separator: <span class="str">&quot;.&quot;</span> }</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-compta-nord.yaml</span>
+<span class="out">Applied connector &quot;scenario-compta-nord-f1203&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f 11-compta-sud.yaml</span>
+<span class="out">Applied connector &quot;scenario-compta-sud-f1203&quot; — 1 endpoint</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>deadline</dt><dd>18:50 UTC, every day (the manifests say 07:00)</dd><dt>north, before any run</dt><dd>• delivery default: HEALTHY · last file none read · next deadline 2026-12-03 19:50</dd><dt>south, before any run</dt><dd>• delivery default: HEALTHY · last file none read · next deadline 2026-12-03 19:50</dd></dl><p class="sources">preuves: replay.log, 00-deadline.json, 12-standing-nord.txt, 12-standing-sud.txt, 20-run-nord.json, 21-run-sud.json, 30-run-nord.json, 31-run-sud.json, 40-inbox-nord.json, 40-inbox-sud.json, 42-standing-nord.txt, 42-standing-sud.txt, 50-run-sud.json, 52-standing-sud.txt, 53-inbox-nord.json, 53-inbox-sud.json, 90-held.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-history" aria-labelledby="history-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="history-title">Les trois matins précédents, les deux exports sont venus</h2>
+      <p>Les fichiers des trois jours précédents sont lus, avec leur heure d&#x27;écriture: 06:00 UTC chaque matin.</p><ul class="prose-list"><li>chaque run montre dans COVERAGE l&#x27;heure du fichier le plus récent qu&#x27;il a lu jusqu&#x27;au bout</li><li>lm affiche les heures dans le fuseau du terminal: 06:00 UTC se lit 07:00 à Paris</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>COVERAGE, l&#x27;horloge de la source</strong><p>C&#x27;est l&#x27;heure d&#x27;écriture du fichier, pas l&#x27;heure du run. Elle dit ce que la source a produit.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un run atteste le fichier qu&#x27;il a lu, à l&#x27;heure où la source l&#x27;a écrit.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="L&#x27;historique"><button type="button" role="tab" id="history-source-tab" data-view="source" aria-controls="history-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="history-commands-tab" data-view="commands" aria-controls="history-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="history-result-tab" data-view="result" aria-controls="history-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="history-source" aria-labelledby="history-source-tab" tabindex="0"><figure class="source"><figcaption>nord-ecritures-2026-11-30.csv</figcaption><pre class="code">piece;journal;compte;montant
+N-1001;VT;411DUR;1250.00
+N-1002;AC;401ATL;-415.00</pre></figure><figure class="source"><figcaption>nord-ecritures-2026-12-01.csv</figcaption><pre class="code">piece;journal;compte;montant
+N-1003;BQ;512000;-1250.00</pre></figure><figure class="source"><figcaption>nord-ecritures-2026-12-02.csv</figcaption><pre class="code">piece;journal;compte;montant
+N-1004;VT;411DUR;990.00</pre></figure><figure class="source"><figcaption>sud-ecritures-2026-11-30.csv</figcaption><pre class="code">piece;journal;compte;montant
+S-2001;VT;411MAR;830.40</pre></figure><figure class="source"><figcaption>sud-ecritures-2026-12-01.csv</figcaption><pre class="code">piece;journal;compte;montant
+S-2002;VT;411LEB;2100.00
+S-2003;AC;401PRO;-640.00</pre></figure><figure class="source"><figcaption>sud-ecritures-2026-12-02.csv</figcaption><pre class="code">piece;journal;compte;montant
+S-2004;BQ;512100;-830.40</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="history-commands" aria-labelledby="history-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-compta-nord-f1203</span>
+<span class="out">run scheduled: 63820205-569d-4ea4-ae2c-c89657ab9bb0</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 63820205-569d-4ea4-ae2c-c89657ab9bb0</span>
+<span class="out">ID        CONNECTOR                   ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+63820205  scenario-compta-nord-f1203  default   Completed  4   4    0        0             2026-12-03 19:45  2026-12-03 19:45  2026-12-02 07:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-compta-sud-f1203</span>
+<span class="out">run scheduled: e0883e6e-7af4-48f5-b74f-f2934ca1f841</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get e0883e6e-7af4-48f5-b74f-f2934ca1f841</span>
+<span class="out">ID        CONNECTOR                  ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+e0883e6e  scenario-compta-sud-f1203  default   Completed  4   4    0        0             2026-12-03 19:46  2026-12-03 19:46  2026-12-02 07:00  yes</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="history-result" aria-labelledby="history-result-tab" tabindex="0" hidden><dl class="facts"><dt>north, three mornings</dt><dd>IN 4 · OUT 4 · coverage 2026-12-02T06:00:00Z</dd><dt>south, three mornings</dt><dd>IN 4 · OUT 4 · coverage 2026-12-02T06:00:00Z</dd></dl><p class="sources">preuves: replay.log, 00-deadline.json, 12-standing-nord.txt, 12-standing-sud.txt, 20-run-nord.json, 21-run-sud.json, 30-run-nord.json, 31-run-sud.json, 40-inbox-nord.json, 40-inbox-sud.json, 42-standing-nord.txt, 42-standing-sud.txt, 50-run-sud.json, 52-standing-sud.txt, 53-inbox-nord.json, 53-inbox-sud.json, 90-held.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-morning" aria-labelledby="morning-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="morning-title">Le nord dépose un export vide, le sud ne dépose rien</h2>
+      <p>Le nord était fermé hier, jour férié local: son export vient sans écriture, avant l&#x27;échéance. Le job d&#x27;export du sud n&#x27;a pas tourné.</p><ul class="prose-list"><li>les premiers runs après l&#x27;échéance regardent: les deux affichent IN 0, OUT 0</li><li>le nord a une COVERAGE: un fichier a été lu; le sud n&#x27;en a pas</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Zéro ligne n&#x27;est pas une panne</strong><p>L&#x27;export vide du nord est une livraison. Ce qui compte, c&#x27;est qu&#x27;un fichier soit venu avant l&#x27;échéance.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>lm distingue maintenant l&#x27;export vide de l&#x27;export absent, au premier coup d&#x27;œil.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Ce matin"><button type="button" role="tab" id="morning-source-tab" data-view="source" aria-controls="morning-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="morning-commands-tab" data-view="commands" aria-controls="morning-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="morning-result-tab" data-view="result" aria-controls="morning-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="morning-source" aria-labelledby="morning-source-tab" tabindex="0"><figure class="source"><figcaption>nord-ecritures-2026-12-03.csv</figcaption><pre class="code">piece;journal;compte;montant</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="morning-commands" aria-labelledby="morning-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-compta-nord-f1203</span>
+<span class="out">run scheduled: 5390e54e-55d8-4655-b159-a0d0437f378e</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 5390e54e-55d8-4655-b159-a0d0437f378e</span>
+<span class="out">ID        CONNECTOR                   ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+5390e54e  scenario-compta-nord-f1203  default   Completed  0   0    0        0             2026-12-03 19:50  2026-12-03 19:50  2026-12-03 19:46  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-compta-sud-f1203</span>
+<span class="out">run scheduled: a264757f-587e-4e95-8a2e-2848b0e25fbb</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get a264757f-587e-4e95-8a2e-2848b0e25fbb</span>
+<span class="out">ID        CONNECTOR                  ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE  EVALUATED
+a264757f  scenario-compta-sud-f1203  default   Completed  0   0    0        0             2026-12-03 19:50  2026-12-03 19:50            yes</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="morning-result" aria-labelledby="morning-result-tab" tabindex="0" hidden><dl class="facts"><dt>north, the empty export</dt><dd>IN 0 · OUT 0 · coverage 2026-12-03T18:46:07Z</dd><dt>south, nothing came</dt><dd>IN 0 · OUT 0 · coverage none</dd></dl><p class="sources">preuves: replay.log, 00-deadline.json, 12-standing-nord.txt, 12-standing-sud.txt, 20-run-nord.json, 21-run-sud.json, 30-run-nord.json, 31-run-sud.json, 40-inbox-nord.json, 40-inbox-sud.json, 42-standing-nord.txt, 42-standing-sud.txt, 50-run-sud.json, 52-standing-sud.txt, 53-inbox-nord.json, 53-inbox-sud.json, 90-held.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-decided" aria-labelledby="decided-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="decided-title">Le fichier du sud n&#x27;est pas venu: une décision s&#x27;ouvre</h2>
+      <p>Le balayage juge l&#x27;échéance sur ce que les runs ont vu.</p><ul class="prose-list"><li>le nord: livré, aucune décision</li><li>le sud: une décision decision.freshness, qui dit ce qui était attendu, avant quand, et le dernier fichier lu</li><li>lm inbox get montre l&#x27;échéance, le dernier fichier et le run qui a regardé</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une décision par série</strong><p>Une source morte une semaine ouvre une décision, pas sept.</p></div></li><li><span class="n">2</span><div><strong>Le dernier fichier est vrai</strong><p>La décision cite le dernier fichier qu&#x27;un run a lu: celui d&#x27;hier, 06:00 UTC.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un export absent devient une décision nommée, jamais un zéro silencieux.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="La décision"><button type="button" role="tab" id="decided-commands-tab" data-view="commands" aria-controls="decided-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="decided-result-tab" data-view="result" aria-controls="decided-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="decided-commands" aria-labelledby="decided-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm inbox --process connector:scenario-compta-sud-f1203</span>
+<span class="out">ID     WHEN      PROCESS                              MESSAGE                                                                                   ENTITY_KEY
+36441  just now  connector:scenario-compta-sud-f1203  the file expected by 18:50 (UTC) on 2026-12-03 did not come; last file: 2026-12-02 06:00  default</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 36441</span>
+<span class="out">DECISION   36441 · connector:scenario-compta-sud-f1203 · 2026-12-03 19:59 · open
+MESSAGE    the file expected by 18:50 (UTC) on 2026-12-03 did not come; last file: 2026-12-02 06:00
+KEY        default
+EXPECTED   by 18:50 (UTC) · every day
+DEADLINE   2026-12-03 18:50 UTC
+LAST FILE  2026-12-02 06:00 UTC
+LOOKED     run a264757f started 2026-12-03 18:50 UTC · 0 file(s) unchanged</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="decided-result" aria-labelledby="decided-result-tab" tabindex="0" hidden><dl class="facts"><dt>south</dt><dd>36441 · the file expected by 18:50 (UTC) on 2026-12-03 did not come; last file: 2026-12-02 06:00</dd><dt>north</dt><dd>no decision</dd><dt>south&#x27;s delivery</dt><dd>• delivery default: MISSED since 2026-12-03 19:50 · last file 2026-12-02 07:00 · next deadline 2026-12-04 19:50</dd><dt>north&#x27;s delivery</dt><dd>• delivery default: HEALTHY · last file 2026-12-03 19:46 · next deadline 2026-12-04 19:50</dd></dl><p class="sources">preuves: replay.log, 00-deadline.json, 12-standing-nord.txt, 12-standing-sud.txt, 20-run-nord.json, 21-run-sud.json, 30-run-nord.json, 31-run-sud.json, 40-inbox-nord.json, 40-inbox-sud.json, 42-standing-nord.txt, 42-standing-sud.txt, 50-run-sud.json, 52-standing-sud.txt, 53-inbox-nord.json, 53-inbox-sud.json, 90-held.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-late" aria-labelledby="late-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="late-title">Le fichier du sud arrive en retard: l&#x27;observation repasse au vert</h2>
+      <p>Le job du sud est relancé: son fichier arrive après l&#x27;échéance.</p><ul class="prose-list"><li>le run suivant le lit: IN 2, OUT 2</li><li>lm connector get repasse à HEALTHY</li><li>la décision reste dans l&#x27;inbox: c&#x27;est la trace de ce qui manquait à l&#x27;échéance</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Un fichier ne compte qu&#x27;une fois</strong><p>Le fichier en retard clôt la série. Il ne vaut pas pour l&#x27;échéance de demain: demain, il faut un fichier plus récent.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Le retard est réparé sans effacer la trace du manque.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="En retard"><button type="button" role="tab" id="late-source-tab" data-view="source" aria-controls="late-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="late-commands-tab" data-view="commands" aria-controls="late-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="late-result-tab" data-view="result" aria-controls="late-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="late-source" aria-labelledby="late-source-tab" tabindex="0"><figure class="source"><figcaption>sud-ecritures-2026-12-03.csv</figcaption><pre class="code">piece;journal;compte;montant
+S-2005;VT;411MAR;1475.00
+S-2006;BQ;512100;-2100.00</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="late-commands" aria-labelledby="late-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-compta-sud-f1203</span>
+<span class="out">run scheduled: 1deac583-f8d7-463a-ba9d-04b5c524c907</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 1deac583-f8d7-463a-ba9d-04b5c524c907</span>
+<span class="out">ID        CONNECTOR                  ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+1deac583  scenario-compta-sud-f1203  default   Completed  2   2    0        0             2026-12-03 19:59  2026-12-03 19:59  2026-12-03 19:59  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --all --process connector:scenario-compta-sud-f1203</span>
+<span class="out">ID     WHEN   PROCESS                              MESSAGE                                                                                   ENTITY_KEY
+36441  15min  connector:scenario-compta-sud-f1203  the file expected by 18:50 (UTC) on 2026-12-03 did not come; last file: 2026-12-02 06:00  default</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="late-result" aria-labelledby="late-result-tab" tabindex="0" hidden><dl class="facts"><dt>south, the late file</dt><dd>IN 2 · OUT 2 · coverage 2026-12-03T18:59:22Z</dd><dt>south&#x27;s delivery</dt><dd>• delivery default: HEALTHY · last file 2026-12-03 19:59 · next deadline 2026-12-04 19:50</dd><dt>decisions</dt><dd>south 1, north 0</dd><dt>held</dt><dd>the file expected by 18:50 (UTC) on 2026-12-03 did not come; last file: 2026-12-02 06:00</dd></dl><p class="sources">preuves: replay.log, 00-deadline.json, 12-standing-nord.txt, 12-standing-sud.txt, 20-run-nord.json, 21-run-sud.json, 30-run-nord.json, 31-run-sud.json, 40-inbox-nord.json, 40-inbox-sud.json, 42-standing-nord.txt, 42-standing-sud.txt, 50-run-sud.json, 52-standing-sud.txt, 53-inbox-nord.json, 53-inbox-sud.json, 90-held.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>L&#x27;échéance se juge au premier run qui démarre après elle: planifier le connecteur après l&#x27;échéance.</li><li>Fichiers seulement (local, s3, sftp). Une source base de données ou REST n&#x27;a pas encore d&#x27;heure métier à juger.</li><li>on: liste des jours; il n&#x27;y a pas de calendrier des jours fériés. Un jour férié se lit comme ici: un export vide.</li><li>La décision ne se ferme pas seule: elle se traite (lm inbox ack).</li><li>Le rejeu fixe l&#x27;échéance à quelques minutes de son départ et attend le balayage du hub, 15 minutes par défaut.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>
