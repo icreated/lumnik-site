@@ -10,10 +10,12 @@
 <link rel="stylesheet" href="../assets/scenario.css">
 <link rel="canonical" href="https://lumnik.fr/scenarios/overdue-customer-enters-collection/">
 <link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/overdue-customer-enters-collection/">
+<link rel="alternate" hreflang="en" href="https://lumnik.io/scenarios/overdue-customer-enters-collection/">
+<link rel="alternate" hreflang="x-default" href="https://lumnik.io/scenarios/overdue-customer-enters-collection/">
 </head>
 <body>
 <header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
-<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<span class="meta"><a href="../">Tous les scénarios</a> · <a class="lang" href="https://lumnik.io/scenarios/overdue-customer-enters-collection/" hreflang="en" lang="en">English</a></span></header>
 <main>
   <section class="hero">
     <h1>ERP legacy: un client devient un risque de trésorerie quand ses petites factures en retard s&#x27;additionnent</h1>
@@ -26,9 +28,9 @@
   <aside class="explain">
     <div class="explain-intro">
       <h2 id="declare-title">Le retard se lit par client sur les jours que compte l&#x27;ERP</h2>
-      <p>Chaque matin à 06:00 UTC, l&#x27;ERP réécrit balance-agee.csv dans le dossier que lit le hub: chaque facture ouverte, son solde et ses jours de retard comptés par l&#x27;ERP à l&#x27;extraction. Une facture payée n&#x27;y est plus.</p><ul class="prose-list"><li>transport local, un seul fichier: le fichier est la table; un run retire les factures qu&#x27;il ne contient plus</li><li>where: jours_retard&gt;0: seules les factures que l&#x27;ERP dit en retard comptent</li><li>retard, plus_ancienne_echeance, factures: la somme, la plus vieille échéance, le nombre</li><li>across: part: la part de chaque client dans le retard total</li><li>materialize: true: chaque nouveau résultat est gardé et publié</li></ul>
+      <p>Chaque matin à 06:00 UTC, l&#x27;ERP réécrit balance-agee.csv sur son serveur d&#x27;export SFTP: chaque facture ouverte, son solde et ses jours de retard comptés par l&#x27;ERP à l&#x27;extraction. Une facture payée n&#x27;y est plus.</p><ul class="prose-list"><li>refresh.snapshot: true: le fichier est déclaré instantané, chaque version est l&#x27;état complet; un run retire les factures qu&#x27;il ne contient plus</li><li>where: jours_retard&gt;0: seules les factures que l&#x27;ERP dit en retard comptent</li><li>retard, plus_ancienne_echeance, factures: la somme, la plus vieille échéance, le nombre</li><li>across: part: la part de chaque client dans le retard total</li><li>materialize: true: chaque nouveau résultat est gardé et publié</li></ul>
     </div>
-    <ol class="points"><li><span class="n">1</span><div><strong>Les jours sont ceux de l&#x27;ERP</strong><p>0 veut dire échue aujourd&#x27;hui, un nombre négatif pas encore échue. lumnik ne compte aucun jour lui-même.</p></div></li><li><span class="n">2</span><div><strong>Une facture payée disparaît</strong><p>Un seul fichier local est relu en entier: une facture absente du fichier quitte la table.</p></div></li></ol>
+    <ol class="points"><li><span class="n">1</span><div><strong>Les jours sont ceux de l&#x27;ERP</strong><p>0 veut dire échue aujourd&#x27;hui, un nombre négatif pas encore échue. lumnik ne compte aucun jour lui-même.</p></div></li><li><span class="n">2</span><div><strong>Une facture payée disparaît</strong><p>Chaque nouvelle version du fichier est relue en entier, jugée puis publiée d&#x27;un bloc: une facture absente du fichier quitte la table.</p></div></li></ol>
     <div class="proves"><h3>Ce que prouve cette étape</h3><p>Le retard d&#x27;un client est une somme lue chaque matin, sur le compte de l&#x27;ERP.</p></div>
   </aside>
   <div class="views">
@@ -52,11 +54,11 @@ FA26-0520;C-103;Cartonnages Vey;2026-09-21;2026-10-21;2800.00;12
 FA26-0526;C-107;Garage Pélissier;2026-09-23;2026-10-23;3800.00;10
 FA26-0532;C-104;Distribution Armor;2026-10-03;2026-11-02;5600.00;0
 FA26-0533;C-104;Distribution Armor;2026-10-03;2026-11-02;4350.00;0
-FA26-0561;C-104;Distribution Armor;2026-10-06;2026-11-05;3870.00;-3</pre><p class="source-more">… 7 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-erp.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-erp.yaml — the ERP&#x27;s open items, read every morning from the folder its export job writes into.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Each morning the ERP overwrites balance-agee.csv: every invoice still open, its balance and its days late as the ERP</span></span><span class="line"><span class="comment"># counts them when it extracts (0 = due today, negative = not yet due). A paid invoice is no longer in the file. One</span></span><span class="line"><span class="comment"># file in the hub&#x27;s local folder is the table: a run that reads it to the end removes the invoices it no longer holds</span></span><span class="line"><span class="comment"># (monorepo docs/connectors/csv.md, &quot;One file is the table — full refresh&quot;). A file the ERP did not rewrite is not read</span></span><span class="line"><span class="comment"># again.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-erp-balance-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [recouvrement-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line hl">    <span class="key">kind</span>: local</span><span class="line">    <span class="key">path</span>: erp-a/balance-agee.csv     <span class="comment"># relative to the tenant&#x27;s folder of lumnik.csv.local-root</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: solde, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-number: { column: jours_retard, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-date: { column: date_facture, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span><span class="line">      - parse-date: { column: echeance, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/20-facture.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-facture.yaml — one open invoice, matched on its number.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioFactureOuverteA</span><span class="line"><span class="key">match</span>: [facture]</span><span class="line"><span class="key">scopes</span>: [recouvrement-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_erp_balance_a</span><span class="line">    <span class="key">map</span>:</span><span class="line">      <span class="key">facture</span>: facture</span><span class="line">      <span class="key">client</span>: client</span><span class="line">      <span class="key">nom</span>: nom</span><span class="line">      <span class="key">date_facture</span>: date_facture</span><span class="line">      <span class="key">echeance</span>: echeance</span><span class="line">      <span class="key">solde</span>: solde</span><span class="line">      <span class="key">jours_retard</span>: jours_retard</span></code></pre><div class="file"><span class="filename">manifests/30-retard-client.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-retard-client.yaml — the overdue book by customer.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Only the invoices the ERP counts late (jours_retard &gt; 0). Per customer: the amount overdue, the oldest due date, the</span></span><span class="line"><span class="comment"># number of overdue invoices, and its share of the whole overdue book (part, in percent of part_total).</span></span><span class="line hl"><span class="comment"># materialize: true keeps each result and publishes it (metric.published).</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_retard_client_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: recouvrement-a</span><span class="line">  <span class="key">title</span>: Retard par client</span><span class="line">  <span class="key">description</span>: Les factures en retard selon l&#x27;ERP, par client; le montant, la plus ancienne échéance, le nombre de factures et la part du retard total.</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioFactureOuverteA</span><span class="line hl">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">by</span>: [client, nom]</span><span class="line">  <span class="key">where</span>:</span><span class="line hl">    - jours_retard&gt;0</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">retard</span>: { sum: solde, unit: EUR }</span><span class="line">    <span class="key">plus_ancienne_echeance</span>: { min: echeance }</span><span class="line">    <span class="key">factures</span>: { count: rows }</span><span class="line hl">  <span class="key">across</span>:</span><span class="line hl">    <span class="key">part</span>: { share: retard }</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-erp.yaml</span>
+FA26-0561;C-104;Distribution Armor;2026-10-06;2026-11-05;3870.00;-3</pre><p class="source-more">… 7 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-erp.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-erp.yaml — the ERP&#x27;s open items, read every morning from its export server.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Each morning the ERP overwrites balance-agee.csv on its export server: every invoice still open, its balance and its</span></span><span class="line"><span class="comment"># days late as the ERP counts them when it extracts (0 = due today, negative = not yet due). A paid invoice is no</span></span><span class="line"><span class="comment"># longer in the file. refresh.snapshot declares the one file the source&#x27;s whole state: a run that reads a new version</span></span><span class="line"><span class="comment"># to its end removes the invoices it no longer holds, under the full refresh&#x27;s guards (monorepo docs/connectors/csv.md,</span></span><span class="line"><span class="comment"># &quot;One remote file is the table — a declared snapshot&quot;). A version already read is not read again.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-erp-balance-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [recouvrement-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line hl">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2264</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /export/balance-agee.csv     <span class="comment"># one file, overwritten every morning</span></span><span class="line">    <span class="key">password_env</span>: SCENARIO_ERP_BALANCE_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:ERP_FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none               <span class="comment"># the next export overwrites it where it is</span></span><span class="line">  <span class="key">refresh</span>:</span><span class="line hl">    <span class="key">snapshot</span>: true                   <span class="comment"># each version is the whole state</span></span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: solde, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-number: { column: jours_retard, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-date: { column: date_facture, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span><span class="line">      - parse-date: { column: echeance, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/20-facture.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-facture.yaml — one open invoice, matched on its number.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioFactureOuverteA</span><span class="line"><span class="key">match</span>: [facture]</span><span class="line"><span class="key">scopes</span>: [recouvrement-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_erp_balance_a</span><span class="line">    <span class="key">map</span>:</span><span class="line">      <span class="key">facture</span>: facture</span><span class="line">      <span class="key">client</span>: client</span><span class="line">      <span class="key">nom</span>: nom</span><span class="line">      <span class="key">date_facture</span>: date_facture</span><span class="line">      <span class="key">echeance</span>: echeance</span><span class="line">      <span class="key">solde</span>: solde</span><span class="line">      <span class="key">jours_retard</span>: jours_retard</span></code></pre><div class="file"><span class="filename">manifests/30-retard-client.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-retard-client.yaml — the overdue book by customer.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Only the invoices the ERP counts late (jours_retard &gt; 0). Per customer: the amount overdue, the oldest due date, the</span></span><span class="line"><span class="comment"># number of overdue invoices, and its share of the whole overdue book (part, in percent of part_total).</span></span><span class="line hl"><span class="comment"># materialize: true keeps each result and publishes it (metric.published).</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_retard_client_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: recouvrement-a</span><span class="line">  <span class="key">title</span>: Retard par client</span><span class="line">  <span class="key">description</span>: Les factures en retard selon l&#x27;ERP, par client; le montant, la plus ancienne échéance, le nombre de factures et la part du retard total.</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioFactureOuverteA</span><span class="line hl">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">by</span>: [client, nom]</span><span class="line">  <span class="key">where</span>:</span><span class="line hl">    - jours_retard&gt;0</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">retard</span>: { sum: solde, unit: EUR }</span><span class="line">    <span class="key">plus_ancienne_echeance</span>: { min: echeance }</span><span class="line">    <span class="key">factures</span>: { count: rows }</span><span class="line hl">  <span class="key">across</span>:</span><span class="line hl">    <span class="key">part</span>: { share: retard }</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-erp.yaml</span>
 <span class="out">Applied connector &quot;scenario-erp-balance-r1203&quot; — 1 endpoint</span>
 
 <span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-balance-r1203</span>
-<span class="out">run scheduled: cd45f5b1-8d34-4da2-a83f-129ddc997ef3</span>
+<span class="out">run scheduled: 0f8eed2e-dc17-4655-b21e-108a31ce599e</span>
 
 <span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-facture.yaml</span>
 <span class="out">Applied entity &quot;ScenarioFactureOuverteR1203&quot; → connector.&quot;v_scenariofactureouverter1203&quot;</span>
@@ -95,7 +97,7 @@ FA26-0520;C-103;Cartonnages Vey;2026-09-21;2026-10-21;2800.00;12
 FA26-0526;C-107;Garage Pélissier;2026-09-23;2026-10-23;3800.00;10
 FA26-0532;C-104;Distribution Armor;2026-10-03;2026-11-02;5600.00;0
 FA26-0533;C-104;Distribution Armor;2026-10-03;2026-11-02;4350.00;0
-FA26-0561;C-104;Distribution Armor;2026-10-06;2026-11-05;3870.00;-3</pre><p class="source-more">… 7 lignes de plus</p></figure><figure class="source"><figcaption>portefeuille-1.csv</figcaption><pre class="code">&quot;client&quot;,&quot;plus_ancienne_echeance&quot;,&quot;retard&quot;,&quot;part&quot;
+FA26-0561;C-104;Distribution Armor;2026-10-06;2026-11-05;3870.00;-3</pre><p class="source-more">… 7 lignes de plus</p></figure><figure class="source"><figcaption>portefeuille-27.csv</figcaption><pre class="code">&quot;client&quot;,&quot;plus_ancienne_echeance&quot;,&quot;retard&quot;,&quot;part&quot;
 &quot;C-101&quot;,&quot;2026-09-18&quot;,&quot;14820.40&quot;,&quot;21.01&quot;
 &quot;C-102&quot;,&quot;2026-09-25&quot;,&quot;9310.00&quot;,&quot;13.20&quot;
 &quot;C-103&quot;,&quot;2026-10-07&quot;,&quot;6145.75&quot;,&quot;8.71&quot;
@@ -123,8 +125,8 @@ C-108   Horticulture Ravel  2640     2026-10-12              1         3.7429819
   plus_ancienne_echeance = min(echeance) where jours_retard&gt;0, by client, nom
   factures = count(rows) where jours_retard&gt;0, by client, nom
   part = share(retard) over every group
-  data as of: 2026-12-03T07:55:59.298587Z (last completed run)
-  computed 2026-12-03T07:56:06.060659Z</span>
+  data as of: 2026-12-03T11:51:46.465897Z (last completed run)
+  computed 2026-12-03T11:51:51.019628Z</span>
 
 <span class="cmd"><span class="prompt">$</span> lm export apply -f 40-vers-recouvrement.yaml</span>
 <span class="out">Applied export &quot;retard-vers-recouvrement-r1203&quot; → metric scenario_retard_client_r1203, scope recouvrement-r1203</span>
@@ -133,16 +135,16 @@ C-108   Horticulture Ravel  2640     2026-10-12              1         3.7429819
 <span class="out">Applied process &quot;client-concentre-r1203&quot; → metric scenario_retard_client_r1203, emits decision.client-concentre-r1203</span>
 
 <span class="cmd"><span class="prompt">$</span> lm process list</span>
-<span class="out">NAME                    ON                                   EMIT                             ENABLED  STATE
-client-concentre-r1203  metric scenario_retard_client_r1203  decision.client-concentre-r1203  true     observing</span>
+<span class="out">NAME                                   ON                                         EMIT                                       ENABLED  STATE
+client-concentre-r1203                 metric scenario_retard_client_r1203        decision.client-concentre-r1203            true     observing</span>
 
 <span class="cmd"><span class="prompt">$</span> lm export run retard-vers-recouvrement-r1203</span>
-<span class="out">delivery 5f765e82 of export retard-vers-recouvrement-r1203 waiting</span>
+<span class="out">delivery 71f3e1a1 of export retard-vers-recouvrement-r1203 waiting</span>
 <span class="note">• the hub sends the metric&#x27;s current result — follow it with: lm export runs retard-vers-recouvrement-r1203</span>
 
 <span class="cmd"><span class="prompt">$</span> lm export runs retard-vers-recouvrement-r1203</span>
 <span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
-70f47d22  Completed  metric   #1        1        8     371    2026-12-03 08:56  2026-12-03 08:56  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="book-result" aria-labelledby="book-result-tab" tabindex="0" hidden><dl class="facts"><dt>C-104 on 2 November</dt><dd>12480.00 EUR · 17.69 % · 3 invoices</dd><dt>the two largest</dt><dd>C-101 14820.40 EUR · C-104 12480.00 EUR</dd><dt>the Export and the Process applied after it</dt><dd>no run · the folder empty · no decision</dd><dt>lm export run</dt><dd>portefeuille-1.csv · 8 customers · 371 bytes</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 13-runs.json, 14-runs.json, 14-recouvrement.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 23-runs.json, 31-run.json, 32-metric.json, 33-runs.json, 34-runs.json, 35-inbox.json, 41-run.json, 42-metric.json, 43-runs.json, 45-inbox.json, 52-metric.json, 53-runs.json, 60-before.json, 61-file-before.txt, 61-file-after.txt, 61-run.json, 64-after.json, 90-runs.json, 91-files.json, 93-inbox.json · transform v1</p></div>
+143a0469  Completed  metric   #27       1        8     371    2026-12-03 12:52  2026-12-03 12:52  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="book-result" aria-labelledby="book-result-tab" tabindex="0" hidden><dl class="facts"><dt>C-104 on 2 November</dt><dd>12480.00 EUR · 17.69 % · 3 invoices</dd><dt>the two largest</dt><dd>C-101 14820.40 EUR · C-104 12480.00 EUR</dd><dt>the Export and the Process applied after it</dt><dd>no run · the folder empty · no decision</dd><dt>lm export run</dt><dd>portefeuille-27.csv · 8 customers · 371 bytes</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 13-runs.json, 14-runs.json, 14-recouvrement.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 23-runs.json, 31-run.json, 32-metric.json, 33-runs.json, 34-runs.json, 35-inbox.json, 41-run.json, 42-metric.json, 43-runs.json, 45-inbox.json, 52-metric.json, 53-runs.json, 60-before.json, 61-file-before.txt, 61-file-after.txt, 61-run.json, 64-after.json, 90-runs.json, 91-files.json, 93-inbox.json · transform v1</p></div>
   </div>
 </section>
 <section class="step" id="step-enters" aria-labelledby="enters-title" data-inactive>
@@ -175,7 +177,7 @@ FA26-0520;C-103;Cartonnages Vey;2026-09-21;2026-10-21;2800.00;13
 FA26-0526;C-107;Garage Pélissier;2026-09-23;2026-10-23;3800.00;11
 FA26-0532;C-104;Distribution Armor;2026-10-03;2026-11-02;5600.00;1
 FA26-0533;C-104;Distribution Armor;2026-10-03;2026-11-02;4350.00;1
-FA26-0561;C-104;Distribution Armor;2026-10-06;2026-11-05;3870.00;-2</pre><p class="source-more">… 7 lignes de plus</p></figure><figure class="source"><figcaption>portefeuille-2.csv</figcaption><pre class="code">&quot;client&quot;,&quot;plus_ancienne_echeance&quot;,&quot;retard&quot;,&quot;part&quot;
+FA26-0561;C-104;Distribution Armor;2026-10-06;2026-11-05;3870.00;-2</pre><p class="source-more">… 7 lignes de plus</p></figure><figure class="source"><figcaption>portefeuille-28.csv</figcaption><pre class="code">&quot;client&quot;,&quot;plus_ancienne_echeance&quot;,&quot;retard&quot;,&quot;part&quot;
 &quot;C-101&quot;,&quot;2026-09-18&quot;,&quot;14820.40&quot;,&quot;18.41&quot;
 &quot;C-102&quot;,&quot;2026-09-25&quot;,&quot;9310.00&quot;,&quot;11.57&quot;
 &quot;C-103&quot;,&quot;2026-10-07&quot;,&quot;6145.75&quot;,&quot;7.64&quot;
@@ -184,7 +186,7 @@ FA26-0561;C-104;Distribution Armor;2026-10-06;2026-11-05;3870.00;-2</pre><p clas
 &quot;C-106&quot;,&quot;2026-10-09&quot;,&quot;4270.00&quot;,&quot;5.31&quot;
 &quot;C-107&quot;,&quot;2026-09-28&quot;,&quot;8905.55&quot;,&quot;11.07&quot;
 &quot;C-108&quot;,&quot;2026-10-12&quot;,&quot;2640.00&quot;,&quot;3.28&quot;</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="enters-commands" aria-labelledby="enters-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-balance-r1203</span>
-<span class="out">run scheduled: f4555ba5-28ec-4351-b71b-c839e1fbbc51</span>
+<span class="out">run scheduled: feee4b65-5927-4ea4-bdba-bf3b54f9f354</span>
 
 <span class="cmd"><span class="prompt">$</span> lm metric get scenario_retard_client_r1203</span>
 <span class="out">Retard par client
@@ -206,28 +208,28 @@ C-108   Horticulture Ravel  2640     2026-10-12              1         3.2802365
   plus_ancienne_echeance = min(echeance) where jours_retard&gt;0, by client, nom
   factures = count(rows) where jours_retard&gt;0, by client, nom
   part = share(retard) over every group
-  data as of: 2026-12-03T07:56:50.581412Z (last completed run)
-  computed 2026-12-03T07:56:51.009618Z</span>
+  data as of: 2026-12-03T11:52:36.044944Z (last completed run)
+  computed 2026-12-03T11:52:40.990223Z</span>
 
 <span class="cmd"><span class="prompt">$</span> lm export runs retard-vers-recouvrement-r1203</span>
 <span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
-3363cfb0  Completed  metric   #2        1        8     371    2026-12-03 08:56  2026-12-03 08:56  
-70f47d22  Completed  metric   #1        1        8     371    2026-12-03 08:56  2026-12-03 08:56  </span>
+b76b464a  Completed  metric   #28       1        8     371    2026-12-03 12:52  2026-12-03 12:52  
+143a0469  Completed  metric   #27       1        8     371    2026-12-03 12:52  2026-12-03 12:52  </span>
 
 <span class="cmd"><span class="prompt">$</span> lm inbox --process client-concentre-r1203</span>
-<span class="out">ID  WHEN      PROCESS                 MESSAGE                                                         ENTITY_KEY
-10  just now  client-concentre-r1203  Distribution Armor (C-104): 22430 EUR en retard sur 5 factures  {&quot;client&quot;:&quot;C-104&quot;,&quot;nom&quot;:&quot;Distribution Armor&quot;}</span>
+<span class="out">ID     WHEN      PROCESS                 MESSAGE                                                         ENTITY_KEY
+36232  just now  client-concentre-r1203  Distribution Armor (C-104): 22430 EUR en retard sur 5 factures  {&quot;client&quot;:&quot;C-104&quot;,&quot;nom&quot;:&quot;Distribution Armor&quot;}</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox get 10</span>
-<span class="out">DECISION   10 · client-concentre-r1203 · 2026-12-03 08:56 · open
+<span class="cmd"><span class="prompt">$</span> lm inbox get 36232</span>
+<span class="out">DECISION   36232 · client-concentre-r1203 · 2026-12-03 12:52 · open
 MESSAGE    Distribution Armor (C-104): 22430 EUR en retard sur 5 factures
-METRIC     Retard par client · result 2 · as of 2026-12-03 08:56
+METRIC     Retard par client · result 28 · as of 2026-12-03 12:52
 SUBJECT    client C-104 · nom Distribution Armor
 WHY        retard &gt;= 20000: 22430 EUR  (sum(solde) where jours_retard&gt;0, by client, nom)
-           part &gt;= 25: 27.8695857458810666 %  (share(retard) over every group: this group&#x27;s share of the total)
-SINCE      not met at result 1
+           part &gt;= 25: 27.87 %  (share(retard) over every group: this group&#x27;s share of the total)
+SINCE      not met at result 27
 ENDS WHEN  retard &lt; 20000 or part &lt; 25
-DISPUTED   0</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="enters-result" aria-labelledby="enters-result-tab" tabindex="0" hidden><dl class="facts"><dt>C-104</dt><dd>12480.00 EUR → 22430.00 EUR · 17.69 % → 27.87 %</dd><dt>the whole overdue</dt><dd>70532.00 EUR → 80482.00 EUR</dd><dt>the decision</dt><dd>10 · Distribution Armor (C-104): 22430 EUR en retard sur 5 factures</dd><dt>since</dt><dd>result 1, outside</dd><dt>the file</dt><dd>portefeuille-2.csv · 8 customers · 371 bytes</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 13-runs.json, 14-runs.json, 14-recouvrement.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 23-runs.json, 31-run.json, 32-metric.json, 33-runs.json, 34-runs.json, 35-inbox.json, 41-run.json, 42-metric.json, 43-runs.json, 45-inbox.json, 52-metric.json, 53-runs.json, 60-before.json, 61-file-before.txt, 61-file-after.txt, 61-run.json, 64-after.json, 90-runs.json, 91-files.json, 93-inbox.json · transform v1</p></div>
+DISPUTED   0</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="enters-result" aria-labelledby="enters-result-tab" tabindex="0" hidden><dl class="facts"><dt>C-104</dt><dd>12480.00 EUR → 22430.00 EUR · 17.69 % → 27.87 %</dd><dt>the whole overdue</dt><dd>70532.00 EUR → 80482.00 EUR</dd><dt>the decision</dt><dd>36232 · Distribution Armor (C-104): 22430 EUR en retard sur 5 factures</dd><dt>since</dt><dd>result 27, outside</dd><dt>the file</dt><dd>portefeuille-28.csv · 8 customers · 371 bytes</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 13-runs.json, 14-runs.json, 14-recouvrement.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 23-runs.json, 31-run.json, 32-metric.json, 33-runs.json, 34-runs.json, 35-inbox.json, 41-run.json, 42-metric.json, 43-runs.json, 45-inbox.json, 52-metric.json, 53-runs.json, 60-before.json, 61-file-before.txt, 61-file-after.txt, 61-run.json, 64-after.json, 90-runs.json, 91-files.json, 93-inbox.json · transform v1</p></div>
   </div>
 </section>
 <section class="step" id="step-calm" aria-labelledby="calm-title" data-inactive>
@@ -261,7 +263,7 @@ FA26-0526;C-107;Garage Pélissier;2026-09-23;2026-10-23;3800.00;12
 FA26-0532;C-104;Distribution Armor;2026-10-03;2026-11-02;5600.00;2
 FA26-0533;C-104;Distribution Armor;2026-10-03;2026-11-02;4350.00;2
 FA26-0561;C-104;Distribution Armor;2026-10-06;2026-11-05;3870.00;-1</pre><p class="source-more">… 7 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="calm-commands" aria-labelledby="calm-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-balance-r1203</span>
-<span class="out">run scheduled: 6edd2b1c-1f61-4e87-ad3b-3d287da9f98c</span>
+<span class="out">run scheduled: 85417c2d-fca2-40c7-9952-5471ae3aa360</span>
 
 <span class="cmd"><span class="prompt">$</span> lm metric get scenario_retard_client_r1203</span>
 <span class="out">Retard par client
@@ -283,20 +285,20 @@ C-108   Horticulture Ravel  2640     2026-10-12              1         3.2802365
   plus_ancienne_echeance = min(echeance) where jours_retard&gt;0, by client, nom
   factures = count(rows) where jours_retard&gt;0, by client, nom
   part = share(retard) over every group
-  data as of: 2026-12-03T07:56:57.246841Z (last completed run)
-  computed 2026-12-03T07:57:01.011602Z</span>
+  data as of: 2026-12-03T11:52:49.307085Z (last completed run)
+  computed 2026-12-03T11:52:50.988932Z</span>
 
 <span class="cmd"><span class="prompt">$</span> lm export runs retard-vers-recouvrement-r1203</span>
 <span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
-e17fca47  Unchanged  metric   #3        1        8     371    2026-12-03 08:57  2026-12-03 08:57  same bytes as /recouvrement/portefeuille-2.csv
-3363cfb0  Completed  metric   #2        1        8     371    2026-12-03 08:56  2026-12-03 08:56  
-70f47d22  Completed  metric   #1        1        8     371    2026-12-03 08:56  2026-12-03 08:56  </span>
+efe1f1b9  Unchanged  metric   #29       1        8     371    2026-12-03 12:52  2026-12-03 12:52  same bytes as /recouvrement/portefeuille-28.csv
+b76b464a  Completed  metric   #28       1        8     371    2026-12-03 12:52  2026-12-03 12:52  
+143a0469  Completed  metric   #27       1        8     371    2026-12-03 12:52  2026-12-03 12:52  </span>
 
 <span class="cmd"><span class="prompt">$</span> lm export apply -f 40-vers-recouvrement.yaml</span>
 <span class="out">Applied export &quot;retard-vers-recouvrement-r1203&quot; → metric scenario_retard_client_r1203, scope recouvrement-r1203</span>
 
 <span class="cmd"><span class="prompt">$</span> lm process apply -f 50-client-concentre.yaml</span>
-<span class="out">Applied process &quot;client-concentre-r1203&quot; → metric scenario_retard_client_r1203, emits decision.client-concentre-r1203</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="calm-result" aria-labelledby="calm-result-tab" tabindex="0" hidden><dl class="facts"><dt>the file of 4 November</dt><dd>IN 26 · OUT 26</dd><dt>C-104</dt><dd>22430.00 EUR · 27.87 %, as the day before</dd><dt>the new result</dt><dd>3 · Unchanged · same bytes as portefeuille-2.csv</dd><dt>the Export and the Process re-applied</dt><dd>3 runs, as before · 1 decision</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 13-runs.json, 14-runs.json, 14-recouvrement.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 23-runs.json, 31-run.json, 32-metric.json, 33-runs.json, 34-runs.json, 35-inbox.json, 41-run.json, 42-metric.json, 43-runs.json, 45-inbox.json, 52-metric.json, 53-runs.json, 60-before.json, 61-file-before.txt, 61-file-after.txt, 61-run.json, 64-after.json, 90-runs.json, 91-files.json, 93-inbox.json · transform v1</p></div>
+<span class="out">Applied process &quot;client-concentre-r1203&quot; → metric scenario_retard_client_r1203, emits decision.client-concentre-r1203</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="calm-result" aria-labelledby="calm-result-tab" tabindex="0" hidden><dl class="facts"><dt>the file of 4 November</dt><dd>IN 26 · OUT 26</dd><dt>C-104</dt><dd>22430.00 EUR · 27.87 %, as the day before</dd><dt>the new result</dt><dd>29 · Unchanged · same bytes as portefeuille-28.csv</dd><dt>the Export and the Process re-applied</dt><dd>3 runs, as before · 1 decision</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 13-runs.json, 14-runs.json, 14-recouvrement.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 23-runs.json, 31-run.json, 32-metric.json, 33-runs.json, 34-runs.json, 35-inbox.json, 41-run.json, 42-metric.json, 43-runs.json, 45-inbox.json, 52-metric.json, 53-runs.json, 60-before.json, 61-file-before.txt, 61-file-after.txt, 61-run.json, 64-after.json, 90-runs.json, 91-files.json, 93-inbox.json · transform v1</p></div>
   </div>
 </section>
 <section class="step" id="step-exit" aria-labelledby="exit-title" data-inactive>
@@ -329,7 +331,7 @@ FA26-0532;C-104;Distribution Armor;2026-10-03;2026-11-02;5600.00;3
 FA26-0533;C-104;Distribution Armor;2026-10-03;2026-11-02;4350.00;3
 FA26-0561;C-104;Distribution Armor;2026-10-06;2026-11-05;3870.00;0
 FA26-0562;C-104;Distribution Armor;2026-10-06;2026-11-05;4420.00;0
-FA26-0588;C-101;Ateliers Morvan;2026-10-21;2026-11-20;5120.00;-15</pre><p class="source-more">… 5 lignes de plus</p></figure><figure class="source"><figcaption>portefeuille-4.csv</figcaption><pre class="code">&quot;client&quot;,&quot;plus_ancienne_echeance&quot;,&quot;retard&quot;,&quot;part&quot;
+FA26-0588;C-101;Ateliers Morvan;2026-10-21;2026-11-20;5120.00;-15</pre><p class="source-more">… 5 lignes de plus</p></figure><figure class="source"><figcaption>portefeuille-30.csv</figcaption><pre class="code">&quot;client&quot;,&quot;plus_ancienne_echeance&quot;,&quot;retard&quot;,&quot;part&quot;
 &quot;C-101&quot;,&quot;2026-09-18&quot;,&quot;14820.40&quot;,&quot;20.49&quot;
 &quot;C-102&quot;,&quot;2026-09-25&quot;,&quot;9310.00&quot;,&quot;12.87&quot;
 &quot;C-103&quot;,&quot;2026-10-07&quot;,&quot;6145.75&quot;,&quot;8.50&quot;
@@ -338,7 +340,7 @@ FA26-0588;C-101;Ateliers Morvan;2026-10-21;2026-11-20;5120.00;-15</pre><p class=
 &quot;C-106&quot;,&quot;2026-10-09&quot;,&quot;4270.00&quot;,&quot;5.90&quot;
 &quot;C-107&quot;,&quot;2026-09-28&quot;,&quot;8905.55&quot;,&quot;12.31&quot;
 &quot;C-108&quot;,&quot;2026-10-12&quot;,&quot;2640.00&quot;,&quot;3.65&quot;</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="exit-commands" aria-labelledby="exit-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-balance-r1203</span>
-<span class="out">run scheduled: f5c423f1-faec-475f-96dd-2f480817c722</span>
+<span class="out">run scheduled: 6e12f839-f6f9-4eba-abe3-01553b6f349a</span>
 
 <span class="cmd"><span class="prompt">$</span> lm metric get scenario_retard_client_r1203</span>
 <span class="out">Retard par client
@@ -360,15 +362,15 @@ C-108   Horticulture Ravel  2640     2026-10-12              1         3.6498368
   plus_ancienne_echeance = min(echeance) where jours_retard&gt;0, by client, nom
   factures = count(rows) where jours_retard&gt;0, by client, nom
   part = share(retard) over every group
-  data as of: 2026-12-03T07:57:28.046647Z (last completed run)
-  computed 2026-12-03T07:57:31.005312Z</span>
+  data as of: 2026-12-03T11:53:18.600358Z (last completed run)
+  computed 2026-12-03T11:53:20.988829Z</span>
 
 <span class="cmd"><span class="prompt">$</span> lm export runs retard-vers-recouvrement-r1203</span>
 <span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
-bd14fdde  Completed  metric   #4        1        8     371    2026-12-03 08:57  2026-12-03 08:57  
-e17fca47  Unchanged  metric   #3        1        8     371    2026-12-03 08:57  2026-12-03 08:57  same bytes as /recouvrement/portefeuille-2.csv
-3363cfb0  Completed  metric   #2        1        8     371    2026-12-03 08:56  2026-12-03 08:56  
-70f47d22  Completed  metric   #1        1        8     371    2026-12-03 08:56  2026-12-03 08:56  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="exit-result" aria-labelledby="exit-result-tab" tabindex="0" hidden><dl class="facts"><dt>the file of 5 November</dt><dd>IN 24 · OUT 24 · 2 invoices removed</dd><dt>C-104</dt><dd>22430.00 EUR → 14280.00 EUR · 27.87 % → 19.74 %: outside</dd><dt>decisions</dt><dd>1, none new</dd><dt>the file</dt><dd>portefeuille-4.csv · 8 customers · 371 bytes</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 13-runs.json, 14-runs.json, 14-recouvrement.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 23-runs.json, 31-run.json, 32-metric.json, 33-runs.json, 34-runs.json, 35-inbox.json, 41-run.json, 42-metric.json, 43-runs.json, 45-inbox.json, 52-metric.json, 53-runs.json, 60-before.json, 61-file-before.txt, 61-file-after.txt, 61-run.json, 64-after.json, 90-runs.json, 91-files.json, 93-inbox.json · transform v1</p></div>
+82591d9b  Completed  metric   #30       1        8     371    2026-12-03 12:53  2026-12-03 12:53  
+efe1f1b9  Unchanged  metric   #29       1        8     371    2026-12-03 12:52  2026-12-03 12:52  same bytes as /recouvrement/portefeuille-28.csv
+b76b464a  Completed  metric   #28       1        8     371    2026-12-03 12:52  2026-12-03 12:52  
+143a0469  Completed  metric   #27       1        8     371    2026-12-03 12:52  2026-12-03 12:52  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="exit-result" aria-labelledby="exit-result-tab" tabindex="0" hidden><dl class="facts"><dt>the file of 5 November</dt><dd>IN 24 · OUT 24 · 2 invoices removed</dd><dt>C-104</dt><dd>22430.00 EUR → 14280.00 EUR · 27.87 % → 19.74 %: outside</dd><dt>decisions</dt><dd>1, none new</dd><dt>the file</dt><dd>portefeuille-30.csv · 8 customers · 371 bytes</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 13-runs.json, 14-runs.json, 14-recouvrement.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 23-runs.json, 31-run.json, 32-metric.json, 33-runs.json, 34-runs.json, 35-inbox.json, 41-run.json, 42-metric.json, 43-runs.json, 45-inbox.json, 52-metric.json, 53-runs.json, 60-before.json, 61-file-before.txt, 61-file-after.txt, 61-run.json, 64-after.json, 90-runs.json, 91-files.json, 93-inbox.json · transform v1</p></div>
   </div>
 </section>
 <section class="step" id="step-reenters" aria-labelledby="reenters-title" data-inactive>
@@ -401,7 +403,7 @@ FA26-0532;C-104;Distribution Armor;2026-10-03;2026-11-02;5600.00;4
 FA26-0533;C-104;Distribution Armor;2026-10-03;2026-11-02;4350.00;4
 FA26-0561;C-104;Distribution Armor;2026-10-06;2026-11-05;3870.00;1
 FA26-0562;C-104;Distribution Armor;2026-10-06;2026-11-05;4420.00;1
-FA26-0588;C-101;Ateliers Morvan;2026-10-21;2026-11-20;5120.00;-14</pre><p class="source-more">… 5 lignes de plus</p></figure><figure class="source"><figcaption>portefeuille-5.csv</figcaption><pre class="code">&quot;client&quot;,&quot;plus_ancienne_echeance&quot;,&quot;retard&quot;,&quot;part&quot;
+FA26-0588;C-101;Ateliers Morvan;2026-10-21;2026-11-20;5120.00;-14</pre><p class="source-more">… 5 lignes de plus</p></figure><figure class="source"><figcaption>portefeuille-31.csv</figcaption><pre class="code">&quot;client&quot;,&quot;plus_ancienne_echeance&quot;,&quot;retard&quot;,&quot;part&quot;
 &quot;C-101&quot;,&quot;2026-09-18&quot;,&quot;14820.40&quot;,&quot;18.38&quot;
 &quot;C-102&quot;,&quot;2026-09-25&quot;,&quot;9310.00&quot;,&quot;11.55&quot;
 &quot;C-103&quot;,&quot;2026-10-07&quot;,&quot;6145.75&quot;,&quot;7.62&quot;
@@ -410,7 +412,7 @@ FA26-0588;C-101;Ateliers Morvan;2026-10-21;2026-11-20;5120.00;-14</pre><p class=
 &quot;C-106&quot;,&quot;2026-10-09&quot;,&quot;4270.00&quot;,&quot;5.30&quot;
 &quot;C-107&quot;,&quot;2026-09-28&quot;,&quot;8905.55&quot;,&quot;11.05&quot;
 &quot;C-108&quot;,&quot;2026-10-12&quot;,&quot;2640.00&quot;,&quot;3.27&quot;</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="reenters-commands" aria-labelledby="reenters-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-balance-r1203</span>
-<span class="out">run scheduled: 715ddbc1-af69-4b64-9d41-a002d755a280</span>
+<span class="out">run scheduled: 1ec5d9d5-a582-422a-a57f-26de48c62536</span>
 
 <span class="cmd"><span class="prompt">$</span> lm metric get scenario_retard_client_r1203</span>
 <span class="out">Retard par client
@@ -432,39 +434,39 @@ C-108   Horticulture Ravel  2640     2026-10-12              1         3.2745404
   plus_ancienne_echeance = min(echeance) where jours_retard&gt;0, by client, nom
   factures = count(rows) where jours_retard&gt;0, by client, nom
   part = share(retard) over every group
-  data as of: 2026-12-03T07:57:38.730717Z (last completed run)
-  computed 2026-12-03T07:57:41.008760Z</span>
+  data as of: 2026-12-03T11:53:29.742080Z (last completed run)
+  computed 2026-12-03T11:53:30.991428Z</span>
 
 <span class="cmd"><span class="prompt">$</span> lm export runs retard-vers-recouvrement-r1203</span>
 <span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
-4a83d758  Completed  metric   #5        1        8     371    2026-12-03 08:57  2026-12-03 08:57  
-bd14fdde  Completed  metric   #4        1        8     371    2026-12-03 08:57  2026-12-03 08:57  
-e17fca47  Unchanged  metric   #3        1        8     371    2026-12-03 08:57  2026-12-03 08:57  same bytes as /recouvrement/portefeuille-2.csv
-3363cfb0  Completed  metric   #2        1        8     371    2026-12-03 08:56  2026-12-03 08:56  
-70f47d22  Completed  metric   #1        1        8     371    2026-12-03 08:56  2026-12-03 08:56  </span>
+3e97787e  Completed  metric   #31       1        8     371    2026-12-03 12:53  2026-12-03 12:53  
+82591d9b  Completed  metric   #30       1        8     371    2026-12-03 12:53  2026-12-03 12:53  
+efe1f1b9  Unchanged  metric   #29       1        8     371    2026-12-03 12:52  2026-12-03 12:52  same bytes as /recouvrement/portefeuille-28.csv
+b76b464a  Completed  metric   #28       1        8     371    2026-12-03 12:52  2026-12-03 12:52  
+143a0469  Completed  metric   #27       1        8     371    2026-12-03 12:52  2026-12-03 12:52  </span>
 
 <span class="cmd"><span class="prompt">$</span> lm inbox --process client-concentre-r1203</span>
-<span class="out">ID  WHEN      PROCESS                 MESSAGE                                                         ENTITY_KEY
-20  just now  client-concentre-r1203  Distribution Armor (C-104): 22570 EUR en retard sur 5 factures  {&quot;client&quot;:&quot;C-104&quot;,&quot;nom&quot;:&quot;Distribution Armor&quot;}
-10  just now  client-concentre-r1203  Distribution Armor (C-104): 22430 EUR en retard sur 5 factures  {&quot;client&quot;:&quot;C-104&quot;,&quot;nom&quot;:&quot;Distribution Armor&quot;}</span>
+<span class="out">ID     WHEN      PROCESS                 MESSAGE                                                         ENTITY_KEY
+36242  just now  client-concentre-r1203  Distribution Armor (C-104): 22570 EUR en retard sur 5 factures  {&quot;client&quot;:&quot;C-104&quot;,&quot;nom&quot;:&quot;Distribution Armor&quot;}
+36232  just now  client-concentre-r1203  Distribution Armor (C-104): 22430 EUR en retard sur 5 factures  {&quot;client&quot;:&quot;C-104&quot;,&quot;nom&quot;:&quot;Distribution Armor&quot;}</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox get 20</span>
-<span class="out">DECISION   20 · client-concentre-r1203 · 2026-12-03 08:57 · open
+<span class="cmd"><span class="prompt">$</span> lm inbox get 36242</span>
+<span class="out">DECISION   36242 · client-concentre-r1203 · 2026-12-03 12:53 · open
 MESSAGE    Distribution Armor (C-104): 22570 EUR en retard sur 5 factures
-METRIC     Retard par client · result 5 · as of 2026-12-03 08:57
+METRIC     Retard par client · result 31 · as of 2026-12-03 12:53
 SUBJECT    client C-104 · nom Distribution Armor
 WHY        retard &gt;= 20000: 22570 EUR  (sum(solde) where jours_retard&gt;0, by client, nom)
-           part &gt;= 25: 27.9948401180819131 %  (share(retard) over every group: this group&#x27;s share of the total)
-SINCE      not met at result 4
+           part &gt;= 25: 27.99 %  (share(retard) over every group: this group&#x27;s share of the total)
+SINCE      not met at result 30
 ENDS WHEN  retard &lt; 20000 or part &lt; 25
-DISPUTED   0</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="reenters-result" aria-labelledby="reenters-result-tab" tabindex="0" hidden><dl class="facts"><dt>C-104</dt><dd>14280.00 EUR → 22570.00 EUR · 19.74 % → 27.99 %</dd><dt>the second decision</dt><dd>20 · Distribution Armor (C-104): 22570 EUR en retard sur 5 factures</dd><dt>since</dt><dd>result 4, outside</dd><dt>the first</dt><dd>10 · still there</dd><dt>the file</dt><dd>portefeuille-5.csv · 8 customers · 371 bytes</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 13-runs.json, 14-runs.json, 14-recouvrement.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 23-runs.json, 31-run.json, 32-metric.json, 33-runs.json, 34-runs.json, 35-inbox.json, 41-run.json, 42-metric.json, 43-runs.json, 45-inbox.json, 52-metric.json, 53-runs.json, 60-before.json, 61-file-before.txt, 61-file-after.txt, 61-run.json, 64-after.json, 90-runs.json, 91-files.json, 93-inbox.json · transform v1</p></div>
+DISPUTED   0</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="reenters-result" aria-labelledby="reenters-result-tab" tabindex="0" hidden><dl class="facts"><dt>C-104</dt><dd>14280.00 EUR → 22570.00 EUR · 19.74 % → 27.99 %</dd><dt>the second decision</dt><dd>36242 · Distribution Armor (C-104): 22570 EUR en retard sur 5 factures</dd><dt>since</dt><dd>result 30, outside</dd><dt>the first</dt><dd>36232 · still there</dd><dt>the file</dt><dd>portefeuille-31.csv · 8 customers · 371 bytes</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 13-runs.json, 14-runs.json, 14-recouvrement.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 23-runs.json, 31-run.json, 32-metric.json, 33-runs.json, 34-runs.json, 35-inbox.json, 41-run.json, 42-metric.json, 43-runs.json, 45-inbox.json, 52-metric.json, 53-runs.json, 60-before.json, 61-file-before.txt, 61-file-after.txt, 61-run.json, 64-after.json, 90-runs.json, 91-files.json, 93-inbox.json · transform v1</p></div>
   </div>
 </section>
 <section class="step" id="step-stuck" aria-labelledby="stuck-title" data-inactive>
   <aside class="explain">
     <div class="explain-intro">
       <h2 id="stuck-title">Le 7 novembre l&#x27;ERP n&#x27;exporte pas et rien ne part</h2>
-      <p>Le fichier reste celui du 6 novembre, daté de 06:00 UTC. Le connecteur tourne et ne lit rien: le fichier n&#x27;a pas changé. Le run finit Completed, et «data as of» avance avec lui.</p><ul class="prose-list"><li>le résultat, les runs de l&#x27;Export, les fichiers du recouvrement et les décisions sont les mêmes avant et après</li><li>les jours de retard restent ceux du 6 novembre</li></ul>
+      <p>Le fichier reste celui du 6 novembre, daté de 06:00 UTC. Le connecteur tourne et ne lit rien: le fichier n&#x27;a pas changé. Le run finit Completed, IN 0; «data as of» ne bouge pas.</p><ul class="prose-list"><li>le résultat, les runs de l&#x27;Export, les fichiers du recouvrement et les décisions sont les mêmes avant et après</li><li>les jours de retard restent ceux du 6 novembre</li></ul>
     </div>
     <ol class="points"><li><span class="n">1</span><div><strong>Pas un paiement</strong><p>Un fichier que le hub n&#x27;a pas vu ne fait sortir aucun client du retard et ne met aucun solde à zéro.</p></div></li></ol>
     <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une extraction arrêtée ne devient jamais un paiement ni un retard nul.</p></div>
@@ -472,12 +474,11 @@ DISPUTED   0</span></code></pre></div><div role="tabpanel" class="view-panel vie
   <div class="views">
     <div role="tablist" class="view-tabs" aria-label="Export arrêté"><button type="button" role="tab" id="stuck-commands-tab" data-view="commands" aria-controls="stuck-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="stuck-result-tab" data-view="result" aria-controls="stuck-result" aria-selected="false" tabindex="-1">Résultat</button></div>
     <div role="tabpanel" class="view-panel view-panel-commands" id="stuck-commands" aria-labelledby="stuck-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-balance-r1203</span>
-<span class="out">run scheduled: bfdab65a-208c-4281-887b-9abe4add54d4</span>
+<span class="out">run scheduled: 98753ff4-ee85-4ad9-8069-04f4a6f8598c</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get bfdab65a-208c-4281-887b-9abe4add54d4</span>
-<span class="out">ID        CONNECTOR                   ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED
-bfdab65a  scenario-erp-balance-r1203  default   Completed  0   0    0        0             2026-12-03 08:57  2026-12-03 08:57</span>
-<span class="note">• 1 file(s) unchanged since they were last read — not read again</span>
+<span class="cmd"><span class="prompt">$</span> lm run get 98753ff4-ee85-4ad9-8069-04f4a6f8598c</span>
+<span class="out">ID        CONNECTOR                   ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             EVALUATED
+98753ff4  scenario-erp-balance-r1203  default   Completed  0   0    0        0             2026-12-03 12:53  2026-12-03 12:53  no</span>
 
 <span class="cmd"><span class="prompt">$</span> lm metric get scenario_retard_client_r1203</span>
 <span class="out">Retard par client
@@ -499,11 +500,11 @@ C-108   Horticulture Ravel  2640     2026-10-12              1         3.2745404
   plus_ancienne_echeance = min(echeance) where jours_retard&gt;0, by client, nom
   factures = count(rows) where jours_retard&gt;0, by client, nom
   part = share(retard) over every group
-  data as of: 2026-12-03T07:57:47.429960Z (last completed run)
-  computed 2026-12-03T07:57:41.008760Z</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="stuck-result" aria-labelledby="stuck-result-tab" tabindex="0" hidden><dl class="facts"><dt>the ERP&#x27;s file, before and after the run</dt><dd>1648 bytes, modified 2026-11-06 06:00:00 UTC</dd><dt>the run</dt><dd>Completed · IN 0 · OUT 0</dd><dt>result · Export runs · files · decisions</dt><dd>5 · 5 · 4 · 2, before and after</dd><dt>computed</dt><dd>2026-12-03T07:57:41.008760Z, before and after</dd><dt>data as of (the run completed, it read nothing)</dt><dd>2026-12-03T07:57:38.730717Z → 2026-12-03T07:57:47.429960Z</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 13-runs.json, 14-runs.json, 14-recouvrement.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 23-runs.json, 31-run.json, 32-metric.json, 33-runs.json, 34-runs.json, 35-inbox.json, 41-run.json, 42-metric.json, 43-runs.json, 45-inbox.json, 52-metric.json, 53-runs.json, 60-before.json, 61-file-before.txt, 61-file-after.txt, 61-run.json, 64-after.json, 90-runs.json, 91-files.json, 93-inbox.json · transform v1</p></div>
+  data as of: 2026-12-03T11:53:29.742080Z (last completed run)
+  computed 2026-12-03T11:53:30.991428Z</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="stuck-result" aria-labelledby="stuck-result-tab" tabindex="0" hidden><dl class="facts"><dt>the ERP&#x27;s file, before and after the run</dt><dd>1648 bytes, modified 2026-11-06 06:00:00.000000000 +0000</dd><dt>the run</dt><dd>Completed · IN 0 · OUT 0</dd><dt>result · Export runs · files · decisions</dt><dd>31 · 5 · 4 · 2, before and after</dd><dt>computed</dt><dd>2026-12-03T11:53:30.991428Z, before and after</dd><dt>data as of (the run completed, it read nothing)</dt><dd>2026-12-03T11:53:29.742080Z → 2026-12-03T11:53:29.742080Z</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 13-runs.json, 14-runs.json, 14-recouvrement.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 23-runs.json, 31-run.json, 32-metric.json, 33-runs.json, 34-runs.json, 35-inbox.json, 41-run.json, 42-metric.json, 43-runs.json, 45-inbox.json, 52-metric.json, 53-runs.json, 60-before.json, 61-file-before.txt, 61-file-after.txt, 61-run.json, 64-after.json, 90-runs.json, 91-files.json, 93-inbox.json · transform v1</p></div>
   </div>
 </section>
-  <section class="limits"><h2>Limites</h2><ul><li>Les jours de retard sont ceux de l&#x27;ERP, comptés à l&#x27;extraction. lumnik ne les recalcule pas.</li><li>Le fichier envoyé est tout le retard par client, pas seulement les clients dans la condition: le filtre d&#x27;un Export connaît equals et in, pas un intervalle. La décision nomme le client concentré.</li><li>Une part bouge avec les autres: un client peut aussi entrer quand le reste du portefeuille est payé. Ce cas n&#x27;est pas joué ici.</li><li>Pas de tranches d&#x27;âge (0–30, 31–60…), pas de prévision, aucun blocage, rien n&#x27;est réécrit dans l&#x27;ERP.</li><li>La fiche de la décision affiche la part avec toutes ses décimales (27,9948401180819131 %); le fichier en garde deux.</li><li>Un fichier relu en entier exige le dossier local du hub: déposé par SFTP, un fichier ne retire jamais une facture payée.</li><li>lumnik ne voit pas qu&#x27;un export s&#x27;est arrêté: le run finit Completed avec IN 0, «data as of» avance, les jours de retard restent ceux de la veille. Aucune alerte n&#x27;est jouée ici.</li><li>Rien avant le premier matin lu: c&#x27;est un point de départ.</li></ul></section>
+  <section class="limits"><h2>Limites</h2><ul><li>Les jours de retard sont ceux de l&#x27;ERP, comptés à l&#x27;extraction. lumnik ne les recalcule pas.</li><li>Le fichier envoyé est tout le retard par client, pas seulement les clients dans la condition: le filtre d&#x27;un Export connaît equals et in, pas un intervalle. La décision nomme le client concentré.</li><li>Une part bouge avec les autres: un client peut aussi entrer quand le reste du portefeuille est payé. Ce cas n&#x27;est pas joué ici.</li><li>Pas de tranches d&#x27;âge (0–30, 31–60…), pas de prévision, aucun blocage, rien n&#x27;est réécrit dans l&#x27;ERP.</li><li>Un instantané se lit en SFTP: une source S3 liste tout un préfixe, jamais un seul fichier.</li><li>lumnik ne voit pas qu&#x27;un export s&#x27;est arrêté: le run finit Completed avec IN 0, comme un jour sans écriture, et les jours de retard restent ceux de la veille. Aucune alerte n&#x27;est jouée ici.</li><li>Rien avant le premier matin lu: c&#x27;est un point de départ.</li></ul></section>
   <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
 </main>
 <script src="../assets/scenario.js" defer></script>
