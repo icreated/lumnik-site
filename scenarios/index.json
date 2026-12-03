@@ -727,6 +727,25 @@
       "evidenceDigest": "sha256:69baebe77cc02e0641159af568d6cb3897f3c3e2f41cd1c345260e8603f55a03"
     },
     {
+      "slug": "expected-export-did-not-come",
+      "title": "ERP legacy: l'export comptable qui ne vient pas devient une décision, pas un zéro",
+      "goal": "Déclarer quand un export est attendu, distinguer un export vide d'un export absent, et ouvrir une seule décision quand le fichier ne vient pas.",
+      "lede": "Un export qui s'arrête ne dit rien. Le run est Completed, la table garde les lignes de la veille, et rien ne dit que le fichier n'est pas venu. Zéro ligne ne prouve rien non plus: un lendemain de jour férié, l'export vide est normal.\n- chaque filiale déclare son échéance: expects: every: day, by\n- un fichier écrit avant l'échéance est livré, même vide\n- un fichier absent ouvre une seule décision, qui cite le dernier fichier lu\n- le fichier en retard remet l'observation au vert; la décision reste comme trace",
+      "tags": {
+        "domain": [
+          "Finance",
+          "Comptabilité",
+          "ERP"
+        ],
+        "kinds": [
+          "Connector"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-03",
+      "evidenceDigest": "sha256:d728038b1de829798460eadb41fa443b09e6c91d79def2d6d34bef362fcdbf85"
+    },
+    {
       "slug": "export-that-lies",
       "title": "Un point-virgule dans un libellé casse une ligne du catalogue",
       "goal": "Mettre de côté la ligne illisible avec ses valeurs, ne retirer aucun article tant qu'elle reste illisible, puis fermer la lettre morte quand l'export est corrigé.",
