@@ -1329,6 +1329,29 @@
       "evidenceDigest": "sha256:b480783fa4804a91c2db3b7f6906db0d7983031d81a64149119cbce138306271"
     },
     {
+      "slug": "overdue-customer-enters-collection",
+      "title": "ERP legacy: un client devient un risque de trésorerie quand ses petites factures en retard s'additionnent",
+      "goal": "Additionner chaque matin le retard de chaque client, décider une fois quand un client concentre le retard, et donner au recouvrement le portefeuille exact.",
+      "lede": "L'argent est déjà gagné, mais il dort dans les factures ouvertes de l'ERP. Chaque facture en retard paraît ordinaire. Le retard d'un client ne pèse qu'une fois ses factures additionnées, et il n'est concentré qu'à côté du reste du portefeuille.\n- une métrique additionne chaque matin le retard de chaque client et sa part du retard total\n- le Process décide une fois, quand un client entre dans «au moins 20 000 EUR et au moins 25 % du retard»\n- l'Export envoie au recouvrement le retard par client à chaque nouveau résultat\n- un matin calme ne dit rien; un export arrêté ne vaut jamais un paiement",
+      "tags": {
+        "domain": [
+          "Finance",
+          "ERP",
+          "Recouvrement"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Export",
+          "Process"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-03",
+      "evidenceDigest": "sha256:6d922898768932a024e69aa1b0fcce6f929d9dd8403a4b83f14a39a21830350a"
+    },
+    {
       "slug": "pool-filter-pressure",
       "title": "La pression du filtre monte pompe en marche: lumnik dit où aller et quoi vérifier",
       "goal": "Recevoir une visite à faire, avec le client, le dernier lavage et le modèle de filtre, quand la pression d'un filtre de piscine dépasse la limite de ce filtre pendant la filtration.",

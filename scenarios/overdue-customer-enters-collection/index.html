@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERP legacy: un client devient un risque de trésorerie quand ses petites factures en retard s&#x27;additionnent — lumnik</title>
+<meta name="description" content="Additionner chaque matin le retard de chaque client, décider une fois quand un client concentre le retard, et donner au recouvrement le portefeuille exact. L&#x27;argent est déjà gagné, mais il dort dans les factures ouvertes de l&#x27;ERP. Chaque facture en retard paraît ordinaire. Le retard d&#x27;un client ne pèse qu&#x27;une fois ses factures additionnées, et il n&#x27;est concentré qu&#x27;à côté du reste du portefeuille. Une métrique additionne chaque matin le retard de chaque client et sa part du retard total. Le Process décide une fois, quand un client entre dans «au moins 20 000 EUR et au moins 25 % du retard». L&#x27;Export envoie au recouvrement le retard par client à chaque nouveau résultat. Un matin calme ne dit rien; un export arrêté ne vaut jamais un paiement.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/overdue-customer-enters-collection/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/overdue-customer-enters-collection/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>ERP legacy: un client devient un risque de trésorerie quand ses petites factures en retard s&#x27;additionnent</h1>
+    <p class="goal"><strong>Objectif</strong> Additionner chaque matin le retard de chaque client, décider une fois quand un client concentre le retard, et donner au recouvrement le portefeuille exact.</p>
+    <p class="lede">L&#x27;argent est déjà gagné, mais il dort dans les factures ouvertes de l&#x27;ERP. Chaque facture en retard paraît ordinaire. Le retard d&#x27;un client ne pèse qu&#x27;une fois ses factures additionnées, et il n&#x27;est concentré qu&#x27;à côté du reste du portefeuille.</p><ul class="lede-list"><li>une métrique additionne chaque matin le retard de chaque client et sa part du retard total</li><li>le Process décide une fois, quand un client entre dans «au moins 20 000 EUR et au moins 25 % du retard»</li><li>l&#x27;Export envoie au recouvrement le retard par client à chaque nouveau résultat</li><li>un matin calme ne dit rien; un export arrêté ne vaut jamais un paiement</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Finance</li><li class="tag">ERP</li><li class="tag">Recouvrement</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Metric</li><li class="tag kind">Export</li><li class="tag kind">Process</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-declare" data-step="declare" aria-current="step"><span class="num">1 · Déclarer</span><span class="sub">Connecteur, entité, métrique</span></a><a href="#step-book" data-step="book"><span class="num">2 · Le portefeuille</span><span class="sub">Export, Process, premier fichier</span></a><a href="#step-enters" data-step="enters"><span class="num">3 · Entrée</span><span class="sub">Une décision</span></a><a href="#step-calm" data-step="calm"><span class="num">4 · Calme</span><span class="sub">Rien ne part</span></a><a href="#step-exit" data-step="exit"><span class="num">5 · Sortie</span><span class="sub">Un paiement</span></a><a href="#step-reenters" data-step="reenters"><span class="num">6 · Retour</span><span class="sub">Une deuxième décision</span></a><a href="#step-stuck" data-step="stuck"><span class="num">7 · Export arrêté</span><span class="sub">Rien ne part</span></a></nav>
+  <section class="step" id="step-declare" aria-labelledby="declare-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="declare-title">Le retard se lit par client sur les jours que compte l&#x27;ERP</h2>
+      <p>Chaque matin à 06:00 UTC, l&#x27;ERP réécrit balance-agee.csv dans le dossier que lit le hub: chaque facture ouverte, son solde et ses jours de retard comptés par l&#x27;ERP à l&#x27;extraction. Une facture payée n&#x27;y est plus.</p><ul class="prose-list"><li>transport local, un seul fichier: le fichier est la table; un run retire les factures qu&#x27;il ne contient plus</li><li>where: jours_retard&gt;0: seules les factures que l&#x27;ERP dit en retard comptent</li><li>retard, plus_ancienne_echeance, factures: la somme, la plus vieille échéance, le nombre</li><li>across: part: la part de chaque client dans le retard total</li><li>materialize: true: chaque nouveau résultat est gardé et publié</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Les jours sont ceux de l&#x27;ERP</strong><p>0 veut dire échue aujourd&#x27;hui, un nombre négatif pas encore échue. lumnik ne compte aucun jour lui-même.</p></div></li><li><span class="n">2</span><div><strong>Une facture payée disparaît</strong><p>Un seul fichier local est relu en entier: une facture absente du fichier quitte la table.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Le retard d&#x27;un client est une somme lue chaque matin, sur le compte de l&#x27;ERP.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-source-tab" data-view="source" aria-controls="declare-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="declare-source" aria-labelledby="declare-source-tab" tabindex="0"><figure class="source"><figcaption>balance-agee-2026-11-02.csv</figcaption><pre class="code">facture;client;nom;date_facture;echeance;solde;jours_retard
+FA26-0402;C-104;Distribution Armor;2026-08-15;2026-09-14;4160.00;49
+FA26-0412;C-101;Ateliers Morvan;2026-08-19;2026-09-18;6240.00;45
+FA26-0418;C-105;Electro Saône;2026-08-22;2026-09-21;7460.30;42
+FA26-0430;C-102;Batiplus Loire;2026-08-26;2026-09-25;5110.00;38
+FA26-0441;C-107;Garage Pélissier;2026-08-29;2026-09-28;5105.55;35
+FA26-0449;C-104;Distribution Armor;2026-08-31;2026-09-30;3990.00;33
+FA26-0455;C-101;Ateliers Morvan;2026-09-02;2026-10-02;4980.40;31
+FA26-0466;C-103;Cartonnages Vey;2026-09-07;2026-10-07;3345.75;26
+FA26-0478;C-106;Ferronnerie Duval;2026-09-09;2026-10-09;4270.00;24
+FA26-0489;C-108;Horticulture Ravel;2026-09-12;2026-10-12;2640.00;21
+FA26-0497;C-102;Batiplus Loire;2026-09-14;2026-10-14;4200.00;19
+FA26-0501;C-101;Ateliers Morvan;2026-09-16;2026-10-16;3600.00;17
+FA26-0507;C-104;Distribution Armor;2026-09-19;2026-10-19;4330.00;14
+FA26-0513;C-105;Electro Saône;2026-09-20;2026-10-20;4500.00;13
+FA26-0520;C-103;Cartonnages Vey;2026-09-21;2026-10-21;2800.00;12
+FA26-0526;C-107;Garage Pélissier;2026-09-23;2026-10-23;3800.00;10
+FA26-0532;C-104;Distribution Armor;2026-10-03;2026-11-02;5600.00;0
+FA26-0533;C-104;Distribution Armor;2026-10-03;2026-11-02;4350.00;0
+FA26-0561;C-104;Distribution Armor;2026-10-06;2026-11-05;3870.00;-3</pre><p class="source-more">… 7 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-erp.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-erp.yaml — the ERP&#x27;s open items, read every morning from the folder its export job writes into.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Each morning the ERP overwrites balance-agee.csv: every invoice still open, its balance and its days late as the ERP</span></span><span class="line"><span class="comment"># counts them when it extracts (0 = due today, negative = not yet due). A paid invoice is no longer in the file. One</span></span><span class="line"><span class="comment"># file in the hub&#x27;s local folder is the table: a run that reads it to the end removes the invoices it no longer holds</span></span><span class="line"><span class="comment"># (monorepo docs/connectors/csv.md, &quot;One file is the table — full refresh&quot;). A file the ERP did not rewrite is not read</span></span><span class="line"><span class="comment"># again.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-erp-balance-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [recouvrement-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line hl">    <span class="key">kind</span>: local</span><span class="line">    <span class="key">path</span>: erp-a/balance-agee.csv     <span class="comment"># relative to the tenant&#x27;s folder of lumnik.csv.local-root</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: solde, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-number: { column: jours_retard, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-date: { column: date_facture, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span><span class="line">      - parse-date: { column: echeance, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/20-facture.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-facture.yaml — one open invoice, matched on its number.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioFactureOuverteA</span><span class="line"><span class="key">match</span>: [facture]</span><span class="line"><span class="key">scopes</span>: [recouvrement-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_erp_balance_a</span><span class="line">    <span class="key">map</span>:</span><span class="line">      <span class="key">facture</span>: facture</span><span class="line">      <span class="key">client</span>: client</span><span class="line">      <span class="key">nom</span>: nom</span><span class="line">      <span class="key">date_facture</span>: date_facture</span><span class="line">      <span class="key">echeance</span>: echeance</span><span class="line">      <span class="key">solde</span>: solde</span><span class="line">      <span class="key">jours_retard</span>: jours_retard</span></code></pre><div class="file"><span class="filename">manifests/30-retard-client.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-retard-client.yaml — the overdue book by customer.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Only the invoices the ERP counts late (jours_retard &gt; 0). Per customer: the amount overdue, the oldest due date, the</span></span><span class="line"><span class="comment"># number of overdue invoices, and its share of the whole overdue book (part, in percent of part_total).</span></span><span class="line hl"><span class="comment"># materialize: true keeps each result and publishes it (metric.published).</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_retard_client_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: recouvrement-a</span><span class="line">  <span class="key">title</span>: Retard par client</span><span class="line">  <span class="key">description</span>: Les factures en retard selon l&#x27;ERP, par client; le montant, la plus ancienne échéance, le nombre de factures et la part du retard total.</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioFactureOuverteA</span><span class="line hl">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">by</span>: [client, nom]</span><span class="line">  <span class="key">where</span>:</span><span class="line hl">    - jours_retard&gt;0</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">retard</span>: { sum: solde, unit: EUR }</span><span class="line">    <span class="key">plus_ancienne_echeance</span>: { min: echeance }</span><span class="line">    <span class="key">factures</span>: { count: rows }</span><span class="line hl">  <span class="key">across</span>:</span><span class="line hl">    <span class="key">part</span>: { share: retard }</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-erp.yaml</span>
+<span class="out">Applied connector &quot;scenario-erp-balance-r1203&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-balance-r1203</span>
+<span class="out">run scheduled: cd45f5b1-8d34-4da2-a83f-129ddc997ef3</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-facture.yaml</span>
+<span class="out">Applied entity &quot;ScenarioFactureOuverteR1203&quot; → connector.&quot;v_scenariofactureouverter1203&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-retard-client.yaml</span>
+<span class="out">Applied metric &quot;scenario_retard_client_r1203&quot; (definition version 1)</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>the ERP&#x27;s file, 2 November</dt><dd>IN 26 · OUT 26</dd><dt>invoices the ERP counts late</dt><dd>16 of 26</dd><dt>the whole overdue</dt><dd>70532.00 EUR</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 13-runs.json, 14-runs.json, 14-recouvrement.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 23-runs.json, 31-run.json, 32-metric.json, 33-runs.json, 34-runs.json, 35-inbox.json, 41-run.json, 42-metric.json, 43-runs.json, 45-inbox.json, 52-metric.json, 53-runs.json, 60-before.json, 61-file-before.txt, 61-file-after.txt, 61-run.json, 64-after.json, 90-runs.json, 91-files.json, 93-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-book" aria-labelledby="book-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="book-title">Le 2 novembre C-104 a trois factures en retard et reste sous le seuil</h2>
+      <p>Le premier résultat donne huit clients en retard. C-104, Distribution Armor, est à 12 480 EUR et 17,69 % du retard total. Deux autres de ses factures sont échues aujourd&#x27;hui (0 jour): pas encore en retard.</p><ul class="prose-list"><li>l&#x27;Export et le Process sont appliqués après ce résultat: rien ne part, rien n&#x27;est décidé</li><li>when: les deux conditions à la fois, retard&gt;=20000 et part&gt;=25</li><li>lm export run envoie le premier fichier à la main</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Un point de départ</strong><p>Ce qui est vrai quand le Process est appliqué n&#x27;est pas une nouvelle: il observe à partir de là.</p></div></li><li><span class="n">2</span><div><strong>Le fichier du recouvrement</strong><p>Une ligne par client en retard: la plus vieille échéance, le montant et la part, avec deux décimales.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un résultat publié avant l&#x27;Export et le Process n&#x27;envoie rien et ne décide rien.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Le portefeuille"><button type="button" role="tab" id="book-source-tab" data-view="source" aria-controls="book-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="book-manifest-tab" data-view="manifest" aria-controls="book-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="book-commands-tab" data-view="commands" aria-controls="book-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="book-result-tab" data-view="result" aria-controls="book-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="book-source" aria-labelledby="book-source-tab" tabindex="0"><figure class="source"><figcaption>balance-agee-2026-11-02.csv</figcaption><pre class="code">facture;client;nom;date_facture;echeance;solde;jours_retard
+FA26-0402;C-104;Distribution Armor;2026-08-15;2026-09-14;4160.00;49
+FA26-0412;C-101;Ateliers Morvan;2026-08-19;2026-09-18;6240.00;45
+FA26-0418;C-105;Electro Saône;2026-08-22;2026-09-21;7460.30;42
+FA26-0430;C-102;Batiplus Loire;2026-08-26;2026-09-25;5110.00;38
+FA26-0441;C-107;Garage Pélissier;2026-08-29;2026-09-28;5105.55;35
+FA26-0449;C-104;Distribution Armor;2026-08-31;2026-09-30;3990.00;33
+FA26-0455;C-101;Ateliers Morvan;2026-09-02;2026-10-02;4980.40;31
+FA26-0466;C-103;Cartonnages Vey;2026-09-07;2026-10-07;3345.75;26
+FA26-0478;C-106;Ferronnerie Duval;2026-09-09;2026-10-09;4270.00;24
+FA26-0489;C-108;Horticulture Ravel;2026-09-12;2026-10-12;2640.00;21
+FA26-0497;C-102;Batiplus Loire;2026-09-14;2026-10-14;4200.00;19
+FA26-0501;C-101;Ateliers Morvan;2026-09-16;2026-10-16;3600.00;17
+FA26-0507;C-104;Distribution Armor;2026-09-19;2026-10-19;4330.00;14
+FA26-0513;C-105;Electro Saône;2026-09-20;2026-10-20;4500.00;13
+FA26-0520;C-103;Cartonnages Vey;2026-09-21;2026-10-21;2800.00;12
+FA26-0526;C-107;Garage Pélissier;2026-09-23;2026-10-23;3800.00;10
+FA26-0532;C-104;Distribution Armor;2026-10-03;2026-11-02;5600.00;0
+FA26-0533;C-104;Distribution Armor;2026-10-03;2026-11-02;4350.00;0
+FA26-0561;C-104;Distribution Armor;2026-10-06;2026-11-05;3870.00;-3</pre><p class="source-more">… 7 lignes de plus</p></figure><figure class="source"><figcaption>portefeuille-1.csv</figcaption><pre class="code">&quot;client&quot;,&quot;plus_ancienne_echeance&quot;,&quot;retard&quot;,&quot;part&quot;
+&quot;C-101&quot;,&quot;2026-09-18&quot;,&quot;14820.40&quot;,&quot;21.01&quot;
+&quot;C-102&quot;,&quot;2026-09-25&quot;,&quot;9310.00&quot;,&quot;13.20&quot;
+&quot;C-103&quot;,&quot;2026-10-07&quot;,&quot;6145.75&quot;,&quot;8.71&quot;
+&quot;C-104&quot;,&quot;2026-09-14&quot;,&quot;12480.00&quot;,&quot;17.69&quot;
+&quot;C-105&quot;,&quot;2026-09-21&quot;,&quot;11960.30&quot;,&quot;16.96&quot;
+&quot;C-106&quot;,&quot;2026-10-09&quot;,&quot;4270.00&quot;,&quot;6.05&quot;
+&quot;C-107&quot;,&quot;2026-09-28&quot;,&quot;8905.55&quot;,&quot;12.63&quot;
+&quot;C-108&quot;,&quot;2026-10-12&quot;,&quot;2640.00&quot;,&quot;3.74&quot;</pre></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="book-manifest" aria-labelledby="book-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/40-vers-recouvrement.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-vers-recouvrement.yaml — the overdue book, to the collection tool, at each new result.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Every customer with an invoice late: its oldest due date, the amount and its share, two decimals. A result whose</span></span><span class="line"><span class="comment"># file has the same bytes as the last one delivered here sends nothing (Unchanged).</span></span><span class="line hl"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Export</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: retard-vers-recouvrement-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: recouvrement-a</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">metric</span>: scenario_retard_client_a</span><span class="line hl">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_retard_client_a</span><span class="line hl">  <span class="key">columns</span>:</span><span class="line">    - client</span><span class="line">    <span class="dash">-</span> <span class="key">name</span>: plus_ancienne_echeance</span><span class="line">      <span class="key">format</span>:</span><span class="line">        - format-date: { pattern: <span class="str">&quot;yyyy-MM-dd&quot;</span> }</span><span class="line">    <span class="dash">-</span> <span class="key">name</span>: retard</span><span class="line">      <span class="key">format</span>:</span><span class="line hl">        - format-number: { scale: 2 }</span><span class="line">    <span class="dash">-</span> <span class="key">name</span>: part</span><span class="line">      <span class="key">format</span>:</span><span class="line hl">        - format-number: { scale: 2 }</span><span class="line">  <span class="key">order</span>: [client]</span><span class="line">  <span class="key">format</span>: { kind: csv }</span><span class="line">  <span class="key">mode</span>: snapshot</span><span class="line hl">  <span class="key">destination</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2263</span><span class="line">    <span class="key">user</span>: recouvrement</span><span class="line">    <span class="key">path</span>: /recouvrement/portefeuille-${generation}.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_RECOUVREMENT_A_SFTP</span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span></code></pre><div class="file"><span class="filename">manifests/50-client-concentre.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 50-client-concentre.yaml — one decision when a customer&#x27;s overdue becomes material and concentrated.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Both at once: at least 20 000 EUR late and at least 25 % of the whole overdue book. The process decides when a</span></span><span class="line"><span class="comment"># customer enters, never while it stays inside; the customers already inside when it is applied are its starting</span></span><span class="line"><span class="comment"># point. A customer that leaves and comes back decides again.</span></span><span class="line hl"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: client-concentre-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: recouvrement-a</span><span class="line hl">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_retard_client_a</span><span class="line hl">  <span class="key">when</span>:</span><span class="line">    - retard&gt;=20000</span><span class="line">    - part&gt;=25</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.client-concentre-a</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{nom} ({client}): {retard} EUR en retard sur {factures} factures&quot;</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="book-commands" aria-labelledby="book-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm metric get scenario_retard_client_r1203</span>
+<span class="out">Retard par client
+
+CLIENT  NOM                 RETARD   PLUS_ANCIENNE_ECHEANCE  FACTURES  PART                 PART_TOTAL  _DISPUTED
+C-101   Ateliers Morvan     14820.4  2026-09-18              3         21.0123064708217547  70532.00    0
+C-102   Batiplus Loire      9310     2026-09-25              2         13.1996824136562128  70532.00    0
+C-103   Cartonnages Vey     6145.75  2026-10-07              2         8.7134208586173652   70532.00    0
+C-104   Distribution Armor  12480    2026-09-14              3         17.6940962967163841  70532.00    0
+C-105   Electro Saône       11960.3  2026-09-21              2         16.9572676232064878  70532.00    0
+C-106   Ferronnerie Duval   4270     2026-10-09              1         6.0539896784438269   70532.00    0
+C-107   Garage Pélissier    8905.55  2026-09-28              2         12.6262547496171950  70532.00    0
+C-108   Horticulture Ravel  2640     2026-10-12              1         3.7429819089207735   70532.00    0
+
+  retard: EUR
+  part: %
+  part_total: EUR
+  retard = sum(solde) where jours_retard&gt;0, by client, nom
+  plus_ancienne_echeance = min(echeance) where jours_retard&gt;0, by client, nom
+  factures = count(rows) where jours_retard&gt;0, by client, nom
+  part = share(retard) over every group
+  data as of: 2026-12-03T07:55:59.298587Z (last completed run)
+  computed 2026-12-03T07:56:06.060659Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export apply -f 40-vers-recouvrement.yaml</span>
+<span class="out">Applied export &quot;retard-vers-recouvrement-r1203&quot; → metric scenario_retard_client_r1203, scope recouvrement-r1203</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 50-client-concentre.yaml</span>
+<span class="out">Applied process &quot;client-concentre-r1203&quot; → metric scenario_retard_client_r1203, emits decision.client-concentre-r1203</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process list</span>
+<span class="out">NAME                    ON                                   EMIT                             ENABLED  STATE
+client-concentre-r1203  metric scenario_retard_client_r1203  decision.client-concentre-r1203  true     observing</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run retard-vers-recouvrement-r1203</span>
+<span class="out">delivery 5f765e82 of export retard-vers-recouvrement-r1203 waiting</span>
+<span class="note">• the hub sends the metric&#x27;s current result — follow it with: lm export runs retard-vers-recouvrement-r1203</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs retard-vers-recouvrement-r1203</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+70f47d22  Completed  metric   #1        1        8     371    2026-12-03 08:56  2026-12-03 08:56  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="book-result" aria-labelledby="book-result-tab" tabindex="0" hidden><dl class="facts"><dt>C-104 on 2 November</dt><dd>12480.00 EUR · 17.69 % · 3 invoices</dd><dt>the two largest</dt><dd>C-101 14820.40 EUR · C-104 12480.00 EUR</dd><dt>the Export and the Process applied after it</dt><dd>no run · the folder empty · no decision</dd><dt>lm export run</dt><dd>portefeuille-1.csv · 8 customers · 371 bytes</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 13-runs.json, 14-runs.json, 14-recouvrement.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 23-runs.json, 31-run.json, 32-metric.json, 33-runs.json, 34-runs.json, 35-inbox.json, 41-run.json, 42-metric.json, 43-runs.json, 45-inbox.json, 52-metric.json, 53-runs.json, 60-before.json, 61-file-before.txt, 61-file-after.txt, 61-run.json, 64-after.json, 90-runs.json, 91-files.json, 93-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-enters" aria-labelledby="enters-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="enters-title">Le 3 novembre deux factures ordinaires font entrer C-104 dans la condition</h2>
+      <p>Les deux factures échues la veille passent en retard: 5 600 EUR et 4 350 EUR. C-104 monte à 22 430 EUR et 27,87 % du retard total. Aucune de ses cinq factures ne dépasse 5 600 EUR.</p><ul class="prose-list"><li>une décision, qui cite le montant et la part qu&#x27;elle a lus</li><li>le fichier part au recouvrement</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Les deux conditions</strong><p>La preuve de la décision nomme retard et part, avec la valeur de chacun, et le résultat d&#x27;avant où C-104 était dehors.</p></div></li><li><span class="n">2</span><div><strong>Annoncé avant</strong><p>L&#x27;oracle calcule chaque somme, chaque part et chaque octet depuis le fichier seul, avant le rejeu; aucun client n&#x27;est à moins de 500 EUR ni d&#x27;un point d&#x27;un seuil.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Des factures ordinaires deviennent une décision quand leur somme entre dans la condition.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Entrée"><button type="button" role="tab" id="enters-source-tab" data-view="source" aria-controls="enters-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="enters-commands-tab" data-view="commands" aria-controls="enters-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="enters-result-tab" data-view="result" aria-controls="enters-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="enters-source" aria-labelledby="enters-source-tab" tabindex="0"><figure class="source"><figcaption>balance-agee-2026-11-03.csv</figcaption><pre class="code">facture;client;nom;date_facture;echeance;solde;jours_retard
+FA26-0402;C-104;Distribution Armor;2026-08-15;2026-09-14;4160.00;50
+FA26-0412;C-101;Ateliers Morvan;2026-08-19;2026-09-18;6240.00;46
+FA26-0418;C-105;Electro Saône;2026-08-22;2026-09-21;7460.30;43
+FA26-0430;C-102;Batiplus Loire;2026-08-26;2026-09-25;5110.00;39
+FA26-0441;C-107;Garage Pélissier;2026-08-29;2026-09-28;5105.55;36
+FA26-0449;C-104;Distribution Armor;2026-08-31;2026-09-30;3990.00;34
+FA26-0455;C-101;Ateliers Morvan;2026-09-02;2026-10-02;4980.40;32
+FA26-0466;C-103;Cartonnages Vey;2026-09-07;2026-10-07;3345.75;27
+FA26-0478;C-106;Ferronnerie Duval;2026-09-09;2026-10-09;4270.00;25
+FA26-0489;C-108;Horticulture Ravel;2026-09-12;2026-10-12;2640.00;22
+FA26-0497;C-102;Batiplus Loire;2026-09-14;2026-10-14;4200.00;20
+FA26-0501;C-101;Ateliers Morvan;2026-09-16;2026-10-16;3600.00;18
+FA26-0507;C-104;Distribution Armor;2026-09-19;2026-10-19;4330.00;15
+FA26-0513;C-105;Electro Saône;2026-09-20;2026-10-20;4500.00;14
+FA26-0520;C-103;Cartonnages Vey;2026-09-21;2026-10-21;2800.00;13
+FA26-0526;C-107;Garage Pélissier;2026-09-23;2026-10-23;3800.00;11
+FA26-0532;C-104;Distribution Armor;2026-10-03;2026-11-02;5600.00;1
+FA26-0533;C-104;Distribution Armor;2026-10-03;2026-11-02;4350.00;1
+FA26-0561;C-104;Distribution Armor;2026-10-06;2026-11-05;3870.00;-2</pre><p class="source-more">… 7 lignes de plus</p></figure><figure class="source"><figcaption>portefeuille-2.csv</figcaption><pre class="code">&quot;client&quot;,&quot;plus_ancienne_echeance&quot;,&quot;retard&quot;,&quot;part&quot;
+&quot;C-101&quot;,&quot;2026-09-18&quot;,&quot;14820.40&quot;,&quot;18.41&quot;
+&quot;C-102&quot;,&quot;2026-09-25&quot;,&quot;9310.00&quot;,&quot;11.57&quot;
+&quot;C-103&quot;,&quot;2026-10-07&quot;,&quot;6145.75&quot;,&quot;7.64&quot;
+&quot;C-104&quot;,&quot;2026-09-14&quot;,&quot;22430.00&quot;,&quot;27.87&quot;
+&quot;C-105&quot;,&quot;2026-09-21&quot;,&quot;11960.30&quot;,&quot;14.86&quot;
+&quot;C-106&quot;,&quot;2026-10-09&quot;,&quot;4270.00&quot;,&quot;5.31&quot;
+&quot;C-107&quot;,&quot;2026-09-28&quot;,&quot;8905.55&quot;,&quot;11.07&quot;
+&quot;C-108&quot;,&quot;2026-10-12&quot;,&quot;2640.00&quot;,&quot;3.28&quot;</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="enters-commands" aria-labelledby="enters-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-balance-r1203</span>
+<span class="out">run scheduled: f4555ba5-28ec-4351-b71b-c839e1fbbc51</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_retard_client_r1203</span>
+<span class="out">Retard par client
+
+CLIENT  NOM                 RETARD   PLUS_ANCIENNE_ECHEANCE  FACTURES  PART                 PART_TOTAL  _DISPUTED
+C-101   Ateliers Morvan     14820.4  2026-09-18              3         18.4145523222583932  80482.00    0
+C-102   Batiplus Loire      9310     2026-09-25              2         11.5678039810143883  80482.00    0
+C-103   Cartonnages Vey     6145.75  2026-10-07              2         7.6361795184016302   80482.00    0
+C-104   Distribution Armor  22430    2026-09-14              5         27.8695857458810666  80482.00    0
+C-105   Electro Saône       11960.3  2026-09-21              2         14.8608384483486991  80482.00    0
+C-106   Ferronnerie Duval   4270     2026-10-09              1         5.3055341567058473   80482.00    0
+C-107   Garage Pélissier    8905.55  2026-09-28              2         11.0652692527521682  80482.00    0
+C-108   Horticulture Ravel  2640     2026-10-12              1         3.2802365746378072   80482.00    0
+
+  retard: EUR
+  part: %
+  part_total: EUR
+  retard = sum(solde) where jours_retard&gt;0, by client, nom
+  plus_ancienne_echeance = min(echeance) where jours_retard&gt;0, by client, nom
+  factures = count(rows) where jours_retard&gt;0, by client, nom
+  part = share(retard) over every group
+  data as of: 2026-12-03T07:56:50.581412Z (last completed run)
+  computed 2026-12-03T07:56:51.009618Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs retard-vers-recouvrement-r1203</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+3363cfb0  Completed  metric   #2        1        8     371    2026-12-03 08:56  2026-12-03 08:56  
+70f47d22  Completed  metric   #1        1        8     371    2026-12-03 08:56  2026-12-03 08:56  </span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process client-concentre-r1203</span>
+<span class="out">ID  WHEN      PROCESS                 MESSAGE                                                         ENTITY_KEY
+10  just now  client-concentre-r1203  Distribution Armor (C-104): 22430 EUR en retard sur 5 factures  {&quot;client&quot;:&quot;C-104&quot;,&quot;nom&quot;:&quot;Distribution Armor&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 10</span>
+<span class="out">DECISION   10 · client-concentre-r1203 · 2026-12-03 08:56 · open
+MESSAGE    Distribution Armor (C-104): 22430 EUR en retard sur 5 factures
+METRIC     Retard par client · result 2 · as of 2026-12-03 08:56
+SUBJECT    client C-104 · nom Distribution Armor
+WHY        retard &gt;= 20000: 22430 EUR  (sum(solde) where jours_retard&gt;0, by client, nom)
+           part &gt;= 25: 27.8695857458810666 %  (share(retard) over every group: this group&#x27;s share of the total)
+SINCE      not met at result 1
+ENDS WHEN  retard &lt; 20000 or part &lt; 25
+DISPUTED   0</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="enters-result" aria-labelledby="enters-result-tab" tabindex="0" hidden><dl class="facts"><dt>C-104</dt><dd>12480.00 EUR → 22430.00 EUR · 17.69 % → 27.87 %</dd><dt>the whole overdue</dt><dd>70532.00 EUR → 80482.00 EUR</dd><dt>the decision</dt><dd>10 · Distribution Armor (C-104): 22430 EUR en retard sur 5 factures</dd><dt>since</dt><dd>result 1, outside</dd><dt>the file</dt><dd>portefeuille-2.csv · 8 customers · 371 bytes</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 13-runs.json, 14-runs.json, 14-recouvrement.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 23-runs.json, 31-run.json, 32-metric.json, 33-runs.json, 34-runs.json, 35-inbox.json, 41-run.json, 42-metric.json, 43-runs.json, 45-inbox.json, 52-metric.json, 53-runs.json, 60-before.json, 61-file-before.txt, 61-file-after.txt, 61-run.json, 64-after.json, 90-runs.json, 91-files.json, 93-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-calm" aria-labelledby="calm-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="calm-title">Le 4 novembre chaque facture a un jour de plus et rien ne part</h2>
+      <p>L&#x27;ERP réécrit chaque ligne: chaque jours_retard augmente d&#x27;un jour. Aucune facture ne devient échue, aucune n&#x27;est payée.</p><ul class="prose-list"><li>un nouveau résultat est publié, avec les mêmes montants</li><li>l&#x27;Export finit Unchanged: mêmes octets que le fichier du 3 novembre</li><li>C-104 reste dans la condition: pas de deuxième décision</li><li>l&#x27;Export et le Process réappliqués tels quels: rien ne part, rien n&#x27;est décidé</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Rester dedans n&#x27;est pas entrer</strong><p>Le Process décide quand un client entre, jamais tant qu&#x27;il y reste.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un matin calme et une réapplication ne créent ni fichier ni décision.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Calme"><button type="button" role="tab" id="calm-source-tab" data-view="source" aria-controls="calm-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="calm-commands-tab" data-view="commands" aria-controls="calm-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="calm-result-tab" data-view="result" aria-controls="calm-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="calm-source" aria-labelledby="calm-source-tab" tabindex="0"><figure class="source"><figcaption>balance-agee-2026-11-04.csv</figcaption><pre class="code">facture;client;nom;date_facture;echeance;solde;jours_retard
+FA26-0402;C-104;Distribution Armor;2026-08-15;2026-09-14;4160.00;51
+FA26-0412;C-101;Ateliers Morvan;2026-08-19;2026-09-18;6240.00;47
+FA26-0418;C-105;Electro Saône;2026-08-22;2026-09-21;7460.30;44
+FA26-0430;C-102;Batiplus Loire;2026-08-26;2026-09-25;5110.00;40
+FA26-0441;C-107;Garage Pélissier;2026-08-29;2026-09-28;5105.55;37
+FA26-0449;C-104;Distribution Armor;2026-08-31;2026-09-30;3990.00;35
+FA26-0455;C-101;Ateliers Morvan;2026-09-02;2026-10-02;4980.40;33
+FA26-0466;C-103;Cartonnages Vey;2026-09-07;2026-10-07;3345.75;28
+FA26-0478;C-106;Ferronnerie Duval;2026-09-09;2026-10-09;4270.00;26
+FA26-0489;C-108;Horticulture Ravel;2026-09-12;2026-10-12;2640.00;23
+FA26-0497;C-102;Batiplus Loire;2026-09-14;2026-10-14;4200.00;21
+FA26-0501;C-101;Ateliers Morvan;2026-09-16;2026-10-16;3600.00;19
+FA26-0507;C-104;Distribution Armor;2026-09-19;2026-10-19;4330.00;16
+FA26-0513;C-105;Electro Saône;2026-09-20;2026-10-20;4500.00;15
+FA26-0520;C-103;Cartonnages Vey;2026-09-21;2026-10-21;2800.00;14
+FA26-0526;C-107;Garage Pélissier;2026-09-23;2026-10-23;3800.00;12
+FA26-0532;C-104;Distribution Armor;2026-10-03;2026-11-02;5600.00;2
+FA26-0533;C-104;Distribution Armor;2026-10-03;2026-11-02;4350.00;2
+FA26-0561;C-104;Distribution Armor;2026-10-06;2026-11-05;3870.00;-1</pre><p class="source-more">… 7 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="calm-commands" aria-labelledby="calm-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-balance-r1203</span>
+<span class="out">run scheduled: 6edd2b1c-1f61-4e87-ad3b-3d287da9f98c</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_retard_client_r1203</span>
+<span class="out">Retard par client
+
+CLIENT  NOM                 RETARD   PLUS_ANCIENNE_ECHEANCE  FACTURES  PART                 PART_TOTAL  _DISPUTED
+C-101   Ateliers Morvan     14820.4  2026-09-18              3         18.4145523222583932  80482.00    0
+C-102   Batiplus Loire      9310     2026-09-25              2         11.5678039810143883  80482.00    0
+C-103   Cartonnages Vey     6145.75  2026-10-07              2         7.6361795184016302   80482.00    0
+C-104   Distribution Armor  22430    2026-09-14              5         27.8695857458810666  80482.00    0
+C-105   Electro Saône       11960.3  2026-09-21              2         14.8608384483486991  80482.00    0
+C-106   Ferronnerie Duval   4270     2026-10-09              1         5.3055341567058473   80482.00    0
+C-107   Garage Pélissier    8905.55  2026-09-28              2         11.0652692527521682  80482.00    0
+C-108   Horticulture Ravel  2640     2026-10-12              1         3.2802365746378072   80482.00    0
+
+  retard: EUR
+  part: %
+  part_total: EUR
+  retard = sum(solde) where jours_retard&gt;0, by client, nom
+  plus_ancienne_echeance = min(echeance) where jours_retard&gt;0, by client, nom
+  factures = count(rows) where jours_retard&gt;0, by client, nom
+  part = share(retard) over every group
+  data as of: 2026-12-03T07:56:57.246841Z (last completed run)
+  computed 2026-12-03T07:57:01.011602Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs retard-vers-recouvrement-r1203</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+e17fca47  Unchanged  metric   #3        1        8     371    2026-12-03 08:57  2026-12-03 08:57  same bytes as /recouvrement/portefeuille-2.csv
+3363cfb0  Completed  metric   #2        1        8     371    2026-12-03 08:56  2026-12-03 08:56  
+70f47d22  Completed  metric   #1        1        8     371    2026-12-03 08:56  2026-12-03 08:56  </span>
+
+<span class="cmd"><span class="prompt">$</span> lm export apply -f 40-vers-recouvrement.yaml</span>
+<span class="out">Applied export &quot;retard-vers-recouvrement-r1203&quot; → metric scenario_retard_client_r1203, scope recouvrement-r1203</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 50-client-concentre.yaml</span>
+<span class="out">Applied process &quot;client-concentre-r1203&quot; → metric scenario_retard_client_r1203, emits decision.client-concentre-r1203</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="calm-result" aria-labelledby="calm-result-tab" tabindex="0" hidden><dl class="facts"><dt>the file of 4 November</dt><dd>IN 26 · OUT 26</dd><dt>C-104</dt><dd>22430.00 EUR · 27.87 %, as the day before</dd><dt>the new result</dt><dd>3 · Unchanged · same bytes as portefeuille-2.csv</dd><dt>the Export and the Process re-applied</dt><dd>3 runs, as before · 1 decision</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 13-runs.json, 14-runs.json, 14-recouvrement.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 23-runs.json, 31-run.json, 32-metric.json, 33-runs.json, 34-runs.json, 35-inbox.json, 41-run.json, 42-metric.json, 43-runs.json, 45-inbox.json, 52-metric.json, 53-runs.json, 60-before.json, 61-file-before.txt, 61-file-after.txt, 61-run.json, 64-after.json, 90-runs.json, 91-files.json, 93-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-exit" aria-labelledby="exit-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="exit-title">Le 5 novembre C-104 paie ses deux plus vieilles factures et sort</h2>
+      <p>Les deux factures payées ne sont plus dans le fichier: le run les retire. C-104 descend à 14 280 EUR et 19,74 %.</p><ul class="prose-list"><li>pas de décision: sortir n&#x27;en crée pas</li><li>le fichier change et part</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Ce qui permet d&#x27;y revenir</strong><p>La sortie est gardée: une nouvelle entrée sera une nouvelle décision.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un paiement fait sortir le client sans bruit, et le recouvrement reçoit le portefeuille à jour.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Sortie"><button type="button" role="tab" id="exit-source-tab" data-view="source" aria-controls="exit-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="exit-commands-tab" data-view="commands" aria-controls="exit-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="exit-result-tab" data-view="result" aria-controls="exit-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="exit-source" aria-labelledby="exit-source-tab" tabindex="0"><figure class="source"><figcaption>balance-agee-2026-11-05.csv</figcaption><pre class="code">facture;client;nom;date_facture;echeance;solde;jours_retard
+FA26-0412;C-101;Ateliers Morvan;2026-08-19;2026-09-18;6240.00;48
+FA26-0418;C-105;Electro Saône;2026-08-22;2026-09-21;7460.30;45
+FA26-0430;C-102;Batiplus Loire;2026-08-26;2026-09-25;5110.00;41
+FA26-0441;C-107;Garage Pélissier;2026-08-29;2026-09-28;5105.55;38
+FA26-0455;C-101;Ateliers Morvan;2026-09-02;2026-10-02;4980.40;34
+FA26-0466;C-103;Cartonnages Vey;2026-09-07;2026-10-07;3345.75;29
+FA26-0478;C-106;Ferronnerie Duval;2026-09-09;2026-10-09;4270.00;27
+FA26-0489;C-108;Horticulture Ravel;2026-09-12;2026-10-12;2640.00;24
+FA26-0497;C-102;Batiplus Loire;2026-09-14;2026-10-14;4200.00;22
+FA26-0501;C-101;Ateliers Morvan;2026-09-16;2026-10-16;3600.00;20
+FA26-0507;C-104;Distribution Armor;2026-09-19;2026-10-19;4330.00;17
+FA26-0513;C-105;Electro Saône;2026-09-20;2026-10-20;4500.00;16
+FA26-0520;C-103;Cartonnages Vey;2026-09-21;2026-10-21;2800.00;15
+FA26-0526;C-107;Garage Pélissier;2026-09-23;2026-10-23;3800.00;13
+FA26-0532;C-104;Distribution Armor;2026-10-03;2026-11-02;5600.00;3
+FA26-0533;C-104;Distribution Armor;2026-10-03;2026-11-02;4350.00;3
+FA26-0561;C-104;Distribution Armor;2026-10-06;2026-11-05;3870.00;0
+FA26-0562;C-104;Distribution Armor;2026-10-06;2026-11-05;4420.00;0
+FA26-0588;C-101;Ateliers Morvan;2026-10-21;2026-11-20;5120.00;-15</pre><p class="source-more">… 5 lignes de plus</p></figure><figure class="source"><figcaption>portefeuille-4.csv</figcaption><pre class="code">&quot;client&quot;,&quot;plus_ancienne_echeance&quot;,&quot;retard&quot;,&quot;part&quot;
+&quot;C-101&quot;,&quot;2026-09-18&quot;,&quot;14820.40&quot;,&quot;20.49&quot;
+&quot;C-102&quot;,&quot;2026-09-25&quot;,&quot;9310.00&quot;,&quot;12.87&quot;
+&quot;C-103&quot;,&quot;2026-10-07&quot;,&quot;6145.75&quot;,&quot;8.50&quot;
+&quot;C-104&quot;,&quot;2026-10-19&quot;,&quot;14280.00&quot;,&quot;19.74&quot;
+&quot;C-105&quot;,&quot;2026-09-21&quot;,&quot;11960.30&quot;,&quot;16.54&quot;
+&quot;C-106&quot;,&quot;2026-10-09&quot;,&quot;4270.00&quot;,&quot;5.90&quot;
+&quot;C-107&quot;,&quot;2026-09-28&quot;,&quot;8905.55&quot;,&quot;12.31&quot;
+&quot;C-108&quot;,&quot;2026-10-12&quot;,&quot;2640.00&quot;,&quot;3.65&quot;</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="exit-commands" aria-labelledby="exit-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-balance-r1203</span>
+<span class="out">run scheduled: f5c423f1-faec-475f-96dd-2f480817c722</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_retard_client_r1203</span>
+<span class="out">Retard par client
+
+CLIENT  NOM                 RETARD   PLUS_ANCIENNE_ECHEANCE  FACTURES  PART                 PART_TOTAL  _DISPUTED
+C-101   Ateliers Morvan     14820.4  2026-09-18              3         20.4894099430404247  72332.00    0
+C-102   Batiplus Loire      9310     2026-09-25              2         12.8712049991704916  72332.00    0
+C-103   Cartonnages Vey     6145.75  2026-10-07              2         8.4965851905104242   72332.00    0
+C-104   Distribution Armor  14280    2026-10-19              3         19.7422993972239120  72332.00    0
+C-105   Electro Saône       11960.3  2026-09-21              2         16.5352817563457391  72332.00    0
+C-106   Ferronnerie Duval   4270     2026-10-09              1         5.9033346236796992   72332.00    0
+C-107   Garage Pélissier    8905.55  2026-09-28              2         12.3120472266769894  72332.00    0
+C-108   Horticulture Ravel  2640     2026-10-12              1         3.6498368633523199   72332.00    0
+
+  retard: EUR
+  part: %
+  part_total: EUR
+  retard = sum(solde) where jours_retard&gt;0, by client, nom
+  plus_ancienne_echeance = min(echeance) where jours_retard&gt;0, by client, nom
+  factures = count(rows) where jours_retard&gt;0, by client, nom
+  part = share(retard) over every group
+  data as of: 2026-12-03T07:57:28.046647Z (last completed run)
+  computed 2026-12-03T07:57:31.005312Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs retard-vers-recouvrement-r1203</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+bd14fdde  Completed  metric   #4        1        8     371    2026-12-03 08:57  2026-12-03 08:57  
+e17fca47  Unchanged  metric   #3        1        8     371    2026-12-03 08:57  2026-12-03 08:57  same bytes as /recouvrement/portefeuille-2.csv
+3363cfb0  Completed  metric   #2        1        8     371    2026-12-03 08:56  2026-12-03 08:56  
+70f47d22  Completed  metric   #1        1        8     371    2026-12-03 08:56  2026-12-03 08:56  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="exit-result" aria-labelledby="exit-result-tab" tabindex="0" hidden><dl class="facts"><dt>the file of 5 November</dt><dd>IN 24 · OUT 24 · 2 invoices removed</dd><dt>C-104</dt><dd>22430.00 EUR → 14280.00 EUR · 27.87 % → 19.74 %: outside</dd><dt>decisions</dt><dd>1, none new</dd><dt>the file</dt><dd>portefeuille-4.csv · 8 customers · 371 bytes</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 13-runs.json, 14-runs.json, 14-recouvrement.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 23-runs.json, 31-run.json, 32-metric.json, 33-runs.json, 34-runs.json, 35-inbox.json, 41-run.json, 42-metric.json, 43-runs.json, 45-inbox.json, 52-metric.json, 53-runs.json, 60-before.json, 61-file-before.txt, 61-file-after.txt, 61-run.json, 64-after.json, 90-runs.json, 91-files.json, 93-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-reenters" aria-labelledby="reenters-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="reenters-title">Le 6 novembre deux nouvelles factures font revenir C-104</h2>
+      <p>Deux factures échues la veille passent en retard: 3 870 EUR et 4 420 EUR. C-104 remonte à 22 570 EUR et 27,99 %.</p><ul class="prose-list"><li>une deuxième décision, distincte de la première</li><li>la première reste dans la boîte de réception</li><li>le fichier part</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Deux entrées, deux décisions</strong><p>La deuxième preuve nomme le résultat du 5 novembre, où C-104 était dehors.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une nouvelle entrée après une sortie est une nouvelle décision, et la première reste lisible.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Retour"><button type="button" role="tab" id="reenters-source-tab" data-view="source" aria-controls="reenters-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="reenters-commands-tab" data-view="commands" aria-controls="reenters-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="reenters-result-tab" data-view="result" aria-controls="reenters-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="reenters-source" aria-labelledby="reenters-source-tab" tabindex="0"><figure class="source"><figcaption>balance-agee-2026-11-06.csv</figcaption><pre class="code">facture;client;nom;date_facture;echeance;solde;jours_retard
+FA26-0412;C-101;Ateliers Morvan;2026-08-19;2026-09-18;6240.00;49
+FA26-0418;C-105;Electro Saône;2026-08-22;2026-09-21;7460.30;46
+FA26-0430;C-102;Batiplus Loire;2026-08-26;2026-09-25;5110.00;42
+FA26-0441;C-107;Garage Pélissier;2026-08-29;2026-09-28;5105.55;39
+FA26-0455;C-101;Ateliers Morvan;2026-09-02;2026-10-02;4980.40;35
+FA26-0466;C-103;Cartonnages Vey;2026-09-07;2026-10-07;3345.75;30
+FA26-0478;C-106;Ferronnerie Duval;2026-09-09;2026-10-09;4270.00;28
+FA26-0489;C-108;Horticulture Ravel;2026-09-12;2026-10-12;2640.00;25
+FA26-0497;C-102;Batiplus Loire;2026-09-14;2026-10-14;4200.00;23
+FA26-0501;C-101;Ateliers Morvan;2026-09-16;2026-10-16;3600.00;21
+FA26-0507;C-104;Distribution Armor;2026-09-19;2026-10-19;4330.00;18
+FA26-0513;C-105;Electro Saône;2026-09-20;2026-10-20;4500.00;17
+FA26-0520;C-103;Cartonnages Vey;2026-09-21;2026-10-21;2800.00;16
+FA26-0526;C-107;Garage Pélissier;2026-09-23;2026-10-23;3800.00;14
+FA26-0532;C-104;Distribution Armor;2026-10-03;2026-11-02;5600.00;4
+FA26-0533;C-104;Distribution Armor;2026-10-03;2026-11-02;4350.00;4
+FA26-0561;C-104;Distribution Armor;2026-10-06;2026-11-05;3870.00;1
+FA26-0562;C-104;Distribution Armor;2026-10-06;2026-11-05;4420.00;1
+FA26-0588;C-101;Ateliers Morvan;2026-10-21;2026-11-20;5120.00;-14</pre><p class="source-more">… 5 lignes de plus</p></figure><figure class="source"><figcaption>portefeuille-5.csv</figcaption><pre class="code">&quot;client&quot;,&quot;plus_ancienne_echeance&quot;,&quot;retard&quot;,&quot;part&quot;
+&quot;C-101&quot;,&quot;2026-09-18&quot;,&quot;14820.40&quot;,&quot;18.38&quot;
+&quot;C-102&quot;,&quot;2026-09-25&quot;,&quot;9310.00&quot;,&quot;11.55&quot;
+&quot;C-103&quot;,&quot;2026-10-07&quot;,&quot;6145.75&quot;,&quot;7.62&quot;
+&quot;C-104&quot;,&quot;2026-10-19&quot;,&quot;22570.00&quot;,&quot;27.99&quot;
+&quot;C-105&quot;,&quot;2026-09-21&quot;,&quot;11960.30&quot;,&quot;14.84&quot;
+&quot;C-106&quot;,&quot;2026-10-09&quot;,&quot;4270.00&quot;,&quot;5.30&quot;
+&quot;C-107&quot;,&quot;2026-09-28&quot;,&quot;8905.55&quot;,&quot;11.05&quot;
+&quot;C-108&quot;,&quot;2026-10-12&quot;,&quot;2640.00&quot;,&quot;3.27&quot;</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="reenters-commands" aria-labelledby="reenters-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-balance-r1203</span>
+<span class="out">run scheduled: 715ddbc1-af69-4b64-9d41-a002d755a280</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_retard_client_r1203</span>
+<span class="out">Retard par client
+
+CLIENT  NOM                 RETARD   PLUS_ANCIENNE_ECHEANCE  FACTURES  PART                 PART_TOTAL  _DISPUTED
+C-101   Ateliers Morvan     14820.4  2026-09-18              3         18.3825754756766143  80622.00    0
+C-102   Batiplus Loire      9310     2026-09-25              2         11.5477165041800005  80622.00    0
+C-103   Cartonnages Vey     6145.75  2026-10-07              2         7.6229193024236561   80622.00    0
+C-104   Distribution Armor  22570    2026-10-19              5         27.9948401180819131  80622.00    0
+C-105   Electro Saône       11960.3  2026-09-21              2         14.8350326213688571  80622.00    0
+C-106   Ferronnerie Duval   4270     2026-10-09              1         5.2963211034209025   80622.00    0
+C-107   Garage Pélissier    8905.55  2026-09-28              2         11.0460544268313860  80622.00    0
+C-108   Horticulture Ravel  2640     2026-10-12              1         3.2745404480166704   80622.00    0
+
+  retard: EUR
+  part: %
+  part_total: EUR
+  retard = sum(solde) where jours_retard&gt;0, by client, nom
+  plus_ancienne_echeance = min(echeance) where jours_retard&gt;0, by client, nom
+  factures = count(rows) where jours_retard&gt;0, by client, nom
+  part = share(retard) over every group
+  data as of: 2026-12-03T07:57:38.730717Z (last completed run)
+  computed 2026-12-03T07:57:41.008760Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs retard-vers-recouvrement-r1203</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+4a83d758  Completed  metric   #5        1        8     371    2026-12-03 08:57  2026-12-03 08:57  
+bd14fdde  Completed  metric   #4        1        8     371    2026-12-03 08:57  2026-12-03 08:57  
+e17fca47  Unchanged  metric   #3        1        8     371    2026-12-03 08:57  2026-12-03 08:57  same bytes as /recouvrement/portefeuille-2.csv
+3363cfb0  Completed  metric   #2        1        8     371    2026-12-03 08:56  2026-12-03 08:56  
+70f47d22  Completed  metric   #1        1        8     371    2026-12-03 08:56  2026-12-03 08:56  </span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process client-concentre-r1203</span>
+<span class="out">ID  WHEN      PROCESS                 MESSAGE                                                         ENTITY_KEY
+20  just now  client-concentre-r1203  Distribution Armor (C-104): 22570 EUR en retard sur 5 factures  {&quot;client&quot;:&quot;C-104&quot;,&quot;nom&quot;:&quot;Distribution Armor&quot;}
+10  just now  client-concentre-r1203  Distribution Armor (C-104): 22430 EUR en retard sur 5 factures  {&quot;client&quot;:&quot;C-104&quot;,&quot;nom&quot;:&quot;Distribution Armor&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 20</span>
+<span class="out">DECISION   20 · client-concentre-r1203 · 2026-12-03 08:57 · open
+MESSAGE    Distribution Armor (C-104): 22570 EUR en retard sur 5 factures
+METRIC     Retard par client · result 5 · as of 2026-12-03 08:57
+SUBJECT    client C-104 · nom Distribution Armor
+WHY        retard &gt;= 20000: 22570 EUR  (sum(solde) where jours_retard&gt;0, by client, nom)
+           part &gt;= 25: 27.9948401180819131 %  (share(retard) over every group: this group&#x27;s share of the total)
+SINCE      not met at result 4
+ENDS WHEN  retard &lt; 20000 or part &lt; 25
+DISPUTED   0</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="reenters-result" aria-labelledby="reenters-result-tab" tabindex="0" hidden><dl class="facts"><dt>C-104</dt><dd>14280.00 EUR → 22570.00 EUR · 19.74 % → 27.99 %</dd><dt>the second decision</dt><dd>20 · Distribution Armor (C-104): 22570 EUR en retard sur 5 factures</dd><dt>since</dt><dd>result 4, outside</dd><dt>the first</dt><dd>10 · still there</dd><dt>the file</dt><dd>portefeuille-5.csv · 8 customers · 371 bytes</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 13-runs.json, 14-runs.json, 14-recouvrement.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 23-runs.json, 31-run.json, 32-metric.json, 33-runs.json, 34-runs.json, 35-inbox.json, 41-run.json, 42-metric.json, 43-runs.json, 45-inbox.json, 52-metric.json, 53-runs.json, 60-before.json, 61-file-before.txt, 61-file-after.txt, 61-run.json, 64-after.json, 90-runs.json, 91-files.json, 93-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-stuck" aria-labelledby="stuck-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="stuck-title">Le 7 novembre l&#x27;ERP n&#x27;exporte pas et rien ne part</h2>
+      <p>Le fichier reste celui du 6 novembre, daté de 06:00 UTC. Le connecteur tourne et ne lit rien: le fichier n&#x27;a pas changé. Le run finit Completed, et «data as of» avance avec lui.</p><ul class="prose-list"><li>le résultat, les runs de l&#x27;Export, les fichiers du recouvrement et les décisions sont les mêmes avant et après</li><li>les jours de retard restent ceux du 6 novembre</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Pas un paiement</strong><p>Un fichier que le hub n&#x27;a pas vu ne fait sortir aucun client du retard et ne met aucun solde à zéro.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une extraction arrêtée ne devient jamais un paiement ni un retard nul.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Export arrêté"><button type="button" role="tab" id="stuck-commands-tab" data-view="commands" aria-controls="stuck-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="stuck-result-tab" data-view="result" aria-controls="stuck-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="stuck-commands" aria-labelledby="stuck-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-erp-balance-r1203</span>
+<span class="out">run scheduled: bfdab65a-208c-4281-887b-9abe4add54d4</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get bfdab65a-208c-4281-887b-9abe4add54d4</span>
+<span class="out">ID        CONNECTOR                   ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED
+bfdab65a  scenario-erp-balance-r1203  default   Completed  0   0    0        0             2026-12-03 08:57  2026-12-03 08:57</span>
+<span class="note">• 1 file(s) unchanged since they were last read — not read again</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_retard_client_r1203</span>
+<span class="out">Retard par client
+
+CLIENT  NOM                 RETARD   PLUS_ANCIENNE_ECHEANCE  FACTURES  PART                 PART_TOTAL  _DISPUTED
+C-101   Ateliers Morvan     14820.4  2026-09-18              3         18.3825754756766143  80622.00    0
+C-102   Batiplus Loire      9310     2026-09-25              2         11.5477165041800005  80622.00    0
+C-103   Cartonnages Vey     6145.75  2026-10-07              2         7.6229193024236561   80622.00    0
+C-104   Distribution Armor  22570    2026-10-19              5         27.9948401180819131  80622.00    0
+C-105   Electro Saône       11960.3  2026-09-21              2         14.8350326213688571  80622.00    0
+C-106   Ferronnerie Duval   4270     2026-10-09              1         5.2963211034209025   80622.00    0
+C-107   Garage Pélissier    8905.55  2026-09-28              2         11.0460544268313860  80622.00    0
+C-108   Horticulture Ravel  2640     2026-10-12              1         3.2745404480166704   80622.00    0
+
+  retard: EUR
+  part: %
+  part_total: EUR
+  retard = sum(solde) where jours_retard&gt;0, by client, nom
+  plus_ancienne_echeance = min(echeance) where jours_retard&gt;0, by client, nom
+  factures = count(rows) where jours_retard&gt;0, by client, nom
+  part = share(retard) over every group
+  data as of: 2026-12-03T07:57:47.429960Z (last completed run)
+  computed 2026-12-03T07:57:41.008760Z</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="stuck-result" aria-labelledby="stuck-result-tab" tabindex="0" hidden><dl class="facts"><dt>the ERP&#x27;s file, before and after the run</dt><dd>1648 bytes, modified 2026-11-06 06:00:00 UTC</dd><dt>the run</dt><dd>Completed · IN 0 · OUT 0</dd><dt>result · Export runs · files · decisions</dt><dd>5 · 5 · 4 · 2, before and after</dd><dt>computed</dt><dd>2026-12-03T07:57:41.008760Z, before and after</dd><dt>data as of (the run completed, it read nothing)</dt><dd>2026-12-03T07:57:38.730717Z → 2026-12-03T07:57:47.429960Z</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 11-run.json, 12-metric.json, 13-runs.json, 14-runs.json, 14-recouvrement.txt, 16-inbox.json, 16-process-list.txt, 22-metric.json, 23-runs.json, 31-run.json, 32-metric.json, 33-runs.json, 34-runs.json, 35-inbox.json, 41-run.json, 42-metric.json, 43-runs.json, 45-inbox.json, 52-metric.json, 53-runs.json, 60-before.json, 61-file-before.txt, 61-file-after.txt, 61-run.json, 64-after.json, 90-runs.json, 91-files.json, 93-inbox.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>Les jours de retard sont ceux de l&#x27;ERP, comptés à l&#x27;extraction. lumnik ne les recalcule pas.</li><li>Le fichier envoyé est tout le retard par client, pas seulement les clients dans la condition: le filtre d&#x27;un Export connaît equals et in, pas un intervalle. La décision nomme le client concentré.</li><li>Une part bouge avec les autres: un client peut aussi entrer quand le reste du portefeuille est payé. Ce cas n&#x27;est pas joué ici.</li><li>Pas de tranches d&#x27;âge (0–30, 31–60…), pas de prévision, aucun blocage, rien n&#x27;est réécrit dans l&#x27;ERP.</li><li>La fiche de la décision affiche la part avec toutes ses décimales (27,9948401180819131 %); le fichier en garde deux.</li><li>Un fichier relu en entier exige le dossier local du hub: déposé par SFTP, un fichier ne retire jamais une facture payée.</li><li>lumnik ne voit pas qu&#x27;un export s&#x27;est arrêté: le run finit Completed avec IN 0, «data as of» avance, les jours de retard restent ceux de la veille. Aucune alerte n&#x27;est jouée ici.</li><li>Rien avant le premier matin lu: c&#x27;est un point de départ.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>
