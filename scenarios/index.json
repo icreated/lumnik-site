@@ -1433,6 +1433,28 @@
       "evidenceDigest": "sha256:48410205e01de80341d1f28218cc5e5da5c2d9e81e1dea4bd3d4eb13e99822a2"
     },
     {
+      "slug": "promise-to-pay-not-kept",
+      "title": "Recouvrement legacy: la promesse de paiement non tenue ramène le dossier, une seconde fois",
+      "goal": "Déclarer le cycle d'un dossier de recouvrement, lever une décision quand une promesse passe sans paiement, et envoyer une lettre de relance à chaque entrée, la seconde distincte de la première.",
+      "lede": "Un client paie une partie, promet le reste, et le dossier sort de la relance. Si la promesse passe sans paiement, la trésorerie dort une seconde fois: le solde seul ne voit pas la promesse.\n- l'outil de relance exporte ses dossiers: état, montant dû, promesse (montant, échéance)\n- un Workflow déclare le cycle: à relancer, promesse, en litige, payé\n- une promesse encore debout passé son échéance: une décision\n- chaque entrée en relance envoie sa lettre; la seconde est une occurrence distincte",
+      "tags": {
+        "domain": [
+          "Finance",
+          "Recouvrement",
+          "Trésorerie"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Workflow",
+          "Export"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-04",
+      "evidenceDigest": "sha256:8213d410d664b3d019540ea2c9f17dcf4d4b91413294da31b3ea417b6485a982"
+    },
+    {
       "slug": "purchasing-ask-abstains",
       "title": "Une marge demandée sur des commandes sans prix de revient",
       "goal": "Laisser un directeur achats interroger un an de commandes fournisseurs, et recevoir chaque chiffre avec son SQL, ou un refus quand aucune colonne ne porte la réponse.",
