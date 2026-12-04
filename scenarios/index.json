@@ -306,6 +306,28 @@
       "evidenceDigest": "sha256:dfa6c32629b140c9c8769bcac36b56b9365a826773b2d79f3f688edcf58395f5"
     },
     {
+      "slug": "credit-exposure-new-order",
+      "title": "Crédit legacy: une commande acceptée chez un client déjà en retard, et la décision qui se répète",
+      "goal": "Joindre chaque commande à la balance âgée de son client, décider quand une commande acceptée rencontre un échu au-dessus du seuil, et mesurer ce que la décision cite et ce qu'elle répète.",
+      "lede": "Les ventes acceptent une commande; le client doit déjà 18 400 € échus. Le fait commercial et le fait de crédit vivent dans deux fichiers distincts.\n- l'ERP exporte ses commandes, sa balance âgée, ses factures ouvertes\n- une Entity joint à chaque commande la ligne de balance de son client\n- commande acceptée et échu au-dessus de 15 000 €: une décision; la commande n'est jamais bloquée\n- une nouvelle balance réévalue chaque commande du client: une commande déjà dedans décide à nouveau",
+      "tags": {
+        "domain": [
+          "Finance",
+          "Crédit client",
+          "Trésorerie"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Process"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-04",
+      "evidenceDigest": "sha256:e602a544fabfb4cd373193fafa13cafb6579fc08dac1856ee01289df02c729ec"
+    },
+    {
       "slug": "crm-contacts-reachable",
       "title": "Un export CRM aux accents cassés et aux emails faux",
       "goal": "Reprendre les contacts d'un CRM legacy avec un nom réparé, un téléphone international et un email valide, et mettre de côté ceux dont l'email est illisible.",
