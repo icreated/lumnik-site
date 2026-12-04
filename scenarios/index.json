@@ -653,7 +653,7 @@
       "slug": "einvoice-issued-never-booked",
       "title": "Compta legacy: la facture émise sur la plateforme et jamais comptabilisée devient une décision",
       "goal": "Rapprocher la plateforme de facturation et la comptabilité clients, distinguer une facture jamais vue en comptabilité d'une facture vue mais pas prise en charge, et envoyer à la compta ce qu'elle n'a pas encore.",
-      "lede": "Une facture déposée sur la plateforme agréée doit arriver en comptabilité. Celle qui n'y arrive jamais n'est dans aucune balance, aucune relance: une créance qui ne sera jamais réclamée. La plateforme ne le dit pas, la comptabilité non plus.\n- une Entity rapproche les deux exports, la comptabilité en premier\n- suivi dit où la facture a été vue: PLATEFORME tant que seule la plateforme l'a montrée\n- deux cycles de vie, deux questions: dans nos livres? prise en charge par le client?\n- la compta reçoit le fichier de ce qu'elle n'a pas encore comptabilisé",
+      "lede": "Une facture déposée sur la plateforme agréée doit arriver en comptabilité. Celle qui n'y arrive jamais n'est dans aucune balance, aucune relance: une créance qui ne sera jamais réclamée. La plateforme ne le dit pas, la comptabilité non plus.\n- une Entity rapproche les deux exports, la comptabilité en premier\n- suivi dit où la facture a été vue: PLATEFORME tant que seule la plateforme l'a montrée\n- deux cycles de vie, deux questions: dans nos livres? prise en charge par le client?\n- la compta reçoit le fichier de ce qu'elle n'a pas encore comptabilisé\n- chaque décision dit aussi l'état des sources de la fiche: un export comptable qui ne vient pas se lit sur la décision",
       "tags": {
         "domain": [
           "Finance",
@@ -668,8 +668,8 @@
         ]
       },
       "edition": "open",
-      "replayedAt": "2026-12-03",
-      "evidenceDigest": "sha256:8bf2953fb102a487bd2e191738d803a3a0527b53ce0cd68f13005a73a2e0107c"
+      "replayedAt": "2026-12-04",
+      "evidenceDigest": "sha256:e526e5a222ef4b117686f541a28c5258e0f2b9644377e6208b46fc199d7f6977"
     },
     {
       "slug": "einvoice-not-taken-in-charge",
