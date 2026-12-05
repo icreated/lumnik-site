@@ -307,9 +307,9 @@
     },
     {
       "slug": "credit-exposure-new-order",
-      "title": "Crédit legacy: une commande acceptée chez un client déjà en retard, une décision et une seule",
-      "goal": "Joindre chaque commande à la balance âgée de son client, décider quand une commande acceptée rencontre un échu au-dessus du seuil, et mesurer ce que la décision cite et ce qu'elle répète.",
-      "lede": "Les ventes acceptent une commande; le client doit déjà 18 400 € échus. Le fait commercial et le fait de crédit vivent dans deux fichiers distincts.\n- l'ERP exporte ses commandes, sa balance âgée, ses factures ouvertes\n- une Entity joint à chaque commande la ligne de balance de son client\n- commande acceptée et échu au-dessus de 15 000 €: une décision; la commande n'est jamais bloquée\n- une nouvelle balance réévalue chaque commande du client: seules celles qui entrent décident",
+      "title": "Crédit legacy: une commande acceptée chez un client en retard selon ses factures, pas selon la balance",
+      "goal": "Joindre chaque commande à l'échu que lumnik calcule depuis les factures, décider quand une commande acceptée y rencontre un retard au-dessus du seuil, et garder la balance de l'ERP à côté, citée, pas crue.",
+      "lede": "Les ventes acceptent une commande; la balance dit que le client doit 18 400 € échus, ses factures en disent 13 900 €: un paiement que la balance n'a pas encore vu.\n- l'ERP exporte ses commandes, sa balance âgée, ses factures ouvertes\n- une métrique stockée additionne les factures en retard par client; chaque commande la joint\n- commande acceptée et retard selon les factures au-dessus de 15 000 €: une décision; la commande n'est jamais bloquée\n- un nouveau résultat de la métrique réévalue les commandes des clients dont le chiffre bouge: seules celles qui entrent décident",
       "tags": {
         "domain": [
           "Finance",
@@ -325,7 +325,7 @@
       },
       "edition": "open",
       "replayedAt": "2026-12-05",
-      "evidenceDigest": "sha256:8ebff8866e8e5e620c6d0a89b72edae4ed062e47b5efc2f13a3dca82ddeb99de"
+      "evidenceDigest": "sha256:14e7289167f21e9ff0b7d04a659fd961a8c00b91d1aab5ecc517944e28d88544"
     },
     {
       "slug": "crm-contacts-reachable",
