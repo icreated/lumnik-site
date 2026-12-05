@@ -307,9 +307,9 @@
     },
     {
       "slug": "credit-exposure-new-order",
-      "title": "Crédit legacy: une commande acceptée chez un client déjà en retard, et la décision qui se répète",
+      "title": "Crédit legacy: une commande acceptée chez un client déjà en retard, une décision et une seule",
       "goal": "Joindre chaque commande à la balance âgée de son client, décider quand une commande acceptée rencontre un échu au-dessus du seuil, et mesurer ce que la décision cite et ce qu'elle répète.",
-      "lede": "Les ventes acceptent une commande; le client doit déjà 18 400 € échus. Le fait commercial et le fait de crédit vivent dans deux fichiers distincts.\n- l'ERP exporte ses commandes, sa balance âgée, ses factures ouvertes\n- une Entity joint à chaque commande la ligne de balance de son client\n- commande acceptée et échu au-dessus de 15 000 €: une décision; la commande n'est jamais bloquée\n- une nouvelle balance réévalue chaque commande du client: une commande déjà dedans décide à nouveau",
+      "lede": "Les ventes acceptent une commande; le client doit déjà 18 400 € échus. Le fait commercial et le fait de crédit vivent dans deux fichiers distincts.\n- l'ERP exporte ses commandes, sa balance âgée, ses factures ouvertes\n- une Entity joint à chaque commande la ligne de balance de son client\n- commande acceptée et échu au-dessus de 15 000 €: une décision; la commande n'est jamais bloquée\n- une nouvelle balance réévalue chaque commande du client: seules celles qui entrent décident",
       "tags": {
         "domain": [
           "Finance",
@@ -324,8 +324,8 @@
         ]
       },
       "edition": "open",
-      "replayedAt": "2026-12-04",
-      "evidenceDigest": "sha256:e602a544fabfb4cd373193fafa13cafb6579fc08dac1856ee01289df02c729ec"
+      "replayedAt": "2026-12-05",
+      "evidenceDigest": "sha256:8ebff8866e8e5e620c6d0a89b72edae4ed062e47b5efc2f13a3dca82ddeb99de"
     },
     {
       "slug": "crm-contacts-reachable",
