@@ -390,6 +390,28 @@
       "evidenceDigest": "sha256:6ade095efd077f3eb79ea62b732d855d6d8709ea99fbce9f4748a884bfe11778"
     },
     {
+      "slug": "customer-enters-vip-terms",
+      "title": "Ventes legacy: le chiffre d'affaires dit qui achète le plus, pas qui mérite les conditions VIP",
+      "goal": "Recevoir une décision le jour où un client remplit les six conditions VIP déclarées (ventes, marge, avoirs, règlements à l'heure), et aucune tant qu'il les remplit encore.",
+      "lede": "Chaque lundi, l'ERP dépose trois exports: clients, règlements, journal des ventes sur douze mois. Le chiffre d'affaires dit qui achète le plus; un retard moyen cache les factures payées tard.\n- deux métriques stockées: ventes, marge et avoirs par client; règlements, part payée à 10 jours, retard maximal\n- l'Entity client joint les deux à sa ligne\n- le Process tient la politique VIP, six conditions: une décision quand un client y entre\n- en quatre semaines: C-102 entre, sort sur un avoir, rentre; C-105 entre sur son sixième règlement",
+      "tags": {
+        "domain": [
+          "Direction commerciale",
+          "Ventes",
+          "Relation client"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Process"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-07",
+      "evidenceDigest": "sha256:52b911d7f285468d60da095104f558f30d0ce6298027734d0ea143d282deb91f"
+    },
+    {
       "slug": "customers-near-the-depot",
       "title": "Les clients à moins de 20 km du dépôt mesurés depuis l'export legacy",
       "goal": "Demander quels clients sont à moins de 20 km d'un dépôt et recevoir la liste mesurée depuis les coordonnées de l'ERP, avec son SQL, ou un doute quand le centre est introuvable, jamais un chiffre inventé.",
@@ -885,6 +907,28 @@
       "edition": "open",
       "replayedAt": "2026-11-03",
       "evidenceDigest": "sha256:81638f79c0711724f257732f97137d1f82ac49f579adc0b3e542755e2ce3593c"
+    },
+    {
+      "slug": "growth-destroys-margin",
+      "title": "Ventes legacy: une famille vend plus que le trimestre précédent, avec moins de marge en euros",
+      "goal": "Une décision la semaine où le trimestre en cours d'une famille vend déjà plus que le précédent avec moins de marge en euros, les deux trimestres cités.",
+      "lede": "Le tableau de bord montre le chiffre d'affaires en hausse. Il ne dit pas que la hausse se paie en marge, par des remises ou des retours.\n- l'ERP exporte chaque lundi son journal des ventes: famille, coût, remise, avoirs\n- une même métrique, stockée deux fois: le trimestre précédent, clos, et le trimestre en cours, à date\n- chaque famille joint les deux, chaque mesure sous le nom de son trimestre\n- CA en hausse et marge en euros en baisse: une décision; aucun prix ne change",
+      "tags": {
+        "domain": [
+          "Ventes",
+          "Marge",
+          "Contrôle de gestion"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Process"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-07",
+      "evidenceDigest": "sha256:7ce714e51f9e2f18d3e41cfa8cd23ebc329d81b42f429c12d4d9dc4ac30e88af"
     },
     {
       "slug": "gtfs-school-bus-stop",
@@ -1433,6 +1477,28 @@
       "edition": "open",
       "replayedAt": "2026-11-20",
       "evidenceDigest": "sha256:1c6db9c7e305e1e745954e2b67b60cebf581624c94bc3352e26b01fab0a0a9c0"
+    },
+    {
+      "slug": "portfolio-becomes-concentrated",
+      "title": "Ventes legacy: un client porte 44% du chiffre d'affaires d'un commercial, et son total ne le dit pas",
+      "goal": "Être prévenu la semaine où un client passe à 40% ou plus du chiffre d'affaires de son commercial, sur un portefeuille d'au moins 100 000 €, avec ses chiffres, et rien tant qu'il y reste.",
+      "lede": "Chaque lundi, l'ERP dépose le journal des ventes des douze derniers mois. Le total d'un commercial dit combien il a vendu, pas sur qui il repose.\n- une métrique stockée calcule la part de chaque client dans le chiffre d'affaires de son commercial\n- un Process décide quand un client entre à 40% ou plus d'un portefeuille d'au moins 100 000 €\n- semaine 2: C-11 entre à 44% du portefeuille de V-01; semaine 4, il y revient à 40% sans rien acheter",
+      "tags": {
+        "domain": [
+          "Ventes",
+          "Direction commerciale",
+          "Rémunération variable"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Process"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-07",
+      "evidenceDigest": "sha256:8e8aa0a50b919c7fa1e055651327ee806f76e1e7a8efdaabed23ef1e44384c8c"
     },
     {
       "slug": "progress-openedge-customers",
@@ -1985,6 +2051,28 @@
       "evidenceDigest": "sha256:8570a70708a8f37907e6e5cf2b8299aa47489fd81a72df96928f1708fb46ed5b"
     },
     {
+      "slug": "salesperson-enters-bonus-band",
+      "title": "Primes legacy: un palier de bonus arrêté dans un tableur, impossible à refaire après un avoir tardif ou une marge redéfinie",
+      "goal": "Une décision le jour où un commercial entre dans un palier du bonus, et une période close qui garde, pour chaque commercial, son palier et ses chiffres du jour de la clôture.",
+      "lede": "Le bonus du trimestre se décide dans un tableur à la clôture; trois mois plus tard, quelles factures, quels avoirs, quelle marge?\n- l'ERP exporte chaque lundi son équipe, son journal des ventes et ses encaissements\n- deux métriques stockées les additionnent par commercial sur la période déclarée; un Process par palier décide quand un commercial y entre\n- à la fin de la période, lm period close garde le palier et les chiffres de chacun; les paliers sont ensuite désactivés\n- une facture et un avoir tardifs, une marge redéfinie: aucune décision, la période close reste telle qu'elle a été close",
+      "tags": {
+        "domain": [
+          "Ventes",
+          "Rémunération commerciale",
+          "Contrôle de gestion"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Process"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-07",
+      "evidenceDigest": "sha256:d2f2c716d309454bc2d82bea89d3d90f208aea28ff6cd26226a541cb79c54ba4"
+    },
+    {
       "slug": "sap-idoc-orders",
       "title": "SAP ORDERS05: un IDoc où l'article ne porte pas sa commande",
       "goal": "Lire chaque ligne de commande d'un IDoc SAP avec son article, sa quantité et son numéro de commande, sans reprendre celui de l'IDoc précédent.",
@@ -2342,6 +2430,28 @@
       "edition": "pro",
       "replayedAt": "2026-11-21",
       "evidenceDigest": "sha256:8281a8f7264ed149f8d55e8d0fdd4097da13aa84af280bb05d4b5e40e4d92d5f"
+    },
+    {
+      "slug": "valuable-customer-goes-dormant",
+      "title": "Ventes legacy: un bon client cesse de commander, et aucun rapport ne liste les commandes qui ne viennent pas",
+      "goal": "Une décision le lundi où un client rentable et régulier atteint six semaines complètes sans commande, et aucune pour les clients trop petits, trop peu rentables ou qui commandent rarement.",
+      "lede": "L'ERP exporte chaque lundi son carnet de commandes des douze derniers mois. Une absence ne laisse aucune ligne: le chiffre d'affaires dit qui achète, pas qui a cessé.\n- une métrique stockée donne par client sa valeur, sa marge et son rythme: commandes par semaine sur 25 semaines et sur les 6 dernières, une semaine sans commande comptant 0\n- l'heure du fichier dit quelles semaines sont finies\n- semaine 3: une décision, C-1 n'a rien commandé depuis le 2026-10-16 après 0,4 commande par semaine\n- semaine 4: C-1 commande de nouveau et sort, sans décision",
+      "tags": {
+        "domain": [
+          "Ventes",
+          "Relation client",
+          "Direction commerciale"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Process"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-07",
+      "evidenceDigest": "sha256:5179e10f781e79779311c68c4be85e4411f3adb4ec09b0548e13b69d66414258"
     },
     {
       "slug": "wcf-soap-orders",

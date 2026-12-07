@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ventes legacy: le chiffre d&#x27;affaires dit qui achète le plus, pas qui mérite les conditions VIP — lumnik</title>
+<meta name="description" content="Recevoir une décision le jour où un client remplit les six conditions VIP déclarées (ventes, marge, avoirs, règlements à l&#x27;heure), et aucune tant qu&#x27;il les remplit encore. Chaque lundi, l&#x27;ERP dépose trois exports: clients, règlements, journal des ventes sur douze mois. Le chiffre d&#x27;affaires dit qui achète le plus; un retard moyen cache les factures payées tard. Deux métriques stockées: ventes, marge et avoirs par client; règlements, part payée à 10 jours, retard maximal. L&#x27;Entity client joint les deux à sa ligne. Le Process tient la politique VIP, six conditions: une décision quand un client y entre. En quatre semaines: C-102 entre, sort sur un avoir, rentre; C-105 entre sur son sixième règlement.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/customer-enters-vip-terms/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/customer-enters-vip-terms/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>Ventes legacy: le chiffre d&#x27;affaires dit qui achète le plus, pas qui mérite les conditions VIP</h1>
+    <p class="goal"><strong>Objectif</strong> Recevoir une décision le jour où un client remplit les six conditions VIP déclarées (ventes, marge, avoirs, règlements à l&#x27;heure), et aucune tant qu&#x27;il les remplit encore.</p>
+    <p class="lede">Chaque lundi, l&#x27;ERP dépose trois exports: clients, règlements, journal des ventes sur douze mois. Le chiffre d&#x27;affaires dit qui achète le plus; un retard moyen cache les factures payées tard.</p><ul class="lede-list"><li>deux métriques stockées: ventes, marge et avoirs par client; règlements, part payée à 10 jours, retard maximal</li><li>l&#x27;Entity client joint les deux à sa ligne</li><li>le Process tient la politique VIP, six conditions: une décision quand un client y entre</li><li>en quatre semaines: C-102 entre, sort sur un avoir, rentre; C-105 entre sur son sixième règlement</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Direction commerciale</li><li class="tag">Ventes</li><li class="tag">Relation client</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Metric</li><li class="tag kind">Process</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-declare" data-step="declare" aria-current="step"><span class="num">1 · Déclarer</span><span class="sub">Trois exports, deux métriques, une politique</span></a><a href="#step-volume" data-step="volume"><span class="num">2 · Volume</span><span class="sub">Semaine 2</span></a><a href="#step-population" data-step="population"><span class="num">3 · Population</span><span class="sub">Semaine 3</span></a><a href="#step-reentry" data-step="reentry"><span class="num">4 · Retour</span><span class="sub">Semaine 4</span></a></nav>
+  <section class="step" id="step-declare" aria-labelledby="declare-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="declare-title">Ventes et règlements deviennent des colonnes du client; C-101, déjà dans la politique, ne décide rien</h2>
+      <p>Chaque lundi, l&#x27;ERP écrase trois fichiers sur son serveur SFTP; lumnik lit les clients, puis les règlements, puis le journal.</p><ul class="prose-list"><li>snapshot: true: chaque fichier est l&#x27;état entier</li><li>greatest(montant_ht, 0) et -least(montant_ht, 0): un avoir est une ligne négative du journal</li><li>where: [jours_retard&lt;=10]: une facture payée à 10 jours au plus est à l&#x27;heure; comptée sur les mêmes lignes que reglements</li><li>joins: les deux métriques jointes à la ligne du client, des colonnes</li><li>when: six conditions, toutes vraies</li><li>appliqué, le Process prend l&#x27;existant pour point de départ: aucune décision</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une moyenne ne suffit pas</strong><p>C-104: 66 000 €, marge 28%, retard moyen 6,3 jours, max 18. Mais 2 factures sur 6 payées après 10 jours: 66,7% à l&#x27;heure, hors politique.</p></div></li><li><span class="n">2</span><div><strong>Un taux a besoin de sa population</strong><p>La politique exige reglements&gt;=6: un taux sur deux règlements dit peu.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une politique commerciale se déclare: deux métriques stockées, une Entity qui les joint, un Process de six lignes.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-source-tab" data-view="source" aria-controls="declare-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="declare-source" aria-labelledby="declare-source-tab" tabindex="0"><figure class="source"><figcaption>clients-1.csv</figcaption><pre class="code">client;nom;commercial
+C-101;Brasserie du Marché;V-01
+C-102;Traiteur Ondine;V-02
+C-103;Cantine Horizon;V-01
+C-104;Hôtel Belvédère;V-03
+C-105;Épicerie fine Albe;V-02</pre></figure><figure class="source"><figcaption>reglements-1.csv</figcaption><pre class="code">facture;client;echeance;paye_le;jours_retard
+FA-1001;C-101;2026-02-10;2026-02-10;0
+FA-1024;C-103;2026-02-20;2026-02-20;0
+FA-1035;C-104;2026-03-02;2026-03-02;0
+FA-1011;C-102;2026-03-12;2026-03-12;0
+FA-1002;C-101;2026-03-17;2026-03-17;0
+FA-1025;C-103;2026-03-22;2026-03-22;0
+FA-1026;C-103;2026-04-21;2026-04-21;0
+FA-1003;C-101;2026-04-21;2026-04-23;2
+FA-1012;C-102;2026-04-21;2026-04-25;4
+FA-1036;C-104;2026-04-16;2026-04-30;14
+FA-1027;C-103;2026-05-21;2026-05-21;0
+FA-1004;C-101;2026-05-26;2026-05-31;5
+FA-1013;C-102;2026-05-31;2026-05-31;0
+FA-1028;C-103;2026-06-20;2026-06-20;0
+FA-1005;C-101;2026-06-30;2026-06-30;0
+FA-1037;C-104;2026-05-31;2026-06-18;18
+FA-1014;C-102;2026-07-10;2026-07-16;6
+FA-1029;C-103;2026-07-20;2026-07-20;0
+FA-1038;C-104;2026-07-15;2026-07-17;2</pre><p class="source-more">… 13 lignes de plus</p></figure><figure class="source"><figcaption>ventes-1.csv</figcaption><pre class="code">piece;type;client;date_piece;montant_ht;cout_ht
+FA-1001;FACTURE;C-101;2026-01-11;9000.00;6480.00
+FA-1024;FACTURE;C-103;2026-01-21;11000.00;9460.00
+FA-1035;FACTURE;C-104;2026-01-31;11000.00;7920.00
+FA-1011;FACTURE;C-102;2026-02-10;7000.00;4900.00
+FA-1002;FACTURE;C-101;2026-02-15;9000.00;6480.00
+FA-1025;FACTURE;C-103;2026-02-20;11000.00;9460.00
+FA-1036;FACTURE;C-104;2026-03-17;11000.00;7920.00
+FA-1003;FACTURE;C-101;2026-03-22;9000.00;6480.00
+FA-1012;FACTURE;C-102;2026-03-22;7000.00;4900.00
+FA-1026;FACTURE;C-103;2026-03-22;11000.00;9460.00
+FA-1027;FACTURE;C-103;2026-04-21;11000.00;9460.00
+FA-1004;FACTURE;C-101;2026-04-26;9000.00;6480.00
+FA-1013;FACTURE;C-102;2026-05-01;7000.00;4900.00
+FA-1037;FACTURE;C-104;2026-05-01;11000.00;7920.00
+FA-1028;FACTURE;C-103;2026-05-21;11000.00;9460.00
+FA-1005;FACTURE;C-101;2026-05-31;9000.00;6480.00
+FA-1014;FACTURE;C-102;2026-06-10;7000.00;4900.00
+FA-1038;FACTURE;C-104;2026-06-15;11000.00;7920.00
+FA-1029;FACTURE;C-103;2026-06-20;11000.00;9460.00</pre><p class="source-more">… 20 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-clients.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-clients.yaml — the ERP&#x27;s customer file, overwritten every Monday: one row per customer, its sales rep.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-clients-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [vip-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2294</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /exports/clients.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_VIP_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the ERP&#x27;s export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:ERP_FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none               <span class="comment"># the next export overwrites it where it is</span></span><span class="line">  <span class="key">refresh</span>:</span><span class="line hl">    <span class="key">snapshot</span>: true                   <span class="comment"># each version is the whole state</span></span></code></pre><div class="file"><span class="filename">manifests/11-ventes.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 11-ventes.yaml — the sales journal of the last twelve months, as the ERP cuts it every Monday: one row per invoice or credit note (a credit note is negative), with its cost.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-journal-ventes-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [vip-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2294</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /exports/journal-ventes.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_VIP_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the ERP&#x27;s export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:ERP_FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none               <span class="comment"># the next export overwrites it where it is</span></span><span class="line">  <span class="key">refresh</span>:</span><span class="line hl">    <span class="key">snapshot</span>: true                   <span class="comment"># each version is the whole state</span></span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: montant_ht, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-number: { column: cout_ht, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-date: { column: date_piece, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/12-reglements.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 12-reglements.yaml — the invoices paid over the last twelve months, every Monday: due date, payment date, and the days late as the ERP counts them (0 when paid on time).</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-reglements-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [vip-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2294</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /exports/reglements.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_VIP_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the ERP&#x27;s export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:ERP_FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none               <span class="comment"># the next export overwrites it where it is</span></span><span class="line">  <span class="key">refresh</span>:</span><span class="line hl">    <span class="key">snapshot</span>: true                   <span class="comment"># each version is the whole state</span></span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: jours_retard, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-date: { column: echeance, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span><span class="line">      - parse-date: { column: paye_le, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/20-piece.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-piece.yaml — one invoice or credit note of the sales journal, matched on its number.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioPieceA</span><span class="line"><span class="key">match</span>: [piece]</span><span class="line"><span class="key">scopes</span>: [vip-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_journal_ventes_a</span><span class="line">    <span class="key">map</span>:</span><span class="line">      <span class="key">piece</span>: piece</span><span class="line">      <span class="key">type</span>: type</span><span class="line">      <span class="key">client</span>: client</span><span class="line">      <span class="key">date_piece</span>: date_piece</span><span class="line">      <span class="key">montant_ht</span>: montant_ht</span><span class="line">      <span class="key">cout_ht</span>: cout_ht</span></code></pre><div class="file"><span class="filename">manifests/21-reglement.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 21-reglement.yaml — one paid invoice, matched on its number.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioReglementA</span><span class="line"><span class="key">match</span>: [facture]</span><span class="line"><span class="key">scopes</span>: [vip-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_reglements_a</span><span class="line">    <span class="key">map</span>:</span><span class="line">      <span class="key">facture</span>: facture</span><span class="line">      <span class="key">client</span>: client</span><span class="line">      <span class="key">echeance</span>: echeance</span><span class="line">      <span class="key">paye_le</span>: paye_le</span><span class="line">      <span class="key">jours_retard</span>: jours_retard</span></code></pre><div class="file"><span class="filename">manifests/30-ventes-client.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-ventes-client.yaml — what each customer bought over the journal&#x27;s twelve months, what it earned, what came back.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># A credit note is a negative line of the same journal: greatest(...) keeps the invoices, least(...) the credit notes.</span></span><span class="line"><span class="comment"># A rate is a formula over the customer&#x27;s own sums; a division by nothing is empty, never 0.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_ventes_client_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: vip-a</span><span class="line">  <span class="key">title</span>: Ventes par client</span><span class="line">  <span class="key">description</span>: Sur les douze mois du journal des ventes, par client; une marge sur le net des avoirs.</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioPieceA</span><span class="line hl">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">by</span>: [client]</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">ventes</span>: { sum: <span class="str">&quot;greatest(montant_ht, 0)&quot;</span>, unit: EUR }</span><span class="line">    <span class="key">avoirs</span>: { sum: <span class="str">&quot;-least(montant_ht, 0)&quot;</span>, unit: EUR }</span><span class="line">    <span class="key">marge</span>: { sum: <span class="str">&quot;montant_ht - cout_ht&quot;</span>, unit: EUR }</span><span class="line">    <span class="key">taux_marge</span>: { formula: <span class="str">&quot;round(marge / (ventes - avoirs) * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span><span class="line">    <span class="key">taux_avoirs</span>: { formula: <span class="str">&quot;round(avoirs / ventes * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/31-paiement-client.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 31-paiement-client.yaml — how each customer paid over the twelve months: how many invoices, how many within 10 days</span></span><span class="line"><span class="comment"># and their share, how late on average and at most.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Only paid invoices count. A customer with no payment has no group: its counts read 0, its rate and delays are empty,</span></span><span class="line"><span class="comment"># never 0. `a_l_heure` counts the same rows as `reglements`, those paid within 10 days (#2299): the rate is honest.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_paiement_client_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: vip-a</span><span class="line">  <span class="key">title</span>: Paiements par client</span><span class="line">  <span class="key">description</span>: Les factures réglées sur douze mois, par client; le retard compté par l&#x27;ERP.</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioReglementA</span><span class="line hl">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">by</span>: [client]</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">reglements</span>: { count: rows }</span><span class="line hl">    <span class="key">a_l_heure</span>: { count: rows, where: [jours_retard&lt;=10] }</span><span class="line">    <span class="key">taux_a_l_heure</span>: { formula: <span class="str">&quot;round(a_l_heure / reglements * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span><span class="line">    <span class="key">retard_brut</span>: { avg: jours_retard, unit: jours }</span><span class="line">    <span class="key">retard_moyen</span>: { formula: <span class="str">&quot;round(retard_brut, 1)&quot;</span>, unit: jours }</span><span class="line">    <span class="key">retard_max</span>: { max: jours_retard, unit: jours }</span></code></pre><div class="file"><span class="filename">manifests/40-client.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-client.yaml — one customer, beside what it bought and how it paid: two stored metrics joined to one row.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># A new result of either metric re-evaluates the customers whose figures moved (monorepo docs/entities-metric-joins.md).</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioClientA</span><span class="line"><span class="key">match</span>: [client]</span><span class="line"><span class="key">scopes</span>: [vip-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_clients_a</span><span class="line">    <span class="key">map</span>:</span><span class="line">      <span class="key">client</span>: client</span><span class="line">      <span class="key">nom</span>: nom</span><span class="line">      <span class="key">commercial</span>: commercial</span><span class="line"><span class="key">joins</span>:</span><span class="line hl">  <span class="dash">-</span> <span class="key">metric</span>: scenario_ventes_client_a</span><span class="line">    <span class="key">on</span>: { client: client }</span><span class="line">    <span class="key">map</span>: { ventes: ventes, avoirs: avoirs, taux_marge: taux_marge, taux_avoirs: taux_avoirs }</span><span class="line hl">  <span class="dash">-</span> <span class="key">metric</span>: scenario_paiement_client_a</span><span class="line">    <span class="key">on</span>: { client: client }</span><span class="line">    <span class="key">map</span>: { reglements: reglements, taux_a_l_heure: taux_a_l_heure, retard_moyen: retard_moyen, retard_max: retard_max }</span></code></pre><div class="file"><span class="filename">manifests/50-client-vip.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 50-client-vip.yaml — the commercial direction&#x27;s VIP policy, declared once: a customer that enters it is proposed.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Every line must hold. 90 % or more of the invoices paid within 10 days, none after 30: the rate counts its invoices over</span></span><span class="line hl"><span class="comment"># the same rows as their number (#2299). reglements&gt;=6 is the policy&#x27;s minimum: a rate over fewer payments says too little.</span></span><span class="line"><span class="comment"># A customer decides when it ENTERS (docs/apps/processes.md, &quot;Decided on entry&quot;): inside, it stays silent whatever it</span></span><span class="line"><span class="comment"># buys; seen outside, its next entry decides again. Nothing changes the customer&#x27;s terms: a person approves or refuses.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: client-vip-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: vip-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: data.row.changed</span><span class="line">    <span class="key">table</span>: connector.v_scenarioclienta</span><span class="line">  <span class="key">when</span>:</span><span class="line">    - ventes&gt;=50000</span><span class="line">    - taux_marge&gt;=25</span><span class="line">    - taux_avoirs&lt;=5</span><span class="line hl">    - taux_a_l_heure&gt;=90</span><span class="line">    - retard_max&lt;=30</span><span class="line hl">    - reglements&gt;=6</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.client-vip-a</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{client} — {nom} (commercial {commercial}) : éligible aux conditions VIP — {ventes} € vendus sur 12 mois, marge {taux_marge} %, avoirs {taux_avoirs} %, {taux_a_l_heure} % des {reglements} règlements à 10 jours au plus (retard moyen {retard_moyen} j, max {retard_max} j)&quot;</span></span><span class="line">    <span class="key">key</span>: client</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-clients.yaml</span>
+<span class="out">Applied connector &quot;scenario-clients-r1207&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f 11-ventes.yaml</span>
+<span class="out">Applied connector &quot;scenario-journal-ventes-r1207&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f 12-reglements.yaml</span>
+<span class="out">Applied connector &quot;scenario-reglements-r1207&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-clients-r1207</span>
+<span class="out">run scheduled: 17e709fe-13be-4078-8b1a-c36d0a4a0df0</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-reglements-r1207</span>
+<span class="out">run scheduled: 97084904-a84f-4b5a-838c-64b1d6893d40</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-journal-ventes-r1207</span>
+<span class="out">run scheduled: 0fa24494-8f0c-480f-9c9a-d8d925d8e355</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-piece.yaml</span>
+<span class="out">Applied entity &quot;ScenarioPieceR1207&quot; → connector.&quot;v_scenariopiecer1207&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 21-reglement.yaml</span>
+<span class="out">Applied entity &quot;ScenarioReglementR1207&quot; → connector.&quot;v_scenarioreglementr1207&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-ventes-client.yaml</span>
+<span class="out">Applied metric &quot;scenario_ventes_client_r1207&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 31-paiement-client.yaml</span>
+<span class="out">Applied metric &quot;scenario_paiement_client_r1207&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_ventes_client_r1207</span>
+<span class="out">Ventes par client
+
+CLIENT  VENTES  AVOIRS  MARGE  TAUX_MARGE  TAUX_AVOIRS  _DISPUTED
+C-101   72000   720     19440  27.3        1.0          0
+C-102   47500   950     13300  28.6        2.0          0
+C-103   110000  0       15400  14.0        0.0          0
+C-104   66000   0       18480  28.0        0.0          0
+C-105   57000   0       19950  35.0        0.0          0
+
+  ventes: EUR
+  avoirs: EUR
+  marge: EUR
+  taux_marge: %
+  taux_avoirs: %
+  ventes = sum(greatest(montant_ht, 0)), by client
+  avoirs = sum(-least(montant_ht, 0)), by client
+  marge = sum(montant_ht - cout_ht), by client
+  taux_marge = formula(round((marge / (ventes - avoirs)) * 100, 1)), by client
+  taux_avoirs = formula(round((avoirs / ventes) * 100, 1)), by client
+  data as of: 2026-12-07T07:22:32.446917Z (last completed run)
+  computed 2026-12-07T07:22:40.040460Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_paiement_client_r1207</span>
+<span class="out">Paiements par client
+
+CLIENT  REGLEMENTS  A_L_HEURE  TAUX_A_L_HEURE  RETARD_BRUT             RETARD_MOYEN  RETARD_MAX  _DISPUTED
+C-101   8           8          100.0           2.5000000000000000      2.5           9           0
+C-102   6           6          100.0           2.0000000000000000      2.0           6           0
+C-103   9           9          100.0           0                       0.0           0           0
+C-104   6           4          66.7            6.3333333333333333      6.3           18          0
+C-105   3           3          100.0           0.33333333333333333333  0.3           1           0
+
+  taux_a_l_heure: %
+  retard_brut: jours
+  retard_moyen: jours
+  retard_max: jours
+  reglements = count(rows), by client
+  a_l_heure = count(rows) filter (jours_retard&lt;=10), by client
+  taux_a_l_heure = formula(round((a_l_heure / reglements) * 100, 1)), by client
+  retard_brut = avg(jours_retard), by client
+  retard_moyen = formula(round(retard_brut, 1)), by client
+  retard_max = max(jours_retard), by client
+  data as of: 2026-12-07T07:22:27.013416Z (last completed run)
+  computed 2026-12-07T07:22:40.070867Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 40-client.yaml</span>
+<span class="out">Applied entity &quot;ScenarioClientR1207&quot; → connector.&quot;v_scenarioclientr1207&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 50-client-vip.yaml</span>
+<span class="out">Applied process &quot;client-vip-r1207&quot; → table connector.v_scenarioclientr1207, emits decision.client-vip-r1207</span>
+<span class="note">warning: managed index on connector.t_scenario_clients_r1207 is pending; Entity Process reads may be slower until it is ready</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get scenarioclientr1207</span>
+<span class="out">CLIENT  NOM                  COMMERCIAL  VENTES  AVOIRS  TAUX_MARGE  TAUX_AVOIRS  REGLEMENTS  TAUX_A_L_HEURE  RETARD_MOYEN  RETARD_MAX  _CONFLICTS
+C-101   Brasserie du Marché  V-01        72000   720     27.3        1.0          8           100.0           2.5           9           {}
+C-102   Traiteur Ondine      V-02        47500   950     28.6        2.0          6           100.0           2.0           6           {}
+C-103   Cantine Horizon      V-01        110000  0       14.0        0.0          9           100.0           0.0           0           {}
+C-104   Hôtel Belvédère      V-03        66000   0       28.0        0.0          6           66.7            6.3           18          {}
+C-105   Épicerie fine Albe   V-02        57000   0       35.0        0.0          3           100.0           0.3           1           {}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>customers, week 1</dt><dd>Completed · IN 5 · OUT 5</dd><dt>payments, week 1</dt><dd>Completed · IN 32 · OUT 32</dd><dt>sales journal, week 1</dt><dd>Completed · IN 39 · OUT 39</dd><dt>process</dt><dd>client-vip-r1207 · observing</dd><dt>inside from the start</dt><dd>C-101</dd><dt>C-104</dt><dd>66000 EUR · margin 28 % · 4 of 6 paid within 10 days: 66.7 % · average 6.3 days, max 18</dd><dt>decisions at the starting point</dt><dd>0</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-clients.json, 11-run-reglements.json, 12-run-ventes.json, 19-ventes.json, 19-paiement.json, 20-run-clients.json, 21-run-reglements.json, 22-run-ventes.json, 25-clients.txt, 29-ventes.json, 29-paiement.json, 30-run-clients.json, 31-run-reglements.json, 32-run-ventes.json, 39-ventes.json, 39-paiement.json, 40-run-clients.json, 41-run-reglements.json, 42-run-ventes.json, 49-ventes.json, 49-paiement.json, decision-2-C-102.json, decision-3-C-105.json, decision-4-C-102.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-volume" aria-labelledby="volume-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="volume-title">C-102 dépasse 50 000 €: une décision; C-103 achète le plus, à 14% de marge: aucune</h2>
+      <p>Le journal apporte six factures.</p><ul class="prose-list"><li>C-102: 4 500 € de plus, 52 000 € sur douze mois: les six conditions tiennent, une décision</li><li>C-101 achète 9 000 € de plus: déjà dedans, rien</li><li>C-103: 132 000 €, marge 14%: hors politique</li><li>C-106, nouveau client: 54 000 € à 30% de marge, aucun règlement: reglements&gt;=6 est faux</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Le Process lit le client</strong><p>Une commande de plus chez un client déjà dans la politique ne décide rien.</p></div></li><li><span class="n">2</span><div><strong>Vide n&#x27;est pas zéro</strong><p>Sans règlement, C-106 n&#x27;a ni taux ni retard: rien n&#x27;est lu comme 0; c&#x27;est le nombre de règlements qui l&#x27;écarte.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une décision par client qui entre dans la politique, pas par vente.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Volume"><button type="button" role="tab" id="volume-source-tab" data-view="source" aria-controls="volume-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="volume-commands-tab" data-view="commands" aria-controls="volume-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="volume-result-tab" data-view="result" aria-controls="volume-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="volume-source" aria-labelledby="volume-source-tab" tabindex="0"><figure class="source"><figcaption>clients-2.csv</figcaption><pre class="code">client;nom;commercial
+C-101;Brasserie du Marché;V-01
+C-102;Traiteur Ondine;V-02
+C-103;Cantine Horizon;V-01
+C-104;Hôtel Belvédère;V-03
+C-105;Épicerie fine Albe;V-02
+C-106;Restaurant Les Arcades;V-03</pre></figure><figure class="source"><figcaption>reglements-2.csv</figcaption><pre class="code">facture;client;echeance;paye_le;jours_retard
+FA-1001;C-101;2026-02-10;2026-02-10;0
+FA-1024;C-103;2026-02-20;2026-02-20;0
+FA-1035;C-104;2026-03-02;2026-03-02;0
+FA-1011;C-102;2026-03-12;2026-03-12;0
+FA-1002;C-101;2026-03-17;2026-03-17;0
+FA-1025;C-103;2026-03-22;2026-03-22;0
+FA-1026;C-103;2026-04-21;2026-04-21;0
+FA-1003;C-101;2026-04-21;2026-04-23;2
+FA-1012;C-102;2026-04-21;2026-04-25;4
+FA-1036;C-104;2026-04-16;2026-04-30;14
+FA-1027;C-103;2026-05-21;2026-05-21;0
+FA-1004;C-101;2026-05-26;2026-05-31;5
+FA-1013;C-102;2026-05-31;2026-05-31;0
+FA-1028;C-103;2026-06-20;2026-06-20;0
+FA-1005;C-101;2026-06-30;2026-06-30;0
+FA-1037;C-104;2026-05-31;2026-06-18;18
+FA-1014;C-102;2026-07-10;2026-07-16;6
+FA-1029;C-103;2026-07-20;2026-07-20;0
+FA-1038;C-104;2026-07-15;2026-07-17;2</pre><p class="source-more">… 14 lignes de plus</p></figure><figure class="source"><figcaption>ventes-2.csv</figcaption><pre class="code">piece;type;client;date_piece;montant_ht;cout_ht
+FA-1001;FACTURE;C-101;2026-01-11;9000.00;6480.00
+FA-1024;FACTURE;C-103;2026-01-21;11000.00;9460.00
+FA-1035;FACTURE;C-104;2026-01-31;11000.00;7920.00
+FA-1011;FACTURE;C-102;2026-02-10;7000.00;4900.00
+FA-1002;FACTURE;C-101;2026-02-15;9000.00;6480.00
+FA-1025;FACTURE;C-103;2026-02-20;11000.00;9460.00
+FA-1036;FACTURE;C-104;2026-03-17;11000.00;7920.00
+FA-1003;FACTURE;C-101;2026-03-22;9000.00;6480.00
+FA-1012;FACTURE;C-102;2026-03-22;7000.00;4900.00
+FA-1026;FACTURE;C-103;2026-03-22;11000.00;9460.00
+FA-1027;FACTURE;C-103;2026-04-21;11000.00;9460.00
+FA-1004;FACTURE;C-101;2026-04-26;9000.00;6480.00
+FA-1013;FACTURE;C-102;2026-05-01;7000.00;4900.00
+FA-1037;FACTURE;C-104;2026-05-01;11000.00;7920.00
+FA-1028;FACTURE;C-103;2026-05-21;11000.00;9460.00
+FA-1005;FACTURE;C-101;2026-05-31;9000.00;6480.00
+FA-1014;FACTURE;C-102;2026-06-10;7000.00;4900.00
+FA-1038;FACTURE;C-104;2026-06-15;11000.00;7920.00
+FA-1029;FACTURE;C-103;2026-06-20;11000.00;9460.00</pre><p class="source-more">… 26 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="volume-commands" aria-labelledby="volume-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-clients-r1207</span>
+<span class="out">run scheduled: 1e85d63a-e444-4723-909c-ca5090c5f5f1</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-reglements-r1207</span>
+<span class="out">run scheduled: 7c1fda02-7fd6-4691-b22e-b373bda16199</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-journal-ventes-r1207</span>
+<span class="out">run scheduled: 59cc8b66-8382-49ad-b094-b550b39bd0c4</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get scenarioclientr1207</span>
+<span class="out">CLIENT  NOM                     COMMERCIAL  VENTES  AVOIRS  TAUX_MARGE  TAUX_AVOIRS  REGLEMENTS  TAUX_A_L_HEURE  RETARD_MOYEN  RETARD_MAX  _CONFLICTS
+C-101   Brasserie du Marché     V-01        81000   720     27.4        0.9          8           100.0           2.5           9           {}
+C-102   Traiteur Ondine         V-02        52000   950     28.7        1.8          6           100.0           2.0           6           {}
+C-103   Cantine Horizon         V-01        132000  0       14.0        0.0          9           100.0           0.0           0           {}
+C-104   Hôtel Belvédère         V-03        66000   0       28.0        0.0          6           66.7            6.3           18          {}
+C-105   Épicerie fine Albe      V-02        57000   0       35.0        0.0          4           100.0           0.3           1           {}
+C-106   Restaurant Les Arcades  V-03        54000   0       30.0        0.0          0                                                     {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process client-vip-r1207</span>
+<span class="out">ID     WHEN      PROCESS           MESSAGE                                                                                                                                                                                                  ENTITY_KEY
+38304  just now  client-vip-r1207  C-102 — Traiteur Ondine (commercial V-02) : éligible aux conditions VIP — 52000 € vendus sur 12 mois, marge 28.7 %, avoirs 1.8 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 2 j, max 6 j)  C-102</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 38304</span>
+<span class="out">DECISION   38304 · client-vip-r1207 · 2026-12-07 08:25 · open
+MESSAGE    C-102 — Traiteur Ondine (commercial V-02) : éligible aux conditions VIP — 52000 € vendus sur 12 mois, marge 28.7 %, avoirs 1.8 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 2 j, max 6 j)
+KEY        C-102
+JOINED     Ventes par client · result 137 · as of 2026-12-07 08:25
+           ventes: 52000 EUR  (sum(greatest(montant_ht, 0)), by client)
+           taux_marge: 28.7 %  (formula(round((marge / (ventes - avoirs)) * 100, 1)); marge = sum(montant_ht - cout_ht); ventes = sum(greatest(montant_ht, 0)); avoirs = sum(-least(montant_ht, 0)); over: by client)
+           taux_avoirs: 1.8 %  (formula(round((avoirs / ventes) * 100, 1)); avoirs = sum(-least(montant_ht, 0)); ventes = sum(greatest(montant_ht, 0)); over: by client)
+JOINED     Paiements par client · result 136 · as of 2026-12-07 08:24
+           reglements: 6  (count(rows), by client)
+           taux_a_l_heure: 100.0 %  (formula(round((a_l_heure / reglements) * 100, 1)); a_l_heure = count(rows) filter (jours_retard&lt;=10); reglements = count(rows); over: by client)
+           retard_moyen: 2.0 jours  (formula(round(retard_brut, 1)); retard_brut = avg(jours_retard); over: by client)
+           retard_max: 6 jours  (max(jours_retard), by client)</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="volume-result" aria-labelledby="volume-result-tab" tabindex="0" hidden><dl class="facts"><dt>customers, week 2</dt><dd>Completed · IN 6 · OUT 6</dd><dt>payments, week 2</dt><dd>Completed · IN 33 · OUT 33</dd><dt>sales journal, week 2</dt><dd>Completed · IN 45 · OUT 45</dd><dt>decision</dt><dd>38304 · C-102 · C-102 — Traiteur Ondine (commercial V-02) : éligible aux conditions VIP — 52000 € vendus sur 12 mois, marge 28.7 %, avoirs 1.8 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 2 j, max 6 j)</dd><dt>C-102 read</dt><dd>Ventes par client result 137 · Paiements par client result 136</dd><dt>C-101, inside</dt><dd>81000 EUR · no decision</dd><dt>C-103</dt><dd>132000 EUR · margin 14 %</dd><dt>C-106</dt><dd>54000 EUR · margin 30 % · 0 payments · on-time rate empty</dd><dt>decisions on week 2</dt><dd>1</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-clients.json, 11-run-reglements.json, 12-run-ventes.json, 19-ventes.json, 19-paiement.json, 20-run-clients.json, 21-run-reglements.json, 22-run-ventes.json, 25-clients.txt, 29-ventes.json, 29-paiement.json, 30-run-clients.json, 31-run-reglements.json, 32-run-ventes.json, 39-ventes.json, 39-paiement.json, 40-run-clients.json, 41-run-reglements.json, 42-run-ventes.json, 49-ventes.json, 49-paiement.json, decision-2-C-102.json, decision-3-C-105.json, decision-4-C-102.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-population" aria-labelledby="population-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="population-title">Le sixième règlement de C-105: une décision; un avoir fait sortir C-102, sans décision</h2>
+      <p>Deux règlements arrivent pour C-105, puis un avoir de 2 400 € pour C-102.</p><ul class="prose-list"><li>C-105: 6 règlements, tous à 10 jours au plus: il entre dès la lecture des règlements, une décision</li><li>C-102: avoirs 3 350 €, 6,4% des ventes: au-dessus de 5%, il sort; aucune décision</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Chaque résultat cité</strong><p>La décision de C-105 nomme le résultat lu de chaque métrique: Ventes par client, résultat 137, celui de la semaine 2, car le journal est lu après les règlements.</p></div></li><li><span class="n">2</span><div><strong>Sortir réarme</strong><p>C-102 est vu hors de la politique: sa prochaine entrée décidera de nouveau.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>La politique se lit ligne par ligne: un règlement de plus fait entrer, un avoir fait sortir.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Population"><button type="button" role="tab" id="population-source-tab" data-view="source" aria-controls="population-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="population-commands-tab" data-view="commands" aria-controls="population-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="population-result-tab" data-view="result" aria-controls="population-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="population-source" aria-labelledby="population-source-tab" tabindex="0"><figure class="source"><figcaption>clients-3.csv</figcaption><pre class="code">client;nom;commercial
+C-101;Brasserie du Marché;V-01
+C-102;Traiteur Ondine;V-02
+C-103;Cantine Horizon;V-01
+C-104;Hôtel Belvédère;V-03
+C-105;Épicerie fine Albe;V-02
+C-106;Restaurant Les Arcades;V-03</pre></figure><figure class="source"><figcaption>reglements-3.csv</figcaption><pre class="code">facture;client;echeance;paye_le;jours_retard
+FA-1001;C-101;2026-02-10;2026-02-10;0
+FA-1024;C-103;2026-02-20;2026-02-20;0
+FA-1035;C-104;2026-03-02;2026-03-02;0
+FA-1011;C-102;2026-03-12;2026-03-12;0
+FA-1002;C-101;2026-03-17;2026-03-17;0
+FA-1025;C-103;2026-03-22;2026-03-22;0
+FA-1026;C-103;2026-04-21;2026-04-21;0
+FA-1003;C-101;2026-04-21;2026-04-23;2
+FA-1012;C-102;2026-04-21;2026-04-25;4
+FA-1036;C-104;2026-04-16;2026-04-30;14
+FA-1027;C-103;2026-05-21;2026-05-21;0
+FA-1004;C-101;2026-05-26;2026-05-31;5
+FA-1013;C-102;2026-05-31;2026-05-31;0
+FA-1028;C-103;2026-06-20;2026-06-20;0
+FA-1005;C-101;2026-06-30;2026-06-30;0
+FA-1037;C-104;2026-05-31;2026-06-18;18
+FA-1014;C-102;2026-07-10;2026-07-16;6
+FA-1029;C-103;2026-07-20;2026-07-20;0
+FA-1038;C-104;2026-07-15;2026-07-17;2</pre><p class="source-more">… 16 lignes de plus</p></figure><figure class="source"><figcaption>ventes-3.csv</figcaption><pre class="code">piece;type;client;date_piece;montant_ht;cout_ht
+FA-1001;FACTURE;C-101;2026-01-11;9000.00;6480.00
+FA-1024;FACTURE;C-103;2026-01-21;11000.00;9460.00
+FA-1035;FACTURE;C-104;2026-01-31;11000.00;7920.00
+FA-1011;FACTURE;C-102;2026-02-10;7000.00;4900.00
+FA-1002;FACTURE;C-101;2026-02-15;9000.00;6480.00
+FA-1025;FACTURE;C-103;2026-02-20;11000.00;9460.00
+FA-1036;FACTURE;C-104;2026-03-17;11000.00;7920.00
+FA-1003;FACTURE;C-101;2026-03-22;9000.00;6480.00
+FA-1012;FACTURE;C-102;2026-03-22;7000.00;4900.00
+FA-1026;FACTURE;C-103;2026-03-22;11000.00;9460.00
+FA-1027;FACTURE;C-103;2026-04-21;11000.00;9460.00
+FA-1004;FACTURE;C-101;2026-04-26;9000.00;6480.00
+FA-1013;FACTURE;C-102;2026-05-01;7000.00;4900.00
+FA-1037;FACTURE;C-104;2026-05-01;11000.00;7920.00
+FA-1028;FACTURE;C-103;2026-05-21;11000.00;9460.00
+FA-1005;FACTURE;C-101;2026-05-31;9000.00;6480.00
+FA-1014;FACTURE;C-102;2026-06-10;7000.00;4900.00
+FA-1038;FACTURE;C-104;2026-06-15;11000.00;7920.00
+FA-1029;FACTURE;C-103;2026-06-20;11000.00;9460.00</pre><p class="source-more">… 27 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="population-commands" aria-labelledby="population-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-clients-r1207</span>
+<span class="out">run scheduled: 22900234-cc09-41bd-85c9-673d688d3a2c</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-reglements-r1207</span>
+<span class="out">run scheduled: 9957f500-1ab5-4bc7-a47a-f2a8620c63c0</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-journal-ventes-r1207</span>
+<span class="out">run scheduled: e4e59416-5a07-477e-90d0-4734ffb9f5cf</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get scenarioclientr1207</span>
+<span class="out">CLIENT  NOM                     COMMERCIAL  VENTES  AVOIRS  TAUX_MARGE  TAUX_AVOIRS  REGLEMENTS  TAUX_A_L_HEURE  RETARD_MOYEN  RETARD_MAX  _CONFLICTS
+C-101   Brasserie du Marché     V-01        81000   720     27.4        0.9          8           100.0           2.5           9           {}
+C-102   Traiteur Ondine         V-02        52000   3350    25.2        6.4          6           100.0           2.0           6           {}
+C-103   Cantine Horizon         V-01        132000  0       14.0        0.0          9           100.0           0.0           0           {}
+C-104   Hôtel Belvédère         V-03        66000   0       28.0        0.0          6           66.7            6.3           18          {}
+C-105   Épicerie fine Albe      V-02        57000   0       35.0        0.0          6           100.0           0.5           2           {}
+C-106   Restaurant Les Arcades  V-03        54000   0       30.0        0.0          0                                                     {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process client-vip-r1207</span>
+<span class="out">ID     WHEN  PROCESS           MESSAGE                                                                                                                                                                                                   ENTITY_KEY
+38312  1min  client-vip-r1207  C-105 — Épicerie fine Albe (commercial V-02) : éligible aux conditions VIP — 57000 € vendus sur 12 mois, marge 35 %, avoirs 0 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 0.5 j, max 2 j)  C-105
+38304  3min  client-vip-r1207  C-102 — Traiteur Ondine (commercial V-02) : éligible aux conditions VIP — 52000 € vendus sur 12 mois, marge 28.7 %, avoirs 1.8 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 2 j, max 6 j)   C-102</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 38312</span>
+<span class="out">DECISION   38312 · client-vip-r1207 · 2026-12-07 08:27 · open
+MESSAGE    C-105 — Épicerie fine Albe (commercial V-02) : éligible aux conditions VIP — 57000 € vendus sur 12 mois, marge 35 %, avoirs 0 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 0.5 j, max 2 j)
+KEY        C-105
+JOINED     Ventes par client · result 137 · as of 2026-12-07 08:25
+           ventes: 57000 EUR  (sum(greatest(montant_ht, 0)), by client)
+           taux_marge: 35.0 %  (formula(round((marge / (ventes - avoirs)) * 100, 1)); marge = sum(montant_ht - cout_ht); ventes = sum(greatest(montant_ht, 0)); avoirs = sum(-least(montant_ht, 0)); over: by client)
+           taux_avoirs: 0.0 %  (formula(round((avoirs / ventes) * 100, 1)); avoirs = sum(-least(montant_ht, 0)); ventes = sum(greatest(montant_ht, 0)); over: by client)
+JOINED     Paiements par client · result 138 · as of 2026-12-07 08:27
+           reglements: 6  (count(rows), by client)
+           taux_a_l_heure: 100.0 %  (formula(round((a_l_heure / reglements) * 100, 1)); a_l_heure = count(rows) filter (jours_retard&lt;=10); reglements = count(rows); over: by client)
+           retard_moyen: 0.5 jours  (formula(round(retard_brut, 1)); retard_brut = avg(jours_retard); over: by client)
+           retard_max: 2 jours  (max(jours_retard), by client)</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="population-result" aria-labelledby="population-result-tab" tabindex="0" hidden><dl class="facts"><dt>customers, week 3</dt><dd>Completed · IN 6 · OUT 6</dd><dt>payments, week 3</dt><dd>Completed · IN 35 · OUT 35</dd><dt>decision</dt><dd>38312 · C-105 · C-105 — Épicerie fine Albe (commercial V-02) : éligible aux conditions VIP — 57000 € vendus sur 12 mois, marge 35 %, avoirs 0 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 0.5 j, max 2 j)</dd><dt>C-105 read</dt><dd>Ventes par client result 137 · Paiements par client result 138</dd><dt>C-105 payments</dt><dd>6 · 100 % within 10 days</dd><dt>sales journal, week 3</dt><dd>Completed · IN 46 · OUT 46</dd><dt>C-102 left</dt><dd>credit notes 3350 EUR, 6.4 % of 52000 EUR · no decision</dd><dt>decisions on week 3</dt><dd>1</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-clients.json, 11-run-reglements.json, 12-run-ventes.json, 19-ventes.json, 19-paiement.json, 20-run-clients.json, 21-run-reglements.json, 22-run-ventes.json, 25-clients.txt, 29-ventes.json, 29-paiement.json, 30-run-clients.json, 31-run-reglements.json, 32-run-ventes.json, 39-ventes.json, 39-paiement.json, 40-run-clients.json, 41-run-reglements.json, 42-run-ventes.json, 49-ventes.json, 49-paiement.json, decision-2-C-102.json, decision-3-C-105.json, decision-4-C-102.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-reentry" aria-labelledby="reentry-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="reentry-title">Trois commandes ramènent les avoirs de C-102 sous 5%: il rentre, une décision</h2>
+      <p>Le journal apporte trois factures de 7 000 € pour C-102; les règlements ne changent pas.</p><ul class="prose-list"><li>C-102: 73 000 €, avoirs 4,6%: il rentre, une deuxième décision pour lui</li><li>la politique appliquée de nouveau, inchangée: aucune décision</li><li>trois décisions en quatre semaines; C-101, dedans depuis le début, aucune</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Chaque pourcentage expliqué</strong><p>lm inbox get montre chaque valeur lue avec son résultat, son unité et sa définition: taux_a_l_heure = round(a_l_heure / reglements * 100, 1), a_l_heure filtré sur jours_retard&lt;=10.</p></div></li><li><span class="n">2</span><div><strong>Deux décisions pour C-102</strong><p>Une par entrée: semaine 2 à 52 000 €, semaine 4 à 73 000 €. Sa sortie en semaine 3 n&#x27;en écrit aucune.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une décision à chaque entrée dans la politique, autant de fois qu&#x27;un client y revient.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Retour"><button type="button" role="tab" id="reentry-source-tab" data-view="source" aria-controls="reentry-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="reentry-manifest-tab" data-view="manifest" aria-controls="reentry-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="reentry-commands-tab" data-view="commands" aria-controls="reentry-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="reentry-result-tab" data-view="result" aria-controls="reentry-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="reentry-source" aria-labelledby="reentry-source-tab" tabindex="0"><figure class="source"><figcaption>clients-4.csv</figcaption><pre class="code">client;nom;commercial
+C-101;Brasserie du Marché;V-01
+C-102;Traiteur Ondine;V-02
+C-103;Cantine Horizon;V-01
+C-104;Hôtel Belvédère;V-03
+C-105;Épicerie fine Albe;V-02
+C-106;Restaurant Les Arcades;V-03</pre></figure><figure class="source"><figcaption>reglements-4.csv</figcaption><pre class="code">facture;client;echeance;paye_le;jours_retard
+FA-1001;C-101;2026-02-10;2026-02-10;0
+FA-1024;C-103;2026-02-20;2026-02-20;0
+FA-1035;C-104;2026-03-02;2026-03-02;0
+FA-1011;C-102;2026-03-12;2026-03-12;0
+FA-1002;C-101;2026-03-17;2026-03-17;0
+FA-1025;C-103;2026-03-22;2026-03-22;0
+FA-1026;C-103;2026-04-21;2026-04-21;0
+FA-1003;C-101;2026-04-21;2026-04-23;2
+FA-1012;C-102;2026-04-21;2026-04-25;4
+FA-1036;C-104;2026-04-16;2026-04-30;14
+FA-1027;C-103;2026-05-21;2026-05-21;0
+FA-1004;C-101;2026-05-26;2026-05-31;5
+FA-1013;C-102;2026-05-31;2026-05-31;0
+FA-1028;C-103;2026-06-20;2026-06-20;0
+FA-1005;C-101;2026-06-30;2026-06-30;0
+FA-1037;C-104;2026-05-31;2026-06-18;18
+FA-1014;C-102;2026-07-10;2026-07-16;6
+FA-1029;C-103;2026-07-20;2026-07-20;0
+FA-1038;C-104;2026-07-15;2026-07-17;2</pre><p class="source-more">… 16 lignes de plus</p></figure><figure class="source"><figcaption>ventes-4.csv</figcaption><pre class="code">piece;type;client;date_piece;montant_ht;cout_ht
+FA-1001;FACTURE;C-101;2026-01-11;9000.00;6480.00
+FA-1024;FACTURE;C-103;2026-01-21;11000.00;9460.00
+FA-1035;FACTURE;C-104;2026-01-31;11000.00;7920.00
+FA-1011;FACTURE;C-102;2026-02-10;7000.00;4900.00
+FA-1002;FACTURE;C-101;2026-02-15;9000.00;6480.00
+FA-1025;FACTURE;C-103;2026-02-20;11000.00;9460.00
+FA-1036;FACTURE;C-104;2026-03-17;11000.00;7920.00
+FA-1003;FACTURE;C-101;2026-03-22;9000.00;6480.00
+FA-1012;FACTURE;C-102;2026-03-22;7000.00;4900.00
+FA-1026;FACTURE;C-103;2026-03-22;11000.00;9460.00
+FA-1027;FACTURE;C-103;2026-04-21;11000.00;9460.00
+FA-1004;FACTURE;C-101;2026-04-26;9000.00;6480.00
+FA-1013;FACTURE;C-102;2026-05-01;7000.00;4900.00
+FA-1037;FACTURE;C-104;2026-05-01;11000.00;7920.00
+FA-1028;FACTURE;C-103;2026-05-21;11000.00;9460.00
+FA-1005;FACTURE;C-101;2026-05-31;9000.00;6480.00
+FA-1014;FACTURE;C-102;2026-06-10;7000.00;4900.00
+FA-1038;FACTURE;C-104;2026-06-15;11000.00;7920.00
+FA-1029;FACTURE;C-103;2026-06-20;11000.00;9460.00</pre><p class="source-more">… 30 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="reentry-manifest" aria-labelledby="reentry-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/50-client-vip.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 50-client-vip.yaml — the commercial direction&#x27;s VIP policy, declared once: a customer that enters it is proposed.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Every line must hold. 90 % or more of the invoices paid within 10 days, none after 30: the rate counts its invoices over</span></span><span class="line"><span class="comment"># the same rows as their number (#2299). reglements&gt;=6 is the policy&#x27;s minimum: a rate over fewer payments says too little.</span></span><span class="line"><span class="comment"># A customer decides when it ENTERS (docs/apps/processes.md, &quot;Decided on entry&quot;): inside, it stays silent whatever it</span></span><span class="line"><span class="comment"># buys; seen outside, its next entry decides again. Nothing changes the customer&#x27;s terms: a person approves or refuses.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: client-vip-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: vip-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: data.row.changed</span><span class="line">    <span class="key">table</span>: connector.v_scenarioclienta</span><span class="line">  <span class="key">when</span>:</span><span class="line">    - ventes&gt;=50000</span><span class="line">    - taux_marge&gt;=25</span><span class="line">    - taux_avoirs&lt;=5</span><span class="line">    - taux_a_l_heure&gt;=90</span><span class="line">    - retard_max&lt;=30</span><span class="line">    - reglements&gt;=6</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.client-vip-a</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{client} — {nom} (commercial {commercial}) : éligible aux conditions VIP — {ventes} € vendus sur 12 mois, marge {taux_marge} %, avoirs {taux_avoirs} %, {taux_a_l_heure} % des {reglements} règlements à 10 jours au plus (retard moyen {retard_moyen} j, max {retard_max} j)&quot;</span></span><span class="line">    <span class="key">key</span>: client</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="reentry-commands" aria-labelledby="reentry-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-clients-r1207</span>
+<span class="out">run scheduled: c74d2762-fccf-4ebc-817e-065d6931aa18</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-reglements-r1207</span>
+<span class="out">run scheduled: 1c0f40b6-8cc6-4960-bb63-a62c59308406</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-journal-ventes-r1207</span>
+<span class="out">run scheduled: accf6a85-855b-430f-b942-2b9b4f9ca730</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get scenarioclientr1207</span>
+<span class="out">CLIENT  NOM                     COMMERCIAL  VENTES  AVOIRS  TAUX_MARGE  TAUX_AVOIRS  REGLEMENTS  TAUX_A_L_HEURE  RETARD_MOYEN  RETARD_MAX  _CONFLICTS
+C-101   Brasserie du Marché     V-01        81000   720     27.4        0.9          8           100.0           2.5           9           {}
+C-102   Traiteur Ondine         V-02        73000   3350    26.6        4.6          6           100.0           2.0           6           {}
+C-103   Cantine Horizon         V-01        132000  0       14.0        0.0          9           100.0           0.0           0           {}
+C-104   Hôtel Belvédère         V-03        66000   0       28.0        0.0          6           66.7            6.3           18          {}
+C-105   Épicerie fine Albe      V-02        57000   0       35.0        0.0          6           100.0           0.5           2           {}
+C-106   Restaurant Les Arcades  V-03        54000   0       30.0        0.0          0                                                     {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process client-vip-r1207</span>
+<span class="out">ID     WHEN      PROCESS           MESSAGE                                                                                                                                                                                                   ENTITY_KEY
+38324  just now  client-vip-r1207  C-102 — Traiteur Ondine (commercial V-02) : éligible aux conditions VIP — 73000 € vendus sur 12 mois, marge 26.6 %, avoirs 4.6 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 2 j, max 6 j)   C-102
+38312  4min      client-vip-r1207  C-105 — Épicerie fine Albe (commercial V-02) : éligible aux conditions VIP — 57000 € vendus sur 12 mois, marge 35 %, avoirs 0 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 0.5 j, max 2 j)  C-105
+38304  6min      client-vip-r1207  C-102 — Traiteur Ondine (commercial V-02) : éligible aux conditions VIP — 52000 € vendus sur 12 mois, marge 28.7 %, avoirs 1.8 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 2 j, max 6 j)   C-102</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 38324</span>
+<span class="out">DECISION   38324 · client-vip-r1207 · 2026-12-07 08:30 · open
+MESSAGE    C-102 — Traiteur Ondine (commercial V-02) : éligible aux conditions VIP — 73000 € vendus sur 12 mois, marge 26.6 %, avoirs 4.6 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 2 j, max 6 j)
+KEY        C-102
+JOINED     Ventes par client · result 140 · as of 2026-12-07 08:30
+           ventes: 73000 EUR  (sum(greatest(montant_ht, 0)), by client)
+           taux_marge: 26.6 %  (formula(round((marge / (ventes - avoirs)) * 100, 1)); marge = sum(montant_ht - cout_ht); ventes = sum(greatest(montant_ht, 0)); avoirs = sum(-least(montant_ht, 0)); over: by client)
+           taux_avoirs: 4.6 %  (formula(round((avoirs / ventes) * 100, 1)); avoirs = sum(-least(montant_ht, 0)); ventes = sum(greatest(montant_ht, 0)); over: by client)
+JOINED     Paiements par client · result 138 · as of 2026-12-07 08:29
+           reglements: 6  (count(rows), by client)
+           taux_a_l_heure: 100.0 %  (formula(round((a_l_heure / reglements) * 100, 1)); a_l_heure = count(rows) filter (jours_retard&lt;=10); reglements = count(rows); over: by client)
+           retard_moyen: 2.0 jours  (formula(round(retard_brut, 1)); retard_brut = avg(jours_retard); over: by client)
+           retard_max: 6 jours  (max(jours_retard), by client)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 50-client-vip.yaml</span>
+<span class="out">Applied process &quot;client-vip-r1207&quot; → table connector.v_scenarioclientr1207, emits decision.client-vip-r1207</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="reentry-result" aria-labelledby="reentry-result-tab" tabindex="0" hidden><dl class="facts"><dt>customers, week 4</dt><dd>Completed · IN 6 · OUT 6</dd><dt>payments, week 4</dt><dd>Completed · IN 35 · OUT 35</dd><dt>sales journal, week 4</dt><dd>Completed · IN 49 · OUT 49</dd><dt>decision</dt><dd>38324 · C-102 · C-102 — Traiteur Ondine (commercial V-02) : éligible aux conditions VIP — 73000 € vendus sur 12 mois, marge 26.6 %, avoirs 4.6 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 2 j, max 6 j)</dd><dt>C-102 read</dt><dd>Ventes par client result 140 · Paiements par client result 138</dd><dt>C-102 credit notes</dt><dd>3350 EUR, 4.6 % of 73000 EUR</dd><dt>decisions after the policy applied again</dt><dd>3, as announced</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-clients.json, 11-run-reglements.json, 12-run-ventes.json, 19-ventes.json, 19-paiement.json, 20-run-clients.json, 21-run-reglements.json, 22-run-ventes.json, 25-clients.txt, 29-ventes.json, 29-paiement.json, 30-run-clients.json, 31-run-reglements.json, 32-run-ventes.json, 39-ventes.json, 39-paiement.json, 40-run-clients.json, 41-run-reglements.json, 42-run-ventes.json, 49-ventes.json, 49-paiement.json, decision-2-C-102.json, decision-3-C-105.json, decision-4-C-102.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>La décision est une entrée: un client déjà dans la politique ne décide plus, quoi qu&#x27;il achète. Il décide de nouveau seulement après en être sorti.</li><li>Les chiffres sont ceux des exports: les douze mois coupés par l&#x27;ERP, les jours de retard comptés par l&#x27;ERP. lumnik additionne et divise; il ne recalcule pas les échéances.</li><li>Seules les factures payées comptent: une facture échue et impayée n&#x27;entre dans aucun retard.</li><li>Une formule lit une seule métrique: le rapport d&#x27;un chiffre des ventes à un chiffre des règlements ne se déclare pas.</li><li>lumnik n&#x27;accorde rien: la décision dit qu&#x27;un client remplit les conditions déclarées; une personne accepte ou refuse.</li><li>Rejoué sur la stack self-host, lumnik v1.19.0 (main ece3a2886), lm 1.15.0. Clients, ventes et montants synthétiques.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>

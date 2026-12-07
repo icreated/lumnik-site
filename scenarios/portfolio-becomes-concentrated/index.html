@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ventes legacy: un client porte 44% du chiffre d&#x27;affaires d&#x27;un commercial, et son total ne le dit pas — lumnik</title>
+<meta name="description" content="Être prévenu la semaine où un client passe à 40% ou plus du chiffre d&#x27;affaires de son commercial, sur un portefeuille d&#x27;au moins 100 000 €, avec ses chiffres, et rien tant qu&#x27;il y reste. Chaque lundi, l&#x27;ERP dépose le journal des ventes des douze derniers mois. Le total d&#x27;un commercial dit combien il a vendu, pas sur qui il repose. Une métrique stockée calcule la part de chaque client dans le chiffre d&#x27;affaires de son commercial. Un Process décide quand un client entre à 40% ou plus d&#x27;un portefeuille d&#x27;au moins 100 000 €. Semaine 2: C-11 entre à 44% du portefeuille de V-01; semaine 4, il y revient à 40% sans rien acheter.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/portfolio-becomes-concentrated/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/portfolio-becomes-concentrated/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>Ventes legacy: un client porte 44% du chiffre d&#x27;affaires d&#x27;un commercial, et son total ne le dit pas</h1>
+    <p class="goal"><strong>Objectif</strong> Être prévenu la semaine où un client passe à 40% ou plus du chiffre d&#x27;affaires de son commercial, sur un portefeuille d&#x27;au moins 100 000 €, avec ses chiffres, et rien tant qu&#x27;il y reste.</p>
+    <p class="lede">Chaque lundi, l&#x27;ERP dépose le journal des ventes des douze derniers mois. Le total d&#x27;un commercial dit combien il a vendu, pas sur qui il repose.</p><ul class="lede-list"><li>une métrique stockée calcule la part de chaque client dans le chiffre d&#x27;affaires de son commercial</li><li>un Process décide quand un client entre à 40% ou plus d&#x27;un portefeuille d&#x27;au moins 100 000 €</li><li>semaine 2: C-11 entre à 44% du portefeuille de V-01; semaine 4, il y revient à 40% sans rien acheter</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Ventes</li><li class="tag">Direction commerciale</li><li class="tag">Rémunération variable</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Metric</li><li class="tag kind">Process</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-declare" data-step="declare" aria-current="step"><span class="num">1 · Déclarer</span><span class="sub">Semaine 1</span></a><a href="#step-enters" data-step="enters"><span class="num">2 · Entrer</span><span class="sub">Semaine 2</span></a><a href="#step-minimum" data-step="minimum"><span class="num">3 · Minimum</span><span class="sub">Semaine 3</span></a><a href="#step-reentry" data-step="reentry"><span class="num">4 · Revenir</span><span class="sub">Semaine 4</span></a></nav>
+  <section class="step" id="step-declare" aria-labelledby="declare-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="declare-title">La part de chaque client dans le portefeuille de son commercial</h2>
+      <p>L&#x27;ERP écrase chaque lundi journal-ventes.csv sur son serveur SFTP: une ligne par facture ou avoir. Une métrique stockée en tire les portefeuilles, un Process les veille.</p><ul class="prose-list"><li>snapshot: true: chaque export est l&#x27;état entier</li><li>match: [piece]: une facture relue la semaine suivante reste la même</li><li>within: [commercial]: la part se prend sur le total du commercial, jamais de l&#x27;entreprise</li><li>part: { share: ca }: la part du client; part_total, le total qu&#x27;elle divise</li><li>part&gt;=40: la concentration déclarée, 40% compris</li><li>part_total&gt;=100000: dans un petit portefeuille, un client à 100% dit peu</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Point de départ</strong><p>C-21 pèse déjà 45% du portefeuille de V-02 (72 000 € sur 160 000 €): le Process le prend comme point de départ, aucune décision.</p></div></li><li><span class="n">2</span><div><strong>Sous le minimum</strong><p>V-03 ne vend qu&#x27;à C-31: 100%, mais 50 000 €, sous les 100 000 € de la politique.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une concentration par commercial se déclare: une métrique stockée, un Process.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-source-tab" data-view="source" aria-controls="declare-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="declare-source" aria-labelledby="declare-source-tab" tabindex="0"><figure class="source"><figcaption>ventes-1.csv</figcaption><pre class="code">piece;commercial;client;date_piece;montant_ht
+FA-101;V-01;C-11;2026-05-21;60000
+FA-102;V-01;C-12;2026-06-10;50000
+FA-103;V-01;C-13;2026-07-10;50000
+FA-104;V-01;C-14;2026-08-09;40000
+FA-201;V-02;C-21;2026-05-31;72000
+FA-202;V-02;C-22;2026-06-30;48000
+FA-203;V-02;C-23;2026-08-29;40000
+FA-301;V-03;C-31;2026-09-08;50000</pre></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-ventes.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-ventes.yaml — the sales journal of the last twelve months, as the ERP cuts it every Monday: one row per invoice or credit note (a credit note is negative), with its salesperson and its customer.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-portefeuille-ventes-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [portefeuille-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2296</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /exports/journal-ventes.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_PORTEFEUILLE_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the ERP&#x27;s export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:ERP_FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none               <span class="comment"># the next export overwrites it where it is</span></span><span class="line">  <span class="key">refresh</span>:</span><span class="line hl">    <span class="key">snapshot</span>: true                   <span class="comment"># each version is the whole state</span></span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: montant_ht, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-date: { column: date_piece, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/20-piece.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-piece.yaml — one invoice or credit note of the sales journal, matched on its number.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioPortefeuillePieceA</span><span class="line hl"><span class="key">match</span>: [piece]</span><span class="line"><span class="key">scopes</span>: [portefeuille-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_portefeuille_ventes_a</span><span class="line">    <span class="key">map</span>:</span><span class="line">      <span class="key">piece</span>: piece</span><span class="line">      <span class="key">commercial</span>: commercial</span><span class="line">      <span class="key">client</span>: client</span><span class="line">      <span class="key">date_piece</span>: date_piece</span><span class="line">      <span class="key">montant_ht</span>: montant_ht</span></code></pre><div class="file"><span class="filename">manifests/30-portefeuille.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-portefeuille.yaml — each salesperson&#x27;s portfolio: what each of its customers bought over the journal&#x27;s twelve</span></span><span class="line"><span class="comment"># months, net of credit notes, and that customer&#x27;s share of the salesperson&#x27;s total.</span></span><span class="line"><span class="comment">#</span></span><span class="line hl"><span class="comment"># within: [commercial] makes each salesperson&#x27;s customers a population of their own: a share is of its salesperson&#x27;s</span></span><span class="line"><span class="comment"># total, never of the company&#x27;s. A credit note lowers its customer&#x27;s figure, and so raises every other customer&#x27;s share.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_portefeuille_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: portefeuille-a</span><span class="line">  <span class="key">title</span>: Portefeuille par commercial</span><span class="line">  <span class="key">description</span>: Sur les douze mois du journal des ventes, net des avoirs; la part de chaque client dans le chiffre d&#x27;affaires de son commercial.</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioPortefeuillePieceA</span><span class="line hl">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">by</span>: [commercial, client]</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">ca</span>: { sum: montant_ht, unit: EUR }</span><span class="line">  <span class="key">across</span>:</span><span class="line hl">    <span class="key">within</span>: [commercial]</span><span class="line hl">    <span class="key">part</span>: { share: ca }</span><span class="line">    <span class="key">rang</span>: { rank: ca }</span></code></pre><div class="file"><span class="filename">manifests/50-portefeuille-concentre.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 50-portefeuille-concentre.yaml — the sales direction&#x27;s concentration policy: one customer at 40 % or more of a portfolio</span></span><span class="line"><span class="comment"># of at least 100 000 € opens a review of that portfolio.</span></span><span class="line"><span class="comment">#</span></span><span class="line hl"><span class="comment"># part_total&gt;=100000 is the policy&#x27;s minimum: in a smaller portfolio, one customer at 100 % says little. A customer</span></span><span class="line"><span class="comment"># decides when it ENTERS (docs/apps/processes.md, &quot;Watch a metric&quot;): inside, silent; seen outside, its next entry</span></span><span class="line"><span class="comment"># decides again. Nothing changes a bonus or a target: a person reviews the portfolio.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: portefeuille-concentre-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: portefeuille-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_portefeuille_a</span><span class="line">  <span class="key">when</span>:</span><span class="line hl">    - part&gt;=40</span><span class="line hl">    - part_total&gt;=100000</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.portefeuille-concentre-a</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{client} pèse {part} % du chiffre d&#x27;affaires de {commercial} sur 12 mois — {ca} € sur {part_total} €, rang {rang}&quot;</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-ventes.yaml</span>
+<span class="out">Applied connector &quot;scenario-portefeuille-ventes-r1207&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-portefeuille-ventes-r1207</span>
+<span class="out">run scheduled: ff5991ce-b398-4c50-9c03-39565ba3c43d</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-piece.yaml</span>
+<span class="out">Applied entity &quot;ScenarioPortefeuillePieceR1207&quot; → connector.&quot;v_scenarioportefeuillepiecer1207&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-portefeuille.yaml</span>
+<span class="out">Applied metric &quot;scenario_portefeuille_r1207&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_portefeuille_r1207</span>
+<span class="out">Portefeuille par commercial
+
+COMMERCIAL  CLIENT  CA     PART                  PART_TOTAL  RANG  RANG_POPULATION  _DISPUTED
+V-01        C-11    60000  30.0000000000000000   200000      1     4                0
+V-01        C-12    50000  25.0000000000000000   200000      2     4                0
+V-01        C-13    50000  25.0000000000000000   200000      2     4                0
+V-01        C-14    40000  20.0000000000000000   200000      4     4                0
+V-02        C-21    72000  45.0000000000000000   160000      1     3                0
+V-02        C-22    48000  30.0000000000000000   160000      2     3                0
+V-02        C-23    40000  25.0000000000000000   160000      3     3                0
+V-03        C-31    50000  100.0000000000000000  50000       1     1                0
+
+  ca: EUR
+  part: %
+  part_total: EUR
+  ca = sum(montant_ht), by commercial, client
+  part = share(ca) within commercial
+  rang = rank(ca) within commercial, 1 = largest
+  data as of: 2026-12-07T07:43:52.681336Z (last completed run)
+  computed 2026-12-07T07:44:00.042574Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 50-portefeuille-concentre.yaml</span>
+<span class="out">Applied process &quot;portefeuille-concentre-r1207&quot; → metric scenario_portefeuille_r1207, emits decision.portefeuille-concentre-r1207</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>journal, week 1</dt><dd>Completed · IN 8 · OUT 8</dd><dt>V-02/C-21</dt><dd>45 % · 72000 of 160000 EUR</dd><dt>V-03/C-31</dt><dd>100 % · 50000 of 50000 EUR</dd><dt>process</dt><dd>observing</dd><dt>decisions at the starting point</dt><dd>0</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-ventes.json, 19-portefeuille.json, 20-run-ventes.json, 26-inbox.txt, 29-portefeuille.json, 30-run-ventes.json, 36-inbox.txt, 39-portefeuille.json, 40-run-ventes.json, 46-inbox.txt, 47-process-reapply.txt, 49-portefeuille.json, 91-inbox.json, decision-2-V-01-C-11.txt, decision-2-V-01-C-11.json, decision-3-V-03-C-31.txt, decision-3-V-03-C-31.json, decision-4-V-01-C-11.txt, decision-4-V-01-C-11.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-enters" aria-labelledby="enters-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="enters-title">C-11 entre à 44% du portefeuille de V-01</h2>
+      <p>C-11 achète 50 000 € de plus; V-02 vend à C-21 et C-23.</p><ul class="prose-list"><li>C-11: 110 000 € sur 250 000 €, une décision</li><li>C-21: 40% tout juste, 80 000 € sur 200 000 €: toujours dedans, silence</li><li>CITED: ce que la décision montre au-delà de sa condition, ca 110 000 € et rang 1, chacun avec sa définition</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>La borne est dedans</strong><p>part&gt;=40 tient à 40% exactement: C-21 ne sort pas et ne décide rien.</p></div></li><li><span class="n">2</span><div><strong>Le portefeuille de V-01</strong><p>La part se prend sur V-01 seul: C-11 pèse 110 000 € sur les 250 000 € de V-01.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une décision par entrée, pas par export.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Entrer"><button type="button" role="tab" id="enters-source-tab" data-view="source" aria-controls="enters-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="enters-commands-tab" data-view="commands" aria-controls="enters-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="enters-result-tab" data-view="result" aria-controls="enters-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="enters-source" aria-labelledby="enters-source-tab" tabindex="0"><figure class="source"><figcaption>ventes-2.csv</figcaption><pre class="code">piece;commercial;client;date_piece;montant_ht
+FA-101;V-01;C-11;2026-05-21;60000
+FA-102;V-01;C-12;2026-06-10;50000
+FA-103;V-01;C-13;2026-07-10;50000
+FA-104;V-01;C-14;2026-08-09;40000
+FA-201;V-02;C-21;2026-05-31;72000
+FA-202;V-02;C-22;2026-06-30;48000
+FA-203;V-02;C-23;2026-08-29;40000
+FA-301;V-03;C-31;2026-09-08;50000
+FA-105;V-01;C-11;2026-11-19;50000
+FA-204;V-02;C-21;2026-11-20;8000
+FA-205;V-02;C-23;2026-11-21;32000</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="enters-commands" aria-labelledby="enters-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-portefeuille-ventes-r1207</span>
+<span class="out">run scheduled: 905cf8fa-9cfe-4ffd-b1c5-2b49c7255268</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_portefeuille_r1207</span>
+<span class="out">Portefeuille par commercial
+
+COMMERCIAL  CLIENT  CA      PART                  PART_TOTAL  RANG  RANG_POPULATION  _DISPUTED
+V-01        C-11    110000  44.0000000000000000   250000      1     4                0
+V-01        C-12    50000   20.0000000000000000   250000      2     4                0
+V-01        C-13    50000   20.0000000000000000   250000      2     4                0
+V-01        C-14    40000   16.0000000000000000   250000      4     4                0
+V-02        C-21    80000   40.0000000000000000   200000      1     3                0
+V-02        C-22    48000   24.0000000000000000   200000      3     3                0
+V-02        C-23    72000   36.0000000000000000   200000      2     3                0
+V-03        C-31    50000   100.0000000000000000  50000       1     1                0
+
+  ca: EUR
+  part: %
+  part_total: EUR
+  ca = sum(montant_ht), by commercial, client
+  part = share(ca) within commercial
+  rang = rank(ca) within commercial, 1 = largest
+  data as of: 2026-12-07T07:44:48.652178Z (last completed run)
+  computed 2026-12-07T07:44:50.004931Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process portefeuille-concentre-r1207</span>
+<span class="out">ID     WHEN      PROCESS                       MESSAGE                                                                                   ENTITY_KEY
+38388  just now  portefeuille-concentre-r1207  C-11 pèse 44 % du chiffre d&#x27;affaires de V-01 sur 12 mois — 110000 € sur 250000 €, rang 1  {&quot;commercial&quot;:&quot;V-01&quot;,&quot;client&quot;:&quot;C-11&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 38388</span>
+<span class="out">DECISION   38388 · portefeuille-concentre-r1207 · 2026-12-07 08:44 · open
+MESSAGE    C-11 pèse 44 % du chiffre d&#x27;affaires de V-01 sur 12 mois — 110000 € sur 250000 €, rang 1
+METRIC     Portefeuille par commercial · result 153 · as of 2026-12-07 08:44
+SUBJECT    commercial V-01 · client C-11
+WHY        part &gt;= 40: 44.00 %  (share(ca) within commercial: this group&#x27;s share of the total)
+           part_total &gt;= 100000: 250000 EUR  (share(ca) within commercial: the total of ca the share is taken of)
+CITED      ca: 110000 EUR  (sum(montant_ht), by commercial, client)
+           rang: 1  (rank(ca) within commercial, 1 = largest: this group&#x27;s rank, 1 = largest, tie peers share a rank)
+SINCE      not met at result 152
+ENDS WHEN  part &lt; 40 or part_total &lt; 100000
+DISPUTED   0</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="enters-result" aria-labelledby="enters-result-tab" tabindex="0" hidden><dl class="facts"><dt>journal, week 2</dt><dd>Completed · IN 11 · OUT 11</dd><dt>decision</dt><dd>38388 · C-11 pèse 44 % du chiffre d&#x27;affaires de V-01 sur 12 mois — 110000 € sur 250000 €, rang 1</dd><dt>WHY</dt><dd>part &gt;= 40: 44.00 % (share(ca) within commercial: this group&#x27;s share of the total) · part_total &gt;= 100000: 250000 EUR (share(ca) within commercial: the total of ca the share is taken of)</dd><dt>CITED</dt><dd>ca: 110000 EUR (sum(montant_ht), by commercial, client) · rang: 1 (rank(ca) within commercial, 1 = largest: this group&#x27;s rank, 1 = largest, tie peers share a rank)</dd><dt>SINCE</dt><dd>not met at result 152</dd><dt>ENDS WHEN</dt><dd>part &lt; 40 or part_total &lt; 100000</dd><dt>V-02/C-21, still inside</dt><dd>40 % · 80000 of 200000 EUR</dd><dt>decisions</dt><dd>1</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-ventes.json, 19-portefeuille.json, 20-run-ventes.json, 26-inbox.txt, 29-portefeuille.json, 30-run-ventes.json, 36-inbox.txt, 39-portefeuille.json, 40-run-ventes.json, 46-inbox.txt, 47-process-reapply.txt, 49-portefeuille.json, 91-inbox.json, decision-2-V-01-C-11.txt, decision-2-V-01-C-11.json, decision-3-V-03-C-31.txt, decision-3-V-03-C-31.json, decision-4-V-01-C-11.txt, decision-4-V-01-C-11.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-minimum" aria-labelledby="minimum-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="minimum-title">C-11 sort sans bruit; le portefeuille de V-03 atteint 100 000 €, tout chez C-31</h2>
+      <p>V-01 vend à C-12 et C-14; V-03 vend de nouveau à C-31.</p><ul class="prose-list"><li>C-11: 34,375% de 320 000 €: il sort, sans décision</li><li>C-31: 100 000 € sur 100 000 €: le portefeuille atteint le minimum, une décision</li><li>C-31 pesait déjà 100% en semaine 1: part_total le fait entrer</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une sortie ne décide rien</strong><p>Ce Process veille les entrées. Vu dehors, C-11 peut entrer de nouveau.</p></div></li><li><span class="n">2</span><div><strong>Le minimum est déclaré</strong><p>100 000 € est écrit dans le Process: on le lit, on le change, on le rejoue.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une part ne décide qu&#x27;avec un portefeuille assez grand.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Minimum"><button type="button" role="tab" id="minimum-source-tab" data-view="source" aria-controls="minimum-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="minimum-commands-tab" data-view="commands" aria-controls="minimum-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="minimum-result-tab" data-view="result" aria-controls="minimum-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="minimum-source" aria-labelledby="minimum-source-tab" tabindex="0"><figure class="source"><figcaption>ventes-3.csv</figcaption><pre class="code">piece;commercial;client;date_piece;montant_ht
+FA-101;V-01;C-11;2026-05-21;60000
+FA-102;V-01;C-12;2026-06-10;50000
+FA-103;V-01;C-13;2026-07-10;50000
+FA-104;V-01;C-14;2026-08-09;40000
+FA-201;V-02;C-21;2026-05-31;72000
+FA-202;V-02;C-22;2026-06-30;48000
+FA-203;V-02;C-23;2026-08-29;40000
+FA-301;V-03;C-31;2026-09-08;50000
+FA-105;V-01;C-11;2026-11-19;50000
+FA-204;V-02;C-21;2026-11-20;8000
+FA-205;V-02;C-23;2026-11-21;32000
+FA-106;V-01;C-12;2026-11-25;40000
+FA-107;V-01;C-14;2026-11-26;30000
+FA-302;V-03;C-31;2026-11-27;50000</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="minimum-commands" aria-labelledby="minimum-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-portefeuille-ventes-r1207</span>
+<span class="out">run scheduled: 3a26fa59-6eb6-41ed-b6a7-71724c45304c</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_portefeuille_r1207</span>
+<span class="out">Portefeuille par commercial
+
+COMMERCIAL  CLIENT  CA      PART                  PART_TOTAL  RANG  RANG_POPULATION  _DISPUTED
+V-01        C-11    110000  34.3750000000000000   320000      1     4                0
+V-01        C-12    90000   28.1250000000000000   320000      2     4                0
+V-01        C-13    50000   15.6250000000000000   320000      4     4                0
+V-01        C-14    70000   21.8750000000000000   320000      3     4                0
+V-02        C-21    80000   40.0000000000000000   200000      1     3                0
+V-02        C-22    48000   24.0000000000000000   200000      3     3                0
+V-02        C-23    72000   36.0000000000000000   200000      2     3                0
+V-03        C-31    100000  100.0000000000000000  100000      1     1                0
+
+  ca: EUR
+  part: %
+  part_total: EUR
+  ca = sum(montant_ht), by commercial, client
+  part = share(ca) within commercial
+  rang = rank(ca) within commercial, 1 = largest
+  data as of: 2026-12-07T07:45:44.430367Z (last completed run)
+  computed 2026-12-07T07:45:45.004976Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process portefeuille-concentre-r1207</span>
+<span class="out">ID     WHEN      PROCESS                       MESSAGE                                                                                    ENTITY_KEY
+38392  just now  portefeuille-concentre-r1207  C-31 pèse 100 % du chiffre d&#x27;affaires de V-03 sur 12 mois — 100000 € sur 100000 €, rang 1  {&quot;commercial&quot;:&quot;V-03&quot;,&quot;client&quot;:&quot;C-31&quot;}
+38388  1min      portefeuille-concentre-r1207  C-11 pèse 44 % du chiffre d&#x27;affaires de V-01 sur 12 mois — 110000 € sur 250000 €, rang 1   {&quot;commercial&quot;:&quot;V-01&quot;,&quot;client&quot;:&quot;C-11&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 38392</span>
+<span class="out">DECISION   38392 · portefeuille-concentre-r1207 · 2026-12-07 08:45 · open
+MESSAGE    C-31 pèse 100 % du chiffre d&#x27;affaires de V-03 sur 12 mois — 100000 € sur 100000 €, rang 1
+METRIC     Portefeuille par commercial · result 154 · as of 2026-12-07 08:45
+SUBJECT    commercial V-03 · client C-31
+WHY        part &gt;= 40: 100.00 %  (share(ca) within commercial: this group&#x27;s share of the total)
+           part_total &gt;= 100000: 100000 EUR  (share(ca) within commercial: the total of ca the share is taken of)
+CITED      ca: 100000 EUR  (sum(montant_ht), by commercial, client)
+           rang: 1  (rank(ca) within commercial, 1 = largest: this group&#x27;s rank, 1 = largest, tie peers share a rank)
+SINCE      not met at result 153
+ENDS WHEN  part &lt; 40 or part_total &lt; 100000
+DISPUTED   0</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="minimum-result" aria-labelledby="minimum-result-tab" tabindex="0" hidden><dl class="facts"><dt>journal, week 3</dt><dd>Completed · IN 14 · OUT 14</dd><dt>V-01/C-11, left without a decision</dt><dd>34.375 % · 110000 of 320000 EUR</dd><dt>decision</dt><dd>38392 · C-31 pèse 100 % du chiffre d&#x27;affaires de V-03 sur 12 mois — 100000 € sur 100000 €, rang 1</dd><dt>WHY</dt><dd>part &gt;= 40: 100.00 % (share(ca) within commercial: this group&#x27;s share of the total) · part_total &gt;= 100000: 100000 EUR (share(ca) within commercial: the total of ca the share is taken of)</dd><dt>CITED</dt><dd>ca: 100000 EUR (sum(montant_ht), by commercial, client) · rang: 1 (rank(ca) within commercial, 1 = largest: this group&#x27;s rank, 1 = largest, tie peers share a rank)</dd><dt>SINCE</dt><dd>not met at result 153</dd><dt>ENDS WHEN</dt><dd>part &lt; 40 or part_total &lt; 100000</dd><dt>decisions</dt><dd>2</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-ventes.json, 19-portefeuille.json, 20-run-ventes.json, 26-inbox.txt, 29-portefeuille.json, 30-run-ventes.json, 36-inbox.txt, 39-portefeuille.json, 40-run-ventes.json, 46-inbox.txt, 47-process-reapply.txt, 49-portefeuille.json, 91-inbox.json, decision-2-V-01-C-11.txt, decision-2-V-01-C-11.json, decision-3-V-03-C-31.txt, decision-3-V-03-C-31.json, decision-4-V-01-C-11.txt, decision-4-V-01-C-11.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-reentry" aria-labelledby="reentry-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="reentry-title">Un avoir sur C-12 ramène C-11 à 40%, sans qu&#x27;il achète rien</h2>
+      <p>Un avoir de 45 000 € sur C-12: le portefeuille de V-01 passe de 320 000 € à 275 000 €. Puis la politique est réappliquée telle quelle.</p><ul class="prose-list"><li>C-11: toujours 110 000 €, désormais 40%: il entre de nouveau, une décision</li><li>SINCE: la décision dit qu&#x27;il était dehors au résultat précédent, 154</li><li>la politique réappliquée ne décide rien: trois décisions en tout</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>La concentration bouge sans le client</strong><p>Un avoir chez un autre client relève la part de C-11; la décision le dit avec ses chiffres: 110 000 € sur 275 000 €.</p></div></li><li><span class="n">2</span><div><strong>Vérifié à part</strong><p>data/check_portefeuille.py calcule chaque part avec son propre code et annonce les trois décisions avec leur semaine, avant le rejeu.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une décision dit pourquoi elle entre, même quand le client n&#x27;a rien fait.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Revenir"><button type="button" role="tab" id="reentry-source-tab" data-view="source" aria-controls="reentry-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="reentry-manifest-tab" data-view="manifest" aria-controls="reentry-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="reentry-commands-tab" data-view="commands" aria-controls="reentry-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="reentry-result-tab" data-view="result" aria-controls="reentry-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="reentry-source" aria-labelledby="reentry-source-tab" tabindex="0"><figure class="source"><figcaption>ventes-4.csv</figcaption><pre class="code">piece;commercial;client;date_piece;montant_ht
+FA-101;V-01;C-11;2026-05-21;60000
+FA-102;V-01;C-12;2026-06-10;50000
+FA-103;V-01;C-13;2026-07-10;50000
+FA-104;V-01;C-14;2026-08-09;40000
+FA-201;V-02;C-21;2026-05-31;72000
+FA-202;V-02;C-22;2026-06-30;48000
+FA-203;V-02;C-23;2026-08-29;40000
+FA-301;V-03;C-31;2026-09-08;50000
+FA-105;V-01;C-11;2026-11-19;50000
+FA-204;V-02;C-21;2026-11-20;8000
+FA-205;V-02;C-23;2026-11-21;32000
+FA-106;V-01;C-12;2026-11-25;40000
+FA-107;V-01;C-14;2026-11-26;30000
+FA-302;V-03;C-31;2026-11-27;50000
+AV-108;V-01;C-12;2026-12-03;-45000</pre></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="reentry-manifest" aria-labelledby="reentry-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/50-portefeuille-concentre.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 50-portefeuille-concentre.yaml — the sales direction&#x27;s concentration policy: one customer at 40 % or more of a portfolio</span></span><span class="line"><span class="comment"># of at least 100 000 € opens a review of that portfolio.</span></span><span class="line"><span class="comment">#</span></span><span class="line hl"><span class="comment"># part_total&gt;=100000 is the policy&#x27;s minimum: in a smaller portfolio, one customer at 100 % says little. A customer</span></span><span class="line"><span class="comment"># decides when it ENTERS (docs/apps/processes.md, &quot;Watch a metric&quot;): inside, silent; seen outside, its next entry</span></span><span class="line"><span class="comment"># decides again. Nothing changes a bonus or a target: a person reviews the portfolio.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: portefeuille-concentre-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: portefeuille-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_portefeuille_a</span><span class="line">  <span class="key">when</span>:</span><span class="line hl">    - part&gt;=40</span><span class="line hl">    - part_total&gt;=100000</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.portefeuille-concentre-a</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{client} pèse {part} % du chiffre d&#x27;affaires de {commercial} sur 12 mois — {ca} € sur {part_total} €, rang {rang}&quot;</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="reentry-commands" aria-labelledby="reentry-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-portefeuille-ventes-r1207</span>
+<span class="out">run scheduled: 23592d4a-04b1-4e52-bca3-80ce650fa0db</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_portefeuille_r1207</span>
+<span class="out">Portefeuille par commercial
+
+COMMERCIAL  CLIENT  CA      PART                  PART_TOTAL  RANG  RANG_POPULATION  _DISPUTED
+V-01        C-11    110000  40.0000000000000000   275000      1     4                0
+V-01        C-12    45000   16.3636363636363636   275000      4     4                0
+V-01        C-13    50000   18.1818181818181818   275000      3     4                0
+V-01        C-14    70000   25.4545454545454545   275000      2     4                0
+V-02        C-21    80000   40.0000000000000000   200000      1     3                0
+V-02        C-22    48000   24.0000000000000000   200000      3     3                0
+V-02        C-23    72000   36.0000000000000000   200000      2     3                0
+V-03        C-31    100000  100.0000000000000000  100000      1     1                0
+
+  ca: EUR
+  part: %
+  part_total: EUR
+  ca = sum(montant_ht), by commercial, client
+  part = share(ca) within commercial
+  rang = rank(ca) within commercial, 1 = largest
+  data as of: 2026-12-07T07:46:40.236142Z (last completed run)
+  computed 2026-12-07T07:46:45.005801Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process portefeuille-concentre-r1207</span>
+<span class="out">ID     WHEN      PROCESS                       MESSAGE                                                                                    ENTITY_KEY
+38397  just now  portefeuille-concentre-r1207  C-11 pèse 40 % du chiffre d&#x27;affaires de V-01 sur 12 mois — 110000 € sur 275000 €, rang 1   {&quot;commercial&quot;:&quot;V-01&quot;,&quot;client&quot;:&quot;C-11&quot;}
+38392  1min      portefeuille-concentre-r1207  C-31 pèse 100 % du chiffre d&#x27;affaires de V-03 sur 12 mois — 100000 € sur 100000 €, rang 1  {&quot;commercial&quot;:&quot;V-03&quot;,&quot;client&quot;:&quot;C-31&quot;}
+38388  2min      portefeuille-concentre-r1207  C-11 pèse 44 % du chiffre d&#x27;affaires de V-01 sur 12 mois — 110000 € sur 250000 €, rang 1   {&quot;commercial&quot;:&quot;V-01&quot;,&quot;client&quot;:&quot;C-11&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 38397</span>
+<span class="out">DECISION   38397 · portefeuille-concentre-r1207 · 2026-12-07 08:46 · open
+MESSAGE    C-11 pèse 40 % du chiffre d&#x27;affaires de V-01 sur 12 mois — 110000 € sur 275000 €, rang 1
+METRIC     Portefeuille par commercial · result 155 · as of 2026-12-07 08:46
+SUBJECT    commercial V-01 · client C-11
+WHY        part &gt;= 40: 40.00 %  (share(ca) within commercial: this group&#x27;s share of the total)
+           part_total &gt;= 100000: 275000 EUR  (share(ca) within commercial: the total of ca the share is taken of)
+CITED      ca: 110000 EUR  (sum(montant_ht), by commercial, client)
+           rang: 1  (rank(ca) within commercial, 1 = largest: this group&#x27;s rank, 1 = largest, tie peers share a rank)
+SINCE      not met at result 154
+ENDS WHEN  part &lt; 40 or part_total &lt; 100000
+DISPUTED   0</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 50-portefeuille-concentre.yaml</span>
+<span class="out">Applied process &quot;portefeuille-concentre-r1207&quot; → metric scenario_portefeuille_r1207, emits decision.portefeuille-concentre-r1207</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="reentry-result" aria-labelledby="reentry-result-tab" tabindex="0" hidden><dl class="facts"><dt>journal, week 4</dt><dd>Completed · IN 15 · OUT 15</dd><dt>V-01/C-12</dt><dd>90000 → 45000 EUR</dd><dt>V-01&#x27;s portfolio</dt><dd>320000 → 275000 EUR</dd><dt>decision</dt><dd>38397 · C-11 pèse 40 % du chiffre d&#x27;affaires de V-01 sur 12 mois — 110000 € sur 275000 €, rang 1</dd><dt>WHY</dt><dd>part &gt;= 40: 40.00 % (share(ca) within commercial: this group&#x27;s share of the total) · part_total &gt;= 100000: 275000 EUR (share(ca) within commercial: the total of ca the share is taken of)</dd><dt>CITED</dt><dd>ca: 110000 EUR (sum(montant_ht), by commercial, client) · rang: 1 (rank(ca) within commercial, 1 = largest: this group&#x27;s rank, 1 = largest, tie peers share a rank)</dd><dt>SINCE</dt><dd>not met at result 154</dd><dt>ENDS WHEN</dt><dd>part &lt; 40 or part_total &lt; 100000</dd><dt>decisions after the week</dt><dd>3</dd><dt>process applied again</dt><dd>Applied process &quot;portefeuille-concentre-r1207&quot; → metric scenario_portefeuille_r1207, emits decision.portefeuille-concentre-r1207</dd><dt>decisions</dt><dd>3, as the oracle announced</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-ventes.json, 19-portefeuille.json, 20-run-ventes.json, 26-inbox.txt, 29-portefeuille.json, 30-run-ventes.json, 36-inbox.txt, 39-portefeuille.json, 40-run-ventes.json, 46-inbox.txt, 47-process-reapply.txt, 49-portefeuille.json, 91-inbox.json, decision-2-V-01-C-11.txt, decision-2-V-01-C-11.json, decision-3-V-03-C-31.txt, decision-3-V-03-C-31.json, decision-4-V-01-C-11.txt, decision-4-V-01-C-11.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>La décision est une entrée, pas un état: un client qui reste au-dessus du seuil ne décide plus; vu dehors, sa prochaine entrée décide de nouveau.</li><li>Les chiffres sont ceux du journal exporté: douze mois coupés par l&#x27;ERP, avoirs compris. lumnik additionne et divise; il ne choisit pas la période.</li><li>Une part par client, pas un chiffre par commercial: aucune métrique ne déclare «la plus grosse part du portefeuille de V-01».</li><li>lumnik ne réattribue aucun client et ne touche ni prime ni objectif: la décision ouvre la revue d&#x27;un portefeuille; une personne décide.</li><li>Rejoué sur la stack self-host, lumnik v1.19.0 (main ece3a2886), lm 1.15.0. Clients, commerciaux et montants synthétiques.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>

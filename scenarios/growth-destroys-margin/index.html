@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ventes legacy: une famille vend plus que le trimestre précédent, avec moins de marge en euros — lumnik</title>
+<meta name="description" content="Une décision la semaine où le trimestre en cours d&#x27;une famille vend déjà plus que le précédent avec moins de marge en euros, les deux trimestres cités. Le tableau de bord montre le chiffre d&#x27;affaires en hausse. Il ne dit pas que la hausse se paie en marge, par des remises ou des retours. L&#x27;ERP exporte chaque lundi son journal des ventes: famille, coût, remise, avoirs. Une même métrique, stockée deux fois: le trimestre précédent, clos, et le trimestre en cours, à date. Chaque famille joint les deux, chaque mesure sous le nom de son trimestre. CA en hausse et marge en euros en baisse: une décision; aucun prix ne change.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/growth-destroys-margin/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/growth-destroys-margin/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>Ventes legacy: une famille vend plus que le trimestre précédent, avec moins de marge en euros</h1>
+    <p class="goal"><strong>Objectif</strong> Une décision la semaine où le trimestre en cours d&#x27;une famille vend déjà plus que le précédent avec moins de marge en euros, les deux trimestres cités.</p>
+    <p class="lede">Le tableau de bord montre le chiffre d&#x27;affaires en hausse. Il ne dit pas que la hausse se paie en marge, par des remises ou des retours.</p><ul class="lede-list"><li>l&#x27;ERP exporte chaque lundi son journal des ventes: famille, coût, remise, avoirs</li><li>une même métrique, stockée deux fois: le trimestre précédent, clos, et le trimestre en cours, à date</li><li>chaque famille joint les deux, chaque mesure sous le nom de son trimestre</li><li>CA en hausse et marge en euros en baisse: une décision; aucun prix ne change</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Ventes</li><li class="tag">Marge</li><li class="tag">Contrôle de gestion</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Metric</li><li class="tag kind">Process</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-declare" data-step="declare" aria-current="step"><span class="num">1 · Déclarer</span><span class="sub">Une définition, deux trimestres</span></a><a href="#step-discounts" data-step="discounts"><span class="num">2 · Remises</span><span class="sub">Semaine 2</span></a><a href="#step-returns" data-step="returns"><span class="num">3 · Retours</span><span class="sub">Semaine 3</span></a><a href="#step-recovers" data-step="recovers"><span class="num">4 · Rattraper</span><span class="sub">Semaine 4</span></a></nav>
+  <section class="step" id="step-declare" aria-labelledby="declare-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="declare-title">Les ventes de chaque famille sur deux trimestres, sur la même ligne</h2>
+      <p>Chaque lundi, l&#x27;ERP dépose son journal des ventes sur son serveur SFTP; les familles sont lues une fois.</p><ul class="prose-list"><li>where: chaque métrique coupe son trimestre dans le même journal</li><li>ca: greatest(montant_ht, 0): les factures seules; un avoir, négatif, va dans avoirs</li><li>map: { ca: ca_t1 }: chaque mesure jointe sous le nom de son trimestre</li><li>ca_t2&gt;{ca_t1}: une colonne contre une colonne, aucun seuil inventé</li><li>ca_t1&gt;=20000: le minimum de la politique; l&#x27;écart d&#x27;une petite famille dit peu</li><li>au départ, F-A vend 80 000 € contre 100 000 €: aucune décision</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une définition, deux périodes</strong><p>Les deux métriques ne diffèrent que par leur where: même calcul, mêmes taux.</p></div></li><li><span class="n">2</span><div><strong>Le point de départ</strong><p>Appliqué, le Process prend l&#x27;état présent comme point de départ: en observation, aucune décision.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Comparer un trimestre au précédent se déclare: une définition stockée deux fois, une Entity qui joint les deux, un Process.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-source-tab" data-view="source" aria-controls="declare-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="declare-source" aria-labelledby="declare-source-tab" tabindex="0"><figure class="source"><figcaption>familles-1.csv</figcaption><pre class="code">famille;libelle
+F-A;Boissons
+F-B;Épicerie
+F-C;Frais
+F-D;Cave</pre></figure><figure class="source"><figcaption>ventes-1.csv</figcaption><pre class="code">ligne;famille;date_piece;montant_ht;cout_ht;remise_ht
+L-001;F-A;2026-08-29;60000;42000;3000
+L-002;F-A;2026-09-18;40000;28000;2000
+L-003;F-B;2026-09-08;50000;35000;0
+L-004;F-C;2026-08-19;80000;56000;0
+L-005;F-D;2026-09-28;8000;5600;0
+L-006;F-A;2026-10-18;80000;60000;12000
+L-007;F-B;2026-10-28;40000;28000;0
+L-008;F-C;2026-10-23;30000;24000;0</pre></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-familles.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-familles.yaml — the ERP&#x27;s product families: one row per family, its label.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-croissance-familles-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [croissance-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2297</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /exports/familles.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_CROISSANCE_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the ERP&#x27;s export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:ERP_FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none               <span class="comment"># the next export overwrites it where it is</span></span><span class="line">  <span class="key">refresh</span>:</span><span class="line">    <span class="key">snapshot</span>: true                   <span class="comment"># each version is the whole state</span></span></code></pre><div class="file"><span class="filename">manifests/11-ventes.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 11-ventes.yaml — the sales journal as the ERP holds it every Monday: one row per invoice line or credit note (a credit note is negative), with its family, its cost and the discount granted. It holds both quarters: the metrics cut them.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-croissance-journal-ventes-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [croissance-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2297</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /exports/journal-ventes.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_CROISSANCE_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the ERP&#x27;s export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:ERP_FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none               <span class="comment"># the next export overwrites it where it is</span></span><span class="line">  <span class="key">refresh</span>:</span><span class="line">    <span class="key">snapshot</span>: true                   <span class="comment"># each version is the whole state</span></span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: montant_ht, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-number: { column: cout_ht, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-number: { column: remise_ht, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-date: { column: date_piece, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/20-ligne.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-ligne.yaml — one line of the sales journal, matched on its number.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioCroissanceLigneA</span><span class="line"><span class="key">match</span>: [ligne]</span><span class="line"><span class="key">scopes</span>: [croissance-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_croissance_journal_ventes_a</span><span class="line">    <span class="key">map</span>:</span><span class="line">      <span class="key">ligne</span>: ligne</span><span class="line">      <span class="key">famille</span>: famille</span><span class="line">      <span class="key">date_piece</span>: date_piece</span><span class="line">      <span class="key">montant_ht</span>: montant_ht</span><span class="line">      <span class="key">cout_ht</span>: cout_ht</span><span class="line">      <span class="key">remise_ht</span>: remise_ht</span></code></pre><div class="file"><span class="filename">manifests/30-trimestre-precedent.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-trimestre-precedent.yaml — what each family sold, earned, returned and gave away over the previous quarter, closed.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># The quarter is declared here, both ends included. Sales are the invoices (greatest), credit notes apart (least); the</span></span><span class="line"><span class="comment"># margin is net of both; the margin rate is on the net sales; the discount rate is on the list price (sales + discount).</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_croissance_precedent_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: croissance-a</span><span class="line">  <span class="key">title</span>: Ventes du trimestre précédent</span><span class="line">  <span class="key">description</span>: Du PREVIOUS_START au PREVIOUS_END inclus, par famille.</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioCroissanceLigneA</span><span class="line">  <span class="key">where</span>:</span><span class="line hl">    - date_piece&gt;=PREVIOUS_START</span><span class="line">    - date_piece&lt;=PREVIOUS_END</span><span class="line">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">by</span>: [famille]</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">ca</span>: { sum: <span class="str">&quot;greatest(montant_ht, 0)&quot;</span>, unit: EUR }</span><span class="line">    <span class="key">avoirs</span>: { sum: <span class="str">&quot;-least(montant_ht, 0)&quot;</span>, unit: EUR }</span><span class="line">    <span class="key">marge</span>: { sum: <span class="str">&quot;montant_ht - cout_ht&quot;</span>, unit: EUR }</span><span class="line">    <span class="key">remises</span>: { sum: remise_ht, unit: EUR }</span><span class="line">    <span class="key">taux_marge</span>: { formula: <span class="str">&quot;round(marge / (ca - avoirs) * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span><span class="line">    <span class="key">taux_remise</span>: { formula: <span class="str">&quot;round(remises / (ca + remises) * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/31-trimestre-en-cours.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 31-trimestre-en-cours.yaml — the same over the current quarter, to date: it grows week by week.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># The quarter is declared here, both ends included. Sales are the invoices (greatest), credit notes apart (least); the</span></span><span class="line"><span class="comment"># margin is net of both; the margin rate is on the net sales; the discount rate is on the list price (sales + discount).</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_croissance_en_cours_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: croissance-a</span><span class="line">  <span class="key">title</span>: Ventes du trimestre en cours</span><span class="line">  <span class="key">description</span>: Du CURRENT_START au CURRENT_END inclus, par famille.</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioCroissanceLigneA</span><span class="line">  <span class="key">where</span>:</span><span class="line hl">    - date_piece&gt;=CURRENT_START</span><span class="line">    - date_piece&lt;=CURRENT_END</span><span class="line">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">by</span>: [famille]</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">ca</span>: { sum: <span class="str">&quot;greatest(montant_ht, 0)&quot;</span>, unit: EUR }</span><span class="line">    <span class="key">avoirs</span>: { sum: <span class="str">&quot;-least(montant_ht, 0)&quot;</span>, unit: EUR }</span><span class="line">    <span class="key">marge</span>: { sum: <span class="str">&quot;montant_ht - cout_ht&quot;</span>, unit: EUR }</span><span class="line">    <span class="key">remises</span>: { sum: remise_ht, unit: EUR }</span><span class="line">    <span class="key">taux_marge</span>: { formula: <span class="str">&quot;round(marge / (ca - avoirs) * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span><span class="line">    <span class="key">taux_remise</span>: { formula: <span class="str">&quot;round(remises / (ca + remises) * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/40-famille.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-famille.yaml — one product family, beside its two quarters: the same metric definition over two periods, joined</span></span><span class="line"><span class="comment"># to one row, each measure under its quarter&#x27;s name.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioCroissanceFamilleA</span><span class="line"><span class="key">match</span>: [famille]</span><span class="line"><span class="key">scopes</span>: [croissance-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_croissance_familles_a</span><span class="line">    <span class="key">map</span>:</span><span class="line">      <span class="key">famille</span>: famille</span><span class="line">      <span class="key">libelle</span>: libelle</span><span class="line"><span class="key">joins</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">metric</span>: scenario_croissance_precedent_a</span><span class="line">    <span class="key">on</span>: { famille: famille }</span><span class="line hl">    <span class="key">map</span>: { ca: ca_t1, marge: marge_t1, taux_marge: taux_marge_t1, taux_remise: taux_remise_t1 }</span><span class="line">  <span class="dash">-</span> <span class="key">metric</span>: scenario_croissance_en_cours_a</span><span class="line">    <span class="key">on</span>: { famille: famille }</span><span class="line">    <span class="key">map</span>: { ca: ca_t2, avoirs: avoirs_t2, marge: marge_t2, taux_marge: taux_marge_t2, taux_remise: taux_remise_t2 }</span></code></pre><div class="file"><span class="filename">manifests/50-croissance-destructrice.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 50-croissance-destructrice.yaml — the sales direction&#x27;s policy: a family whose current quarter already sells more</span></span><span class="line"><span class="comment"># than the whole previous one, with less margin in euros, opens a review. More revenue, less contribution.</span></span><span class="line"><span class="comment">#</span></span><span class="line hl"><span class="comment"># ca_t1&gt;=20000 is the policy&#x27;s minimum: a small family&#x27;s swing says little. The current quarter is still running: its</span></span><span class="line"><span class="comment"># sales only grow, its margin can still catch up, and a family that catches up leaves, silently. A family decides when</span></span><span class="line"><span class="comment"># it ENTERS (docs/apps/processes.md, &quot;Decided on entry&quot;). Nothing changes a price or a discount: a person reviews.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: croissance-destructrice-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: croissance-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: data.row.changed</span><span class="line">    <span class="key">table</span>: connector.v_scenariocroissancefamillea</span><span class="line">  <span class="key">when</span>:</span><span class="line hl">    - ca_t2&gt;{ca_t1}</span><span class="line hl">    - marge_t2&lt;{marge_t1}</span><span class="line hl">    - ca_t1&gt;=20000</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.croissance-destructrice-a</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{famille} — {libelle} : le trimestre en cours vend déjà plus que le précédent, avec moins de marge — CA {ca_t2} € contre {ca_t1} €, marge {marge_t2} € contre {marge_t1} € ({taux_marge_t2} % contre {taux_marge_t1} %), remises {taux_remise_t2} % contre {taux_remise_t1} %, avoirs {avoirs_t2} €&quot;</span></span><span class="line">    <span class="key">key</span>: famille</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-familles.yaml</span>
+<span class="out">Applied connector &quot;scenario-croissance-familles-r1207&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f 11-ventes.yaml</span>
+<span class="out">Applied connector &quot;scenario-croissance-journal-ventes-r1207&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-croissance-familles-r1207</span>
+<span class="out">run scheduled: 45f9917f-929c-4ae1-82ec-e6e860a58207</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-croissance-journal-ventes-r1207</span>
+<span class="out">run scheduled: 8bbb953a-dae3-4ef6-adc7-491239c654c1</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-ligne.yaml</span>
+<span class="out">Applied entity &quot;ScenarioCroissanceLigneR1207&quot; → connector.&quot;v_scenariocroissanceligner1207&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-trimestre-precedent.yaml</span>
+<span class="out">Applied metric &quot;scenario_croissance_precedent_r1207&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 31-trimestre-en-cours.yaml</span>
+<span class="out">Applied metric &quot;scenario_croissance_en_cours_r1207&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_croissance_en_cours_r1207</span>
+<span class="out">Ventes du trimestre en cours
+
+FAMILLE  CA     AVOIRS  MARGE  REMISES  TAUX_MARGE  TAUX_REMISE  _DISPUTED
+F-A      80000  0       20000  12000    25.0        13.0         0
+F-B      40000  0       12000  0        30.0        0.0          0
+F-C      30000  0       6000   0        20.0        0.0          0
+
+  ca: EUR
+  avoirs: EUR
+  marge: EUR
+  remises: EUR
+  taux_marge: %
+  taux_remise: %
+  ca = sum(greatest(montant_ht, 0)) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  avoirs = sum(-least(montant_ht, 0)) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  marge = sum(montant_ht - cout_ht) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  remises = sum(remise_ht) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  taux_marge = formula(round((marge / (ca - avoirs)) * 100, 1)) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  taux_remise = formula(round((remises / (ca + remises)) * 100, 1)) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  data as of: 2026-12-07T07:52:50.416500Z (last completed run)
+  computed 2026-12-07T07:53:00.006940Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_croissance_precedent_r1207</span>
+<span class="out">Ventes du trimestre précédent
+
+FAMILLE  CA      AVOIRS  MARGE  REMISES  TAUX_MARGE  TAUX_REMISE  _DISPUTED
+F-A      100000  0       30000  5000     30.0        4.8          0
+F-B      50000   0       15000  0        30.0        0.0          0
+F-C      80000   0       24000  0        30.0        0.0          0
+F-D      8000    0       2400   0        30.0        0.0          0
+
+  ca: EUR
+  avoirs: EUR
+  marge: EUR
+  remises: EUR
+  taux_marge: %
+  taux_remise: %
+  ca = sum(greatest(montant_ht, 0)) where date_piece&gt;=2026-08-10 and date_piece&lt;=2026-10-04, by famille
+  avoirs = sum(-least(montant_ht, 0)) where date_piece&gt;=2026-08-10 and date_piece&lt;=2026-10-04, by famille
+  marge = sum(montant_ht - cout_ht) where date_piece&gt;=2026-08-10 and date_piece&lt;=2026-10-04, by famille
+  remises = sum(remise_ht) where date_piece&gt;=2026-08-10 and date_piece&lt;=2026-10-04, by famille
+  taux_marge = formula(round((marge / (ca - avoirs)) * 100, 1)) where date_piece&gt;=2026-08-10 and date_piece&lt;=2026-10-04, by famille
+  taux_remise = formula(round((remises / (ca + remises)) * 100, 1)) where date_piece&gt;=2026-08-10 and date_piece&lt;=2026-10-04, by famille
+  data as of: 2026-12-07T07:52:50.416500Z (last completed run)
+  computed 2026-12-07T07:52:55.037651Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 40-famille.yaml</span>
+<span class="out">Applied entity &quot;ScenarioCroissanceFamilleR1207&quot; → connector.&quot;v_scenariocroissancefamiller1207&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 50-croissance-destructrice.yaml</span>
+<span class="out">Applied process &quot;croissance-destructrice-r1207&quot; → table connector.v_scenariocroissancefamiller1207, emits decision.croissance-destructrice-r1207</span>
+<span class="note">warning: managed index on connector.t_scenario_croissance_familles_r1207 is pending; Entity Process reads may be slower until it is ready</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get scenariocroissancefamiller1207</span>
+<span class="out">FAMILLE  LIBELLE   CA_T1   MARGE_T1  TAUX_MARGE_T1  TAUX_REMISE_T1  CA_T2  AVOIRS_T2  MARGE_T2  TAUX_MARGE_T2  TAUX_REMISE_T2  _CONFLICTS
+F-A      Boissons  100000  30000     30.0           4.8             80000  0          20000     25.0           13.0            {}
+F-B      Épicerie  50000   15000     30.0           0.0             40000  0          12000     30.0           0.0             {}
+F-C      Frais     80000   24000     30.0           0.0             30000  0          6000      20.0           0.0             {}
+F-D      Cave      8000    2400      30.0           0.0             0      0          0                                        {}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>families</dt><dd>Completed · IN 4 · OUT 4</dd><dt>sales journal, week 1</dt><dd>Completed · IN 8 · OUT 8</dd><dt>F-A, week 1</dt><dd>sales 80000 EUR against 100000 EUR · margin 20000 EUR against 30000 EUR</dd><dt>inside the policy</dt><dd>none</dd><dt>process</dt><dd>observing</dd><dt>decisions at the starting point</dt><dd>0</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-familles.json, 11-run-ventes.json, 19-precedent.json, 19-en_cours.json, 20-run-ventes.json, 26-inbox.txt, 29-precedent.json, 29-en_cours.json, 30-run-ventes.json, 36-inbox.txt, 39-precedent.json, 39-en_cours.json, 40-run-ventes.json, 46-inbox.txt, 47-process-reapply.txt, 49-precedent.json, 49-en_cours.json, decision-2-F-A.json, decision-3-F-B.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-discounts" aria-labelledby="discounts-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="discounts-title">Une promotion fait passer F-A devant le trimestre précédent à 5% de marge: une décision</h2>
+      <p>Le journal de la semaine 2 arrive.</p><ul class="prose-list"><li>F-A: 25 000 € vendus à 5% de marge; CA 105 000 € contre 100 000 €, marge 21 250 € contre 30 000 €: une décision</li><li>F-B: CA 60 000 € contre 50 000 €, marge 18 000 € contre 15 000 €: une croissance saine, rien</li><li>F-D: CA 12 000 € contre 8 000 €, sous le minimum de 20 000 €: rien</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>La cause citée</strong><p>Le message cite les deux trimestres: marge 20,2% contre 30%, remises 16% contre 4,8%.</p></div></li><li><span class="n">2</span><div><strong>Deux résultats lus</strong><p>lm inbox get montre JOINED: chaque trimestre, son résultat, chaque colonne lue par la condition ou le message.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une hausse du CA qui détruit de la marge devient une décision; une hausse saine ne dit rien.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Remises"><button type="button" role="tab" id="discounts-source-tab" data-view="source" aria-controls="discounts-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="discounts-commands-tab" data-view="commands" aria-controls="discounts-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="discounts-result-tab" data-view="result" aria-controls="discounts-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="discounts-source" aria-labelledby="discounts-source-tab" tabindex="0"><figure class="source"><figcaption>ventes-2.csv</figcaption><pre class="code">ligne;famille;date_piece;montant_ht;cout_ht;remise_ht
+L-001;F-A;2026-08-29;60000;42000;3000
+L-002;F-A;2026-09-18;40000;28000;2000
+L-003;F-B;2026-09-08;50000;35000;0
+L-004;F-C;2026-08-19;80000;56000;0
+L-005;F-D;2026-09-28;8000;5600;0
+L-006;F-A;2026-10-18;80000;60000;12000
+L-007;F-B;2026-10-28;40000;28000;0
+L-008;F-C;2026-10-23;30000;24000;0
+L-009;F-A;2026-11-20;25000;23750;8000
+L-010;F-B;2026-11-21;20000;14000;0
+L-011;F-D;2026-11-22;12000;10800;0</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="discounts-commands" aria-labelledby="discounts-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-croissance-journal-ventes-r1207</span>
+<span class="out">run scheduled: e5a60728-a15a-42ed-aa84-a961540e0134</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_croissance_en_cours_r1207</span>
+<span class="out">Ventes du trimestre en cours
+
+FAMILLE  CA      AVOIRS  MARGE  REMISES  TAUX_MARGE  TAUX_REMISE  _DISPUTED
+F-A      105000  0       21250  20000    20.2        16.0         0
+F-B      60000   0       18000  0        30.0        0.0          0
+F-C      30000   0       6000   0        20.0        0.0          0
+F-D      12000   0       1200   0        10.0        0.0          0
+
+  ca: EUR
+  avoirs: EUR
+  marge: EUR
+  remises: EUR
+  taux_marge: %
+  taux_remise: %
+  ca = sum(greatest(montant_ht, 0)) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  avoirs = sum(-least(montant_ht, 0)) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  marge = sum(montant_ht - cout_ht) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  remises = sum(remise_ht) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  taux_marge = formula(round((marge / (ca - avoirs)) * 100, 1)) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  taux_remise = formula(round((remises / (ca + remises)) * 100, 1)) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  data as of: 2026-12-07T07:53:46.730836Z (last completed run)
+  computed 2026-12-07T07:53:50.006822Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get scenariocroissancefamiller1207</span>
+<span class="out">FAMILLE  LIBELLE   CA_T1   MARGE_T1  TAUX_MARGE_T1  TAUX_REMISE_T1  CA_T2   AVOIRS_T2  MARGE_T2  TAUX_MARGE_T2  TAUX_REMISE_T2  _CONFLICTS
+F-A      Boissons  100000  30000     30.0           4.8             105000  0          21250     20.2           16.0            {}
+F-B      Épicerie  50000   15000     30.0           0.0             60000   0          18000     30.0           0.0             {}
+F-C      Frais     80000   24000     30.0           0.0             30000   0          6000      20.0           0.0             {}
+F-D      Cave      8000    2400      30.0           0.0             12000   0          1200      10.0           0.0             {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process croissance-destructrice-r1207</span>
+<span class="out">ID     WHEN      PROCESS                        MESSAGE                                                                                                                                                                                                              ENTITY_KEY
+38430  just now  croissance-destructrice-r1207  F-A — Boissons : le trimestre en cours vend déjà plus que le précédent, avec moins de marge — CA 105000 € contre 100000 €, marge 21250 € contre 30000 € (20.2 % contre 30 %), remises 16 % contre 4.8 %, avoirs 0 €  F-A</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 38430</span>
+<span class="out">DECISION   38430 · croissance-destructrice-r1207 · 2026-12-07 08:53 · open
+MESSAGE    F-A — Boissons : le trimestre en cours vend déjà plus que le précédent, avec moins de marge — CA 105000 € contre 100000 €, marge 21250 € contre 30000 € (20.2 % contre 30 %), remises 16 % contre 4.8 %, avoirs 0 €
+KEY        F-A
+JOINED     Ventes du trimestre précédent · result 163 · as of 2026-12-07 08:53
+           ca_t1: 100000 EUR  (sum(greatest(montant_ht, 0)) where date_piece&gt;=2026-08-10 and date_piece&lt;=2026-10-04, by famille)
+           marge_t1: 30000 EUR  (sum(montant_ht - cout_ht) where date_piece&gt;=2026-08-10 and date_piece&lt;=2026-10-04, by famille)
+           taux_marge_t1: 30.0 %  (formula(round((marge / (ca - avoirs)) * 100, 1)); marge = sum(montant_ht - cout_ht); ca = sum(greatest(montant_ht, 0)); avoirs = sum(-least(montant_ht, 0)); over: where date_piece&gt;=2026-08-10 and date_piece&lt;=2026-10-04, by famille)
+           taux_remise_t1: 4.8 %  (formula(round((remises / (ca + remises)) * 100, 1)); remises = sum(remise_ht); ca = sum(greatest(montant_ht, 0)); over: where date_piece&gt;=2026-08-10 and date_piece&lt;=2026-10-04, by famille)
+JOINED     Ventes du trimestre en cours · result 162 · as of 2026-12-07 08:53
+           ca_t2: 105000 EUR  (sum(greatest(montant_ht, 0)) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille)
+           avoirs_t2: 0 EUR  (sum(-least(montant_ht, 0)) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille)
+           marge_t2: 21250 EUR  (sum(montant_ht - cout_ht) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille)
+           taux_marge_t2: 20.2 %  (formula(round((marge / (ca - avoirs)) * 100, 1)); marge = sum(montant_ht - cout_ht); ca = sum(greatest(montant_ht, 0)); avoirs = sum(-least(montant_ht, 0)); over: where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille)
+           taux_remise_t2: 16.0 %  (formula(round((remises / (ca + remises)) * 100, 1)); remises = sum(remise_ht); ca = sum(greatest(montant_ht, 0)); over: where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille)</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="discounts-result" aria-labelledby="discounts-result-tab" tabindex="0" hidden><dl class="facts"><dt>sales journal, week 2</dt><dd>Completed · IN 11 · OUT 11</dd><dt>F-A, week 2</dt><dd>sales 105000 EUR against 100000 EUR · margin 21250 EUR against 30000 EUR</dd><dt>F-B, week 2</dt><dd>sales 60000 EUR against 50000 EUR · margin 18000 EUR against 15000 EUR</dd><dt>F-D, week 2</dt><dd>sales 12000 EUR against 8000 EUR · margin 1200 EUR against 2400 EUR</dd><dt>inside the policy</dt><dd>F-A</dd><dt>decision</dt><dd>38430 · F-A · F-A — Boissons : le trimestre en cours vend déjà plus que le précédent, avec moins de marge — CA 105000 € contre 100000 €, marge 21250 € contre 30000 € (20.2 % contre 30 %), remises 16 % contre 4.8 %, avoirs 0 €</dd><dt>F-A read</dt><dd>Ventes du trimestre précédent · result 163 · ca_t1, marge_t1, taux_marge_t1, taux_remise_t1 + Ventes du trimestre en cours · result 162 · ca_t2, avoirs_t2, marge_t2, taux_marge_t2, taux_remise_t2</dd><dt>decisions</dt><dd>1</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-familles.json, 11-run-ventes.json, 19-precedent.json, 19-en_cours.json, 20-run-ventes.json, 26-inbox.txt, 29-precedent.json, 29-en_cours.json, 30-run-ventes.json, 36-inbox.txt, 39-precedent.json, 39-en_cours.json, 40-run-ventes.json, 46-inbox.txt, 47-process-reapply.txt, 49-precedent.json, 49-en_cours.json, decision-2-F-A.json, decision-3-F-B.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-returns" aria-labelledby="returns-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="returns-title">Un avoir de 15 000 € fait tomber la marge de F-B à 3 000 €: une décision; F-A, déjà dedans, se tait</h2>
+      <p>Le journal de la semaine 3 arrive.</p><ul class="prose-list"><li>F-B: un avoir de 15 000 €; CA 60 000 € contre 50 000 €, marge 3 000 € contre 15 000 €: une décision</li><li>F-A: 10 000 € à 40% de marge; marge 25 250 € contre 30 000 €: déjà dedans, rien</li><li>F-C: marge 12 000 € contre 24 000 €, mais CA 60 000 € contre 80 000 €: pas de croissance, rien</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Deux causes, un fait</strong><p>Remises pour F-A, retours pour F-B: plus de chiffre d&#x27;affaires, moins de contribution.</p></div></li><li><span class="n">2</span><div><strong>Le CA compte les factures</strong><p>L&#x27;avoir ne réduit pas ca: il est cité à part, avoirs 15 000 €, et retiré de la marge.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une décision par famille qui entre, quelle que soit la cause.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Retours"><button type="button" role="tab" id="returns-source-tab" data-view="source" aria-controls="returns-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="returns-commands-tab" data-view="commands" aria-controls="returns-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="returns-result-tab" data-view="result" aria-controls="returns-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="returns-source" aria-labelledby="returns-source-tab" tabindex="0"><figure class="source"><figcaption>ventes-3.csv</figcaption><pre class="code">ligne;famille;date_piece;montant_ht;cout_ht;remise_ht
+L-001;F-A;2026-08-29;60000;42000;3000
+L-002;F-A;2026-09-18;40000;28000;2000
+L-003;F-B;2026-09-08;50000;35000;0
+L-004;F-C;2026-08-19;80000;56000;0
+L-005;F-D;2026-09-28;8000;5600;0
+L-006;F-A;2026-10-18;80000;60000;12000
+L-007;F-B;2026-10-28;40000;28000;0
+L-008;F-C;2026-10-23;30000;24000;0
+L-009;F-A;2026-11-20;25000;23750;8000
+L-010;F-B;2026-11-21;20000;14000;0
+L-011;F-D;2026-11-22;12000;10800;0
+L-012;F-A;2026-11-27;10000;6000;0
+L-013;F-B;2026-11-28;-15000;0;0
+L-014;F-C;2026-11-25;30000;24000;0</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="returns-commands" aria-labelledby="returns-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-croissance-journal-ventes-r1207</span>
+<span class="out">run scheduled: eab92667-ba98-4843-9a79-4db90535b9dc</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_croissance_en_cours_r1207</span>
+<span class="out">Ventes du trimestre en cours
+
+FAMILLE  CA      AVOIRS  MARGE  REMISES  TAUX_MARGE  TAUX_REMISE  _DISPUTED
+F-A      115000  0       25250  20000    22.0        14.8         0
+F-B      60000   15000   3000   0        6.7         0.0          0
+F-C      60000   0       12000  0        20.0        0.0          0
+F-D      12000   0       1200   0        10.0        0.0          0
+
+  ca: EUR
+  avoirs: EUR
+  marge: EUR
+  remises: EUR
+  taux_marge: %
+  taux_remise: %
+  ca = sum(greatest(montant_ht, 0)) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  avoirs = sum(-least(montant_ht, 0)) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  marge = sum(montant_ht - cout_ht) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  remises = sum(remise_ht) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  taux_marge = formula(round((marge / (ca - avoirs)) * 100, 1)) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  taux_remise = formula(round((remises / (ca + remises)) * 100, 1)) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  data as of: 2026-12-07T07:54:42.705985Z (last completed run)
+  computed 2026-12-07T07:54:45.008433Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get scenariocroissancefamiller1207</span>
+<span class="out">FAMILLE  LIBELLE   CA_T1   MARGE_T1  TAUX_MARGE_T1  TAUX_REMISE_T1  CA_T2   AVOIRS_T2  MARGE_T2  TAUX_MARGE_T2  TAUX_REMISE_T2  _CONFLICTS
+F-A      Boissons  100000  30000     30.0           4.8             115000  0          25250     22.0           14.8            {}
+F-B      Épicerie  50000   15000     30.0           0.0             60000   15000      3000      6.7            0.0             {}
+F-C      Frais     80000   24000     30.0           0.0             60000   0          12000     20.0           0.0             {}
+F-D      Cave      8000    2400      30.0           0.0             12000   0          1200      10.0           0.0             {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process croissance-destructrice-r1207</span>
+<span class="out">ID     WHEN      PROCESS                        MESSAGE                                                                                                                                                                                                              ENTITY_KEY
+38435  just now  croissance-destructrice-r1207  F-B — Épicerie : le trimestre en cours vend déjà plus que le précédent, avec moins de marge — CA 60000 € contre 50000 €, marge 3000 € contre 15000 € (6.7 % contre 30 %), remises 0 % contre 0 %, avoirs 15000 €     F-B
+38430  1min      croissance-destructrice-r1207  F-A — Boissons : le trimestre en cours vend déjà plus que le précédent, avec moins de marge — CA 105000 € contre 100000 €, marge 21250 € contre 30000 € (20.2 % contre 30 %), remises 16 % contre 4.8 %, avoirs 0 €  F-A</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 38435</span>
+<span class="out">DECISION   38435 · croissance-destructrice-r1207 · 2026-12-07 08:54 · open
+MESSAGE    F-B — Épicerie : le trimestre en cours vend déjà plus que le précédent, avec moins de marge — CA 60000 € contre 50000 €, marge 3000 € contre 15000 € (6.7 % contre 30 %), remises 0 % contre 0 %, avoirs 15000 €
+KEY        F-B
+JOINED     Ventes du trimestre précédent · result 165 · as of 2026-12-07 08:54
+           ca_t1: 50000 EUR  (sum(greatest(montant_ht, 0)) where date_piece&gt;=2026-08-10 and date_piece&lt;=2026-10-04, by famille)
+           marge_t1: 15000 EUR  (sum(montant_ht - cout_ht) where date_piece&gt;=2026-08-10 and date_piece&lt;=2026-10-04, by famille)
+           taux_marge_t1: 30.0 %  (formula(round((marge / (ca - avoirs)) * 100, 1)); marge = sum(montant_ht - cout_ht); ca = sum(greatest(montant_ht, 0)); avoirs = sum(-least(montant_ht, 0)); over: where date_piece&gt;=2026-08-10 and date_piece&lt;=2026-10-04, by famille)
+           taux_remise_t1: 0.0 %  (formula(round((remises / (ca + remises)) * 100, 1)); remises = sum(remise_ht); ca = sum(greatest(montant_ht, 0)); over: where date_piece&gt;=2026-08-10 and date_piece&lt;=2026-10-04, by famille)
+JOINED     Ventes du trimestre en cours · result 164 · as of 2026-12-07 08:54
+           ca_t2: 60000 EUR  (sum(greatest(montant_ht, 0)) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille)
+           avoirs_t2: 15000 EUR  (sum(-least(montant_ht, 0)) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille)
+           marge_t2: 3000 EUR  (sum(montant_ht - cout_ht) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille)
+           taux_marge_t2: 6.7 %  (formula(round((marge / (ca - avoirs)) * 100, 1)); marge = sum(montant_ht - cout_ht); ca = sum(greatest(montant_ht, 0)); avoirs = sum(-least(montant_ht, 0)); over: where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille)
+           taux_remise_t2: 0.0 %  (formula(round((remises / (ca + remises)) * 100, 1)); remises = sum(remise_ht); ca = sum(greatest(montant_ht, 0)); over: where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille)</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="returns-result" aria-labelledby="returns-result-tab" tabindex="0" hidden><dl class="facts"><dt>sales journal, week 3</dt><dd>Completed · IN 14 · OUT 14</dd><dt>F-B, week 3</dt><dd>sales 60000 EUR against 50000 EUR · margin 3000 EUR against 15000 EUR</dd><dt>F-A, week 3</dt><dd>sales 115000 EUR against 100000 EUR · margin 25250 EUR against 30000 EUR</dd><dt>F-C, week 3</dt><dd>sales 60000 EUR against 80000 EUR · margin 12000 EUR against 24000 EUR</dd><dt>inside the policy</dt><dd>F-A · F-B</dd><dt>decision</dt><dd>38435 · F-B · F-B — Épicerie : le trimestre en cours vend déjà plus que le précédent, avec moins de marge — CA 60000 € contre 50000 €, marge 3000 € contre 15000 € (6.7 % contre 30 %), remises 0 % contre 0 %, avoirs 15000 €</dd><dt>F-B read</dt><dd>Ventes du trimestre précédent · result 165 · ca_t1, marge_t1, taux_marge_t1, taux_remise_t1 + Ventes du trimestre en cours · result 164 · ca_t2, avoirs_t2, marge_t2, taux_marge_t2, taux_remise_t2</dd><dt>decisions</dt><dd>2</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-familles.json, 11-run-ventes.json, 19-precedent.json, 19-en_cours.json, 20-run-ventes.json, 26-inbox.txt, 29-precedent.json, 29-en_cours.json, 30-run-ventes.json, 36-inbox.txt, 39-precedent.json, 39-en_cours.json, 40-run-ventes.json, 46-inbox.txt, 47-process-reapply.txt, 49-precedent.json, 49-en_cours.json, decision-2-F-A.json, decision-3-F-B.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-recovers" aria-labelledby="recovers-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="recovers-title">F-A rattrape sa marge et sort sans décision; la politique réappliquée ne décide rien</h2>
+      <p>Le journal de la semaine 4 arrive, puis la politique est appliquée de nouveau, inchangée.</p><ul class="prose-list"><li>F-A: 20 000 € à 40% de marge; marge 33 250 € contre 30 000 €: elle sort, sans décision</li><li>F-B reste dedans: rien de plus</li><li>deux décisions en tout, une par entrée</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Le trimestre court encore</strong><p>Sa marge peut rattraper le précédent: la famille quitte la condition en silence.</p></div></li><li><span class="n">2</span><div><strong>Réappliquer ne rejoue rien</strong><p>La même politique appliquée de nouveau: aucune nouvelle décision.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une famille qui rattrape sort en silence; la décision prise à son entrée reste à traiter.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Rattraper"><button type="button" role="tab" id="recovers-source-tab" data-view="source" aria-controls="recovers-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="recovers-commands-tab" data-view="commands" aria-controls="recovers-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="recovers-result-tab" data-view="result" aria-controls="recovers-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="recovers-source" aria-labelledby="recovers-source-tab" tabindex="0"><figure class="source"><figcaption>ventes-4.csv</figcaption><pre class="code">ligne;famille;date_piece;montant_ht;cout_ht;remise_ht
+L-001;F-A;2026-08-29;60000;42000;3000
+L-002;F-A;2026-09-18;40000;28000;2000
+L-003;F-B;2026-09-08;50000;35000;0
+L-004;F-C;2026-08-19;80000;56000;0
+L-005;F-D;2026-09-28;8000;5600;0
+L-006;F-A;2026-10-18;80000;60000;12000
+L-007;F-B;2026-10-28;40000;28000;0
+L-008;F-C;2026-10-23;30000;24000;0
+L-009;F-A;2026-11-20;25000;23750;8000
+L-010;F-B;2026-11-21;20000;14000;0
+L-011;F-D;2026-11-22;12000;10800;0
+L-012;F-A;2026-11-27;10000;6000;0
+L-013;F-B;2026-11-28;-15000;0;0
+L-014;F-C;2026-11-25;30000;24000;0
+L-015;F-A;2026-12-04;20000;12000;0</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="recovers-commands" aria-labelledby="recovers-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-croissance-journal-ventes-r1207</span>
+<span class="out">run scheduled: 2923fe01-de08-439f-9cca-3792958d40f3</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_croissance_en_cours_r1207</span>
+<span class="out">Ventes du trimestre en cours
+
+FAMILLE  CA      AVOIRS  MARGE  REMISES  TAUX_MARGE  TAUX_REMISE  _DISPUTED
+F-A      135000  0       33250  20000    24.6        12.9         0
+F-B      60000   15000   3000   0        6.7         0.0          0
+F-C      60000   0       12000  0        20.0        0.0          0
+F-D      12000   0       1200   0        10.0        0.0          0
+
+  ca: EUR
+  avoirs: EUR
+  marge: EUR
+  remises: EUR
+  taux_marge: %
+  taux_remise: %
+  ca = sum(greatest(montant_ht, 0)) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  avoirs = sum(-least(montant_ht, 0)) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  marge = sum(montant_ht - cout_ht) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  remises = sum(remise_ht) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  taux_marge = formula(round((marge / (ca - avoirs)) * 100, 1)) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  taux_remise = formula(round((remises / (ca + remises)) * 100, 1)) where date_piece&gt;=2026-10-05 and date_piece&lt;=2027-01-04, by famille
+  data as of: 2026-12-07T07:55:38.751105Z (last completed run)
+  computed 2026-12-07T07:55:40.007343Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get scenariocroissancefamiller1207</span>
+<span class="out">FAMILLE  LIBELLE   CA_T1   MARGE_T1  TAUX_MARGE_T1  TAUX_REMISE_T1  CA_T2   AVOIRS_T2  MARGE_T2  TAUX_MARGE_T2  TAUX_REMISE_T2  _CONFLICTS
+F-A      Boissons  100000  30000     30.0           4.8             135000  0          33250     24.6           12.9            {}
+F-B      Épicerie  50000   15000     30.0           0.0             60000   15000      3000      6.7            0.0             {}
+F-C      Frais     80000   24000     30.0           0.0             60000   0          12000     20.0           0.0             {}
+F-D      Cave      8000    2400      30.0           0.0             12000   0          1200      10.0           0.0             {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process croissance-destructrice-r1207</span>
+<span class="out">ID     WHEN  PROCESS                        MESSAGE                                                                                                                                                                                                              ENTITY_KEY
+38435  1min  croissance-destructrice-r1207  F-B — Épicerie : le trimestre en cours vend déjà plus que le précédent, avec moins de marge — CA 60000 € contre 50000 €, marge 3000 € contre 15000 € (6.7 % contre 30 %), remises 0 % contre 0 %, avoirs 15000 €     F-B
+38430  2min  croissance-destructrice-r1207  F-A — Boissons : le trimestre en cours vend déjà plus que le précédent, avec moins de marge — CA 105000 € contre 100000 €, marge 21250 € contre 30000 € (20.2 % contre 30 %), remises 16 % contre 4.8 %, avoirs 0 €  F-A</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 50-croissance-destructrice.yaml</span>
+<span class="out">Applied process &quot;croissance-destructrice-r1207&quot; → table connector.v_scenariocroissancefamiller1207, emits decision.croissance-destructrice-r1207</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="recovers-result" aria-labelledby="recovers-result-tab" tabindex="0" hidden><dl class="facts"><dt>sales journal, week 4</dt><dd>Completed · IN 15 · OUT 15</dd><dt>F-A, week 4</dt><dd>sales 135000 EUR against 100000 EUR · margin 33250 EUR against 30000 EUR</dd><dt>inside the policy</dt><dd>F-B</dd><dt>decisions</dt><dd>2</dd><dt>policy applied again</dt><dd>Applied process &quot;croissance-destructrice-r1207&quot; → table connector.v_scenariocroissancefamiller1207, emits decision.croissance-destructrice-r1207</dd><dt>decisions, after it</dt><dd>2</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-familles.json, 11-run-ventes.json, 19-precedent.json, 19-en_cours.json, 20-run-ventes.json, 26-inbox.txt, 29-precedent.json, 29-en_cours.json, 30-run-ventes.json, 36-inbox.txt, 39-precedent.json, 39-en_cours.json, 40-run-ventes.json, 46-inbox.txt, 47-process-reapply.txt, 49-precedent.json, 49-en_cours.json, decision-2-F-A.json, decision-3-F-B.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>La décision est une entrée: une famille déjà dans la condition ne décide plus; une sortie ne décide rien.</li><li>Les trimestres ne glissent pas: leurs bornes sont des dates écrites dans les deux métriques; au trimestre suivant, on les réapplique.</li><li>Le trimestre en cours est comparé à date: la décision dit qu&#x27;il vend déjà plus avec moins de marge, pas comment il finira.</li><li>La marge vient du coût exporté par l&#x27;ERP (cout_ht): lumnik additionne, il ne recalcule aucun prix de revient.</li><li>Aucun taux de croissance: le message cite les niveaux des deux trimestres.</li><li>lumnik ne change ni prix ni remise: la décision ouvre une revue de la famille; une personne décide.</li><li>Rejoué sur la stack self-host, lumnik v1.19.0 (main ece3a2886), lm 1.15.0. Familles, ventes et montants synthétiques.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>

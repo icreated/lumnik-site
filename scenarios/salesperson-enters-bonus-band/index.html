@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primes legacy: un palier de bonus arrêté dans un tableur, impossible à refaire après un avoir tardif ou une marge redéfinie — lumnik</title>
+<meta name="description" content="Une décision le jour où un commercial entre dans un palier du bonus, et une période close qui garde, pour chaque commercial, son palier et ses chiffres du jour de la clôture. Le bonus du trimestre se décide dans un tableur à la clôture; trois mois plus tard, quelles factures, quels avoirs, quelle marge? L&#x27;ERP exporte chaque lundi son équipe, son journal des ventes et ses encaissements. Deux métriques stockées les additionnent par commercial sur la période déclarée; un Process par palier décide quand un commercial y entre. À la fin de la période, lm period close garde le palier et les chiffres de chacun; les paliers sont ensuite désactivés. Une facture et un avoir tardifs, une marge redéfinie: aucune décision, la période close reste telle qu&#x27;elle a été close.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/salesperson-enters-bonus-band/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/salesperson-enters-bonus-band/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>Primes legacy: un palier de bonus arrêté dans un tableur, impossible à refaire après un avoir tardif ou une marge redéfinie</h1>
+    <p class="goal"><strong>Objectif</strong> Une décision le jour où un commercial entre dans un palier du bonus, et une période close qui garde, pour chaque commercial, son palier et ses chiffres du jour de la clôture.</p>
+    <p class="lede">Le bonus du trimestre se décide dans un tableur à la clôture; trois mois plus tard, quelles factures, quels avoirs, quelle marge?</p><ul class="lede-list"><li>l&#x27;ERP exporte chaque lundi son équipe, son journal des ventes et ses encaissements</li><li>deux métriques stockées les additionnent par commercial sur la période déclarée; un Process par palier décide quand un commercial y entre</li><li>à la fin de la période, lm period close garde le palier et les chiffres de chacun; les paliers sont ensuite désactivés</li><li>une facture et un avoir tardifs, une marge redéfinie: aucune décision, la période close reste telle qu&#x27;elle a été close</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Ventes</li><li class="tag">Rémunération commerciale</li><li class="tag">Contrôle de gestion</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Metric</li><li class="tag kind">Process</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-declare" data-step="declare" aria-current="step"><span class="num">1 · Déclarer</span><span class="sub">Trois exports, deux métriques, deux paliers</span></a><a href="#step-within" data-step="within"><span class="num">2 · Entrer</span><span class="sub">Semaine 2</span></a><a href="#step-upgrade" data-step="upgrade"><span class="num">3 · Monter</span><span class="sub">Semaine 3</span></a><a href="#step-close" data-step="close"><span class="num">4 · Clôturer</span><span class="sub">Semaine 4, la clôture</span></a><a href="#step-after" data-step="after"><span class="num">5 · Après</span><span class="sub">Semaine 5, après la clôture</span></a></nav>
+  <section class="step" id="step-declare" aria-labelledby="declare-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="declare-title">Les ventes et les encaissements de la période rejoignent chaque commercial; un Process par palier</h2>
+      <p>Chaque lundi, l&#x27;ERP écrase trois fichiers sur son serveur SFTP: commerciaux.csv, journal-ventes.csv, encaissements.csv.</p><ul class="prose-list"><li>where: la période, du 2026-09-14 au 2026-11-30 inclus; le journal contient plus, une pièce hors période ne compte nulle part</li><li>avoirs: un avoir est une ligne négative du journal</li><li>taux_marge: la marge sur le net des avoirs</li><li>joins: l&#x27;Entity commercial joint les deux métriques: des colonnes, jamais une ligne</li><li>when: les quatre seuils d&#x27;un palier, tous tenus</li><li>V-01 tient déjà le palier 1: le point de départ, aucune décision</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une pièce hors période</strong><p>FA-001, datée du 2026-09-08, reste hors du CA de V-01: 90 000 €, pas 120 000 €.</p></div></li><li><span class="n">2</span><div><strong>Le barème est déclaré</strong><p>Palier 1: au moins 80 000 € de CA, 22% de marge, 50 000 € encaissés; au plus 5% d&#x27;avoirs. Palier 2: 120 000 €, 25%, 90 000 €; 3%.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un barème de bonus sur une période se déclare: deux métriques bornées par la période, une Entity qui les joint, un Process par palier.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-source-tab" data-view="source" aria-controls="declare-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="declare-source" aria-labelledby="declare-source-tab" tabindex="0"><figure class="source"><figcaption>commerciaux-1.csv</figcaption><pre class="code">commercial;secteur
+V-01;Secteur Nord
+V-02;Secteur Sud
+V-03;Secteur Est</pre></figure><figure class="source"><figcaption>ventes-1.csv</figcaption><pre class="code">piece;commercial;client;date_piece;montant_ht;cout_ht
+FA-001;V-01;C-11;2026-09-08;30000;21000
+FA-002;V-01;C-11;2026-09-18;40000;29000
+FA-003;V-01;C-12;2026-10-08;50000;37000
+AV-004;V-01;C-12;2026-10-28;-900;0
+FA-005;V-02;C-21;2026-09-28;50000;36000
+FA-006;V-03;C-31;2026-09-23;60000;51000
+FA-007;V-03;C-32;2026-11-02;40000;34000</pre></figure><figure class="source"><figcaption>encaissements-1.csv</figcaption><pre class="code">reglement;commercial;facture;encaisse_le;montant
+RG-01;V-01;FA-002;2026-10-18;40000
+RG-02;V-01;FA-003;2026-11-07;20000
+RG-03;V-02;FA-005;2026-10-23;30000
+RG-04;V-03;FA-006;2026-10-28;60000</pre></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-commerciaux.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-commerciaux.yaml — the ERP&#x27;s sales team, overwritten every Monday: one row per salesperson, its sector.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-bonus-commerciaux-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [bonus-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2295</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /exports/commerciaux.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_BONUS_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the ERP&#x27;s export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:ERP_FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none               <span class="comment"># the next export overwrites it where it is</span></span><span class="line">  <span class="key">refresh</span>:</span><span class="line">    <span class="key">snapshot</span>: true                   <span class="comment"># each version is the whole state</span></span></code></pre><div class="file"><span class="filename">manifests/11-ventes.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 11-ventes.yaml — the sales journal as the ERP holds it every Monday: one row per invoice or credit note (a credit note is negative), with its cost and its salesperson. It holds more than the period: the metrics cut it.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-bonus-journal-ventes-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [bonus-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2295</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /exports/journal-ventes.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_BONUS_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the ERP&#x27;s export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:ERP_FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none               <span class="comment"># the next export overwrites it where it is</span></span><span class="line">  <span class="key">refresh</span>:</span><span class="line">    <span class="key">snapshot</span>: true                   <span class="comment"># each version is the whole state</span></span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: montant_ht, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-number: { column: cout_ht, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-date: { column: date_piece, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/12-encaissements.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 12-encaissements.yaml — the cash collected, as the ERP holds it every Monday: one row per payment received, the invoice&#x27;s salesperson beside it.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-bonus-encaissements-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [bonus-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2295</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /exports/encaissements.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_BONUS_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the ERP&#x27;s export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:ERP_FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none               <span class="comment"># the next export overwrites it where it is</span></span><span class="line">  <span class="key">refresh</span>:</span><span class="line">    <span class="key">snapshot</span>: true                   <span class="comment"># each version is the whole state</span></span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: montant, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-date: { column: encaisse_le, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/20-piece.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-piece.yaml — one invoice or credit note of the sales journal, matched on its number.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioBonusPieceA</span><span class="line"><span class="key">match</span>: [piece]</span><span class="line"><span class="key">scopes</span>: [bonus-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_bonus_journal_ventes_a</span><span class="line">    <span class="key">map</span>:</span><span class="line">      <span class="key">piece</span>: piece</span><span class="line">      <span class="key">commercial</span>: commercial</span><span class="line">      <span class="key">client</span>: client</span><span class="line">      <span class="key">date_piece</span>: date_piece</span><span class="line">      <span class="key">montant_ht</span>: montant_ht</span><span class="line">      <span class="key">cout_ht</span>: cout_ht</span></code></pre><div class="file"><span class="filename">manifests/21-encaissement.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 21-encaissement.yaml — one payment received, matched on its number.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioBonusEncaissementA</span><span class="line"><span class="key">match</span>: [reglement]</span><span class="line"><span class="key">scopes</span>: [bonus-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_bonus_encaissements_a</span><span class="line">    <span class="key">map</span>:</span><span class="line">      <span class="key">reglement</span>: reglement</span><span class="line">      <span class="key">commercial</span>: commercial</span><span class="line">      <span class="key">facture</span>: facture</span><span class="line">      <span class="key">encaisse_le</span>: encaisse_le</span><span class="line">      <span class="key">montant</span>: montant</span></code></pre><div class="file"><span class="filename">manifests/30-ventes-periode.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-ventes-periode.yaml — what each salesperson sold over the bonus period, what it earned, what came back.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># The period is declared here, both ends included: an invoice dated outside it does not count, whatever the journal</span></span><span class="line"><span class="comment"># holds. A credit note is a negative line of the same journal, counted on the date the ERP gives it.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_bonus_ventes_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: bonus-a</span><span class="line">  <span class="key">title</span>: Ventes de la période de bonus</span><span class="line">  <span class="key">description</span>: Du PERIOD_START au PERIOD_END inclus, par commercial; une marge sur le net des avoirs.</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioBonusPieceA</span><span class="line">  <span class="key">where</span>:</span><span class="line hl">    - date_piece&gt;=PERIOD_START</span><span class="line hl">    - date_piece&lt;=PERIOD_END</span><span class="line">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">by</span>: [commercial]</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">ca</span>: { sum: <span class="str">&quot;greatest(montant_ht, 0)&quot;</span>, unit: EUR }</span><span class="line">    <span class="key">avoirs</span>: { sum: <span class="str">&quot;-least(montant_ht, 0)&quot;</span>, unit: EUR }</span><span class="line">    <span class="key">marge</span>: { sum: <span class="str">&quot;montant_ht - cout_ht&quot;</span>, unit: EUR }</span><span class="line hl">    <span class="key">taux_marge</span>: { formula: <span class="str">&quot;round(marge / (ca - avoirs) * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span><span class="line">    <span class="key">taux_avoirs</span>: { formula: <span class="str">&quot;round(avoirs / ca * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/31-encaisse-periode.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 31-encaisse-periode.yaml — the cash each salesperson&#x27;s invoices brought in over the bonus period.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_bonus_encaisse_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: bonus-a</span><span class="line">  <span class="key">title</span>: Encaissements de la période de bonus</span><span class="line">  <span class="key">description</span>: Du PERIOD_START au PERIOD_END inclus, par commercial.</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioBonusEncaissementA</span><span class="line">  <span class="key">where</span>:</span><span class="line hl">    - encaisse_le&gt;=PERIOD_START</span><span class="line hl">    - encaisse_le&lt;=PERIOD_END</span><span class="line">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">by</span>: [commercial]</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">encaisse</span>: { sum: montant, unit: EUR }</span><span class="line">    <span class="key">encaissements</span>: { count: rows }</span></code></pre><div class="file"><span class="filename">manifests/40-commercial.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-commercial.yaml — one salesperson, beside what the period sold and what it collected: two stored metrics, one row.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioCommercialA</span><span class="line"><span class="key">match</span>: [commercial]</span><span class="line"><span class="key">scopes</span>: [bonus-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_bonus_commerciaux_a</span><span class="line">    <span class="key">map</span>:</span><span class="line">      <span class="key">commercial</span>: commercial</span><span class="line">      <span class="key">secteur</span>: secteur</span><span class="line"><span class="key">joins</span>:</span><span class="line hl">  <span class="dash">-</span> <span class="key">metric</span>: scenario_bonus_ventes_a</span><span class="line">    <span class="key">on</span>: { commercial: commercial }</span><span class="line">    <span class="key">map</span>: { ca: ca, avoirs: avoirs, taux_marge: taux_marge, taux_avoirs: taux_avoirs }</span><span class="line hl">  <span class="dash">-</span> <span class="key">metric</span>: scenario_bonus_encaisse_a</span><span class="line">    <span class="key">on</span>: { commercial: commercial }</span><span class="line">    <span class="key">map</span>: { encaisse: encaisse }</span></code></pre><div class="file"><span class="filename">manifests/50-palier-1.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 50-palier-1.yaml — band 1 of the bonus table: 1 % of the period&#x27;s net sales. Every line must hold.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># The table is cumulative: a salesperson in band 2 is also in band 1. Each band is one Process and decides when the</span></span><span class="line"><span class="comment"># salesperson ENTERS it (docs/apps/processes.md, &quot;Decided on entry&quot;): within the band, a new sale is silent. A jump</span></span><span class="line"><span class="comment"># from no band to band 2 enters both. Nothing pays anything: a person validates the bonus at the period&#x27;s close.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: bonus-palier-1-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: bonus-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: data.row.changed</span><span class="line">    <span class="key">table</span>: connector.v_scenariocommerciala</span><span class="line">  <span class="key">when</span>:</span><span class="line hl">    - ca&gt;=80000</span><span class="line hl">    - taux_marge&gt;=22</span><span class="line hl">    - taux_avoirs&lt;=5</span><span class="line hl">    - encaisse&gt;=50000</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.bonus-palier-1-a</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{commercial} — {secteur} : entre au palier 1 du bonus (1 %) sur la période du PERIOD_START au PERIOD_END — CA {ca} €, marge {taux_marge} %, avoirs {taux_avoirs} %, encaissé {encaisse} €&quot;</span></span><span class="line">    <span class="key">key</span>: commercial</span></code></pre><div class="file"><span class="filename">manifests/51-palier-2.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 51-palier-2.yaml — band 2 of the bonus table: 2 % of the period&#x27;s net sales. Every line must hold.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># The table is cumulative: a salesperson in band 2 is also in band 1. Each band is one Process and decides when the</span></span><span class="line"><span class="comment"># salesperson ENTERS it (docs/apps/processes.md, &quot;Decided on entry&quot;): within the band, a new sale is silent. A jump</span></span><span class="line"><span class="comment"># from no band to band 2 enters both. Nothing pays anything: a person validates the bonus at the period&#x27;s close.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: bonus-palier-2-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: bonus-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: data.row.changed</span><span class="line">    <span class="key">table</span>: connector.v_scenariocommerciala</span><span class="line">  <span class="key">when</span>:</span><span class="line hl">    - ca&gt;=120000</span><span class="line hl">    - taux_marge&gt;=25</span><span class="line hl">    - taux_avoirs&lt;=3</span><span class="line hl">    - encaisse&gt;=90000</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.bonus-palier-2-a</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{commercial} — {secteur} : entre au palier 2 du bonus (2 %) sur la période du PERIOD_START au PERIOD_END — CA {ca} €, marge {taux_marge} %, avoirs {taux_avoirs} %, encaissé {encaisse} €&quot;</span></span><span class="line">    <span class="key">key</span>: commercial</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-commerciaux.yaml</span>
+<span class="out">Applied connector &quot;scenario-bonus-commerciaux-r1207&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f 11-ventes.yaml</span>
+<span class="out">Applied connector &quot;scenario-bonus-journal-ventes-r1207&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f 12-encaissements.yaml</span>
+<span class="out">Applied connector &quot;scenario-bonus-encaissements-r1207&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-bonus-commerciaux-r1207</span>
+<span class="out">run scheduled: 720d8e25-e5ee-461f-b85c-c770ac85c1f7</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-bonus-encaissements-r1207</span>
+<span class="out">run scheduled: 719f5b6e-af66-4f07-b14c-06998df6012f</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-bonus-journal-ventes-r1207</span>
+<span class="out">run scheduled: 0417a391-7f2e-4b2e-8db9-57567d04be22</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-piece.yaml</span>
+<span class="out">Applied entity &quot;ScenarioBonusPieceR1207&quot; → connector.&quot;v_scenariobonuspiecer1207&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 21-encaissement.yaml</span>
+<span class="out">Applied entity &quot;ScenarioBonusEncaissementR1207&quot; → connector.&quot;v_scenariobonusencaissementr1207&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-ventes-periode.yaml</span>
+<span class="out">Applied metric &quot;scenario_bonus_ventes_r1207&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 31-encaisse-periode.yaml</span>
+<span class="out">Applied metric &quot;scenario_bonus_encaisse_r1207&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_bonus_ventes_r1207</span>
+<span class="out">Ventes de la période de bonus
+
+COMMERCIAL  CA      AVOIRS  MARGE  TAUX_MARGE  TAUX_AVOIRS  _DISPUTED
+V-01        90000   900     23100  25.9        1.0          0
+V-02        50000   0       14000  28.0        0.0          0
+V-03        100000  0       15000  15.0        0.0          0
+
+  ca: EUR
+  avoirs: EUR
+  marge: EUR
+  taux_marge: %
+  taux_avoirs: %
+  ca = sum(greatest(montant_ht, 0)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  avoirs = sum(-least(montant_ht, 0)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  marge = sum(montant_ht - cout_ht) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  taux_marge = formula(round((marge / (ca - avoirs)) * 100, 1)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  taux_avoirs = formula(round((avoirs / ca) * 100, 1)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  data as of: 2026-12-07T07:32:29.915482Z (last completed run)
+  computed 2026-12-07T07:32:35.039625Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_bonus_encaisse_r1207</span>
+<span class="out">Encaissements de la période de bonus
+
+COMMERCIAL  ENCAISSE  ENCAISSEMENTS  _DISPUTED
+V-01        60000     2              0
+V-02        30000     1              0
+V-03        60000     1              0
+
+  encaisse: EUR
+  encaisse = sum(montant) where encaisse_le&gt;=2026-09-14 and encaisse_le&lt;=2026-11-30, by commercial
+  encaissements = count(rows) where encaisse_le&gt;=2026-09-14 and encaisse_le&lt;=2026-11-30, by commercial
+  data as of: 2026-12-07T07:32:24.590645Z (last completed run)
+  computed 2026-12-07T07:32:35.056606Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 40-commercial.yaml</span>
+<span class="out">Applied entity &quot;ScenarioCommercialR1207&quot; → connector.&quot;v_scenariocommercialr1207&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 50-palier-1.yaml</span>
+<span class="out">Applied process &quot;bonus-palier-1-r1207&quot; → table connector.v_scenariocommercialr1207, emits decision.bonus-palier-1-r1207</span>
+<span class="note">warning: managed index on connector.t_scenario_bonus_commerciaux_r1207 is pending; Entity Process reads may be slower until it is ready</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 51-palier-2.yaml</span>
+<span class="out">Applied process &quot;bonus-palier-2-r1207&quot; → table connector.v_scenariocommercialr1207, emits decision.bonus-palier-2-r1207</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get scenariocommercialr1207</span>
+<span class="out">COMMERCIAL  SECTEUR       CA      AVOIRS  TAUX_MARGE  TAUX_AVOIRS  ENCAISSE  _CONFLICTS
+V-01        Secteur Nord  90000   900     25.9        1.0          60000     {}
+V-02        Secteur Sud   50000   0       28.0        0.0          30000     {}
+V-03        Secteur Est   100000  0       15.0        0.0          60000     {}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>salespeople, week 1</dt><dd>Completed · IN 3 · OUT 3</dd><dt>cash collected, week 1</dt><dd>Completed · IN 4 · OUT 4</dd><dt>sales journal, week 1</dt><dd>Completed · IN 7 · OUT 7</dd><dt>period</dt><dd>2026-09-14 to 2026-11-30, both ends included</dd><dt>V-01</dt><dd>sales 90000 EUR · margin 25.9 % · credit notes 1 % · collected 60000 EUR</dd><dt>V-02</dt><dd>sales 50000 EUR · margin 28 % · credit notes 0 % · collected 30000 EUR</dd><dt>V-03</dt><dd>sales 100000 EUR · margin 15 % · credit notes 0 % · collected 60000 EUR</dd><dt>bands</dt><dd>bonus-palier-1-r1207 enabled · bonus-palier-2-r1207 enabled</dd><dt>decisions at the starting point</dt><dd>0</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-commerciaux.json, 11-run-encaissements.json, 12-run-ventes.json, 19-ventes.json, 19-encaisse.json, 21-run-encaissements.json, 22-run-ventes.json, 29-ventes.json, 29-encaisse.json, 31-run-encaissements.json, 32-run-ventes.json, 39-ventes.json, 39-encaisse.json, decision-bonus-palier-2-a-V-01.json, 41-run-encaissements.json, 42-run-ventes.json, 49-ventes.json, 49-encaisse.json, 47-period-close.txt, 47-period.json, 48-close.txt, 51-run-encaissements.json, 52-run-ventes.json, 59-ventes.json, 59-encaisse.json, 56-metric-redefine.txt, 5v29-ventes.json, 5v29-encaisse.json, 57-process-reapply.txt, 58-period.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-within" aria-labelledby="within-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="within-title">V-02 passe d&#x27;aucun palier au palier 2: deux décisions; V-01, déjà au palier 1, ne décide rien</h2>
+      <p>Le journal de la semaine 2 porte FA-008 pour V-01 et FA-009 pour V-02; les encaissements, RG-05 pour V-02.</p><ul class="prose-list"><li>V-01: CA 105 000 €, toujours au palier 1: rien</li><li>V-02: FA-009, 80 000 € à 28% de marge, et 65 000 € encaissés: CA 130 000 €, encaissé 95 000 €</li><li>V-02 entre au palier 1 et au palier 2: une décision par palier</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une entrée, pas un état</strong><p>Un commercial déjà dans un palier ne décide rien quand ses chiffres montent.</p></div></li><li><span class="n">2</span><div><strong>Un saut décide deux fois</strong><p>Le barème est cumulatif, un Process par palier: passer d&#x27;aucun palier au palier 2 ouvre les deux décisions.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un palier se décide le jour où le commercial y entre, pas à chaque vente.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Entrer"><button type="button" role="tab" id="within-source-tab" data-view="source" aria-controls="within-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="within-commands-tab" data-view="commands" aria-controls="within-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="within-result-tab" data-view="result" aria-controls="within-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="within-source" aria-labelledby="within-source-tab" tabindex="0"><figure class="source"><figcaption>ventes-2.csv</figcaption><pre class="code">piece;commercial;client;date_piece;montant_ht;cout_ht
+FA-001;V-01;C-11;2026-09-08;30000;21000
+FA-002;V-01;C-11;2026-09-18;40000;29000
+FA-003;V-01;C-12;2026-10-08;50000;37000
+AV-004;V-01;C-12;2026-10-28;-900;0
+FA-005;V-02;C-21;2026-09-28;50000;36000
+FA-006;V-03;C-31;2026-09-23;60000;51000
+FA-007;V-03;C-32;2026-11-02;40000;34000
+FA-008;V-01;C-13;2026-11-12;15000;11000
+FA-009;V-02;C-22;2026-11-13;80000;57600</pre></figure><figure class="source"><figcaption>encaissements-2.csv</figcaption><pre class="code">reglement;commercial;facture;encaisse_le;montant
+RG-01;V-01;FA-002;2026-10-18;40000
+RG-02;V-01;FA-003;2026-11-07;20000
+RG-03;V-02;FA-005;2026-10-23;30000
+RG-04;V-03;FA-006;2026-10-28;60000
+RG-05;V-02;FA-009;2026-11-14;65000</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="within-commands" aria-labelledby="within-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-bonus-commerciaux-r1207</span>
+<span class="out">run scheduled: 765404bb-ee38-49ca-9dff-8f6ed14dbfcf</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-bonus-encaissements-r1207</span>
+<span class="out">run scheduled: c5e9b558-647e-4cda-ae86-5754ac7a6af1</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-bonus-journal-ventes-r1207</span>
+<span class="out">run scheduled: 18ce88d3-2377-4b67-a14d-e3dec3e25fa8</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_bonus_ventes_r1207</span>
+<span class="out">Ventes de la période de bonus
+
+COMMERCIAL  CA      AVOIRS  MARGE  TAUX_MARGE  TAUX_AVOIRS  _DISPUTED
+V-01        105000  900     27100  26.0        0.9          0
+V-02        130000  0       36400  28.0        0.0          0
+V-03        100000  0       15000  15.0        0.0          0
+
+  ca: EUR
+  avoirs: EUR
+  marge: EUR
+  taux_marge: %
+  taux_avoirs: %
+  ca = sum(greatest(montant_ht, 0)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  avoirs = sum(-least(montant_ht, 0)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  marge = sum(montant_ht - cout_ht) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  taux_marge = formula(round((marge / (ca - avoirs)) * 100, 1)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  taux_avoirs = formula(round((avoirs / ca) * 100, 1)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  data as of: 2026-12-07T07:35:07.464271Z (last completed run)
+  computed 2026-12-07T07:35:10.005243Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_bonus_encaisse_r1207</span>
+<span class="out">Encaissements de la période de bonus
+
+COMMERCIAL  ENCAISSE  ENCAISSEMENTS  _DISPUTED
+V-01        60000     2              0
+V-02        95000     2              0
+V-03        60000     1              0
+
+  encaisse: EUR
+  encaisse = sum(montant) where encaisse_le&gt;=2026-09-14 and encaisse_le&lt;=2026-11-30, by commercial
+  encaissements = count(rows) where encaisse_le&gt;=2026-09-14 and encaisse_le&lt;=2026-11-30, by commercial
+  data as of: 2026-12-07T07:34:16.927506Z (last completed run)
+  computed 2026-12-07T07:34:20.005134Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get scenariocommercialr1207</span>
+<span class="out">COMMERCIAL  SECTEUR       CA      AVOIRS  TAUX_MARGE  TAUX_AVOIRS  ENCAISSE  _CONFLICTS
+V-01        Secteur Nord  105000  900     26.0        0.9          60000     {}
+V-02        Secteur Sud   130000  0       28.0        0.0          95000     {}
+V-03        Secteur Est   100000  0       15.0        0.0          60000     {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process bonus-palier-1-r1207</span>
+<span class="out">ID     WHEN      PROCESS               MESSAGE                                                                                                                                                   ENTITY_KEY
+38346  just now  bonus-palier-1-r1207  V-02 — Secteur Sud : entre au palier 1 du bonus (1 %) sur la période du 2026-09-14 au 2026-11-30 — CA 130000 €, marge 28 %, avoirs 0 %, encaissé 95000 €  V-02</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process bonus-palier-2-r1207</span>
+<span class="out">ID     WHEN      PROCESS               MESSAGE                                                                                                                                                   ENTITY_KEY
+38347  just now  bonus-palier-2-r1207  V-02 — Secteur Sud : entre au palier 2 du bonus (2 %) sur la période du 2026-09-14 au 2026-11-30 — CA 130000 €, marge 28 %, avoirs 0 %, encaissé 95000 €  V-02</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 38346</span>
+<span class="out">DECISION   38346 · bonus-palier-1-r1207 · 2026-12-07 08:35 · open
+MESSAGE    V-02 — Secteur Sud : entre au palier 1 du bonus (1 %) sur la période du 2026-09-14 au 2026-11-30 — CA 130000 €, marge 28 %, avoirs 0 %, encaissé 95000 €
+KEY        V-02
+JOINED     Ventes de la période de bonus · result 144 · as of 2026-12-07 08:35
+           ca: 130000 EUR  (sum(greatest(montant_ht, 0)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial)
+           taux_marge: 28.0 %  (formula(round((marge / (ca - avoirs)) * 100, 1)); marge = sum(montant_ht - cout_ht); ca = sum(greatest(montant_ht, 0)); avoirs = sum(-least(montant_ht, 0)); over: where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial)
+           taux_avoirs: 0.0 %  (formula(round((avoirs / ca) * 100, 1)); avoirs = sum(-least(montant_ht, 0)); ca = sum(greatest(montant_ht, 0)); over: where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial)
+JOINED     Encaissements de la période de bonus · result 143 · as of 2026-12-07 08:34
+           encaisse: 95000 EUR  (sum(montant) where encaisse_le&gt;=2026-09-14 and encaisse_le&lt;=2026-11-30, by commercial)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 38347</span>
+<span class="out">DECISION   38347 · bonus-palier-2-r1207 · 2026-12-07 08:35 · open
+MESSAGE    V-02 — Secteur Sud : entre au palier 2 du bonus (2 %) sur la période du 2026-09-14 au 2026-11-30 — CA 130000 €, marge 28 %, avoirs 0 %, encaissé 95000 €
+KEY        V-02
+JOINED     Ventes de la période de bonus · result 144 · as of 2026-12-07 08:35
+           ca: 130000 EUR  (sum(greatest(montant_ht, 0)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial)
+           taux_marge: 28.0 %  (formula(round((marge / (ca - avoirs)) * 100, 1)); marge = sum(montant_ht - cout_ht); ca = sum(greatest(montant_ht, 0)); avoirs = sum(-least(montant_ht, 0)); over: where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial)
+           taux_avoirs: 0.0 %  (formula(round((avoirs / ca) * 100, 1)); avoirs = sum(-least(montant_ht, 0)); ca = sum(greatest(montant_ht, 0)); over: where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial)
+JOINED     Encaissements de la période de bonus · result 143 · as of 2026-12-07 08:34
+           encaisse: 95000 EUR  (sum(montant) where encaisse_le&gt;=2026-09-14 and encaisse_le&lt;=2026-11-30, by commercial)</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="within-result" aria-labelledby="within-result-tab" tabindex="0" hidden><dl class="facts"><dt>sales journal, week 2</dt><dd>Completed · IN 9 · OUT 9</dd><dt>cash collected, week 2</dt><dd>Completed · IN 5 · OUT 5</dd><dt>V-01</dt><dd>sales 105000 EUR · margin 26 % · credit notes 0.9 % · collected 60000 EUR</dd><dt>V-02</dt><dd>sales 130000 EUR · margin 28 % · credit notes 0 % · collected 95000 EUR</dd><dt>V-03</dt><dd>sales 100000 EUR · margin 15 % · credit notes 0 % · collected 60000 EUR</dd><dt>decision</dt><dd>38346 · bonus-palier-1-r1207 · V-02 — Secteur Sud : entre au palier 1 du bonus (1 %) sur la période du 2026-09-14 au 2026-11-30 — CA 130000 €, marge 28 %, avoirs 0 %, encaissé 95000 €</dd><dt>decision</dt><dd>38347 · bonus-palier-2-r1207 · V-02 — Secteur Sud : entre au palier 2 du bonus (2 %) sur la période du 2026-09-14 au 2026-11-30 — CA 130000 €, marge 28 %, avoirs 0 %, encaissé 95000 €</dd><dt>decisions on week 2</dt><dd>2</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-commerciaux.json, 11-run-encaissements.json, 12-run-ventes.json, 19-ventes.json, 19-encaisse.json, 21-run-encaissements.json, 22-run-ventes.json, 29-ventes.json, 29-encaisse.json, 31-run-encaissements.json, 32-run-ventes.json, 39-ventes.json, 39-encaisse.json, decision-bonus-palier-2-a-V-01.json, 41-run-encaissements.json, 42-run-ventes.json, 49-ventes.json, 49-encaisse.json, 47-period-close.txt, 47-period.json, 48-close.txt, 51-run-encaissements.json, 52-run-ventes.json, 59-ventes.json, 59-encaisse.json, 56-metric-redefine.txt, 5v29-ventes.json, 5v29-encaisse.json, 57-process-reapply.txt, 58-period.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-upgrade" aria-labelledby="upgrade-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="upgrade-title">V-01 entre au palier 2; V-03 dépasse 120 000 € à 15% de marge et n&#x27;entre dans aucun</h2>
+      <p>La semaine 3 porte FA-010 et RG-06 pour V-01, FA-011 pour V-03.</p><ul class="prose-list"><li>V-01: CA 125 000 €, marge 26%, avoirs 0,7%, encaissé 95 000 €: une décision au palier 2</li><li>V-03: CA 140 000 €, marge 15%: sous les 22% du palier 1, rien</li><li>la décision garde ce qu&#x27;elle a lu: le résultat 146 des ventes, 145 des encaissements, définition 1</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une preuve jointe</strong><p>lm inbox get montre JOINED: chaque métrique lue, son résultat, chaque valeur avec son unité et sa définition.</p></div></li><li><span class="n">2</span><div><strong>Tous les seuils</strong><p>Le CA de V-03 passe les deux paliers; sa marge le laisse hors des deux.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une décision dit quel palier, pour qui, et sur quels chiffres, à la définition près.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Monter"><button type="button" role="tab" id="upgrade-source-tab" data-view="source" aria-controls="upgrade-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="upgrade-commands-tab" data-view="commands" aria-controls="upgrade-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="upgrade-result-tab" data-view="result" aria-controls="upgrade-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="upgrade-source" aria-labelledby="upgrade-source-tab" tabindex="0"><figure class="source"><figcaption>ventes-3.csv</figcaption><pre class="code">piece;commercial;client;date_piece;montant_ht;cout_ht
+FA-001;V-01;C-11;2026-09-08;30000;21000
+FA-002;V-01;C-11;2026-09-18;40000;29000
+FA-003;V-01;C-12;2026-10-08;50000;37000
+AV-004;V-01;C-12;2026-10-28;-900;0
+FA-005;V-02;C-21;2026-09-28;50000;36000
+FA-006;V-03;C-31;2026-09-23;60000;51000
+FA-007;V-03;C-32;2026-11-02;40000;34000
+FA-008;V-01;C-13;2026-11-12;15000;11000
+FA-009;V-02;C-22;2026-11-13;80000;57600
+FA-010;V-01;C-11;2026-11-21;20000;14800
+FA-011;V-03;C-33;2026-11-22;40000;34000</pre></figure><figure class="source"><figcaption>encaissements-3.csv</figcaption><pre class="code">reglement;commercial;facture;encaisse_le;montant
+RG-01;V-01;FA-002;2026-10-18;40000
+RG-02;V-01;FA-003;2026-11-07;20000
+RG-03;V-02;FA-005;2026-10-23;30000
+RG-04;V-03;FA-006;2026-10-28;60000
+RG-05;V-02;FA-009;2026-11-14;65000
+RG-06;V-01;FA-003;2026-11-19;35000</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="upgrade-commands" aria-labelledby="upgrade-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-bonus-commerciaux-r1207</span>
+<span class="out">run scheduled: 8b2e0c83-43b2-47bc-8c0e-cfe020e96e65</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-bonus-encaissements-r1207</span>
+<span class="out">run scheduled: 2d27203b-1621-4a24-ab1f-ee717ffab378</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-bonus-journal-ventes-r1207</span>
+<span class="out">run scheduled: ee344086-06e5-4ea8-90d5-444855326b0d</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_bonus_ventes_r1207</span>
+<span class="out">Ventes de la période de bonus
+
+COMMERCIAL  CA      AVOIRS  MARGE  TAUX_MARGE  TAUX_AVOIRS  _DISPUTED
+V-01        125000  900     32300  26.0        0.7          0
+V-02        130000  0       36400  28.0        0.0          0
+V-03        140000  0       21000  15.0        0.0          0
+
+  ca: EUR
+  avoirs: EUR
+  marge: EUR
+  taux_marge: %
+  taux_avoirs: %
+  ca = sum(greatest(montant_ht, 0)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  avoirs = sum(-least(montant_ht, 0)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  marge = sum(montant_ht - cout_ht) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  taux_marge = formula(round((marge / (ca - avoirs)) * 100, 1)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  taux_avoirs = formula(round((avoirs / ca) * 100, 1)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  data as of: 2026-12-07T07:37:44.609997Z (last completed run)
+  computed 2026-12-07T07:37:45.005867Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_bonus_encaisse_r1207</span>
+<span class="out">Encaissements de la période de bonus
+
+COMMERCIAL  ENCAISSE  ENCAISSEMENTS  _DISPUTED
+V-01        95000     3              0
+V-02        95000     2              0
+V-03        60000     1              0
+
+  encaisse: EUR
+  encaisse = sum(montant) where encaisse_le&gt;=2026-09-14 and encaisse_le&lt;=2026-11-30, by commercial
+  encaissements = count(rows) where encaisse_le&gt;=2026-09-14 and encaisse_le&lt;=2026-11-30, by commercial
+  data as of: 2026-12-07T07:36:54.034793Z (last completed run)
+  computed 2026-12-07T07:36:55.005211Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get scenariocommercialr1207</span>
+<span class="out">COMMERCIAL  SECTEUR       CA      AVOIRS  TAUX_MARGE  TAUX_AVOIRS  ENCAISSE  _CONFLICTS
+V-01        Secteur Nord  125000  900     26.0        0.7          95000     {}
+V-02        Secteur Sud   130000  0       28.0        0.0          95000     {}
+V-03        Secteur Est   140000  0       15.0        0.0          60000     {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process bonus-palier-1-r1207</span>
+<span class="out">ID     WHEN  PROCESS               MESSAGE                                                                                                                                                   ENTITY_KEY
+38346  3min  bonus-palier-1-r1207  V-02 — Secteur Sud : entre au palier 1 du bonus (1 %) sur la période du 2026-09-14 au 2026-11-30 — CA 130000 €, marge 28 %, avoirs 0 %, encaissé 95000 €  V-02</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process bonus-palier-2-r1207</span>
+<span class="out">ID     WHEN      PROCESS               MESSAGE                                                                                                                                                      ENTITY_KEY
+38359  just now  bonus-palier-2-r1207  V-01 — Secteur Nord : entre au palier 2 du bonus (2 %) sur la période du 2026-09-14 au 2026-11-30 — CA 125000 €, marge 26 %, avoirs 0.7 %, encaissé 95000 €  V-01
+38347  3min      bonus-palier-2-r1207  V-02 — Secteur Sud : entre au palier 2 du bonus (2 %) sur la période du 2026-09-14 au 2026-11-30 — CA 130000 €, marge 28 %, avoirs 0 %, encaissé 95000 €     V-02</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 38359</span>
+<span class="out">DECISION   38359 · bonus-palier-2-r1207 · 2026-12-07 08:37 · open
+MESSAGE    V-01 — Secteur Nord : entre au palier 2 du bonus (2 %) sur la période du 2026-09-14 au 2026-11-30 — CA 125000 €, marge 26 %, avoirs 0.7 %, encaissé 95000 €
+KEY        V-01
+JOINED     Ventes de la période de bonus · result 146 · as of 2026-12-07 08:37
+           ca: 125000 EUR  (sum(greatest(montant_ht, 0)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial)
+           taux_marge: 26.0 %  (formula(round((marge / (ca - avoirs)) * 100, 1)); marge = sum(montant_ht - cout_ht); ca = sum(greatest(montant_ht, 0)); avoirs = sum(-least(montant_ht, 0)); over: where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial)
+           taux_avoirs: 0.7 %  (formula(round((avoirs / ca) * 100, 1)); avoirs = sum(-least(montant_ht, 0)); ca = sum(greatest(montant_ht, 0)); over: where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial)
+JOINED     Encaissements de la période de bonus · result 145 · as of 2026-12-07 08:36
+           encaisse: 95000 EUR  (sum(montant) where encaisse_le&gt;=2026-09-14 and encaisse_le&lt;=2026-11-30, by commercial)</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="upgrade-result" aria-labelledby="upgrade-result-tab" tabindex="0" hidden><dl class="facts"><dt>sales journal, week 3</dt><dd>Completed · IN 11 · OUT 11</dd><dt>cash collected, week 3</dt><dd>Completed · IN 6 · OUT 6</dd><dt>V-01</dt><dd>sales 125000 EUR · margin 26 % · credit notes 0.7 % · collected 95000 EUR</dd><dt>V-02</dt><dd>sales 130000 EUR · margin 28 % · credit notes 0 % · collected 95000 EUR</dd><dt>V-03</dt><dd>sales 140000 EUR · margin 15 % · credit notes 0 % · collected 60000 EUR</dd><dt>decision</dt><dd>38359 · bonus-palier-2-r1207 · V-01 — Secteur Nord : entre au palier 2 du bonus (2 %) sur la période du 2026-09-14 au 2026-11-30 — CA 125000 €, marge 26 %, avoirs 0.7 %, encaissé 95000 €</dd><dt>read</dt><dd>Ventes de la période de bonus · result 146 · definition 1 · ca 125000 EUR · taux_marge 26 % · taux_avoirs 0.7 %</dd><dt>read</dt><dd>Encaissements de la période de bonus · result 145 · definition 1 · encaisse 95000 EUR</dd><dt>decisions on week 3</dt><dd>1</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-commerciaux.json, 11-run-encaissements.json, 12-run-ventes.json, 19-ventes.json, 19-encaisse.json, 21-run-encaissements.json, 22-run-ventes.json, 29-ventes.json, 29-encaisse.json, 31-run-encaissements.json, 32-run-ventes.json, 39-ventes.json, 39-encaisse.json, decision-bonus-palier-2-a-V-01.json, 41-run-encaissements.json, 42-run-ventes.json, 49-ventes.json, 49-encaisse.json, 47-period-close.txt, 47-period.json, 48-close.txt, 51-run-encaissements.json, 52-run-ventes.json, 59-ventes.json, 59-encaisse.json, 56-metric-redefine.txt, 5v29-ventes.json, 5v29-encaisse.json, 57-process-reapply.txt, 58-period.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-close" aria-labelledby="close-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="close-title">La période se clôt: V-01 et V-02 au palier 2, V-03 sans palier, chacun avec ses chiffres du jour</h2>
+      <p>Dernier export de la période: FA-012 pour V-02, RG-07 pour V-01; aucune décision. Puis lm period close.</p><ul class="prose-list"><li>--tier palier-2=bonus-palier-2-r1207: un palier et le Process dont la condition le définit; répété, du plus haut au plus bas</li><li>--default sans-palier: le palier d&#x27;un commercial hors de tous</li><li>lm process disable: les deux paliers désactivés ensuite; une clôture ne lit que des Process actifs, elle vient donc d&#x27;abord</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Évalué à la coupure</strong><p>Chaque condition est relue sur la ligne du jour: V-01 et V-02 remplissent les deux paliers, rangés au premier, palier-2; palier-1 en compte 0.</p></div></li><li><span class="n">2</span><div><strong>Une coupe, pas une complétude</strong><p>La clôture garde le résultat lu de chaque métrique, 148 et 147, définition 1, et où en était la source.</p></div></li><li><span class="n">3</span><div><strong>La décision dit quand, la clôture où</strong><p>V-01 est entré au palier 2 avec 95 000 € encaissés; à la clôture, il en a 115 000 €.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Le palier et les chiffres de chaque commercial au jour de la clôture sont écrits une fois, avec leur définition.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Clôturer"><button type="button" role="tab" id="close-source-tab" data-view="source" aria-controls="close-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="close-commands-tab" data-view="commands" aria-controls="close-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="close-result-tab" data-view="result" aria-controls="close-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="close-source" aria-labelledby="close-source-tab" tabindex="0"><figure class="source"><figcaption>ventes-4.csv</figcaption><pre class="code">piece;commercial;client;date_piece;montant_ht;cout_ht
+FA-001;V-01;C-11;2026-09-08;30000;21000
+FA-002;V-01;C-11;2026-09-18;40000;29000
+FA-003;V-01;C-12;2026-10-08;50000;37000
+AV-004;V-01;C-12;2026-10-28;-900;0
+FA-005;V-02;C-21;2026-09-28;50000;36000
+FA-006;V-03;C-31;2026-09-23;60000;51000
+FA-007;V-03;C-32;2026-11-02;40000;34000
+FA-008;V-01;C-13;2026-11-12;15000;11000
+FA-009;V-02;C-22;2026-11-13;80000;57600
+FA-010;V-01;C-11;2026-11-21;20000;14800
+FA-011;V-03;C-33;2026-11-22;40000;34000
+FA-012;V-02;C-21;2026-11-27;10000;7200</pre></figure><figure class="source"><figcaption>encaissements-4.csv</figcaption><pre class="code">reglement;commercial;facture;encaisse_le;montant
+RG-01;V-01;FA-002;2026-10-18;40000
+RG-02;V-01;FA-003;2026-11-07;20000
+RG-03;V-02;FA-005;2026-10-23;30000
+RG-04;V-03;FA-006;2026-10-28;60000
+RG-05;V-02;FA-009;2026-11-14;65000
+RG-06;V-01;FA-003;2026-11-19;35000
+RG-07;V-01;FA-008;2026-11-28;20000</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="close-commands" aria-labelledby="close-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-bonus-commerciaux-r1207</span>
+<span class="out">run scheduled: f2f8daf8-f634-45c6-b00e-d8f3d3ea667e</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-bonus-encaissements-r1207</span>
+<span class="out">run scheduled: 6a00598c-faf4-480b-a4e7-c3ee4fc5917a</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-bonus-journal-ventes-r1207</span>
+<span class="out">run scheduled: 04eb9c80-f6c3-4e09-b247-935970a1ee30</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_bonus_ventes_r1207</span>
+<span class="out">Ventes de la période de bonus
+
+COMMERCIAL  CA      AVOIRS  MARGE  TAUX_MARGE  TAUX_AVOIRS  _DISPUTED
+V-01        125000  900     32300  26.0        0.7          0
+V-02        140000  0       39200  28.0        0.0          0
+V-03        140000  0       21000  15.0        0.0          0
+
+  ca: EUR
+  avoirs: EUR
+  marge: EUR
+  taux_marge: %
+  taux_avoirs: %
+  ca = sum(greatest(montant_ht, 0)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  avoirs = sum(-least(montant_ht, 0)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  marge = sum(montant_ht - cout_ht) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  taux_marge = formula(round((marge / (ca - avoirs)) * 100, 1)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  taux_avoirs = formula(round((avoirs / ca) * 100, 1)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  data as of: 2026-12-07T07:40:21.646387Z (last completed run)
+  computed 2026-12-07T07:40:25.006548Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_bonus_encaisse_r1207</span>
+<span class="out">Encaissements de la période de bonus
+
+COMMERCIAL  ENCAISSE  ENCAISSEMENTS  _DISPUTED
+V-01        115000    4              0
+V-02        95000     2              0
+V-03        60000     1              0
+
+  encaisse: EUR
+  encaisse = sum(montant) where encaisse_le&gt;=2026-09-14 and encaisse_le&lt;=2026-11-30, by commercial
+  encaissements = count(rows) where encaisse_le&gt;=2026-09-14 and encaisse_le&lt;=2026-11-30, by commercial
+  data as of: 2026-12-07T07:39:31.102317Z (last completed run)
+  computed 2026-12-07T07:39:35.007171Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get scenariocommercialr1207</span>
+<span class="out">COMMERCIAL  SECTEUR       CA      AVOIRS  TAUX_MARGE  TAUX_AVOIRS  ENCAISSE  _CONFLICTS
+V-01        Secteur Nord  125000  900     26.0        0.7          115000    {}
+V-02        Secteur Sud   140000  0       28.0        0.0          95000     {}
+V-03        Secteur Est   140000  0       15.0        0.0          60000     {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process bonus-palier-1-r1207</span>
+<span class="out">ID     WHEN  PROCESS               MESSAGE                                                                                                                                                   ENTITY_KEY
+38346  5min  bonus-palier-1-r1207  V-02 — Secteur Sud : entre au palier 1 du bonus (1 %) sur la période du 2026-09-14 au 2026-11-30 — CA 130000 €, marge 28 %, avoirs 0 %, encaissé 95000 €  V-02</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process bonus-palier-2-r1207</span>
+<span class="out">ID     WHEN  PROCESS               MESSAGE                                                                                                                                                      ENTITY_KEY
+38359  3min  bonus-palier-2-r1207  V-01 — Secteur Nord : entre au palier 2 du bonus (2 %) sur la période du 2026-09-14 au 2026-11-30 — CA 125000 €, marge 26 %, avoirs 0.7 %, encaissé 95000 €  V-01
+38347  5min  bonus-palier-2-r1207  V-02 — Secteur Sud : entre au palier 2 du bonus (2 %) sur la période du 2026-09-14 au 2026-11-30 — CA 130000 €, marge 28 %, avoirs 0 %, encaissé 95000 €     V-02</span>
+
+<span class="cmd"><span class="prompt">$</span> lm period close bonus-r1207 --tier palier-2=bonus-palier-2-r1207 --tier palier-1=bonus-palier-1-r1207 --default sans-palier</span>
+<span class="out">Closed period bonus-r1207: 3 subjects — palier-2 2 · palier-1 0 · sans-palier 1</span>
+
+<span class="cmd"><span class="prompt">$</span> lm period get bonus-r1207</span>
+<span class="out">PERIOD     bonus-r1207
+SCOPE      bonus-r1207
+SOURCE     entity scenariocommercialr1207
+CLOSED     2026-12-07 08:41 by 1
+TIERS      palier-2=bonus-palier-2-r1207 &gt; palier-1=bonus-palier-1-r1207 &gt; sans-palier
+METRIC     Ventes de la période de bonus · result 148 · definition 1 · as of 2026-12-07 08:40
+METRIC     Encaissements de la période de bonus · result 147 · definition 1 · as of 2026-12-07 08:39
+SOURCES    connector.t_scenario_bonus_commerciaux_r1207: last run ended 2026-12-07 08:38, covered to 2026-12-07 08:38
+
+SUBJECT  TIER         PALIER-2  PALIER-1  CA          TAUX_MARGE  TAUX_AVOIRS  ENCAISSE    SECTEUR
+V-01     palier-2     in        in        125000 EUR  26.0 %      0.7 %        115000 EUR  Secteur Nord
+V-02     palier-2     in        in        140000 EUR  28.0 %      0.0 %        95000 EUR   Secteur Sud
+V-03     sans-palier  out       out       140000 EUR  15.0 %      0.0 %        60000 EUR   Secteur Est</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process disable bonus-palier-1-r1207</span>
+<span class="out">process bonus-palier-1-r1207 enabled=false</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process disable bonus-palier-2-r1207</span>
+<span class="out">process bonus-palier-2-r1207 enabled=false</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="close-result" aria-labelledby="close-result-tab" tabindex="0" hidden><dl class="facts"><dt>sales journal, week 4</dt><dd>Completed · IN 12 · OUT 12</dd><dt>cash collected, week 4</dt><dd>Completed · IN 7 · OUT 7</dd><dt>decisions on week 4</dt><dd>0</dd><dt>close</dt><dd>Closed period bonus-r1207: 3 subjects — palier-2 2 · palier-1 0 · sans-palier 1</dd><dt>tiers</dt><dd>palier-2 &gt; palier-1 &gt; sans-palier</dd><dt>V-01</dt><dd>palier-2 · palier-2 in · palier-1 in · sales 125000 EUR · margin 26 % · credit notes 0.7 % · collected 115000 EUR</dd><dt>V-02</dt><dd>palier-2 · palier-2 in · palier-1 in · sales 140000 EUR · margin 28 % · credit notes 0 % · collected 95000 EUR</dd><dt>V-03</dt><dd>sans-palier · palier-2 out · palier-1 out · sales 140000 EUR · margin 15 % · credit notes 0 % · collected 60000 EUR</dd><dt>read</dt><dd>Ventes de la période de bonus · result 148 · definition 1</dd><dt>read</dt><dd>Encaissements de la période de bonus · result 147 · definition 1</dd><dt>bands</dt><dd>bonus-palier-1-r1207 enabled=false · bonus-palier-2-r1207 enabled=false</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-commerciaux.json, 11-run-encaissements.json, 12-run-ventes.json, 19-ventes.json, 19-encaisse.json, 21-run-encaissements.json, 22-run-ventes.json, 29-ventes.json, 29-encaisse.json, 31-run-encaissements.json, 32-run-ventes.json, 39-ventes.json, 39-encaisse.json, decision-bonus-palier-2-a-V-01.json, 41-run-encaissements.json, 42-run-ventes.json, 49-ventes.json, 49-encaisse.json, 47-period-close.txt, 47-period.json, 48-close.txt, 51-run-encaissements.json, 52-run-ventes.json, 59-ventes.json, 59-encaisse.json, 56-metric-redefine.txt, 5v29-ventes.json, 5v29-encaisse.json, 57-process-reapply.txt, 58-period.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-after" aria-labelledby="after-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="after-title">Une facture et un avoir tardifs, une marge redéfinie: aucune décision, la période close ne bouge pas</h2>
+      <p>La semaine 5 apporte des pièces datées dans la période, saisies après la clôture.</p><ul class="prose-list"><li>FA-015, V-03, 60 000 € au 2026-11-25: CA 200 000 €, marge 25,5%; V-03 tiendrait le palier 1</li><li>AV-013, V-01, avoir de 6 000 € au 2026-11-29: avoirs à 5,5%; V-01 hors des deux paliers</li><li>FA-014 et RG-08, datés de décembre: hors période, ils ne comptent nulle part</li><li>taux_marge: redéfini sur le CA brut, définition 2; V-01 à 21%</li><li>les deux paliers appliqués de nouveau: ils restent désactivés</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une clôture ne change jamais</strong><p>lm period get relit la même clôture: paliers, in et out, chiffres, résultats 148 et 147, définition 1. Une correction serait une nouvelle clôture, avec --replaces.</p></div></li><li><span class="n">2</span><div><strong>Les décisions gardent ce qu&#x27;elles ont lu</strong><p>Trois décisions, comme à la clôture; celle de V-01 cite toujours le résultat 146, définition 1.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Ce qui arrive après la clôture change les métriques, pas ce qui a été décidé ni ce qui a été clos.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Après"><button type="button" role="tab" id="after-source-tab" data-view="source" aria-controls="after-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="after-manifest-tab" data-view="manifest" aria-controls="after-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="after-commands-tab" data-view="commands" aria-controls="after-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="after-result-tab" data-view="result" aria-controls="after-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="after-source" aria-labelledby="after-source-tab" tabindex="0"><figure class="source"><figcaption>ventes-5.csv</figcaption><pre class="code">piece;commercial;client;date_piece;montant_ht;cout_ht
+FA-001;V-01;C-11;2026-09-08;30000;21000
+FA-002;V-01;C-11;2026-09-18;40000;29000
+FA-003;V-01;C-12;2026-10-08;50000;37000
+AV-004;V-01;C-12;2026-10-28;-900;0
+FA-005;V-02;C-21;2026-09-28;50000;36000
+FA-006;V-03;C-31;2026-09-23;60000;51000
+FA-007;V-03;C-32;2026-11-02;40000;34000
+FA-008;V-01;C-13;2026-11-12;15000;11000
+FA-009;V-02;C-22;2026-11-13;80000;57600
+FA-010;V-01;C-11;2026-11-21;20000;14800
+FA-011;V-03;C-33;2026-11-22;40000;34000
+FA-012;V-02;C-21;2026-11-27;10000;7200
+AV-013;V-01;C-11;2026-11-29;-6000;0
+FA-015;V-03;C-34;2026-11-25;60000;30000
+FA-014;V-03;C-31;2026-12-04;30000;21000</pre></figure><figure class="source"><figcaption>encaissements-5.csv</figcaption><pre class="code">reglement;commercial;facture;encaisse_le;montant
+RG-01;V-01;FA-002;2026-10-18;40000
+RG-02;V-01;FA-003;2026-11-07;20000
+RG-03;V-02;FA-005;2026-10-23;30000
+RG-04;V-03;FA-006;2026-10-28;60000
+RG-05;V-02;FA-009;2026-11-14;65000
+RG-06;V-01;FA-003;2026-11-19;35000
+RG-07;V-01;FA-008;2026-11-28;20000
+RG-08;V-02;FA-012;2026-12-05;10000</pre></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="after-manifest" aria-labelledby="after-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/60-ventes-periode-v2.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 60-ventes-periode-v2.yaml — the same metric, its margin rate redefined after the close: on gross sales, no longer</span></span><span class="line"><span class="comment"># on the net of credit notes. Applied in week 5, it is definition version 2; the decisions of the period cite version 1.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># The period, the sums and the other rate are unchanged.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_bonus_ventes_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: bonus-a</span><span class="line">  <span class="key">title</span>: Ventes de la période de bonus</span><span class="line">  <span class="key">description</span>: Du PERIOD_START au PERIOD_END inclus, par commercial; une marge sur le CA brut (définition revue après la clôture).</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioBonusPieceA</span><span class="line">  <span class="key">where</span>:</span><span class="line">    - date_piece&gt;=PERIOD_START</span><span class="line">    - date_piece&lt;=PERIOD_END</span><span class="line">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">by</span>: [commercial]</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">ca</span>: { sum: <span class="str">&quot;greatest(montant_ht, 0)&quot;</span>, unit: EUR }</span><span class="line">    <span class="key">avoirs</span>: { sum: <span class="str">&quot;-least(montant_ht, 0)&quot;</span>, unit: EUR }</span><span class="line">    <span class="key">marge</span>: { sum: <span class="str">&quot;montant_ht - cout_ht&quot;</span>, unit: EUR }</span><span class="line hl">    <span class="key">taux_marge</span>: { formula: <span class="str">&quot;round(marge / ca * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span><span class="line">    <span class="key">taux_avoirs</span>: { formula: <span class="str">&quot;round(avoirs / ca * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/50-palier-1.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 50-palier-1.yaml — band 1 of the bonus table: 1 % of the period&#x27;s net sales. Every line must hold.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># The table is cumulative: a salesperson in band 2 is also in band 1. Each band is one Process and decides when the</span></span><span class="line"><span class="comment"># salesperson ENTERS it (docs/apps/processes.md, &quot;Decided on entry&quot;): within the band, a new sale is silent. A jump</span></span><span class="line"><span class="comment"># from no band to band 2 enters both. Nothing pays anything: a person validates the bonus at the period&#x27;s close.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: bonus-palier-1-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: bonus-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: data.row.changed</span><span class="line">    <span class="key">table</span>: connector.v_scenariocommerciala</span><span class="line">  <span class="key">when</span>:</span><span class="line">    - ca&gt;=80000</span><span class="line">    - taux_marge&gt;=22</span><span class="line">    - taux_avoirs&lt;=5</span><span class="line">    - encaisse&gt;=50000</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.bonus-palier-1-a</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{commercial} — {secteur} : entre au palier 1 du bonus (1 %) sur la période du PERIOD_START au PERIOD_END — CA {ca} €, marge {taux_marge} %, avoirs {taux_avoirs} %, encaissé {encaisse} €&quot;</span></span><span class="line">    <span class="key">key</span>: commercial</span></code></pre><div class="file"><span class="filename">manifests/51-palier-2.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 51-palier-2.yaml — band 2 of the bonus table: 2 % of the period&#x27;s net sales. Every line must hold.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># The table is cumulative: a salesperson in band 2 is also in band 1. Each band is one Process and decides when the</span></span><span class="line"><span class="comment"># salesperson ENTERS it (docs/apps/processes.md, &quot;Decided on entry&quot;): within the band, a new sale is silent. A jump</span></span><span class="line"><span class="comment"># from no band to band 2 enters both. Nothing pays anything: a person validates the bonus at the period&#x27;s close.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: bonus-palier-2-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: bonus-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: data.row.changed</span><span class="line">    <span class="key">table</span>: connector.v_scenariocommerciala</span><span class="line">  <span class="key">when</span>:</span><span class="line">    - ca&gt;=120000</span><span class="line">    - taux_marge&gt;=25</span><span class="line">    - taux_avoirs&lt;=3</span><span class="line">    - encaisse&gt;=90000</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.bonus-palier-2-a</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{commercial} — {secteur} : entre au palier 2 du bonus (2 %) sur la période du PERIOD_START au PERIOD_END — CA {ca} €, marge {taux_marge} %, avoirs {taux_avoirs} %, encaissé {encaisse} €&quot;</span></span><span class="line">    <span class="key">key</span>: commercial</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="after-commands" aria-labelledby="after-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-bonus-commerciaux-r1207</span>
+<span class="out">run scheduled: 91172be3-a6ab-4f63-b818-0dc3fab2b996</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-bonus-encaissements-r1207</span>
+<span class="out">run scheduled: ec526cfd-64d6-4f6e-aff7-116741aaef81</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-bonus-journal-ventes-r1207</span>
+<span class="out">run scheduled: 9feb732b-a859-48c3-a238-44b888681341</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_bonus_ventes_r1207</span>
+<span class="out">Ventes de la période de bonus
+
+COMMERCIAL  CA      AVOIRS  MARGE  TAUX_MARGE  TAUX_AVOIRS  _DISPUTED
+V-01        125000  6900    26300  22.3        5.5          0
+V-02        140000  0       39200  28.0        0.0          0
+V-03        200000  0       51000  25.5        0.0          0
+
+  ca: EUR
+  avoirs: EUR
+  marge: EUR
+  taux_marge: %
+  taux_avoirs: %
+  ca = sum(greatest(montant_ht, 0)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  avoirs = sum(-least(montant_ht, 0)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  marge = sum(montant_ht - cout_ht) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  taux_marge = formula(round((marge / (ca - avoirs)) * 100, 1)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  taux_avoirs = formula(round((avoirs / ca) * 100, 1)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  data as of: 2026-12-07T07:41:23.722619Z (last completed run)
+  computed 2026-12-07T07:41:25.007416Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_bonus_encaisse_r1207</span>
+<span class="out">Encaissements de la période de bonus
+
+COMMERCIAL  ENCAISSE  ENCAISSEMENTS  _DISPUTED
+V-01        115000    4              0
+V-02        95000     2              0
+V-03        60000     1              0
+
+  encaisse: EUR
+  encaisse = sum(montant) where encaisse_le&gt;=2026-09-14 and encaisse_le&lt;=2026-11-30, by commercial
+  encaissements = count(rows) where encaisse_le&gt;=2026-09-14 and encaisse_le&lt;=2026-11-30, by commercial
+  data as of: 2026-12-07T07:41:18.252768Z (last completed run)
+  computed 2026-12-07T07:41:20.006879Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get scenariocommercialr1207</span>
+<span class="out">COMMERCIAL  SECTEUR       CA      AVOIRS  TAUX_MARGE  TAUX_AVOIRS  ENCAISSE  _CONFLICTS
+V-01        Secteur Nord  125000  6900    22.3        5.5          115000    {}
+V-02        Secteur Sud   140000  0       28.0        0.0          95000     {}
+V-03        Secteur Est   200000  0       25.5        0.0          60000     {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 60-ventes-periode-v2.yaml</span>
+<span class="out">Applied metric &quot;scenario_bonus_ventes_r1207&quot; (definition version 2)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_bonus_ventes_r1207</span>
+<span class="out">Ventes de la période de bonus
+
+COMMERCIAL  CA      AVOIRS  MARGE  TAUX_MARGE  TAUX_AVOIRS  _DISPUTED
+V-01        125000  6900    26300  21.0        5.5          0
+V-02        140000  0       39200  28.0        0.0          0
+V-03        200000  0       51000  25.5        0.0          0
+
+  ca: EUR
+  avoirs: EUR
+  marge: EUR
+  taux_marge: %
+  taux_avoirs: %
+  ca = sum(greatest(montant_ht, 0)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  avoirs = sum(-least(montant_ht, 0)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  marge = sum(montant_ht - cout_ht) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  taux_marge = formula(round((marge / ca) * 100, 1)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  taux_avoirs = formula(round((avoirs / ca) * 100, 1)) where date_piece&gt;=2026-09-14 and date_piece&lt;=2026-11-30, by commercial
+  data as of: 2026-12-07T07:41:23.722619Z (last completed run)
+  computed 2026-12-07T07:42:15.006860Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_bonus_encaisse_r1207</span>
+<span class="out">Encaissements de la période de bonus
+
+COMMERCIAL  ENCAISSE  ENCAISSEMENTS  _DISPUTED
+V-01        115000    4              0
+V-02        95000     2              0
+V-03        60000     1              0
+
+  encaisse: EUR
+  encaisse = sum(montant) where encaisse_le&gt;=2026-09-14 and encaisse_le&lt;=2026-11-30, by commercial
+  encaissements = count(rows) where encaisse_le&gt;=2026-09-14 and encaisse_le&lt;=2026-11-30, by commercial
+  data as of: 2026-12-07T07:41:18.252768Z (last completed run)
+  computed 2026-12-07T07:41:20.006879Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 50-palier-1.yaml</span>
+<span class="out">Applied process &quot;bonus-palier-1-r1207&quot; → table connector.v_scenariocommercialr1207, emits decision.bonus-palier-1-r1207</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 51-palier-2.yaml</span>
+<span class="out">Applied process &quot;bonus-palier-2-r1207&quot; → table connector.v_scenariocommercialr1207, emits decision.bonus-palier-2-r1207</span>
+
+<span class="cmd"><span class="prompt">$</span> lm period get bonus-r1207</span>
+<span class="out">PERIOD     bonus-r1207
+SCOPE      bonus-r1207
+SOURCE     entity scenariocommercialr1207
+CLOSED     2026-12-07 08:41 by 1
+TIERS      palier-2=bonus-palier-2-r1207 &gt; palier-1=bonus-palier-1-r1207 &gt; sans-palier
+METRIC     Ventes de la période de bonus · result 148 · definition 1 · as of 2026-12-07 08:40
+METRIC     Encaissements de la période de bonus · result 147 · definition 1 · as of 2026-12-07 08:39
+SOURCES    connector.t_scenario_bonus_commerciaux_r1207: last run ended 2026-12-07 08:38, covered to 2026-12-07 08:38
+
+SUBJECT  TIER         PALIER-2  PALIER-1  CA          TAUX_MARGE  TAUX_AVOIRS  ENCAISSE    SECTEUR
+V-01     palier-2     in        in        125000 EUR  26.0 %      0.7 %        115000 EUR  Secteur Nord
+V-02     palier-2     in        in        140000 EUR  28.0 %      0.0 %        95000 EUR   Secteur Sud
+V-03     sans-palier  out       out       140000 EUR  15.0 %      0.0 %        60000 EUR   Secteur Est</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="after-result" aria-labelledby="after-result-tab" tabindex="0" hidden><dl class="facts"><dt>sales journal, week 5</dt><dd>Completed · IN 15 · OUT 15</dd><dt>cash collected, week 5</dt><dd>Completed · IN 8 · OUT 8</dd><dt>V-01</dt><dd>sales 125000 EUR · margin 22.3 % · credit notes 5.5 % · collected 115000 EUR</dd><dt>V-02</dt><dd>sales 140000 EUR · margin 28 % · credit notes 0 % · collected 95000 EUR</dd><dt>V-03</dt><dd>sales 200000 EUR · margin 25.5 % · credit notes 0 % · collected 60000 EUR</dd><dt>margin rate redefined</dt><dd>Applied metric &quot;scenario_bonus_ventes_r1207&quot; (definition version 2)</dd><dt>V-01, margin by definition 2</dt><dd>21 %</dd><dt>bands applied again</dt><dd>bonus-palier-1-r1207 disabled · bonus-palier-2-r1207 disabled</dd><dt>decisions</dt><dd>3, the same as at the close</dd><dt>V-01&#x27;s decision still reads</dt><dd>Ventes de la période de bonus · result 146 · definition 1</dd><dt>V-01&#x27;s decision still reads</dt><dd>Encaissements de la période de bonus · result 145 · definition 1</dd><dt>the close, read again</dt><dd>the same as at the close</dd><dt>V-01, closed</dt><dd>palier-2 · palier-2 in · palier-1 in · sales 125000 EUR · margin 26 % · credit notes 0.7 % · collected 115000 EUR</dd><dt>V-03, closed</dt><dd>sans-palier · palier-2 out · palier-1 out · sales 140000 EUR · margin 15 % · credit notes 0 % · collected 60000 EUR</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-commerciaux.json, 11-run-encaissements.json, 12-run-ventes.json, 19-ventes.json, 19-encaisse.json, 21-run-encaissements.json, 22-run-ventes.json, 29-ventes.json, 29-encaisse.json, 31-run-encaissements.json, 32-run-ventes.json, 39-ventes.json, 39-encaisse.json, decision-bonus-palier-2-a-V-01.json, 41-run-encaissements.json, 42-run-ventes.json, 49-ventes.json, 49-encaisse.json, 47-period-close.txt, 47-period.json, 48-close.txt, 51-run-encaissements.json, 52-run-ventes.json, 59-ventes.json, 59-encaisse.json, 56-metric-redefine.txt, 5v29-ventes.json, 5v29-encaisse.json, 57-process-reapply.txt, 58-period.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>La décision est une entrée: un commercial sorti d&#x27;un palier avant la clôture garde sa décision; la clôture dit où il en était. Ici, aucun n&#x27;en sort avant.</li><li>Un saut décide deux fois: le barème est un Process par palier, et passer d&#x27;aucun palier au palier 2 ouvre deux décisions.</li><li>Une coupe, pas une complétude: la clôture garde où en était chaque source et le résultat lu de chaque métrique; elle ne dit jamais que les exports étaient complets.</li><li>Les chiffres viennent des exports: montants, coûts et dates des pièces sont ceux de l&#x27;ERP; lumnik additionne, il ne refait pas la facturation.</li><li>lumnik ne paie aucun bonus: il dit qu&#x27;un commercial tient un palier du barème déclaré; une personne valide la prime.</li><li>Rejoué sur la stack self-host, lumnik v1.19.0 (main ece3a2886), lm 1.15.0. Commerciaux, ventes et montants synthétiques.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>

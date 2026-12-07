@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ventes legacy: un bon client cesse de commander, et aucun rapport ne liste les commandes qui ne viennent pas — lumnik</title>
+<meta name="description" content="Une décision le lundi où un client rentable et régulier atteint six semaines complètes sans commande, et aucune pour les clients trop petits, trop peu rentables ou qui commandent rarement. L&#x27;ERP exporte chaque lundi son carnet de commandes des douze derniers mois. Une absence ne laisse aucune ligne: le chiffre d&#x27;affaires dit qui achète, pas qui a cessé. Une métrique stockée donne par client sa valeur, sa marge et son rythme: commandes par semaine sur 25 semaines et sur les 6 dernières, une semaine sans commande comptant 0. L&#x27;heure du fichier dit quelles semaines sont finies. Semaine 3: une décision, C-1 n&#x27;a rien commandé depuis le 2026-10-16 après 0,4 commande par semaine. Semaine 4: C-1 commande de nouveau et sort, sans décision.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/valuable-customer-goes-dormant/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/valuable-customer-goes-dormant/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>Ventes legacy: un bon client cesse de commander, et aucun rapport ne liste les commandes qui ne viennent pas</h1>
+    <p class="goal"><strong>Objectif</strong> Une décision le lundi où un client rentable et régulier atteint six semaines complètes sans commande, et aucune pour les clients trop petits, trop peu rentables ou qui commandent rarement.</p>
+    <p class="lede">L&#x27;ERP exporte chaque lundi son carnet de commandes des douze derniers mois. Une absence ne laisse aucune ligne: le chiffre d&#x27;affaires dit qui achète, pas qui a cessé.</p><ul class="lede-list"><li>une métrique stockée donne par client sa valeur, sa marge et son rythme: commandes par semaine sur 25 semaines et sur les 6 dernières, une semaine sans commande comptant 0</li><li>l&#x27;heure du fichier dit quelles semaines sont finies</li><li>semaine 3: une décision, C-1 n&#x27;a rien commandé depuis le 2026-10-16 après 0,4 commande par semaine</li><li>semaine 4: C-1 commande de nouveau et sort, sans décision</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Ventes</li><li class="tag">Relation client</li><li class="tag">Direction commerciale</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Metric</li><li class="tag kind">Process</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-declare" data-step="declare" aria-current="step"><span class="num">1 · Déclarer</span><span class="sub">Semaine 1, le point de départ</span></a><a href="#step-rhythm" data-step="rhythm"><span class="num">2 · Rythme</span><span class="sub">Semaine 2, le même fichier</span></a><a href="#step-silence" data-step="silence"><span class="num">3 · Silence</span><span class="sub">Semaine 3, une entrée</span></a><a href="#step-resumes" data-step="resumes"><span class="num">4 · Reprise</span><span class="sub">Semaine 4, les sorties</span></a></nav>
+  <section class="step" id="step-declare" aria-labelledby="declare-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="declare-title">Valeur, marge et rythme de chaque client, gardés après chaque export</h2>
+      <p>Chaque lundi à 06:00 UTC, l&#x27;ERP écrase commandes.csv sur son serveur SFTP: une ligne par commande des douze derniers mois.</p><ul class="prose-list"><li>snapshot: true: chaque fichier est l&#x27;état entier</li><li>over_time: rythme: commandes par semaine de date_commande sur 25 semaines complètes, une semaine sans commande comptant 0</li><li>recent: la même série sur les 6 dernières semaines complètes</li><li>materialize: true: chaque résultat est gardé et publié au Process</li><li>ca&gt;=40000, taux_marge&gt;=20: assez de valeur et de marge pour mériter une revue</li><li>rythme_mean&gt;=0.3: un client qui commande plus rarement peut se taire six semaines sans sortir de son rythme</li><li>recent_mean&lt;=0: aucune commande sur les 6 dernières semaines</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>La couverture, c&#x27;est l&#x27;heure du fichier</strong><p>Le run atteste l&#x27;heure d&#x27;écriture de l&#x27;export, 2026-11-16 06:00 UTC: la dernière semaine complète commence le 2026-11-09.</p></div></li><li><span class="n">2</span><div><strong>Le point de départ</strong><p>C-6 n&#x27;a rien commandé depuis le 2026-09-18: déjà dans la condition quand le Process est appliqué, il ne décide rien. Process en observation, aucune décision.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une absence devient un chiffre: une semaine finie sans commande compte 0.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-source-tab" data-view="source" aria-controls="declare-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="declare-source" aria-labelledby="declare-source-tab" tabindex="0"><figure class="source"><figcaption>commandes-1.csv</figcaption><pre class="code">commande;client;date_commande;montant_ht;cout_ht
+CM-1-001;C-1;2025-12-12;4500;3150
+CM-1-002;C-1;2025-12-26;4500;3150
+CM-1-003;C-1;2026-01-09;4500;3150
+CM-1-004;C-1;2026-01-23;4500;3150
+CM-1-005;C-1;2026-02-06;4500;3150
+CM-1-006;C-1;2026-02-20;4500;3150
+CM-1-007;C-1;2026-03-06;4500;3150
+CM-1-008;C-1;2026-03-20;4500;3150
+CM-1-009;C-1;2026-04-03;4500;3150
+CM-1-010;C-1;2026-04-17;4500;3150
+CM-1-011;C-1;2026-05-01;4500;3150
+CM-1-012;C-1;2026-05-15;4500;3150
+CM-1-013;C-1;2026-05-29;4500;3150
+CM-1-014;C-1;2026-06-12;4500;3150
+CM-1-015;C-1;2026-06-26;4500;3150
+CM-1-016;C-1;2026-07-10;4500;3150
+CM-1-017;C-1;2026-07-24;4500;3150
+CM-1-018;C-1;2026-08-07;4500;3150
+CM-1-019;C-1;2026-08-21;4500;3150</pre><p class="source-more">… 94 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-commandes.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-commandes.yaml — the order book of the last twelve months, as the ERP exports it every Monday morning: one row per order, with its customer, its amount and its cost.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># The file&#x27;s modification time is what the run attests (docs/apps/metrics-over-time.md, &quot;The coverage&quot;): a week the</span></span><span class="line"><span class="comment"># export says is over, with no order for a customer, is a 0 for that customer — absence becomes a figure.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-dormant-commandes-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [dormant-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2298</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /exports/commandes.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_DORMANT_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the ERP&#x27;s export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:ERP_FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none               <span class="comment"># the next export overwrites it where it is</span></span><span class="line">  <span class="key">refresh</span>:</span><span class="line hl">    <span class="key">snapshot</span>: true                   <span class="comment"># each version is the whole state</span></span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: montant_ht, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-number: { column: cout_ht, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-date: { column: date_commande, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/20-commande.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-commande.yaml — one order of the order book, matched on its number.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioDormantCommandeA</span><span class="line"><span class="key">match</span>: [commande]</span><span class="line"><span class="key">scopes</span>: [dormant-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_dormant_commandes_a</span><span class="line">    <span class="key">map</span>:</span><span class="line">      <span class="key">commande</span>: commande</span><span class="line">      <span class="key">client</span>: client</span><span class="line">      <span class="key">date_commande</span>: date_commande</span><span class="line">      <span class="key">montant_ht</span>: montant_ht</span><span class="line">      <span class="key">cout_ht</span>: cout_ht</span></code></pre><div class="file"><span class="filename">manifests/30-client.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-client.yaml — each customer&#x27;s value over the order book&#x27;s twelve months, its last order, and its rhythm: how many</span></span><span class="line"><span class="comment"># orders a week, over the last 25 complete weeks and over the last 6.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># A week counts when the export says it is over; a week with no order counts 0. rythme_mean is the observed cadence</span></span><span class="line"><span class="comment"># (orders a week); recent_mean is 0 when none of the last 6 complete weeks holds an order.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_dormant_client_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: dormant-a</span><span class="line">  <span class="key">title</span>: Valeur et rythme des clients</span><span class="line">  <span class="key">description</span>: Sur les douze mois du carnet de commandes, par client; le rythme en commandes par semaine complète.</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioDormantCommandeA</span><span class="line hl">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">by</span>: [client]</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">commandes</span>: { count: rows }</span><span class="line">    <span class="key">ca</span>: { sum: montant_ht, unit: EUR }</span><span class="line">    <span class="key">marge</span>: { sum: <span class="str">&quot;montant_ht - cout_ht&quot;</span>, unit: EUR }</span><span class="line">    <span class="key">taux_marge</span>: { formula: <span class="str">&quot;round(marge / ca * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span><span class="line">    <span class="key">derniere_commande</span>: { max: date_commande }</span><span class="line hl">  <span class="key">over_time</span>:</span><span class="line hl">    <span class="key">rythme</span>: { of: commandes, period: { week: date_commande }, horizon: 25 }</span><span class="line hl">    <span class="key">recent</span>: { of: commandes, period: { week: date_commande }, horizon: 6 }</span></code></pre><div class="file"><span class="filename">manifests/50-client-dormant.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 50-client-dormant.yaml — the sales direction&#x27;s policy: a valuable, regular customer with no order in the last 6</span></span><span class="line"><span class="comment"># complete weeks opens a review of the relationship.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Valuable: 40 000 € or more over twelve months, at 20 % margin or more. Regular: 0.3 orders a week or more over 25</span></span><span class="line"><span class="comment"># weeks — for a customer that orders every two months, six silent weeks are its rhythm. A customer decides when it</span></span><span class="line"><span class="comment"># ENTERS (docs/apps/processes.md, &quot;Watch a metric&quot;); its next order takes it out, silently. The decision says « review</span></span><span class="line"><span class="comment"># this relationship », never « this customer will leave ».</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: client-dormant-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: dormant-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_dormant_client_a</span><span class="line">  <span class="key">when</span>:</span><span class="line">    - ca&gt;=40000</span><span class="line">    - taux_marge&gt;=20</span><span class="line hl">    - rythme_mean&gt;=0.3</span><span class="line hl">    - recent_mean&lt;=0</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.client-dormant-a</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{client} : aucune commande depuis le {derniere_commande} — {commandes} commandes et {ca} € sur 12 mois à {taux_marge} % de marge, {rythme_mean} commande par semaine sur 25 semaines, aucune sur les 6 semaines complètes jusqu&#x27;à celle du {recent_period_end}&quot;</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-commandes.yaml</span>
+<span class="out">Applied connector &quot;scenario-dormant-commandes-r1207&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-dormant-commandes-r1207</span>
+<span class="out">run scheduled: f2dedc37-aff5-452a-8262-4f015b7bf23e</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-commande.yaml</span>
+<span class="out">Applied entity &quot;ScenarioDormantCommandeR1207&quot; → connector.&quot;v_scenariodormantcommander1207&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-client.yaml</span>
+<span class="out">Applied metric &quot;scenario_dormant_client_r1207&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_dormant_client_r1207</span>
+<span class="out">Valeur et rythme des clients
+
+CLIENT  COMMANDES  CA      MARGE  TAUX_MARGE  DERNIERE_COMMANDE  RYTHME_MEAN             RYTHME_STDDEV           RYTHME_PERIOD_START  RYTHME_PERIOD_END  RYTHME_PERIOD_COUNT  RYTHME_COVERAGE_AS_OF          RECENT_MEAN             RECENT_STDDEV           RECENT_PERIOD_START  RECENT_PERIOD_END  RECENT_PERIOD_COUNT  RECENT_COVERAGE_AS_OF          _DISPUTED
+C-1     23         103500  31050  30.0        2026-10-16         0.44000000000000000000  0.49638694583963426385  2026-05-25           2026-11-09         25                   2026-11-16T06:00:00.000+00:00  0.16666666666666666667  0.37267799624996494940  2026-10-05           2026-11-09         6                    2026-11-16T06:00:00.000+00:00  0
+C-2     25         112500  33750  30.0        2026-11-13         0.52000000000000000000  0.49959983987187185647  2026-05-25           2026-11-09         25                   2026-11-16T06:00:00.000+00:00  0.50000000000000000000  0.50000000000000000000  2026-10-05           2026-11-09         6                    2026-11-16T06:00:00.000+00:00  0
+C-3     6          90000   22500  25.0        2026-11-07         0.12000000000000000000  0.32496153618543841442  2026-05-25           2026-11-09         25                   2026-11-16T06:00:00.000+00:00  0.16666666666666666667  0.37267799624996494940  2026-10-05           2026-11-09         6                    2026-11-16T06:00:00.000+00:00  0
+C-4     21         6300    2520   40.0        2026-10-08         0.80000000000000000000  0.40000000000000000000  2026-05-25           2026-11-09         25                   2026-11-16T06:00:00.000+00:00  0.16666666666666666667  0.37267799624996494940  2026-10-05           2026-11-09         6                    2026-11-16T06:00:00.000+00:00  0
+C-5     22         110000  8800   8.0         2026-10-02         0.40000000000000000000  0.48989794855663561964  2026-05-25           2026-11-09         25                   2026-11-16T06:00:00.000+00:00  0                       0                       2026-10-05           2026-11-09         6                    2026-11-16T06:00:00.000+00:00  0
+C-6     16         80000   24000  30.0        2026-09-18         0.36000000000000000000  0.48000000000000000000  2026-05-25           2026-11-09         25                   2026-11-16T06:00:00.000+00:00  0                       0                       2026-10-05           2026-11-09         6                    2026-11-16T06:00:00.000+00:00  0
+
+  ca: EUR
+  marge: EUR
+  taux_marge: %
+  commandes = count(rows), by client
+  ca = sum(montant_ht), by client
+  marge = sum(montant_ht - cout_ht), by client
+  taux_marge = formula(round((marge / ca) * 100, 1)), by client
+  derniere_commande = max(date_commande), by client
+  rythme = series of commandes by week of date_commande (UTC): the 25 complete weeks before the sources&#x27; coverage, from the group&#x27;s first week, a week with no row counting 0
+  recent = series of commandes by week of date_commande (UTC): the 6 complete weeks before the sources&#x27; coverage, from the group&#x27;s first week, a week with no row counting 0
+  data as of: 2026-12-07T07:48:23.772587Z (last completed run)
+  computed 2026-12-07T07:48:30.037542Z
+  coverage 2026-11-16T06:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 50-client-dormant.yaml</span>
+<span class="out">Applied process &quot;client-dormant-r1207&quot; → metric scenario_dormant_client_r1207, emits decision.client-dormant-r1207</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>orders, week 1</dt><dd>Completed · IN 113 · OUT 113 · written 2026-11-16 06:00:00 UTC</dd><dt>last 6 complete weeks</dt><dd>2026-10-05 → week of 2026-11-09 · coverage 2026-11-16T06:00:00.000+00:00</dd><dt>C-1</dt><dd>23 orders · 103500 EUR · 30.0 % margin · last 2026-10-16 · rythme_mean 0.44 · recent_mean 0.17</dd><dt>C-2</dt><dd>25 orders · 112500 EUR · 30.0 % margin · last 2026-11-13 · rythme_mean 0.52 · recent_mean 0.50</dd><dt>C-3</dt><dd>6 orders · 90000 EUR · 25.0 % margin · last 2026-11-07 · rythme_mean 0.12 · recent_mean 0.17</dd><dt>C-4</dt><dd>21 orders · 6300 EUR · 40.0 % margin · last 2026-10-08 · rythme_mean 0.80 · recent_mean 0.17</dd><dt>C-5</dt><dd>22 orders · 110000 EUR · 8.0 % margin · last 2026-10-02 · rythme_mean 0.40 · recent_mean 0.00</dd><dt>C-6</dt><dd>16 orders · 80000 EUR · 30.0 % margin · last 2026-09-18 · rythme_mean 0.36 · recent_mean 0.00</dd><dt>process</dt><dd>observing</dd><dt>already inside at the starting point</dt><dd>C-6</dd><dt>decisions at the starting point</dt><dd>0</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-commandes.json, 19-client.json, 20-run-commandes.json, 26-inbox.txt, 29-client.json, 30-run-commandes.json, 36-inbox.txt, 39-client.json, 40-run-commandes.json, 46-inbox.txt, 49-client.json, decision-3-C-1.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-rhythm" aria-labelledby="rhythm-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="rhythm-title">Les mêmes commandes, une heure nouvelle: les silences s&#x27;allongent, aucune décision</h2>
+      <p>L&#x27;export du 2026-11-23 porte les mêmes 113 commandes; seule son heure change. Les semaines avancent d&#x27;une.</p><ul class="prose-list"><li>C-1: sa dernière commande, le 2026-10-16, tombe dans la première des 6 semaines: pas encore dormant</li><li>C-4: aucune commande sur 6 semaines, mais 6 300 € sur 12 mois: sous les 40 000 €</li><li>C-5: silencieux, 110 000 € à 8% de marge: sous les 20%</li><li>aucune décision</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>L&#x27;heure fait avancer les semaines</strong><p>Aucune ligne ne change: la nouvelle heure termine une semaine de plus, et le rythme de C-1 passe de 0,44 à 0,40 commande par semaine.</p></div></li><li><span class="n">2</span><div><strong>Valeur et marge filtrent</strong><p>C-4 et C-5 sont aussi silencieux que C-1 le sera: la politique les laisse dehors.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Le temps seul fait avancer le calcul: un fichier inchangé, écrit à une heure nouvelle, déplace les semaines.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Rythme"><button type="button" role="tab" id="rhythm-source-tab" data-view="source" aria-controls="rhythm-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="rhythm-commands-tab" data-view="commands" aria-controls="rhythm-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="rhythm-result-tab" data-view="result" aria-controls="rhythm-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="rhythm-source" aria-labelledby="rhythm-source-tab" tabindex="0"><figure class="source"><figcaption>commandes-2.csv</figcaption><pre class="code">commande;client;date_commande;montant_ht;cout_ht
+CM-1-001;C-1;2025-12-12;4500;3150
+CM-1-002;C-1;2025-12-26;4500;3150
+CM-1-003;C-1;2026-01-09;4500;3150
+CM-1-004;C-1;2026-01-23;4500;3150
+CM-1-005;C-1;2026-02-06;4500;3150
+CM-1-006;C-1;2026-02-20;4500;3150
+CM-1-007;C-1;2026-03-06;4500;3150
+CM-1-008;C-1;2026-03-20;4500;3150
+CM-1-009;C-1;2026-04-03;4500;3150
+CM-1-010;C-1;2026-04-17;4500;3150
+CM-1-011;C-1;2026-05-01;4500;3150
+CM-1-012;C-1;2026-05-15;4500;3150
+CM-1-013;C-1;2026-05-29;4500;3150
+CM-1-014;C-1;2026-06-12;4500;3150
+CM-1-015;C-1;2026-06-26;4500;3150
+CM-1-016;C-1;2026-07-10;4500;3150
+CM-1-017;C-1;2026-07-24;4500;3150
+CM-1-018;C-1;2026-08-07;4500;3150
+CM-1-019;C-1;2026-08-21;4500;3150</pre><p class="source-more">… 94 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="rhythm-commands" aria-labelledby="rhythm-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-dormant-commandes-r1207</span>
+<span class="out">run scheduled: 541b3995-335e-4d69-97ca-a83890b3584c</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_dormant_client_r1207</span>
+<span class="out">Valeur et rythme des clients
+
+CLIENT  COMMANDES  CA      MARGE  TAUX_MARGE  DERNIERE_COMMANDE  RYTHME_MEAN             RYTHME_STDDEV           RYTHME_PERIOD_START  RYTHME_PERIOD_END  RYTHME_PERIOD_COUNT  RYTHME_COVERAGE_AS_OF          RECENT_MEAN             RECENT_STDDEV           RECENT_PERIOD_START  RECENT_PERIOD_END  RECENT_PERIOD_COUNT  RECENT_COVERAGE_AS_OF          _DISPUTED
+C-1     23         103500  31050  30.0        2026-10-16         0.40000000000000000000  0.48989794855663561964  2026-06-01           2026-11-16         25                   2026-11-23T06:00:00.000+00:00  0.16666666666666666667  0.37267799624996494940  2026-10-12           2026-11-16         6                    2026-11-23T06:00:00.000+00:00  0
+C-2     25         112500  33750  30.0        2026-11-13         0.48000000000000000000  0.49959983987187185647  2026-06-01           2026-11-16         25                   2026-11-23T06:00:00.000+00:00  0.50000000000000000000  0.50000000000000000000  2026-10-12           2026-11-16         6                    2026-11-23T06:00:00.000+00:00  0
+C-3     6          90000   22500  25.0        2026-11-07         0.12000000000000000000  0.32496153618543841442  2026-06-01           2026-11-16         25                   2026-11-23T06:00:00.000+00:00  0.16666666666666666667  0.37267799624996494940  2026-10-12           2026-11-16         6                    2026-11-23T06:00:00.000+00:00  0
+C-4     21         6300    2520   40.0        2026-10-08         0.76000000000000000000  0.42708313008125244843  2026-06-01           2026-11-16         25                   2026-11-23T06:00:00.000+00:00  0                       0                       2026-10-12           2026-11-16         6                    2026-11-23T06:00:00.000+00:00  0
+C-5     22         110000  8800   8.0         2026-10-02         0.36000000000000000000  0.48000000000000000000  2026-06-01           2026-11-16         25                   2026-11-23T06:00:00.000+00:00  0                       0                       2026-10-12           2026-11-16         6                    2026-11-23T06:00:00.000+00:00  0
+C-6     16         80000   24000  30.0        2026-09-18         0.32000000000000000000  0.46647615158762403767  2026-06-01           2026-11-16         25                   2026-11-23T06:00:00.000+00:00  0                       0                       2026-10-12           2026-11-16         6                    2026-11-23T06:00:00.000+00:00  0
+
+  ca: EUR
+  marge: EUR
+  taux_marge: %
+  commandes = count(rows), by client
+  ca = sum(montant_ht), by client
+  marge = sum(montant_ht - cout_ht), by client
+  taux_marge = formula(round((marge / ca) * 100, 1)), by client
+  derniere_commande = max(date_commande), by client
+  rythme = series of commandes by week of date_commande (UTC): the 25 complete weeks before the sources&#x27; coverage, from the group&#x27;s first week, a week with no row counting 0
+  recent = series of commandes by week of date_commande (UTC): the 6 complete weeks before the sources&#x27; coverage, from the group&#x27;s first week, a week with no row counting 0
+  data as of: 2026-12-07T07:49:19.691402Z (last completed run)
+  computed 2026-12-07T07:49:20.006937Z
+  coverage 2026-11-23T06:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process client-dormant-r1207</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="rhythm-result" aria-labelledby="rhythm-result-tab" tabindex="0" hidden><dl class="facts"><dt>orders, week 2</dt><dd>Completed · IN 113 · OUT 113 · written 2026-11-23 06:00:00 UTC</dd><dt>last 6 complete weeks</dt><dd>2026-10-12 → week of 2026-11-16 · coverage 2026-11-23T06:00:00.000+00:00</dd><dt>C-1</dt><dd>23 orders · 103500 EUR · 30.0 % margin · last 2026-10-16 · rythme_mean 0.40 · recent_mean 0.17</dd><dt>C-4</dt><dd>21 orders · 6300 EUR · 40.0 % margin · last 2026-10-08 · rythme_mean 0.76 · recent_mean 0.00</dd><dt>C-5</dt><dd>22 orders · 110000 EUR · 8.0 % margin · last 2026-10-02 · rythme_mean 0.36 · recent_mean 0.00</dd><dt>decisions</dt><dd>0</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-commandes.json, 19-client.json, 20-run-commandes.json, 26-inbox.txt, 29-client.json, 30-run-commandes.json, 36-inbox.txt, 39-client.json, 40-run-commandes.json, 46-inbox.txt, 49-client.json, decision-3-C-1.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-silence" aria-labelledby="silence-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="silence-title">Six semaines complètes sans commande de C-1: une décision</h2>
+      <p>L&#x27;export du 2026-11-30 ajoute une commande de C-2, le 2026-11-27; rien de C-1.</p><ul class="prose-list"><li>C-1: aucune commande du 2026-10-19 à la semaine du 2026-11-23, après 0,4 commande par semaine sur 25</li><li>103 500 € sur 12 mois à 30% de marge: une décision, revoir la relation</li><li>C-2, qui commande lui aussi toutes les deux semaines, continue: le silence est celui de C-1</li><li>C-3 commande toutes les huit semaines, 0,12 par semaine: son silence est son rythme</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>La décision se lit en entier</strong><p>lm inbox get montre WHY, les quatre chiffres de la condition, et CITED: la dernière commande (2026-10-16), le nombre de commandes (23), la dernière semaine lue (2026-11-23), chacun avec sa définition.</p></div></li><li><span class="n">2</span><div><strong>Une entrée</strong><p>SINCE: la condition n&#x27;était pas remplie au résultat 157; la décision lit le résultat 158.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un silence mesuré contre le rythme du client devient une décision le lundi où il atteint six semaines.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Silence"><button type="button" role="tab" id="silence-source-tab" data-view="source" aria-controls="silence-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="silence-commands-tab" data-view="commands" aria-controls="silence-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="silence-result-tab" data-view="result" aria-controls="silence-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="silence-source" aria-labelledby="silence-source-tab" tabindex="0"><figure class="source"><figcaption>commandes-3.csv</figcaption><pre class="code">commande;client;date_commande;montant_ht;cout_ht
+CM-1-001;C-1;2025-12-12;4500;3150
+CM-1-002;C-1;2025-12-26;4500;3150
+CM-1-003;C-1;2026-01-09;4500;3150
+CM-1-004;C-1;2026-01-23;4500;3150
+CM-1-005;C-1;2026-02-06;4500;3150
+CM-1-006;C-1;2026-02-20;4500;3150
+CM-1-007;C-1;2026-03-06;4500;3150
+CM-1-008;C-1;2026-03-20;4500;3150
+CM-1-009;C-1;2026-04-03;4500;3150
+CM-1-010;C-1;2026-04-17;4500;3150
+CM-1-011;C-1;2026-05-01;4500;3150
+CM-1-012;C-1;2026-05-15;4500;3150
+CM-1-013;C-1;2026-05-29;4500;3150
+CM-1-014;C-1;2026-06-12;4500;3150
+CM-1-015;C-1;2026-06-26;4500;3150
+CM-1-016;C-1;2026-07-10;4500;3150
+CM-1-017;C-1;2026-07-24;4500;3150
+CM-1-018;C-1;2026-08-07;4500;3150
+CM-1-019;C-1;2026-08-21;4500;3150</pre><p class="source-more">… 95 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="silence-commands" aria-labelledby="silence-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-dormant-commandes-r1207</span>
+<span class="out">run scheduled: 4952f594-e13b-4136-91a2-138213bde120</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_dormant_client_r1207</span>
+<span class="out">Valeur et rythme des clients
+
+CLIENT  COMMANDES  CA      MARGE  TAUX_MARGE  DERNIERE_COMMANDE  RYTHME_MEAN             RYTHME_STDDEV           RYTHME_PERIOD_START  RYTHME_PERIOD_END  RYTHME_PERIOD_COUNT  RYTHME_COVERAGE_AS_OF          RECENT_MEAN             RECENT_STDDEV           RECENT_PERIOD_START  RECENT_PERIOD_END  RECENT_PERIOD_COUNT  RECENT_COVERAGE_AS_OF          _DISPUTED
+C-1     23         103500  31050  30.0        2026-10-16         0.40000000000000000000  0.48989794855663561964  2026-06-08           2026-11-23         25                   2026-11-30T06:00:00.000+00:00  0                       0                       2026-10-19           2026-11-23         6                    2026-11-30T06:00:00.000+00:00  0
+C-2     26         117000  35100  30.0        2026-11-27         0.52000000000000000000  0.49959983987187185647  2026-06-08           2026-11-23         25                   2026-11-30T06:00:00.000+00:00  0.50000000000000000000  0.50000000000000000000  2026-10-19           2026-11-23         6                    2026-11-30T06:00:00.000+00:00  0
+C-3     6          90000   22500  25.0        2026-11-07         0.12000000000000000000  0.32496153618543841442  2026-06-08           2026-11-23         25                   2026-11-30T06:00:00.000+00:00  0.16666666666666666667  0.37267799624996494940  2026-10-19           2026-11-23         6                    2026-11-30T06:00:00.000+00:00  0
+C-4     21         6300    2520   40.0        2026-10-08         0.72000000000000000000  0.44899888641287296627  2026-06-08           2026-11-23         25                   2026-11-30T06:00:00.000+00:00  0                       0                       2026-10-19           2026-11-23         6                    2026-11-30T06:00:00.000+00:00  0
+C-5     22         110000  8800   8.0         2026-10-02         0.36000000000000000000  0.48000000000000000000  2026-06-08           2026-11-23         25                   2026-11-30T06:00:00.000+00:00  0                       0                       2026-10-19           2026-11-23         6                    2026-11-30T06:00:00.000+00:00  0
+C-6     16         80000   24000  30.0        2026-09-18         0.32000000000000000000  0.46647615158762403767  2026-06-08           2026-11-23         25                   2026-11-30T06:00:00.000+00:00  0                       0                       2026-10-19           2026-11-23         6                    2026-11-30T06:00:00.000+00:00  0
+
+  ca: EUR
+  marge: EUR
+  taux_marge: %
+  commandes = count(rows), by client
+  ca = sum(montant_ht), by client
+  marge = sum(montant_ht - cout_ht), by client
+  taux_marge = formula(round((marge / ca) * 100, 1)), by client
+  derniere_commande = max(date_commande), by client
+  rythme = series of commandes by week of date_commande (UTC): the 25 complete weeks before the sources&#x27; coverage, from the group&#x27;s first week, a week with no row counting 0
+  recent = series of commandes by week of date_commande (UTC): the 6 complete weeks before the sources&#x27; coverage, from the group&#x27;s first week, a week with no row counting 0
+  data as of: 2026-12-07T07:50:10.376213Z (last completed run)
+  computed 2026-12-07T07:50:15.005798Z
+  coverage 2026-11-30T06:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process client-dormant-r1207</span>
+<span class="out">ID     WHEN      PROCESS               MESSAGE                                                                                                                                                                                                       ENTITY_KEY
+38411  just now  client-dormant-r1207  C-1 : aucune commande depuis le 2026-10-16 — 23 commandes et 103500 € sur 12 mois à 30 % de marge, 0.4 commande par semaine sur 25 semaines, aucune sur les 6 semaines complètes jusqu&#x27;à celle du 2026-11-23  {&quot;client&quot;:&quot;C-1&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 38411</span>
+<span class="out">DECISION   38411 · client-dormant-r1207 · 2026-12-07 08:50 · open
+MESSAGE    C-1 : aucune commande depuis le 2026-10-16 — 23 commandes et 103500 € sur 12 mois à 30 % de marge, 0.4 commande par semaine sur 25 semaines, aucune sur les 6 semaines complètes jusqu&#x27;à celle du 2026-11-23
+METRIC     Valeur et rythme des clients · result 158 · as of 2026-12-07 08:50
+SUBJECT    client C-1
+WHY        ca &gt;= 40000: 103500 EUR  (sum(montant_ht), by client)
+           taux_marge &gt;= 20: 30.0 %  (formula(round((marge / ca) * 100, 1)); marge = sum(montant_ht - cout_ht); ca = sum(montant_ht); over: by client)
+           rythme_mean &gt;= 0.3: 0.4000  (series of commandes by week of date_commande (UTC): the 25 complete weeks before the sources&#x27; coverage, from the group&#x27;s first week, a week with no row counting 0: the mean per period over the series of commandes)
+           recent_mean &lt;= 0: 0.0000  (series of commandes by week of date_commande (UTC): the 6 complete weeks before the sources&#x27; coverage, from the group&#x27;s first week, a week with no row counting 0: the mean per period over the series of commandes)
+CITED      derniere_commande: 2026-10-16  (max(date_commande), by client)
+           commandes: 23  (count(rows), by client)
+           recent_period_end: 2026-11-23  (series of commandes by week of date_commande (UTC): the 6 complete weeks before the sources&#x27; coverage, from the group&#x27;s first week, a week with no row counting 0: the first day of the last complete period the sources&#x27; coverage attests)
+SINCE      not met at result 157
+ENDS WHEN  ca &lt; 40000 or taux_marge &lt; 20 or rythme_mean &lt; 0.3 or recent_mean &gt; 0
+DISPUTED   0</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="silence-result" aria-labelledby="silence-result-tab" tabindex="0" hidden><dl class="facts"><dt>orders, week 3</dt><dd>Completed · IN 114 · OUT 114 · written 2026-11-30 06:00:00 UTC</dd><dt>last 6 complete weeks</dt><dd>2026-10-19 → week of 2026-11-23 · coverage 2026-11-30T06:00:00.000+00:00</dd><dt>C-1</dt><dd>23 orders · 103500 EUR · 30.0 % margin · last 2026-10-16 · rythme_mean 0.40 · recent_mean 0.00</dd><dt>C-2</dt><dd>26 orders · 117000 EUR · 30.0 % margin · last 2026-11-27 · rythme_mean 0.52 · recent_mean 0.50</dd><dt>C-3</dt><dd>6 orders · 90000 EUR · 25.0 % margin · last 2026-11-07 · rythme_mean 0.12 · recent_mean 0.17</dd><dt>decision</dt><dd>38411 · C-1 : aucune commande depuis le 2026-10-16 — 23 commandes et 103500 € sur 12 mois à 30 % de marge, 0.4 commande par semaine sur 25 semaines, aucune sur les 6 semaines complètes jusqu&#x27;à celle du 2026-11-23</dd><dt>cited derniere_commande</dt><dd>2026-10-16 (max(date_commande), by client)</dd><dt>cited commandes</dt><dd>23 (count(rows), by client)</dd><dt>cited recent_period_end</dt><dd>2026-11-23 (series of commandes by week of date_commande (UTC): the 6 complete weeks before the sources&#x27; coverage, from the group&#x27;s first week, a week with no row counting 0: the first day of the last complete period the sources&#x27; coverage attests)</dd><dt>since</dt><dd>not met at result 157, met at result 158</dd><dt>check_dormant.py</dt><dd>week 3: C-1</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-commandes.json, 19-client.json, 20-run-commandes.json, 26-inbox.txt, 29-client.json, 30-run-commandes.json, 36-inbox.txt, 39-client.json, 40-run-commandes.json, 46-inbox.txt, 49-client.json, decision-3-C-1.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-resumes" aria-labelledby="resumes-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="resumes-title">C-1 commande de nouveau et sort, sans décision</h2>
+      <p>L&#x27;export du 2026-12-07 porte une commande de C-1 du 2026-12-04. Puis la politique est réappliquée telle quelle.</p><ul class="prose-list"><li>C-1: 24 commandes, 108 000 €, une commande dans ses 6 semaines: il sort, sans décision</li><li>C-6: son rythme tombe à 0,28 commande par semaine, sous 0,3: il sort aussi, sans décision</li><li>la politique réappliquée ne décide rien: une décision au total</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une seule fois</strong><p>La décision de la semaine 3 reste ouverte: une revue s&#x27;ouvre à l&#x27;entrée, pas chaque lundi.</p></div></li><li><span class="n">2</span><div><strong>Le rythme s&#x27;efface</strong><p>Un client silencieux assez longtemps passe sous le rythme régulier et quitte la politique: C-6 n&#x27;a jamais décidé.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une reprise ferme le silence sans bruit; réappliquer la même politique ne rejoue rien.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Reprise"><button type="button" role="tab" id="resumes-source-tab" data-view="source" aria-controls="resumes-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="resumes-manifest-tab" data-view="manifest" aria-controls="resumes-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="resumes-commands-tab" data-view="commands" aria-controls="resumes-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="resumes-result-tab" data-view="result" aria-controls="resumes-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="resumes-source" aria-labelledby="resumes-source-tab" tabindex="0"><figure class="source"><figcaption>commandes-4.csv</figcaption><pre class="code">commande;client;date_commande;montant_ht;cout_ht
+CM-1-001;C-1;2025-12-12;4500;3150
+CM-1-002;C-1;2025-12-26;4500;3150
+CM-1-003;C-1;2026-01-09;4500;3150
+CM-1-004;C-1;2026-01-23;4500;3150
+CM-1-005;C-1;2026-02-06;4500;3150
+CM-1-006;C-1;2026-02-20;4500;3150
+CM-1-007;C-1;2026-03-06;4500;3150
+CM-1-008;C-1;2026-03-20;4500;3150
+CM-1-009;C-1;2026-04-03;4500;3150
+CM-1-010;C-1;2026-04-17;4500;3150
+CM-1-011;C-1;2026-05-01;4500;3150
+CM-1-012;C-1;2026-05-15;4500;3150
+CM-1-013;C-1;2026-05-29;4500;3150
+CM-1-014;C-1;2026-06-12;4500;3150
+CM-1-015;C-1;2026-06-26;4500;3150
+CM-1-016;C-1;2026-07-10;4500;3150
+CM-1-017;C-1;2026-07-24;4500;3150
+CM-1-018;C-1;2026-08-07;4500;3150
+CM-1-019;C-1;2026-08-21;4500;3150</pre><p class="source-more">… 96 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="resumes-manifest" aria-labelledby="resumes-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/50-client-dormant.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 50-client-dormant.yaml — the sales direction&#x27;s policy: a valuable, regular customer with no order in the last 6</span></span><span class="line"><span class="comment"># complete weeks opens a review of the relationship.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Valuable: 40 000 € or more over twelve months, at 20 % margin or more. Regular: 0.3 orders a week or more over 25</span></span><span class="line"><span class="comment"># weeks — for a customer that orders every two months, six silent weeks are its rhythm. A customer decides when it</span></span><span class="line"><span class="comment"># ENTERS (docs/apps/processes.md, &quot;Watch a metric&quot;); its next order takes it out, silently. The decision says « review</span></span><span class="line"><span class="comment"># this relationship », never « this customer will leave ».</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: client-dormant-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: dormant-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_dormant_client_a</span><span class="line">  <span class="key">when</span>:</span><span class="line">    - ca&gt;=40000</span><span class="line">    - taux_marge&gt;=20</span><span class="line">    - rythme_mean&gt;=0.3</span><span class="line">    - recent_mean&lt;=0</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.client-dormant-a</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{client} : aucune commande depuis le {derniere_commande} — {commandes} commandes et {ca} € sur 12 mois à {taux_marge} % de marge, {rythme_mean} commande par semaine sur 25 semaines, aucune sur les 6 semaines complètes jusqu&#x27;à celle du {recent_period_end}&quot;</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="resumes-commands" aria-labelledby="resumes-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-dormant-commandes-r1207</span>
+<span class="out">run scheduled: 09f2a909-9bed-452d-a135-9b1f68a46b8d</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_dormant_client_r1207</span>
+<span class="out">Valeur et rythme des clients
+
+CLIENT  COMMANDES  CA      MARGE  TAUX_MARGE  DERNIERE_COMMANDE  RYTHME_MEAN             RYTHME_STDDEV           RYTHME_PERIOD_START  RYTHME_PERIOD_END  RYTHME_PERIOD_COUNT  RYTHME_COVERAGE_AS_OF          RECENT_MEAN             RECENT_STDDEV           RECENT_PERIOD_START  RECENT_PERIOD_END  RECENT_PERIOD_COUNT  RECENT_COVERAGE_AS_OF          _DISPUTED
+C-1     24         108000  32400  30.0        2026-12-04         0.40000000000000000000  0.48989794855663561964  2026-06-15           2026-11-30         25                   2026-12-07T06:00:00.000+00:00  0.16666666666666666667  0.37267799624996494940  2026-10-26           2026-11-30         6                    2026-12-07T06:00:00.000+00:00  0
+C-2     26         117000  35100  30.0        2026-11-27         0.48000000000000000000  0.49959983987187185647  2026-06-15           2026-11-30         25                   2026-12-07T06:00:00.000+00:00  0.50000000000000000000  0.50000000000000000000  2026-10-26           2026-11-30         6                    2026-12-07T06:00:00.000+00:00  0
+C-3     6          90000   22500  25.0        2026-11-07         0.12000000000000000000  0.32496153618543841442  2026-06-15           2026-11-30         25                   2026-12-07T06:00:00.000+00:00  0.16666666666666666667  0.37267799624996494940  2026-10-26           2026-11-30         6                    2026-12-07T06:00:00.000+00:00  0
+C-4     21         6300    2520   40.0        2026-10-08         0.68000000000000000000  0.46647615158762403767  2026-06-15           2026-11-30         25                   2026-12-07T06:00:00.000+00:00  0                       0                       2026-10-26           2026-11-30         6                    2026-12-07T06:00:00.000+00:00  0
+C-5     22         110000  8800   8.0         2026-10-02         0.32000000000000000000  0.46647615158762403767  2026-06-15           2026-11-30         25                   2026-12-07T06:00:00.000+00:00  0                       0                       2026-10-26           2026-11-30         6                    2026-12-07T06:00:00.000+00:00  0
+C-6     16         80000   24000  30.0        2026-09-18         0.28000000000000000000  0.44899888641287296627  2026-06-15           2026-11-30         25                   2026-12-07T06:00:00.000+00:00  0                       0                       2026-10-26           2026-11-30         6                    2026-12-07T06:00:00.000+00:00  0
+
+  ca: EUR
+  marge: EUR
+  taux_marge: %
+  commandes = count(rows), by client
+  ca = sum(montant_ht), by client
+  marge = sum(montant_ht - cout_ht), by client
+  taux_marge = formula(round((marge / ca) * 100, 1)), by client
+  derniere_commande = max(date_commande), by client
+  rythme = series of commandes by week of date_commande (UTC): the 25 complete weeks before the sources&#x27; coverage, from the group&#x27;s first week, a week with no row counting 0
+  recent = series of commandes by week of date_commande (UTC): the 6 complete weeks before the sources&#x27; coverage, from the group&#x27;s first week, a week with no row counting 0
+  data as of: 2026-12-07T07:51:06.350919Z (last completed run)
+  computed 2026-12-07T07:51:10.006692Z
+  coverage 2026-12-07T06:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process client-dormant-r1207</span>
+<span class="out">ID     WHEN  PROCESS               MESSAGE                                                                                                                                                                                                       ENTITY_KEY
+38411  1min  client-dormant-r1207  C-1 : aucune commande depuis le 2026-10-16 — 23 commandes et 103500 € sur 12 mois à 30 % de marge, 0.4 commande par semaine sur 25 semaines, aucune sur les 6 semaines complètes jusqu&#x27;à celle du 2026-11-23  {&quot;client&quot;:&quot;C-1&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 50-client-dormant.yaml</span>
+<span class="out">Applied process &quot;client-dormant-r1207&quot; → metric scenario_dormant_client_r1207, emits decision.client-dormant-r1207</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="resumes-result" aria-labelledby="resumes-result-tab" tabindex="0" hidden><dl class="facts"><dt>orders, week 4</dt><dd>Completed · IN 115 · OUT 115 · written 2026-12-07 06:00:00 UTC</dd><dt>last 6 complete weeks</dt><dd>2026-10-26 → week of 2026-11-30 · coverage 2026-12-07T06:00:00.000+00:00</dd><dt>C-1</dt><dd>24 orders · 108000 EUR · 30.0 % margin · last 2026-12-04 · rythme_mean 0.40 · recent_mean 0.17</dd><dt>C-6</dt><dd>16 orders · 80000 EUR · 30.0 % margin · last 2026-09-18 · rythme_mean 0.28 · recent_mean 0.00</dd><dt>inside the policy</dt><dd>none</dd><dt>decisions after the policy applied again</dt><dd>1</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-commandes.json, 19-client.json, 20-run-commandes.json, 26-inbox.txt, 29-client.json, 30-run-commandes.json, 36-inbox.txt, 39-client.json, 40-run-commandes.json, 46-inbox.txt, 49-client.json, decision-3-C-1.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>La décision est une entrée: un client déjà silencieux quand la politique est appliquée (C-6) ne décide rien, une sortie non plus.</li><li>Le silence se mesure contre la couverture des données, l&#x27;heure d&#x27;écriture de l&#x27;export: une semaine compte 0 seulement après la lecture d&#x27;un export écrit plus tard. Un flux arrêté laisse les semaines ouvertes: rien ne devient dormant faute de données.</li><li>Le rythme est déclaré, pas propre à chaque client: «0,3 commande par semaine ou plus» et «six semaines» valent pour tous.</li><li>Les clients comparables ne sont pas calculés: C-2 continue dans les données, la décision ne cite pas son rythme.</li><li>lumnik ne prédit rien et n&#x27;appelle aucun client: la décision dit de revoir la relation; une personne décide.</li><li>Rejoué sur la stack self-host, lumnik v1.19.0 (main ece3a2886), lm 1.15.0. Clients, commandes et montants synthétiques.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>
