@@ -1,0 +1,37 @@
+name: IndexNow
+
+# After each deploy of main, tell IndexNow (Bing, Yandex, Seznam...) which
+# pages changed, so they are crawled again without waiting for their next pass.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: read
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # Submitting before Pages serves the commit would send the crawler to the old page.
+      # Past ten minutes, submit anyway: a newer push may have superseded this build.
+      - name: Wait for GitHub Pages to serve this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for _ in $(seq 60); do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '.commit + " " + .status')
+            [ "$state" = "$GITHUB_SHA built" ] && exit 0
+            sleep 10
+          done
+          echo "::warning::Pages did not report $GITHUB_SHA as built within ten minutes; submitting anyway."
+
+      - name: Submit the changed pages
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: python3 .github/scripts/indexnow.py "$BEFORE" "$GITHUB_SHA"
