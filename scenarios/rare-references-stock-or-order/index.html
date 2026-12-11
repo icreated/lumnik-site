@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ventes legacy : les pièces rares à garder en un exemplaire, et celles à commander à la demande — lumnik</title>
+<meta name="description" content="Donner aux achats, pour chaque pièce rare, sa classe de demande sur la saison avec ses preuves, la liste à garder et la liste à commander à la demande, et une décision le jour où une pièce passe de l&#x27;une à l&#x27;autre. Un distributeur de pièces de piscine ne peut pas tout stocker. Pour les pièces rares, les achats décident « à l&#x27;expérience ». L&#x27;ERP dépose chaque lundi toutes ses lignes de vente. Une métrique par référence : la classe de Syntetos–Boylan sur les 26 dernières semaines de saison (mars à août). Intermittent : rare, toujours à peu près la même quantité, en garder un ou deux ; lumpy : rare et imprévisible, commander à la demande. Deux Exports : la liste « garder-un-ou-deux » et la liste « commander-a-la-demande », envoyées seulement quand elles changent. Un Process, une table de deux bandes : une décision quand une référence passe d&#x27;intermittent à lumpy (from: [intermittent]). Joué lundi après lundi, de mars à août 2026 : deux références changent de classe, deux décisions ; les autres se taisent.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/rare-references-stock-or-order/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/rare-references-stock-or-order/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>Ventes legacy : les pièces rares à garder en un exemplaire, et celles à commander à la demande</h1>
+    <p class="goal"><strong>Objectif</strong> Donner aux achats, pour chaque pièce rare, sa classe de demande sur la saison avec ses preuves, la liste à garder et la liste à commander à la demande, et une décision le jour où une pièce passe de l&#x27;une à l&#x27;autre.</p>
+    <p class="lede">Un distributeur de pièces de piscine ne peut pas tout stocker. Pour les pièces rares, les achats décident « à l&#x27;expérience ». L&#x27;ERP dépose chaque lundi toutes ses lignes de vente.</p><ul class="lede-list"><li>une métrique par référence : la classe de Syntetos–Boylan sur les 26 dernières semaines de saison (mars à août)</li><li>intermittent : rare, toujours à peu près la même quantité, en garder un ou deux ; lumpy : rare et imprévisible, commander à la demande</li><li>deux Exports : la liste « garder-un-ou-deux » et la liste « commander-a-la-demande », envoyées seulement quand elles changent</li><li>un Process, une table de deux bandes : une décision quand une référence passe d&#x27;intermittent à lumpy (from: [intermittent])</li><li>joué lundi après lundi, de mars à août 2026 : deux références changent de classe, deux décisions ; les autres se taisent</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Achats</li><li class="tag">Stock</li><li class="tag">Pièces détachées</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Metric</li><li class="tag kind">Export</li><li class="tag kind">Process</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-declare" data-step="declare" aria-current="step"><span class="num">1 · Déclarer</span><span class="sub">Lundi 2 mars</span></a><a href="#step-april" data-step="april"><span class="num">2 · Avril</span><span class="sub">9 mars – 13 avril</span></a><a href="#step-june" data-step="june"><span class="num">3 · Juin</span><span class="sub">20 avril – 15 juin</span></a><a href="#step-season" data-step="season"><span class="num">4 · Saison</span><span class="sub">22 juin – 31 août</span></a></nav>
+  <section class="step" id="step-declare" aria-labelledby="declare-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="declare-title">La saison 2025 classe chaque référence ; ce qui est vrai au départ ne décide rien</h2>
+      <p>L&#x27;ERP dépose ventes.csv : toutes les lignes depuis mars 2025, un retour en quantité négative. L&#x27;heure du fichier est ce que le run atteste.</p><ul class="prose-list"><li>season: { from: 3, to: 8 } : une semaine est dans la saison quand son jeudi est en mars à août</li><li>horizon: 26 : les 26 dernières semaines complètes de saison ; le 2 mars, c&#x27;est toute la saison 2025, pas l&#x27;hiver</li><li>preset: sb : adi = semaines / semaines avec une vente ; cv2 = (écart type / moyenne)² des semaines avec une vente</li><li>deux Exports filtrés sur la classe, sur metric.published</li><li>les bandes du Process (lumpy depuis intermittent, puis intermittent) partent de ce qui est là : les deux références déjà lumpy ne décident rien</li><li>les deux premiers fichiers partent à la main</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Deux classes là où XYZ en voit une</strong><p>R354545SP vend 2 ou 3 pièces une semaine sur trois : adi 2,78, cv2 0,04, intermittent. PRX9513 vend 1, 8, 2 ou 15 : cv2 1,02, lumpy. Les deux seraient Z.</p></div></li><li><span class="n">2</span><div><strong>Pas de classe sans preuve</strong><p>PRDX240 n&#x27;a qu&#x27;une semaine de vente dans la saison : sb_active_periods 1, pas de classe. Sa vente de novembre est hors saison.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>La classe se lit sur la saison déclarée, avec ses deux nombres et ses preuves, sur la ligne de chaque référence.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-source-tab" data-view="source" aria-controls="declare-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="declare-source" aria-labelledby="declare-source-tab" tabindex="0"><figure class="source"><figcaption>ventes-2026-03-02.csv</figcaption><pre class="code">ligne;date;marque;reference;designation;qte
+V00154;2026-02-25;HAYWARD;SKX16000C;Panier de skimmer avec anse;4
+V00153;2025-11-18;HAYWARD;PRDX240;Enjoliveur de projecteur 300 W;1
+V00152;2025-11-12;PENTAIR;R39303500;Panier de préfiltre, pompe Ultraflow;2
+V00151;2025-10-21;HAYWARD;PRX20007;Joint torique d&#x27;ampoule de projecteur 300 W;2
+V00150;2025-10-08;HAYWARD;SKX16000C;Panier de skimmer avec anse;3
+V00149;2025-08-29;PENTAIR;R354545SP;Garniture mécanique de pompe Challenger, Superflo, Ultraflow;3
+V00148;2025-08-29;POLARIS;C-60;Roulement à billes de roue, Polaris 180/280;5
+V00147;2025-08-28;POLARIS;K-13;Sac à limon zippé, Polaris 280;20
+V00146;2025-08-27;ASTRAL;TRAIAST006;Électrode sel 40 m³, 9 plaques;1
+V00145;2025-08-27;PENTAIR;R39303500;Panier de préfiltre, pompe Ultraflow;6
+V00144;2025-08-26;HAYWARD;SKX16000C;Panier de skimmer avec anse;11
+V00143;2025-08-26;PENTAIR;R39006000;Joint de corps de pompe Ultraflow / 5P2R;3
+V00142;2025-08-21;HAYWARD;PRX20007;Joint torique d&#x27;ampoule de projecteur 300 W;4
+V00141;2025-08-21;POLARIS;K-13;Sac à limon zippé, Polaris 280;2
+V00140;2025-08-20;PENTAIR;U9-229;Joint de couvercle de préfiltre, pompe 5P2R (Sta-Rite);2
+V00139;2025-08-20;PENTAIR;R39303500;Panier de préfiltre, pompe Ultraflow;5
+V00138;2025-08-19;HAYWARD;SKX16000C;Panier de skimmer avec anse;9
+V00137;2025-08-14;POLARIS;K-13;Sac à limon zippé, Polaris 280;8
+V00136;2025-08-13;PENTAIR;R39303500;Panier de préfiltre, pompe Ultraflow;6</pre><p class="source-more">… 135 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-ventes.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-ventes.yaml — the ERP&#x27;s sales lines, read from its export server.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Every Monday at 05:00 UTC the ERP overwrites ventes.csv: every sales line since March 2025, a return as a negative</span></span><span class="line"><span class="comment"># quantity. The connector reads the file whole; the quantity and the date are typed at the door. The file&#x27;s</span></span><span class="line"><span class="comment"># modification time is what a run attests: the week the file closes is over, the next one is not.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-rares-ventes-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [rares-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2334</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /export/ventes.csv          <span class="comment"># one file, overwritten each Monday</span></span><span class="line">    <span class="key">password_env</span>: SCENARIO_RARES_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: qte, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-date: { column: date, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/20-ligne.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-ligne.yaml — one sales line, matched on its number: a line read again next Monday is the same line.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioRaresLigneA</span><span class="line"><span class="key">match</span>: [ligne]</span><span class="line"><span class="key">scopes</span>: [rares-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_rares_ventes_a</span><span class="line">    <span class="key">map</span>:</span><span class="line">      <span class="key">ligne</span>: ligne</span><span class="line">      <span class="key">date</span>: date</span><span class="line">      <span class="key">marque</span>: marque</span><span class="line">      <span class="key">reference</span>: reference</span><span class="line">      <span class="key">designation</span>: designation</span><span class="line">      <span class="key">qte</span>: qte</span></code></pre><div class="file"><span class="filename">manifests/30-sb.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-sb.yaml — one row per reference: how its demand comes over the season (Syntetos–Boylan).</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># The season is March to August: a week is in it when its Thursday is. `sb` reads the weekly quantity over the last</span></span><span class="line"><span class="comment"># 26 complete weeks in season before what the export attests (its modification time), from the reference&#x27;s first</span></span><span class="line"><span class="comment"># week, a week with no line counting 0. adi = weeks / weeks with a sale; cv2 = (stddev / mean)² of the weeks with a</span></span><span class="line"><span class="comment"># sale. smooth and erratic sell almost every week; intermittent (adi from 1.32, cv2 under 0.49) sells rarely, always</span></span><span class="line"><span class="comment"># about the same quantity: keep one or two; lumpy (adi from 1.32, cv2 from 0.49) sells rarely and unpredictably:</span></span><span class="line"><span class="comment"># order it on demand. No class under 8 weeks, under 2 weeks with a sale, or with a negative week.</span></span><span class="line"><span class="comment"># materialize: true keeps each result and publishes it (metric.published).</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_rares_sb_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: rares-a</span><span class="line">  <span class="key">title</span>: Références rares — garder en rayon ou commander à la demande</span><span class="line">  <span class="key">description</span>: La quantité vendue de chaque référence et la façon dont sa demande arrive sur les 26 dernières semaines de saison (mars à août).</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioRaresLigneA</span><span class="line">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">by</span>: [marque, reference]</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">qte</span>: { sum: qte, unit: pièces }</span><span class="line">  <span class="key">over_time</span>:</span><span class="line hl">    <span class="key">sb</span>: { preset: sb, of: qte, period: { week: date }, horizon: 26, season: { from: 3, to: 8 } }</span></code></pre><div class="file"><span class="filename">manifests/40-garder.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-garder.yaml — purchasing&#x27;s list of the references to keep one or two of: those in `intermittent`.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Each publication of the metric renders [marque, reference, sb] for the references in intermittent. The adi, the</span></span><span class="line"><span class="comment"># cv2 and the weeks stay out of the file: its bytes change only when a reference enters or leaves the class. A file</span></span><span class="line"><span class="comment"># with the same bytes as the last one delivered here is not sent again (Unchanged).</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Export</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: rares-garder-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: rares-a</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">metric</span>: scenario_rares_sb_a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_rares_sb_a</span><span class="line">  <span class="key">columns</span>: [marque, reference, sb]</span><span class="line">  <span class="key">order</span>: [reference]</span><span class="line">  <span class="key">filter</span>:</span><span class="line">    <span class="dash">-</span> <span class="key">column</span>: sb</span><span class="line hl">      <span class="key">equals</span>: intermittent</span><span class="line">  <span class="key">format</span>: { kind: csv }</span><span class="line">  <span class="key">mode</span>: snapshot</span><span class="line">  <span class="key">destination</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2334</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /achats/garder-un-ou-deux-${generation}.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_RARES_A_SFTP</span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span></code></pre><div class="file"><span class="filename">manifests/41-a-la-demande.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 41-a-la-demande.yaml — purchasing&#x27;s list of the references to order on demand: those in `lumpy`.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Each publication of the metric renders [marque, reference, sb] for the references in lumpy. The adi, the</span></span><span class="line"><span class="comment"># cv2 and the weeks stay out of the file: its bytes change only when a reference enters or leaves the class. A file</span></span><span class="line"><span class="comment"># with the same bytes as the last one delivered here is not sent again (Unchanged).</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Export</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: rares-a-la-demande-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: rares-a</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">metric</span>: scenario_rares_sb_a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_rares_sb_a</span><span class="line">  <span class="key">columns</span>: [marque, reference, sb]</span><span class="line">  <span class="key">order</span>: [reference]</span><span class="line">  <span class="key">filter</span>:</span><span class="line">    <span class="dash">-</span> <span class="key">column</span>: sb</span><span class="line hl">      <span class="key">equals</span>: lumpy</span><span class="line">  <span class="key">format</span>: { kind: csv }</span><span class="line">  <span class="key">mode</span>: snapshot</span><span class="line">  <span class="key">destination</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2334</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /achats/commander-a-la-demande-${generation}.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_RARES_A_SFTP</span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span></code></pre><div class="file"><span class="filename">manifests/50-devient-lumpy.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 50-devient-lumpy.yaml — purchasing told when a reference&#x27;s rare orders turn irregular: once, when it goes from</span></span><span class="line"><span class="comment"># intermittent to lumpy.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># A table of two bands on each new result of the metric, highest first. `lumpy` decides only for a reference that comes</span></span><span class="line"><span class="comment"># from `intermittent` (`from`): a reference that reaches lumpy from no class, smooth or erratic takes the band in</span></span><span class="line"><span class="comment"># silence. A reference that enters `intermittent` from elsewhere decides with its own sentence (keep one or two). A</span></span><span class="line"><span class="comment"># descent is silent. The references already in a band when the process is applied are its starting point. A reference</span></span><span class="line"><span class="comment"># with no class (too few weeks, a single week with a sale, a return) holds no line: its band stays unknown, it never</span></span><span class="line"><span class="comment"># enters. The message names the two numbers the class is read from and the weeks they were read over.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: reference-devient-lumpy-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: rares-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_rares_sb_a</span><span class="line">  <span class="key">bands</span>:</span><span class="line">    <span class="dash">-</span> <span class="key">name</span>: lumpy</span><span class="line hl">      <span class="key">from</span>: [intermittent]</span><span class="line">      <span class="key">when</span>: [sb=lumpy]</span><span class="line">      <span class="key">message</span>: <span class="str">&quot;{reference} ({marque}) passe en lumpy : cv2 {sb_cv2}, adi {sb_adi} sur {sb_period_count} semaines de saison — la commander à la demande&quot;</span></span><span class="line">    <span class="dash">-</span> <span class="key">name</span>: intermittent</span><span class="line">      <span class="key">when</span>: [sb=intermittent]</span><span class="line">      <span class="key">message</span>: <span class="str">&quot;{reference} ({marque}) passe en intermittent : cv2 {sb_cv2}, adi {sb_adi} sur {sb_period_count} semaines de saison — en garder un ou deux&quot;</span></span><span class="line">  <span class="key">default</span>: { name: autre }</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.reference-devient-lumpy-a</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-ventes.yaml</span>
+<span class="out">Applied connector &quot;scenario-rares-ventes-c1r5&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-rares-ventes-c1r5</span>
+<span class="out">run scheduled: e31a5256-00e8-40cd-95fb-f2db8de0c7f0</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-ligne.yaml</span>
+<span class="out">Applied entity &quot;ScenarioRaresLigneC1r5&quot; → connector.&quot;v_scenariorareslignec1r5&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-sb.yaml</span>
+<span class="out">Applied metric &quot;scenario_rares_sb_c1r5&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_rares_sb_c1r5</span>
+<span class="out">Références rares — garder en rayon ou commander à la demande
+
+MARQUE   REFERENCE   QTE  SB            SB_ADI   SB_CV2  SB_MEAN                 SB_STDDEV               SB_NEGATIVE_PERIODS  SB_ACTIVE_PERIODS  SB_ACTIVE_MEAN          SB_ACTIVE_STDDEV        SB_PERIOD_START  SB_PERIOD_END  SB_PERIOD_COUNT  SB_COVERAGE_AS_OF              _DISPUTED
+ASTRAL   ASTRAL1274  1                  16.0000  0.0000  0.06250000000000000000  0.24206145913796355532  0                    1                  1.00000000000000000000  0                       2025-05-12       2025-08-25     16               2026-03-02T05:00:00.000+00:00  0
+ASTRAL   TRAIAST006  26   lumpy         3.5714   0.8225  1.0400000000000000      2.4409834083827772      0                    7                  3.7142857142857143      3.3685217493004560      2025-03-10       2025-08-25     25               2026-03-02T05:00:00.000+00:00  0
+ASTRAL   TRAUAST302  5    intermittent  4.6000   0.0000  0.21739130434782608696  0.41247099915239730418  0                    5                  1.00000000000000000000  0                       2025-03-24       2025-08-25     23               2026-03-02T05:00:00.000+00:00  0
+HAYWARD  PRDX240     3                  12.0000  0.0000  0.16666666666666666667  0.55277079839256664152  0                    1                  2.0000000000000000      0                       2025-06-09       2025-08-25     12               2026-03-02T05:00:00.000+00:00  0
+HAYWARD  PRX20007    42   intermittent  2.0000   0.0200  1.6666666666666667      1.6996731711975949      0                    12                 3.3333333333333333      0.47140452079103168293  2025-03-17       2025-08-25     24               2026-03-02T05:00:00.000+00:00  0
+HAYWARD  PRX9513     27   lumpy         4.8000   1.0233  1.1250000000000000      3.3205483984827968      0                    5                  5.4000000000000000      5.4626001134990652      2025-03-17       2025-08-25     24               2026-03-02T05:00:00.000+00:00  0
+HAYWARD  SKX16000C   267  smooth        1.0000   0.0162  10.0000000000000000     1.2709778186044851      0                    26                 10.0000000000000000     1.2709778186044851      2025-03-03       2025-08-25     26               2026-03-02T05:00:00.000+00:00  0
+PENTAIR  R354545SP   21   intermittent  2.7778   0.0408  0.84000000000000000000  1.1551623262554921      0                    9                  2.3333333333333333      0.47140452079103168293  2025-03-10       2025-08-25     25               2026-03-02T05:00:00.000+00:00  0
+PENTAIR  R39006000   21   intermittent  2.7778   0.0408  0.84000000000000000000  1.1551623262554921      0                    9                  2.3333333333333333      0.47140452079103168293  2025-03-10       2025-08-25     25               2026-03-02T05:00:00.000+00:00  0
+PENTAIR  R39303500   157  smooth        1.0000   0.0140  5.9615384615384615      0.70605999041099304994  0                    26                 5.9615384615384615      0.70605999041099304994  2025-03-03       2025-08-25     26               2026-03-02T05:00:00.000+00:00  0
+PENTAIR  U9-229      9    intermittent  3.7143   0.1235  0.34615384615384615385  0.61658536699543836018  0                    7                  1.2857142857142857      0.45175395145262561886  2025-03-03       2025-08-25     26               2026-03-02T05:00:00.000+00:00  0
+POLARIS  C-60        39   intermittent  2.7778   0.0118  1.5600000000000000      2.0991426821443082      0                    9                  4.3333333333333333      0.47140452079103168293  2025-03-10       2025-08-25     25               2026-03-02T05:00:00.000+00:00  0
+POLARIS  G-52        8    intermittent  4.0000   0.1250  0.33333333333333333333  0.62360956446232356426  0                    6                  1.3333333333333333      0.47140452079103168293  2025-03-17       2025-08-25     24               2026-03-02T05:00:00.000+00:00  0
+POLARIS  K-13        256  erratic       1.0000   0.7599  9.8461538461538462      8.5830436940082297      0                    26                 9.8461538461538462      8.5830436940082297      2025-03-03       2025-08-25     26               2026-03-02T05:00:00.000+00:00  0
+
+  qte: pièces
+  sb_mean: pièces
+  sb_stddev: pièces
+  sb_active_mean: pièces
+  sb_active_stddev: pièces
+  qte = sum(qte), by marque, reference
+  sb = series of qte by week of date (UTC): the 26 complete weeks of March to August before the sources&#x27; coverage (a week in the month of its Thursday), from the group&#x27;s first week, a week with no row counting 0; class by its adi (periods / active periods) and the cv2 of its active periods ((stddev / mean)²), each to 4 decimals: smooth with an adi under 1.32 and a cv2 under 0.49, erratic with an adi under 1.32 and a cv2 from 0.49, intermittent with an adi from 1.32 and a cv2 under 0.49, lumpy with an adi from 1.32 and a cv2 from 0.49; no class under 8 periods, under 2 active periods, or with a negative period
+  data as of: 2026-03-02T05:00:00Z (held by scenario-rares-ventes-c1r5/default)
+  computed 2026-12-11T17:16:08.058006Z
+  coverage 2026-03-02T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 50-devient-lumpy.yaml</span>
+<span class="out">Applied process &quot;reference-devient-lumpy-c1r5&quot; → metric scenario_rares_sb_c1r5, emits decision.reference-devient-lumpy-c1r5</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export apply -f 40-garder.yaml</span>
+<span class="out">Applied export &quot;rares-garder-c1r5&quot; → metric scenario_rares_sb_c1r5, scope rares-c1r5</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export apply -f 41-a-la-demande.yaml</span>
+<span class="out">Applied export &quot;rares-a-la-demande-c1r5&quot; → metric scenario_rares_sb_c1r5, scope rares-c1r5</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process list</span>
+<span class="out">NAME                                   ON                                            EMIT                                           ENABLED  STATE
+reference-devient-lumpy-c1r5           metric scenario_rares_sb_c1r5                 decision.reference-devient-lumpy-c1r5          true     observing</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run rares-garder-c1r5 --wait</span>
+<span class="out">Run           2d1763d2-6e3d-4965-9a1a-a976210ce1d5
+Export        rares-garder-c1r5
+Metric        scenario_rares_sb_c1r5
+Scope         rares-c1r5
+Destination   sftp
+Status        Completed
+Trigger       metric
+Attempt       1
+Started       2026-12-11 18:16:29
+Ended         2026-12-11 18:16:30
+Rows          7
+Bytes         279
+SHA-256       06a4f0ab571c97db23bc4e8fd40846df87310a0158d719cd9749aab6cef6d5a5
+Location      /achats/garder-un-ou-deux-656.csv
+Generation    656</span>
+<span class="note">• delivery 01bc67ef accepted — waiting for the run that takes it</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run rares-a-la-demande-c1r5 --wait</span>
+<span class="out">Run           bc38b3de-d2ba-4e54-9003-1a957b6dab0f
+Export        rares-a-la-demande-c1r5
+Metric        scenario_rares_sb_c1r5
+Scope         rares-c1r5
+Destination   sftp
+Status        Completed
+Trigger       metric
+Attempt       1
+Started       2026-12-11 18:16:31
+Ended         2026-12-11 18:16:32
+Rows          2
+Bytes         87
+SHA-256       fcbcdf5bc965926dfc965b100223a5e0fd43affc361a8e2f865e51a5129d8f5b
+Location      /achats/commander-a-la-demande-656.csv
+Generation    656</span>
+<span class="note">• delivery f1135a0b accepted — waiting for the run that takes it</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>sales lines, 2 March</dt><dd>Completed · IN 154 · OUT 154</dd><dt>classes, 2 March</dt><dd>smooth 2 · erratic 1 · intermittent 7 · lumpy 2 · no class 2</dd><dt>window</dt><dd>2025-03-03 to 2025-08-25, 26 weeks of March to August 2025</dd><dt>R354545SP</dt><dd>intermittent · adi 2.7778 · cv2 0.0408 · active weeks 9 of 25 · negative weeks 0 · 2025-03-10 to 2025-08-25</dd><dt>G-52</dt><dd>intermittent · adi 4 · cv2 0.125 · active weeks 6 of 24 · negative weeks 0 · 2025-03-17 to 2025-08-25</dd><dt>PRDX240</dt><dd>no class · adi 12 · cv2 0 · active weeks 1 of 12 · negative weeks 0 · 2025-06-09 to 2025-08-25</dd><dt>ASTRAL1274</dt><dd>no class · adi 16 · cv2 0 · active weeks 1 of 16 · negative weeks 0 · 2025-05-12 to 2025-08-25</dd><dt>decisions at the starting point</dt><dd>0</dd><dt>files sent at the Exports&#x27; apply</dt><dd>0</dd><dt>garder-un-ou-deux-656.csv</dt><dd>7 rows · C-60 · G-52 · PRX20007 · R354545SP · R39006000 · TRAUAST302 · U9-229</dd><dt>commander-a-la-demande-656.csv</dt><dd>2 rows · PRX9513 · TRAIAST006</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 06-inbox.json, 06-runs-garder.json, 06-runs-a-la-demande.json, r00-metric.json, r01-metric.json, r02-metric.json, r03-metric.json, r04-metric.json, r05-metric.json, r06-metric.json, r07-metric.json, r08-metric.json, r09-metric.json, r10-metric.json, r11-metric.json, r12-metric.json, r13-metric.json, r14-metric.json, r15-metric.json, r16-metric.json, r17-metric.json, r18-metric.json, r19-metric.json, r20-metric.json, r21-metric.json, r22-metric.json, r23-metric.json, r24-metric.json, r25-metric.json, r26-metric.json, r00-run.json, r06-run.json, r15-run.json, r26-run.json, r06-decision-R354545SP.json, r15-decision-G-52.json, 90-runs-garder-un-ou-deux.json, 90-runs-commander-a-la-demande.json, 91-files.json, 93-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-april" aria-labelledby="april-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="april-title">R354545SP vend 14 garnitures d&#x27;un coup : elle passe en lumpy, une décision, les deux listes repartent</h2>
+      <p>Chaque lundi, une semaine de 2026 entre dans la fenêtre et une semaine de 2025 en sort.</p><ul class="prose-list"><li>9 mars au 6 avril : aucune classe ne bouge ; les deux Exports finissent Unchanged, aucun fichier, aucune décision</li><li>semaine du 6 avril : R354545SP vend 14, après 2, 2 et 3 la saison passée</li><li>son cv2 passe de 0,04 à 1,01 : intermittent → lumpy, une décision</li><li>elle quitte « garder-un-ou-deux » et entre dans « commander-a-la-demande » : les deux fichiers partent</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Le message cite ses nombres</strong><p>« R354545SP (PENTAIR) passe en lumpy : cv2 1.0083, adi 2.8889 sur 26 semaines de saison — la commander à la demande ».</p></div></li><li><span class="n">2</span><div><strong>Les mêmes octets ne repartent pas</strong><p>Les fichiers ne portent que marque, référence et classe : ils ne changent que si une référence change de liste.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une référence qui change de classe donne une décision et une nouvelle liste ; une semaine sans changement ne donne rien.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Avril"><button type="button" role="tab" id="april-source-tab" data-view="source" aria-controls="april-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="april-commands-tab" data-view="commands" aria-controls="april-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="april-result-tab" data-view="result" aria-controls="april-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="april-source" aria-labelledby="april-source-tab" tabindex="0"><figure class="source"><figcaption>ventes-2026-04-13.csv</figcaption><pre class="code">ligne;date;marque;reference;designation;qte
+V00188;2026-04-10;PENTAIR;R354545SP;Garniture mécanique de pompe Challenger, Superflo, Ultraflow;14
+V00187;2026-04-09;HAYWARD;PRX9513;Bride de projecteur 300 W;12
+V00186;2026-04-09;HAYWARD;PRX20007;Joint torique d&#x27;ampoule de projecteur 300 W;3
+V00185;2026-04-09;POLARIS;K-13;Sac à limon zippé, Polaris 280;12
+V00184;2026-04-09;ASTRAL;ASTRAL1274;Pompe péristaltique 2,2 l/h;-1
+V00183;2026-04-08;PENTAIR;R39303500;Panier de préfiltre, pompe Ultraflow;5
+V00182;2026-04-07;HAYWARD;SKX16000C;Panier de skimmer avec anse;8
+V00181;2026-04-02;POLARIS;K-13;Sac à limon zippé, Polaris 280;1
+V00180;2026-04-01;PENTAIR;R39303500;Panier de préfiltre, pompe Ultraflow;6
+V00179;2026-03-31;HAYWARD;SKX16000C;Panier de skimmer avec anse;10
+V00178;2026-03-31;PENTAIR;R39006000;Joint de corps de pompe Ultraflow / 5P2R;3
+V00177;2026-03-27;POLARIS;C-60;Roulement à billes de roue, Polaris 180/280;5
+V00176;2026-03-26;HAYWARD;PRX20007;Joint torique d&#x27;ampoule de projecteur 300 W;4
+V00175;2026-03-26;POLARIS;K-13;Sac à limon zippé, Polaris 280;22
+V00174;2026-03-25;ASTRAL;TRAIAST006;Électrode sel 40 m³, 9 plaques;1
+V00173;2026-03-25;PENTAIR;R39303500;Panier de préfiltre, pompe Ultraflow;7
+V00172;2026-03-24;HAYWARD;SKX16000C;Panier de skimmer avec anse;11
+V00171;2026-03-20;PENTAIR;R354545SP;Garniture mécanique de pompe Challenger, Superflo, Ultraflow;2
+V00170;2026-03-19;POLARIS;K-13;Sac à limon zippé, Polaris 280;2</pre><p class="source-more">… 169 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="april-commands" aria-labelledby="april-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-rares-ventes-c1r5</span>
+<span class="out">run scheduled: 7878d7a1-1e91-42cb-b4dd-2b9311a72f20</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_rares_sb_c1r5</span>
+<span class="out">Références rares — garder en rayon ou commander à la demande
+
+MARQUE   REFERENCE   QTE  SB            SB_ADI   SB_CV2  SB_MEAN                 SB_STDDEV               SB_NEGATIVE_PERIODS  SB_ACTIVE_PERIODS  SB_ACTIVE_MEAN          SB_ACTIVE_STDDEV        SB_PERIOD_START  SB_PERIOD_END  SB_PERIOD_COUNT  SB_COVERAGE_AS_OF              _DISPUTED
+ASTRAL   ASTRAL1274  0                  22.0000  0.0000  0                       0.30151134457776362265  1                    1                  1.00000000000000000000  0                       2025-05-12       2026-04-06     22               2026-04-13T05:00:00.000+00:00  0
+ASTRAL   TRAIAST006  27   lumpy         4.3333   1.1000  0.76923076923076923077  2.1892691493473395      0                    6                  3.3333333333333333      3.4960294939005052      2025-04-14       2026-04-06     26               2026-04-13T05:00:00.000+00:00  0
+ASTRAL   TRAUAST302  6    intermittent  5.2000   0.0000  0.19230769230769230769  0.39411349099844609166  0                    5                  1.00000000000000000000  0                       2025-04-14       2026-04-06     26               2026-04-13T05:00:00.000+00:00  0
+HAYWARD  PRDX240     3                  18.0000  0.0000  0.11111111111111111111  0.45812284729085117220  0                    1                  2.0000000000000000      0                       2025-06-09       2026-04-06     18               2026-04-13T05:00:00.000+00:00  0
+HAYWARD  PRX20007    52   intermittent  2.0000   0.0207  1.6923076923076923      1.7269187938956653      0                    13                 3.3846153846153846      0.48650425541051989723  2025-04-14       2026-04-06     26               2026-04-13T05:00:00.000+00:00  0
+HAYWARD  PRX9513     41   lumpy         4.3333   0.6575  1.5384615384615385      3.8253282335865711      0                    6                  6.6666666666666667      5.4057582467422849      2025-04-14       2026-04-06     26               2026-04-13T05:00:00.000+00:00  0
+HAYWARD  SKX16000C   327  smooth        1.0000   0.0162  10.0000000000000000     1.2709778186044851      0                    26                 10.0000000000000000     1.2709778186044851      2025-04-14       2026-04-06     26               2026-04-13T05:00:00.000+00:00  0
+PENTAIR  R354545SP   37   lumpy         2.8889   1.0083  1.2692307692307692      2.7812240291986038      0                    9                  3.6666666666666667      3.6817870057290869      2025-04-14       2026-04-06     26               2026-04-13T05:00:00.000+00:00  0
+PENTAIR  R39006000   26   intermittent  2.8889   0.0413  0.84615384615384615385  1.1991120975476843      0                    9                  2.4444444444444444      0.49690399499995326587  2025-04-14       2026-04-06     26               2026-04-13T05:00:00.000+00:00  0
+PENTAIR  R39303500   192  smooth        1.0000   0.0140  5.9615384615384615      0.70605999041099304994  0                    26                 5.9615384615384615      0.70605999041099304994  2025-04-14       2026-04-06     26               2026-04-13T05:00:00.000+00:00  0
+PENTAIR  U9-229      10   intermittent  4.3333   0.1020  0.26923076923076923077  0.52313348110520935942  0                    6                  1.1666666666666667      0.37267799624996494940  2025-04-14       2026-04-06     26               2026-04-13T05:00:00.000+00:00  0
+POLARIS  C-60        48   intermittent  2.8889   0.0125  1.5384615384615385      2.1345287577710166      0                    9                  4.4444444444444444      0.49690399499995326587  2025-04-14       2026-04-06     26               2026-04-13T05:00:00.000+00:00  0
+POLARIS  G-52        9    intermittent  4.3333   0.1250  0.30769230769230769231  0.60569291338552392459  0                    6                  1.3333333333333333      0.47140452079103168293  2025-04-14       2026-04-06     26               2026-04-13T05:00:00.000+00:00  0
+POLARIS  K-13        314  erratic       1.0000   0.7493  9.5384615384615385      8.2566093302963108      0                    26                 9.5384615384615385      8.2566093302963108      2025-04-14       2026-04-06     26               2026-04-13T05:00:00.000+00:00  0
+
+  qte: pièces
+  sb_mean: pièces
+  sb_stddev: pièces
+  sb_active_mean: pièces
+  sb_active_stddev: pièces
+  qte = sum(qte), by marque, reference
+  sb = series of qte by week of date (UTC): the 26 complete weeks of March to August before the sources&#x27; coverage (a week in the month of its Thursday), from the group&#x27;s first week, a week with no row counting 0; class by its adi (periods / active periods) and the cv2 of its active periods ((stddev / mean)²), each to 4 decimals: smooth with an adi under 1.32 and a cv2 under 0.49, erratic with an adi under 1.32 and a cv2 from 0.49, intermittent with an adi from 1.32 and a cv2 under 0.49, lumpy with an adi from 1.32 and a cv2 from 0.49; no class under 8 periods, under 2 active periods, or with a negative period
+  data as of: 2026-04-13T05:00:00Z (held by scenario-rares-ventes-c1r5/default)
+  computed 2026-12-11T17:17:28.027005Z
+  coverage 2026-04-13T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs rares-garder-c1r5</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+9568aed7  Completed  metric   #662      1        6     241    2026-12-11 18:17  2026-12-11 18:17  
+c292c02a  Unchanged  metric   #661      1        7     279    2026-12-11 18:17  2026-12-11 18:17  same bytes as /achats/garder-un-ou-deux-656.csv
+7520a814  Unchanged  metric   #660      1        7     279    2026-12-11 18:17  2026-12-11 18:17  same bytes as /achats/garder-un-ou-deux-656.csv
+f6444211  Unchanged  metric   #659      1        7     279    2026-12-11 18:17  2026-12-11 18:17  same bytes as /achats/garder-un-ou-deux-656.csv
+5d2c19cb  Unchanged  metric   #658      1        7     279    2026-12-11 18:16  2026-12-11 18:16  same bytes as /achats/garder-un-ou-deux-656.csv
+c947c108  Unchanged  metric   #657      1        7     279    2026-12-11 18:16  2026-12-11 18:16  same bytes as /achats/garder-un-ou-deux-656.csv
+2d1763d2  Completed  metric   #656      1        7     279    2026-12-11 18:16  2026-12-11 18:16  </span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs rares-a-la-demande-c1r5</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+45be805d  Completed  metric   #662      1        3     118    2026-12-11 18:17  2026-12-11 18:17  
+98c3e118  Unchanged  metric   #661      1        2     87     2026-12-11 18:17  2026-12-11 18:17  same bytes as /achats/commander-a-la-demande-656.csv
+5dedb166  Unchanged  metric   #660      1        2     87     2026-12-11 18:17  2026-12-11 18:17  same bytes as /achats/commander-a-la-demande-656.csv
+5b721e9a  Unchanged  metric   #659      1        2     87     2026-12-11 18:17  2026-12-11 18:17  same bytes as /achats/commander-a-la-demande-656.csv
+d200be26  Unchanged  metric   #658      1        2     87     2026-12-11 18:16  2026-12-11 18:16  same bytes as /achats/commander-a-la-demande-656.csv
+739ce7a1  Unchanged  metric   #657      1        2     87     2026-12-11 18:16  2026-12-11 18:16  same bytes as /achats/commander-a-la-demande-656.csv
+bc38b3de  Completed  metric   #656      1        2     87     2026-12-11 18:16  2026-12-11 18:16  </span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process reference-devient-lumpy-c1r5</span>
+<span class="out">ID     WHEN      PROCESS                       MESSAGE                                                                                                            ENTITY_KEY
+42224  just now  reference-devient-lumpy-c1r5  R354545SP (PENTAIR) passe en lumpy : cv2 1.0083, adi 2.8889 sur 26 semaines de saison — la commander à la demande  {&quot;marque&quot;:&quot;PENTAIR&quot;,&quot;reference&quot;:&quot;R354545SP&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 42224</span>
+<span class="out">DECISION   42224 · reference-devient-lumpy-c1r5 · 2026-12-11 18:17 · open
+MESSAGE    R354545SP (PENTAIR) passe en lumpy : cv2 1.0083, adi 2.8889 sur 26 semaines de saison — la commander à la demande
+BAND       lumpy · rise from intermittent
+           sb=lumpy: holds (sb lumpy)
+METRIC     Références rares — garder en rayon ou commander à la demande · result 662 · as of 2026-04-13 07:00 (held by scenario-rares-ventes-c1r5/default)
+SUBJECT    marque PENTAIR · reference R354545SP
+WHY        sb = lumpy: lumpy  (series of qte by week of date (UTC): the 26 complete weeks of March to August before the sources&#x27; coverage (a week in the month of its Thursday), from the group&#x27;s first week, a week with no row counting 0; class by its adi (periods / active periods) and the cv2 of its active periods ((stddev / mean)²), each to 4 decimals: smooth with an adi under 1.32 and a cv2 under 0.49, erratic with an adi under 1.32 and a cv2 from 0.49, intermittent with an adi from 1.32 and a cv2 under 0.49, lumpy with an adi from 1.32 and a cv2 from 0.49; no class under 8 periods, under 2 active periods, or with a negative period: how this group&#x27;s demand comes: smooth, erratic, intermittent, lumpy, empty when its series allows no class)
+CITED      sb_cv2: 1.0083  (series of qte by week of date (UTC): the 26 complete weeks of March to August before the sources&#x27; coverage (a week in the month of its Thursday), from the group&#x27;s first week, a week with no row counting 0; class by its adi (periods / active periods) and the cv2 of its active periods ((stddev / mean)²), each to 4 decimals: smooth with an adi under 1.32 and a cv2 under 0.49, erratic with an adi under 1.32 and a cv2 from 0.49, intermittent with an adi from 1.32 and a cv2 under 0.49, lumpy with an adi from 1.32 and a cv2 from 0.49; no class under 8 periods, under 2 active periods, or with a negative period: the squared coefficient of variation of this group&#x27;s active periods: their spread over their mean, squared, to 4 decimals)
+           sb_adi: 2.8889  (series of qte by week of date (UTC): the 26 complete weeks of March to August before the sources&#x27; coverage (a week in the month of its Thursday), from the group&#x27;s first week, a week with no row counting 0; class by its adi (periods / active periods) and the cv2 of its active periods ((stddev / mean)²), each to 4 decimals: smooth with an adi under 1.32 and a cv2 under 0.49, erratic with an adi under 1.32 and a cv2 from 0.49, intermittent with an adi from 1.32 and a cv2 under 0.49, lumpy with an adi from 1.32 and a cv2 from 0.49; no class under 8 periods, under 2 active periods, or with a negative period: the average interval between this group&#x27;s sales: the periods of its series over its active periods, to 4 decimals)
+           sb_period_count: 26  (series of qte by week of date (UTC): the 26 complete weeks of March to August before the sources&#x27; coverage (a week in the month of its Thursday), from the group&#x27;s first week, a week with no row counting 0; class by its adi (periods / active periods) and the cv2 of its active periods ((stddev / mean)²), each to 4 decimals: smooth with an adi under 1.32 and a cv2 under 0.49, erratic with an adi under 1.32 and a cv2 from 0.49, intermittent with an adi from 1.32 and a cv2 under 0.49, lumpy with an adi from 1.32 and a cv2 from 0.49; no class under 8 periods, under 2 active periods, or with a negative period: the periods in season in this group&#x27;s series)
+ENDS WHEN  sb is no longer lumpy
+DISPUTED   0</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="april-result" aria-labelledby="april-result-tab" tabindex="0" hidden><dl class="facts"><dt>2026-03-09 to 2026-04-06</dt><dd>5 Mondays · both Exports Unchanged 5 times · no decision</dd><dt>sales lines, 13 April</dt><dd>Completed · IN 188 · OUT 188</dd><dt>R354545SP, 2026-04-06</dt><dd>intermittent · adi 3.25 · cv2 0.0416 · active weeks 8 of 26 · negative weeks 0 · 2025-04-07 to 2026-03-30</dd><dt>R354545SP, 2026-04-13</dt><dd>lumpy · adi 2.8889 · cv2 1.0083 · active weeks 9 of 26 · negative weeks 0 · 2025-04-14 to 2026-04-06</dd><dt>decision</dt><dd>42224 · R354545SP (PENTAIR) passe en lumpy : cv2 1.0083, adi 2.8889 sur 26 semaines de saison — la commander à la demande</dd><dt>R354545SP read</dt><dd>Références rares — garder en rayon ou commander à la demande · result 662 · band lumpy, rise from intermittent · sb=lumpy</dd><dt>garder-un-ou-deux-662.csv</dt><dd>6 rows · C-60 · G-52 · PRX20007 · R39006000 · TRAUAST302 · U9-229</dd><dt>commander-a-la-demande-662.csv</dt><dd>3 rows · PRX9513 · R354545SP · TRAIAST006</dd><dt>classes, 13 April</dt><dd>smooth 2 · erratic 1 · intermittent 6 · lumpy 3 · no class 2</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 06-inbox.json, 06-runs-garder.json, 06-runs-a-la-demande.json, r00-metric.json, r01-metric.json, r02-metric.json, r03-metric.json, r04-metric.json, r05-metric.json, r06-metric.json, r07-metric.json, r08-metric.json, r09-metric.json, r10-metric.json, r11-metric.json, r12-metric.json, r13-metric.json, r14-metric.json, r15-metric.json, r16-metric.json, r17-metric.json, r18-metric.json, r19-metric.json, r20-metric.json, r21-metric.json, r22-metric.json, r23-metric.json, r24-metric.json, r25-metric.json, r26-metric.json, r00-run.json, r06-run.json, r15-run.json, r26-run.json, r06-decision-R354545SP.json, r15-decision-G-52.json, 90-runs-garder-un-ou-deux.json, 90-runs-commander-a-la-demande.json, 91-files.json, 93-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-june" aria-labelledby="june-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="june-title">G-52 vend 12 vannes dans la semaine du 8 juin : elle passe en lumpy, une seconde décision</h2>
+      <p>Huit lundis sans changement, puis la vanne de recul Polaris.</p><ul class="prose-list"><li>20 avril au 8 juin : Unchanged à chaque fois ; R354545SP, déjà lumpy, ne décide plus rien</li><li>semaine du 8 juin : G-52 vend 12, après des ventes de 1 ou 2</li><li>son cv2 passe de 0,13 à 1,58 : intermittent → lumpy, une décision</li><li>les deux listes repartent</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une décision est une entrée</strong><p>Une référence déjà lumpy reste lumpy sans redécider, quelle que soit sa vente suivante.</p></div></li><li><span class="n">2</span><div><strong>La décision cite son résultat</strong><p>lm inbox get montre le résultat lu, la bande atteinte, lumpy, la bande quittée, intermittent, et les valeurs de sa ligne sb=lumpy.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Chaque passage d&#x27;intermittent à lumpy est vu au lundi où il arrive, et une seule fois.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Juin"><button type="button" role="tab" id="june-source-tab" data-view="source" aria-controls="june-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="june-commands-tab" data-view="commands" aria-controls="june-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="june-result-tab" data-view="result" aria-controls="june-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="june-source" aria-labelledby="june-source-tab" tabindex="0"><figure class="source"><figcaption>ventes-2026-06-15.csv</figcaption><pre class="code">ligne;date;marque;reference;designation;qte
+V00239;2026-06-12;PENTAIR;R354545SP;Garniture mécanique de pompe Challenger, Superflo, Ultraflow;2
+V00238;2026-06-11;POLARIS;K-13;Sac à limon zippé, Polaris 280;6
+V00237;2026-06-10;PENTAIR;U9-229;Joint de couvercle de préfiltre, pompe 5P2R (Sta-Rite);1
+V00236;2026-06-10;PENTAIR;R39303500;Panier de préfiltre, pompe Ultraflow;6
+V00235;2026-06-09;HAYWARD;SKX16000C;Panier de skimmer avec anse;9
+V00234;2026-06-09;POLARIS;G-52;Vanne de recul, Polaris 180 à 480;12
+V00233;2026-06-04;HAYWARD;PRX20007;Joint torique d&#x27;ampoule de projecteur 300 W;3
+V00232;2026-06-04;POLARIS;K-13;Sac à limon zippé, Polaris 280;12
+V00231;2026-06-03;PENTAIR;R39303500;Panier de préfiltre, pompe Ultraflow;5
+V00230;2026-06-02;HAYWARD;SKX16000C;Panier de skimmer avec anse;12
+V00229;2026-06-02;PENTAIR;R39006000;Joint de corps de pompe Ultraflow / 5P2R;3
+V00228;2026-05-29;POLARIS;C-60;Roulement à billes de roue, Polaris 180/280;5
+V00227;2026-05-28;POLARIS;K-13;Sac à limon zippé, Polaris 280;1
+V00226;2026-05-27;PENTAIR;R39303500;Panier de préfiltre, pompe Ultraflow;6
+V00225;2026-05-26;ASTRAL;TRAUAST302;Porte-électrode standard;1
+V00224;2026-05-26;HAYWARD;SKX16000C;Panier de skimmer avec anse;10
+V00223;2026-05-22;PENTAIR;R354545SP;Garniture mécanique de pompe Challenger, Superflo, Ultraflow;22
+V00222;2026-05-21;HAYWARD;PRX20007;Joint torique d&#x27;ampoule de projecteur 300 W;3
+V00221;2026-05-21;POLARIS;K-13;Sac à limon zippé, Polaris 280;22</pre><p class="source-more">… 220 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="june-commands" aria-labelledby="june-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-rares-ventes-c1r5</span>
+<span class="out">run scheduled: db51869a-bd7e-4361-afc7-20f4684a5e6b</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_rares_sb_c1r5</span>
+<span class="out">Références rares — garder en rayon ou commander à la demande
+
+MARQUE   REFERENCE   QTE  SB            SB_ADI  SB_CV2  SB_MEAN                  SB_STDDEV               SB_NEGATIVE_PERIODS  SB_ACTIVE_PERIODS  SB_ACTIVE_MEAN          SB_ACTIVE_STDDEV        SB_PERIOD_START  SB_PERIOD_END  SB_PERIOD_COUNT  SB_COVERAGE_AS_OF              _DISPUTED
+ASTRAL   ASTRAL1274  0                                  -0.03846153846153846154  0.19230769230769230769  1                    0                                                                  2025-06-16       2026-06-08     26               2026-06-15T05:00:00.000+00:00  0
+ASTRAL   TRAIAST006  37   lumpy         4.3333  0.7784  0.73076923076923076923   1.8924484000219298      0                    6                  3.1666666666666667      2.7938424357067017      2025-06-16       2026-06-08     26               2026-06-15T05:00:00.000+00:00  0
+ASTRAL   TRAUAST302  8    intermittent  5.2000  0.0000  0.19230769230769230769   0.39411349099844609166  0                    5                  1.00000000000000000000  0                       2025-06-16       2026-06-08     26               2026-06-15T05:00:00.000+00:00  0
+HAYWARD  PRDX240     3                                  0                        0                       0                    0                                                                  2025-06-16       2026-06-08     26               2026-06-15T05:00:00.000+00:00  0
+HAYWARD  PRX20007    65   intermittent  2.1667  0.0200  1.5384615384615385       1.6923076923076923      0                    12                 3.3333333333333333      0.47140452079103168293  2025-06-16       2026-06-08     26               2026-06-15T05:00:00.000+00:00  0
+HAYWARD  PRX9513     42   lumpy         5.2000  0.9511  1.1923076923076923       3.6057564102336182      0                    5                  6.2000000000000000      6.0464865831323896      2025-06-16       2026-06-08     26               2026-06-15T05:00:00.000+00:00  0
+HAYWARD  SKX16000C   418  smooth        1.0000  0.0172  10.0384615384615385      1.3150246920983660      0                    26                 10.0384615384615385     1.3150246920983660      2025-06-16       2026-06-08     26               2026-06-15T05:00:00.000+00:00  0
+PENTAIR  R354545SP   62   lumpy         2.8889  1.4740  1.9615384615384615       4.8633699081917803      0                    9                  5.6666666666666667      6.8799224801834311      2025-06-16       2026-06-08     26               2026-06-15T05:00:00.000+00:00  0
+PENTAIR  R39006000   33   intermittent  2.8889  0.0413  0.84615384615384615385   1.1991120975476843      0                    9                  2.4444444444444444      0.49690399499995326587  2025-06-16       2026-06-08     26               2026-06-15T05:00:00.000+00:00  0
+PENTAIR  R39303500   246  smooth        1.0000  0.0130  5.9230769230769231       0.67499726056862477387  0                    26                 5.9230769230769231      0.67499726056862477387  2025-06-16       2026-06-08     26               2026-06-15T05:00:00.000+00:00  0
+PENTAIR  U9-229      14   intermittent  3.7143  0.1235  0.34615384615384615385   0.61658536699543836018  0                    7                  1.2857142857142857      0.45175395145262561886  2025-06-16       2026-06-08     26               2026-06-15T05:00:00.000+00:00  0
+POLARIS  C-60        61   intermittent  2.8889  0.0125  1.5384615384615385       2.1345287577710166      0                    9                  4.4444444444444444      0.49690399499995326587  2025-06-16       2026-06-08     26               2026-06-15T05:00:00.000+00:00  0
+POLARIS  G-52        24   lumpy         4.3333  1.5762  0.73076923076923076923   2.3297027262935090      0                    6                  3.1666666666666667      3.9756201472921876      2025-06-16       2026-06-08     26               2026-06-15T05:00:00.000+00:00  0
+POLARIS  K-13        414  erratic       1.0000  0.7329  10.2307692307692308      8.7587656853783311      0                    26                 10.2307692307692308     8.7587656853783311      2025-06-16       2026-06-08     26               2026-06-15T05:00:00.000+00:00  0
+
+  qte: pièces
+  sb_mean: pièces
+  sb_stddev: pièces
+  sb_active_mean: pièces
+  sb_active_stddev: pièces
+  qte = sum(qte), by marque, reference
+  sb = series of qte by week of date (UTC): the 26 complete weeks of March to August before the sources&#x27; coverage (a week in the month of its Thursday), from the group&#x27;s first week, a week with no row counting 0; class by its adi (periods / active periods) and the cv2 of its active periods ((stddev / mean)²), each to 4 decimals: smooth with an adi under 1.32 and a cv2 under 0.49, erratic with an adi under 1.32 and a cv2 from 0.49, intermittent with an adi from 1.32 and a cv2 under 0.49, lumpy with an adi from 1.32 and a cv2 from 0.49; no class under 8 periods, under 2 active periods, or with a negative period
+  data as of: 2026-06-15T05:00:00Z (held by scenario-rares-ventes-c1r5/default)
+  computed 2026-12-11T17:19:18.026128Z
+  coverage 2026-06-15T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs rares-garder-c1r5</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+9ddec928  Completed  metric   #671      1        5     208    2026-12-11 18:19  2026-12-11 18:19  
+0a13e448  Unchanged  metric   #670      1        6     241    2026-12-11 18:19  2026-12-11 18:19  same bytes as /achats/garder-un-ou-deux-662.csv
+ba6588c4  Unchanged  metric   #669      1        6     241    2026-12-11 18:19  2026-12-11 18:19  same bytes as /achats/garder-un-ou-deux-662.csv
+fed43a62  Unchanged  metric   #668      1        6     241    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/garder-un-ou-deux-662.csv
+f8bd69a7  Unchanged  metric   #667      1        6     241    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/garder-un-ou-deux-662.csv
+3837f450  Unchanged  metric   #666      1        6     241    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/garder-un-ou-deux-662.csv
+a3553566  Unchanged  metric   #665      1        6     241    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/garder-un-ou-deux-662.csv
+be76b634  Unchanged  metric   #664      1        6     241    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/garder-un-ou-deux-662.csv
+8aba06c1  Unchanged  metric   #663      1        6     241    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/garder-un-ou-deux-662.csv
+9568aed7  Completed  metric   #662      1        6     241    2026-12-11 18:17  2026-12-11 18:17  
+c292c02a  Unchanged  metric   #661      1        7     279    2026-12-11 18:17  2026-12-11 18:17  same bytes as /achats/garder-un-ou-deux-656.csv
+7520a814  Unchanged  metric   #660      1        7     279    2026-12-11 18:17  2026-12-11 18:17  same bytes as /achats/garder-un-ou-deux-656.csv
+f6444211  Unchanged  metric   #659      1        7     279    2026-12-11 18:17  2026-12-11 18:17  same bytes as /achats/garder-un-ou-deux-656.csv
+5d2c19cb  Unchanged  metric   #658      1        7     279    2026-12-11 18:16  2026-12-11 18:16  same bytes as /achats/garder-un-ou-deux-656.csv
+c947c108  Unchanged  metric   #657      1        7     279    2026-12-11 18:16  2026-12-11 18:16  same bytes as /achats/garder-un-ou-deux-656.csv
+2d1763d2  Completed  metric   #656      1        7     279    2026-12-11 18:16  2026-12-11 18:16  </span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs rares-a-la-demande-c1r5</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+835d4269  Completed  metric   #671      1        4     144    2026-12-11 18:19  2026-12-11 18:19  
+51db43df  Unchanged  metric   #670      1        3     118    2026-12-11 18:19  2026-12-11 18:19  same bytes as /achats/commander-a-la-demande-662.csv
+7585fd15  Unchanged  metric   #669      1        3     118    2026-12-11 18:19  2026-12-11 18:19  same bytes as /achats/commander-a-la-demande-662.csv
+760fe71f  Unchanged  metric   #668      1        3     118    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/commander-a-la-demande-662.csv
+67e7e71d  Unchanged  metric   #667      1        3     118    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/commander-a-la-demande-662.csv
+afd658b1  Unchanged  metric   #666      1        3     118    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/commander-a-la-demande-662.csv
+6f68252b  Unchanged  metric   #665      1        3     118    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/commander-a-la-demande-662.csv
+89a697de  Unchanged  metric   #664      1        3     118    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/commander-a-la-demande-662.csv
+2f58c04f  Unchanged  metric   #663      1        3     118    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/commander-a-la-demande-662.csv
+45be805d  Completed  metric   #662      1        3     118    2026-12-11 18:17  2026-12-11 18:17  
+98c3e118  Unchanged  metric   #661      1        2     87     2026-12-11 18:17  2026-12-11 18:17  same bytes as /achats/commander-a-la-demande-656.csv
+5dedb166  Unchanged  metric   #660      1        2     87     2026-12-11 18:17  2026-12-11 18:17  same bytes as /achats/commander-a-la-demande-656.csv
+5b721e9a  Unchanged  metric   #659      1        2     87     2026-12-11 18:17  2026-12-11 18:17  same bytes as /achats/commander-a-la-demande-656.csv
+d200be26  Unchanged  metric   #658      1        2     87     2026-12-11 18:16  2026-12-11 18:16  same bytes as /achats/commander-a-la-demande-656.csv
+739ce7a1  Unchanged  metric   #657      1        2     87     2026-12-11 18:16  2026-12-11 18:16  same bytes as /achats/commander-a-la-demande-656.csv
+bc38b3de  Completed  metric   #656      1        2     87     2026-12-11 18:16  2026-12-11 18:16  </span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process reference-devient-lumpy-c1r5</span>
+<span class="out">ID     WHEN      PROCESS                       MESSAGE                                                                                                            ENTITY_KEY
+42252  just now  reference-devient-lumpy-c1r5  G-52 (POLARIS) passe en lumpy : cv2 1.5762, adi 4.3333 sur 26 semaines de saison — la commander à la demande       {&quot;marque&quot;:&quot;POLARIS&quot;,&quot;reference&quot;:&quot;G-52&quot;}
+42224  2min      reference-devient-lumpy-c1r5  R354545SP (PENTAIR) passe en lumpy : cv2 1.0083, adi 2.8889 sur 26 semaines de saison — la commander à la demande  {&quot;marque&quot;:&quot;PENTAIR&quot;,&quot;reference&quot;:&quot;R354545SP&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 42252</span>
+<span class="out">DECISION   42252 · reference-devient-lumpy-c1r5 · 2026-12-11 18:19 · open
+MESSAGE    G-52 (POLARIS) passe en lumpy : cv2 1.5762, adi 4.3333 sur 26 semaines de saison — la commander à la demande
+BAND       lumpy · rise from intermittent
+           sb=lumpy: holds (sb lumpy)
+METRIC     Références rares — garder en rayon ou commander à la demande · result 671 · as of 2026-06-15 07:00 (held by scenario-rares-ventes-c1r5/default)
+SUBJECT    marque POLARIS · reference G-52
+WHY        sb = lumpy: lumpy  (series of qte by week of date (UTC): the 26 complete weeks of March to August before the sources&#x27; coverage (a week in the month of its Thursday), from the group&#x27;s first week, a week with no row counting 0; class by its adi (periods / active periods) and the cv2 of its active periods ((stddev / mean)²), each to 4 decimals: smooth with an adi under 1.32 and a cv2 under 0.49, erratic with an adi under 1.32 and a cv2 from 0.49, intermittent with an adi from 1.32 and a cv2 under 0.49, lumpy with an adi from 1.32 and a cv2 from 0.49; no class under 8 periods, under 2 active periods, or with a negative period: how this group&#x27;s demand comes: smooth, erratic, intermittent, lumpy, empty when its series allows no class)
+CITED      sb_cv2: 1.5762  (series of qte by week of date (UTC): the 26 complete weeks of March to August before the sources&#x27; coverage (a week in the month of its Thursday), from the group&#x27;s first week, a week with no row counting 0; class by its adi (periods / active periods) and the cv2 of its active periods ((stddev / mean)²), each to 4 decimals: smooth with an adi under 1.32 and a cv2 under 0.49, erratic with an adi under 1.32 and a cv2 from 0.49, intermittent with an adi from 1.32 and a cv2 under 0.49, lumpy with an adi from 1.32 and a cv2 from 0.49; no class under 8 periods, under 2 active periods, or with a negative period: the squared coefficient of variation of this group&#x27;s active periods: their spread over their mean, squared, to 4 decimals)
+           sb_adi: 4.3333  (series of qte by week of date (UTC): the 26 complete weeks of March to August before the sources&#x27; coverage (a week in the month of its Thursday), from the group&#x27;s first week, a week with no row counting 0; class by its adi (periods / active periods) and the cv2 of its active periods ((stddev / mean)²), each to 4 decimals: smooth with an adi under 1.32 and a cv2 under 0.49, erratic with an adi under 1.32 and a cv2 from 0.49, intermittent with an adi from 1.32 and a cv2 under 0.49, lumpy with an adi from 1.32 and a cv2 from 0.49; no class under 8 periods, under 2 active periods, or with a negative period: the average interval between this group&#x27;s sales: the periods of its series over its active periods, to 4 decimals)
+           sb_period_count: 26  (series of qte by week of date (UTC): the 26 complete weeks of March to August before the sources&#x27; coverage (a week in the month of its Thursday), from the group&#x27;s first week, a week with no row counting 0; class by its adi (periods / active periods) and the cv2 of its active periods ((stddev / mean)²), each to 4 decimals: smooth with an adi under 1.32 and a cv2 under 0.49, erratic with an adi under 1.32 and a cv2 from 0.49, intermittent with an adi from 1.32 and a cv2 under 0.49, lumpy with an adi from 1.32 and a cv2 from 0.49; no class under 8 periods, under 2 active periods, or with a negative period: the periods in season in this group&#x27;s series)
+ENDS WHEN  sb is no longer lumpy
+DISPUTED   0</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="june-result" aria-labelledby="june-result-tab" tabindex="0" hidden><dl class="facts"><dt>2026-04-20 to 2026-06-08</dt><dd>8 Mondays · both Exports Unchanged 8 times · no decision</dd><dt>sales lines, 15 June</dt><dd>Completed · IN 239 · OUT 239</dd><dt>G-52, 2026-06-08</dt><dd>intermittent · adi 4.3333 · cv2 0.125 · active weeks 6 of 26 · negative weeks 0 · 2025-06-09 to 2026-06-01</dd><dt>G-52, 2026-06-15</dt><dd>lumpy · adi 4.3333 · cv2 1.5762 · active weeks 6 of 26 · negative weeks 0 · 2025-06-16 to 2026-06-08</dd><dt>decision</dt><dd>42252 · G-52 (POLARIS) passe en lumpy : cv2 1.5762, adi 4.3333 sur 26 semaines de saison — la commander à la demande</dd><dt>G-52 read</dt><dd>Références rares — garder en rayon ou commander à la demande · result 671 · band lumpy, rise from intermittent · sb=lumpy</dd><dt>garder-un-ou-deux-671.csv</dt><dd>5 rows · C-60 · PRX20007 · R39006000 · TRAUAST302 · U9-229</dd><dt>commander-a-la-demande-671.csv</dt><dd>4 rows · G-52 · PRX9513 · R354545SP · TRAIAST006</dd><dt>classes, 15 June</dt><dd>smooth 2 · erratic 1 · intermittent 5 · lumpy 4 · no class 2</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 06-inbox.json, 06-runs-garder.json, 06-runs-a-la-demande.json, r00-metric.json, r01-metric.json, r02-metric.json, r03-metric.json, r04-metric.json, r05-metric.json, r06-metric.json, r07-metric.json, r08-metric.json, r09-metric.json, r10-metric.json, r11-metric.json, r12-metric.json, r13-metric.json, r14-metric.json, r15-metric.json, r16-metric.json, r17-metric.json, r18-metric.json, r19-metric.json, r20-metric.json, r21-metric.json, r22-metric.json, r23-metric.json, r24-metric.json, r25-metric.json, r26-metric.json, r00-run.json, r06-run.json, r15-run.json, r26-run.json, r06-decision-R354545SP.json, r15-decision-G-52.json, 90-runs-garder-un-ou-deux.json, 90-runs-commander-a-la-demande.json, 91-files.json, 93-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-season" aria-labelledby="season-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="season-title">Fin août, la fenêtre est la saison 2026 entière : rien d&#x27;autre ne bouge, trois références restent sans classe et disent pourquoi</h2>
+      <p>Onze lundis encore, puis la fin de la saison.</p><ul class="prose-list"><li>aucune classe ne bouge : Unchanged, aucune décision</li><li>31 août : la fenêtre va du 2 mars au 24 août 2026</li><li>2 smooth, 1 erratic, 5 intermittent, 4 lumpy, 3 sans classe</li><li>24 lundis sur 26 n&#x27;envoient rien et ne décident rien</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Trois raisons, trois preuves</strong><p>PRDX240 : aucune semaine active dans la fenêtre. ASTRAL1274 : un retour, sb_negative_periods 1. SKX9411HD, vendu depuis la semaine du 13 juillet : sb_period_count 7, sous les 8 qu&#x27;une classe demande.</p></div></li><li><span class="n">2</span><div><strong>La majorité se tait</strong><p>Cinq références restent intermittent, deux lumpy, deux smooth, une erratic, toute la saison.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Sur une saison entière, seuls les vrais changements de classe parlent ; une référence sans classe montre pourquoi.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Saison"><button type="button" role="tab" id="season-source-tab" data-view="source" aria-controls="season-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="season-commands-tab" data-view="commands" aria-controls="season-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="season-result-tab" data-view="result" aria-controls="season-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="season-source" aria-labelledby="season-source-tab" tabindex="0"><figure class="source"><figcaption>ventes-2026-08-31.csv</figcaption><pre class="code">ligne;date;marque;reference;designation;qte
+V00310;2026-08-27;HAYWARD;PRX9513;Bride de projecteur 300 W;12
+V00309;2026-08-27;HAYWARD;PRX20007;Joint torique d&#x27;ampoule de projecteur 300 W;3
+V00308;2026-08-27;POLARIS;K-13;Sac à limon zippé, Polaris 280;18
+V00307;2026-08-26;PENTAIR;R39303500;Panier de préfiltre, pompe Ultraflow;5
+V00306;2026-08-25;HAYWARD;SKX9411HD;Couvercle de skimmer;4
+V00305;2026-08-25;HAYWARD;SKX16000C;Panier de skimmer avec anse;12
+V00304;2026-08-25;PENTAIR;R39006000;Joint de corps de pompe Ultraflow / 5P2R;2
+V00303;2026-08-21;POLARIS;C-60;Roulement à billes de roue, Polaris 180/280;4
+V00302;2026-08-20;POLARIS;K-13;Sac à limon zippé, Polaris 280;3
+V00301;2026-08-19;PENTAIR;R39303500;Panier de préfiltre, pompe Ultraflow;6
+V00300;2026-08-18;HAYWARD;SKX9411HD;Couvercle de skimmer;3
+V00299;2026-08-18;HAYWARD;SKX16000C;Panier de skimmer avec anse;10
+V00298;2026-08-18;POLARIS;G-52;Vanne de recul, Polaris 180 à 480;15
+V00297;2026-08-14;PENTAIR;R354545SP;Garniture mécanique de pompe Challenger, Superflo, Ultraflow;16
+V00296;2026-08-13;HAYWARD;PRX20007;Joint torique d&#x27;ampoule de projecteur 300 W;3
+V00295;2026-08-13;POLARIS;K-13;Sac à limon zippé, Polaris 280;30
+V00294;2026-08-12;ASTRAL;TRAIAST006;Électrode sel 40 m³, 9 plaques;8
+V00293;2026-08-12;PENTAIR;R39303500;Panier de préfiltre, pompe Ultraflow;7
+V00292;2026-08-11;HAYWARD;SKX9411HD;Couvercle de skimmer;4</pre><p class="source-more">… 291 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="season-commands" aria-labelledby="season-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-rares-ventes-c1r5</span>
+<span class="out">run scheduled: 8f8b0579-6a74-4274-918e-7ad91c938083</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_rares_sb_c1r5</span>
+<span class="out">Références rares — garder en rayon ou commander à la demande
+
+MARQUE   REFERENCE   QTE  SB            SB_ADI  SB_CV2  SB_MEAN                  SB_STDDEV               SB_NEGATIVE_PERIODS  SB_ACTIVE_PERIODS  SB_ACTIVE_MEAN          SB_ACTIVE_STDDEV        SB_PERIOD_START  SB_PERIOD_END  SB_PERIOD_COUNT  SB_COVERAGE_AS_OF              _DISPUTED
+ASTRAL   ASTRAL1274  0                                  -0.03846153846153846154  0.19230769230769230769  1                    0                                                                  2026-03-02       2026-08-24     26               2026-08-31T05:00:00.000+00:00  0
+ASTRAL   TRAIAST006  58   lumpy         4.3333  0.6289  1.2307692307692308       3.0294413334638795      0                    6                  5.3333333333333333      4.2295258468165068      2026-03-02       2026-08-24     26               2026-08-31T05:00:00.000+00:00  0
+ASTRAL   TRAUAST302  10   intermittent  5.2000  0.0000  0.19230769230769230769   0.39411349099844609166  0                    5                  1.00000000000000000000  0                       2026-03-02       2026-08-24     26               2026-08-31T05:00:00.000+00:00  0
+HAYWARD  PRDX240     3                                  0                        0                       0                    0                                                                  2026-03-02       2026-08-24     26               2026-08-31T05:00:00.000+00:00  0
+HAYWARD  PRX20007    85   intermittent  2.0000  0.0195  1.6538461538461538       1.6857390000623943      0                    13                 3.3076923076923077      0.46153846153846153846  2026-03-02       2026-08-24     26               2026-08-31T05:00:00.000+00:00  0
+HAYWARD  PRX9513     65   lumpy         4.3333  0.5706  1.4615384615384615       3.5216994283875683      0                    6                  6.3333333333333333      4.7842333648024413      2026-03-02       2026-08-24     26               2026-08-31T05:00:00.000+00:00  0
+HAYWARD  SKX16000C   529  smooth        1.0000  0.0166  10.0769230769230769      1.2986110012410871      0                    26                 10.0769230769230769     1.2986110012410871      2026-03-02       2026-08-24     26               2026-08-31T05:00:00.000+00:00  0
+HAYWARD  SKX9411HD   26                 1.0000  0.0355  3.7142857142857143       0.69985421222376517092  0                    7                  3.7142857142857143      0.69985421222376517092  2026-07-13       2026-08-24     7                2026-08-31T05:00:00.000+00:00  0
+PENTAIR  R354545SP   97   lumpy         3.2500  0.7590  2.9230769230769231       6.3483679121431671      0                    8                  9.5000000000000000      8.2764726786234243      2026-03-02       2026-08-24     26               2026-08-31T05:00:00.000+00:00  0
+PENTAIR  R39006000   42   intermittent  2.8889  0.0408  0.80769230769230769231   1.1441903677418090      0                    9                  2.3333333333333333      0.47140452079103168293  2026-03-02       2026-08-24     26               2026-08-31T05:00:00.000+00:00  0
+PENTAIR  R39303500   312  smooth        1.0000  0.0140  5.9615384615384615       0.70605999041099304994  0                    26                 5.9615384615384615      0.70605999041099304994  2026-03-02       2026-08-24     26               2026-08-31T05:00:00.000+00:00  0
+PENTAIR  U9-229      17   intermittent  4.3333  0.1250  0.30769230769230769231   0.60569291338552392459  0                    6                  1.3333333333333333      0.47140452079103168293  2026-03-02       2026-08-24     26               2026-08-31T05:00:00.000+00:00  0
+POLARIS  C-60        78   intermittent  2.8889  0.0118  1.5000000000000000       2.0801257358446092      0                    9                  4.3333333333333333      0.47140452079103168293  2026-03-02       2026-08-24     26               2026-08-31T05:00:00.000+00:00  0
+POLARIS  G-52        62   lumpy         3.2500  1.1399  2.0769230769230769       5.0681742800089638      0                    8                  6.7500000000000000      7.2067676526997872      2026-03-02       2026-08-24     26               2026-08-31T05:00:00.000+00:00  0
+POLARIS  K-13        559  erratic       1.0000  0.7102  11.6538461538461538      9.8212575870769206      0                    26                 11.6538461538461538     9.8212575870769206      2026-03-02       2026-08-24     26               2026-08-31T05:00:00.000+00:00  0
+
+  qte: pièces
+  sb_mean: pièces
+  sb_stddev: pièces
+  sb_active_mean: pièces
+  sb_active_stddev: pièces
+  qte = sum(qte), by marque, reference
+  sb = series of qte by week of date (UTC): the 26 complete weeks of March to August before the sources&#x27; coverage (a week in the month of its Thursday), from the group&#x27;s first week, a week with no row counting 0; class by its adi (periods / active periods) and the cv2 of its active periods ((stddev / mean)²), each to 4 decimals: smooth with an adi under 1.32 and a cv2 under 0.49, erratic with an adi under 1.32 and a cv2 from 0.49, intermittent with an adi from 1.32 and a cv2 under 0.49, lumpy with an adi from 1.32 and a cv2 from 0.49; no class under 8 periods, under 2 active periods, or with a negative period
+  data as of: 2026-08-31T05:00:00Z (held by scenario-rares-ventes-c1r5/default)
+  computed 2026-12-11T17:21:28.026769Z
+  coverage 2026-08-31T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process reference-devient-lumpy-c1r5</span>
+<span class="out">ID     WHEN  PROCESS                       MESSAGE                                                                                                            ENTITY_KEY
+42252  2min  reference-devient-lumpy-c1r5  G-52 (POLARIS) passe en lumpy : cv2 1.5762, adi 4.3333 sur 26 semaines de saison — la commander à la demande       {&quot;marque&quot;:&quot;POLARIS&quot;,&quot;reference&quot;:&quot;G-52&quot;}
+42224  4min  reference-devient-lumpy-c1r5  R354545SP (PENTAIR) passe en lumpy : cv2 1.0083, adi 2.8889 sur 26 semaines de saison — la commander à la demande  {&quot;marque&quot;:&quot;PENTAIR&quot;,&quot;reference&quot;:&quot;R354545SP&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs rares-garder-c1r5 --limit 30</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+210e9b66  Unchanged  metric   #682      1        5     208    2026-12-11 18:21  2026-12-11 18:21  same bytes as /achats/garder-un-ou-deux-671.csv
+e8d2e491  Unchanged  metric   #681      1        5     208    2026-12-11 18:21  2026-12-11 18:21  same bytes as /achats/garder-un-ou-deux-671.csv
+835d1ea4  Unchanged  metric   #680      1        5     208    2026-12-11 18:21  2026-12-11 18:21  same bytes as /achats/garder-un-ou-deux-671.csv
+b6522f4c  Unchanged  metric   #679      1        5     208    2026-12-11 18:21  2026-12-11 18:21  same bytes as /achats/garder-un-ou-deux-671.csv
+f56dbd91  Unchanged  metric   #678      1        5     208    2026-12-11 18:20  2026-12-11 18:20  same bytes as /achats/garder-un-ou-deux-671.csv
+bdfd7d85  Unchanged  metric   #677      1        5     208    2026-12-11 18:20  2026-12-11 18:20  same bytes as /achats/garder-un-ou-deux-671.csv
+fb4b7d9f  Unchanged  metric   #676      1        5     208    2026-12-11 18:20  2026-12-11 18:20  same bytes as /achats/garder-un-ou-deux-671.csv
+f16223ff  Unchanged  metric   #675      1        5     208    2026-12-11 18:20  2026-12-11 18:20  same bytes as /achats/garder-un-ou-deux-671.csv
+a428b81f  Unchanged  metric   #674      1        5     208    2026-12-11 18:20  2026-12-11 18:20  same bytes as /achats/garder-un-ou-deux-671.csv
+3ffa1f3e  Unchanged  metric   #673      1        5     208    2026-12-11 18:20  2026-12-11 18:20  same bytes as /achats/garder-un-ou-deux-671.csv
+ee1a9df5  Unchanged  metric   #672      1        5     208    2026-12-11 18:19  2026-12-11 18:19  same bytes as /achats/garder-un-ou-deux-671.csv
+9ddec928  Completed  metric   #671      1        5     208    2026-12-11 18:19  2026-12-11 18:19  
+0a13e448  Unchanged  metric   #670      1        6     241    2026-12-11 18:19  2026-12-11 18:19  same bytes as /achats/garder-un-ou-deux-662.csv
+ba6588c4  Unchanged  metric   #669      1        6     241    2026-12-11 18:19  2026-12-11 18:19  same bytes as /achats/garder-un-ou-deux-662.csv
+fed43a62  Unchanged  metric   #668      1        6     241    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/garder-un-ou-deux-662.csv
+f8bd69a7  Unchanged  metric   #667      1        6     241    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/garder-un-ou-deux-662.csv
+3837f450  Unchanged  metric   #666      1        6     241    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/garder-un-ou-deux-662.csv
+a3553566  Unchanged  metric   #665      1        6     241    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/garder-un-ou-deux-662.csv
+be76b634  Unchanged  metric   #664      1        6     241    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/garder-un-ou-deux-662.csv
+8aba06c1  Unchanged  metric   #663      1        6     241    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/garder-un-ou-deux-662.csv
+9568aed7  Completed  metric   #662      1        6     241    2026-12-11 18:17  2026-12-11 18:17  
+c292c02a  Unchanged  metric   #661      1        7     279    2026-12-11 18:17  2026-12-11 18:17  same bytes as /achats/garder-un-ou-deux-656.csv
+7520a814  Unchanged  metric   #660      1        7     279    2026-12-11 18:17  2026-12-11 18:17  same bytes as /achats/garder-un-ou-deux-656.csv
+f6444211  Unchanged  metric   #659      1        7     279    2026-12-11 18:17  2026-12-11 18:17  same bytes as /achats/garder-un-ou-deux-656.csv
+5d2c19cb  Unchanged  metric   #658      1        7     279    2026-12-11 18:16  2026-12-11 18:16  same bytes as /achats/garder-un-ou-deux-656.csv
+c947c108  Unchanged  metric   #657      1        7     279    2026-12-11 18:16  2026-12-11 18:16  same bytes as /achats/garder-un-ou-deux-656.csv
+2d1763d2  Completed  metric   #656      1        7     279    2026-12-11 18:16  2026-12-11 18:16  </span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs rares-a-la-demande-c1r5 --limit 30</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+fc53ce2a  Unchanged  metric   #682      1        4     144    2026-12-11 18:21  2026-12-11 18:21  same bytes as /achats/commander-a-la-demande-671.csv
+845fa464  Unchanged  metric   #681      1        4     144    2026-12-11 18:21  2026-12-11 18:21  same bytes as /achats/commander-a-la-demande-671.csv
+2bcc37c6  Unchanged  metric   #680      1        4     144    2026-12-11 18:21  2026-12-11 18:21  same bytes as /achats/commander-a-la-demande-671.csv
+b9f1036a  Unchanged  metric   #679      1        4     144    2026-12-11 18:21  2026-12-11 18:21  same bytes as /achats/commander-a-la-demande-671.csv
+51fea690  Unchanged  metric   #678      1        4     144    2026-12-11 18:20  2026-12-11 18:20  same bytes as /achats/commander-a-la-demande-671.csv
+e415b94a  Unchanged  metric   #677      1        4     144    2026-12-11 18:20  2026-12-11 18:20  same bytes as /achats/commander-a-la-demande-671.csv
+91160435  Unchanged  metric   #676      1        4     144    2026-12-11 18:20  2026-12-11 18:20  same bytes as /achats/commander-a-la-demande-671.csv
+061045dd  Unchanged  metric   #675      1        4     144    2026-12-11 18:20  2026-12-11 18:20  same bytes as /achats/commander-a-la-demande-671.csv
+bfaa5b24  Unchanged  metric   #674      1        4     144    2026-12-11 18:20  2026-12-11 18:20  same bytes as /achats/commander-a-la-demande-671.csv
+b266dee7  Unchanged  metric   #673      1        4     144    2026-12-11 18:20  2026-12-11 18:20  same bytes as /achats/commander-a-la-demande-671.csv
+f96e53e1  Unchanged  metric   #672      1        4     144    2026-12-11 18:19  2026-12-11 18:19  same bytes as /achats/commander-a-la-demande-671.csv
+835d4269  Completed  metric   #671      1        4     144    2026-12-11 18:19  2026-12-11 18:19  
+51db43df  Unchanged  metric   #670      1        3     118    2026-12-11 18:19  2026-12-11 18:19  same bytes as /achats/commander-a-la-demande-662.csv
+7585fd15  Unchanged  metric   #669      1        3     118    2026-12-11 18:19  2026-12-11 18:19  same bytes as /achats/commander-a-la-demande-662.csv
+760fe71f  Unchanged  metric   #668      1        3     118    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/commander-a-la-demande-662.csv
+67e7e71d  Unchanged  metric   #667      1        3     118    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/commander-a-la-demande-662.csv
+afd658b1  Unchanged  metric   #666      1        3     118    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/commander-a-la-demande-662.csv
+6f68252b  Unchanged  metric   #665      1        3     118    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/commander-a-la-demande-662.csv
+89a697de  Unchanged  metric   #664      1        3     118    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/commander-a-la-demande-662.csv
+2f58c04f  Unchanged  metric   #663      1        3     118    2026-12-11 18:18  2026-12-11 18:18  same bytes as /achats/commander-a-la-demande-662.csv
+45be805d  Completed  metric   #662      1        3     118    2026-12-11 18:17  2026-12-11 18:17  
+98c3e118  Unchanged  metric   #661      1        2     87     2026-12-11 18:17  2026-12-11 18:17  same bytes as /achats/commander-a-la-demande-656.csv
+5dedb166  Unchanged  metric   #660      1        2     87     2026-12-11 18:17  2026-12-11 18:17  same bytes as /achats/commander-a-la-demande-656.csv
+5b721e9a  Unchanged  metric   #659      1        2     87     2026-12-11 18:17  2026-12-11 18:17  same bytes as /achats/commander-a-la-demande-656.csv
+d200be26  Unchanged  metric   #658      1        2     87     2026-12-11 18:16  2026-12-11 18:16  same bytes as /achats/commander-a-la-demande-656.csv
+739ce7a1  Unchanged  metric   #657      1        2     87     2026-12-11 18:16  2026-12-11 18:16  same bytes as /achats/commander-a-la-demande-656.csv
+bc38b3de  Completed  metric   #656      1        2     87     2026-12-11 18:16  2026-12-11 18:16  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="season-result" aria-labelledby="season-result-tab" tabindex="0" hidden><dl class="facts"><dt>2026-06-22 to 2026-08-31</dt><dd>11 Mondays · both Exports Unchanged 11 times · no decision</dd><dt>sales lines, 31 August</dt><dd>Completed · IN 310 · OUT 310</dd><dt>window</dt><dd>2026-03-02 to 2026-08-24, 26 weeks of March to August 2026</dd><dt>classes, 31 August</dt><dd>smooth 2 · erratic 1 · intermittent 5 · lumpy 4 · no class 3</dd><dt>ASTRAL1274</dt><dd>no class · adi empty · cv2 empty · active weeks 0 of 26 · negative weeks 1 · 2026-03-02 to 2026-08-24</dd><dt>PRDX240</dt><dd>no class · adi empty · cv2 empty · active weeks 0 of 26 · negative weeks 0 · 2026-03-02 to 2026-08-24</dd><dt>SKX9411HD</dt><dd>no class · adi 1 · cv2 0.0355 · active weeks 7 of 7 · negative weeks 0 · 2026-07-13 to 2026-08-24</dd><dt>Export garder-un-ou-deux</dt><dd>27 runs · Completed 3 · Unchanged 24</dd><dt>Export commander-a-la-demande</dt><dd>27 runs · Completed 3 · Unchanged 24</dd><dt>files in purchasing&#x27;s folder</dt><dd>6</dd><dt>decisions over the season</dt><dd>2, as announced</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 06-inbox.json, 06-runs-garder.json, 06-runs-a-la-demande.json, r00-metric.json, r01-metric.json, r02-metric.json, r03-metric.json, r04-metric.json, r05-metric.json, r06-metric.json, r07-metric.json, r08-metric.json, r09-metric.json, r10-metric.json, r11-metric.json, r12-metric.json, r13-metric.json, r14-metric.json, r15-metric.json, r16-metric.json, r17-metric.json, r18-metric.json, r19-metric.json, r20-metric.json, r21-metric.json, r22-metric.json, r23-metric.json, r24-metric.json, r25-metric.json, r26-metric.json, r00-run.json, r06-run.json, r15-run.json, r26-run.json, r06-decision-R354545SP.json, r15-decision-G-52.json, 90-runs-garder-un-ou-deux.json, 90-runs-commander-a-la-demande.json, 91-files.json, 93-inbox.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>La classe décrit les semaines observées, pas la prochaine commande. lumnik ne prévoit rien, ne calcule ni stock ni point de commande, et ne change aucune commande.</li><li>La politique est celle des achats : le nom de chaque fichier la porte. Un Export n&#x27;ajoute pas de colonne constante.</li><li>Seul le passage depuis intermittent décide (from: [intermittent]). Une référence arrivée en lumpy sans classe, depuis smooth ou erratic prendrait la bande en silence ; aucune ici : les deux passages viennent d&#x27;intermittent. Une référence qui entrerait en intermittent depuis ailleurs déciderait avec sa propre phrase ; aucune non plus.</li><li>Pas de classe sous 2 semaines actives, sous 8 semaines, ni avec une semaine négative : une seule vente n&#x27;a pas d&#x27;écart, un retour n&#x27;est pas une demande. Ces références restent affichées avec leurs preuves.</li><li>Une pièce qui ne se vend plus ressemble à une pièce rare : la classe ne distingue pas l&#x27;arrêt de la rareté.</li><li>La saison est déclarée, en mois entiers. Le hub ne devine pas qu&#x27;une pièce est saisonnière.</li><li>Rejoué le 11 décembre 2026 sur la stack self-host, lumnik déployé depuis main, lm construit depuis main adab647a4 (deuxième rejeu du jour, après #2391, #2401 et #2406). Marques et références réelles du catalogue piscine du labo ; quantités inventées, aucun client.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>

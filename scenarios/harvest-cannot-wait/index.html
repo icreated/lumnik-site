@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pièces agricoles legacy: le délai moyen du fournisseur cache celui de la moisson — lumnik</title>
+<meta name="description" content="Recevoir une décision en juin, avant la moisson, quand une pièce critique couvre moins de semaines que son fournisseur n&#x27;a mis à livrer pendant la dernière récolte. Un concessionnaire de machines agricoles. En juillet, une moissonneuse en panne n&#x27;attend pas deux semaines. L&#x27;ERP connaît le stock, les ventes et les achats de l&#x27;an dernier, mais jamais côte à côte; et le délai fournisseur cité est la moyenne de l&#x27;année. Une métrique: ce que chaque pièce a vendu pendant la dernière récolte, et sa classe ABC sur cette valeur. Une métrique: le délai de chaque fournisseur, de la commande à la réception, pendant la récolte et sur l&#x27;année. L&#x27;Entity pièce joint les deux à son stock et calcule des semaines. Un Process à paliers: rouge sous le délai de récolte, orange sous deux délais; une décision quand une pièce de classe A entre dans un palier pire.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/harvest-cannot-wait/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/harvest-cannot-wait/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>Pièces agricoles legacy: le délai moyen du fournisseur cache celui de la moisson</h1>
+    <p class="goal"><strong>Objectif</strong> Recevoir une décision en juin, avant la moisson, quand une pièce critique couvre moins de semaines que son fournisseur n&#x27;a mis à livrer pendant la dernière récolte.</p>
+    <p class="lede">Un concessionnaire de machines agricoles. En juillet, une moissonneuse en panne n&#x27;attend pas deux semaines. L&#x27;ERP connaît le stock, les ventes et les achats de l&#x27;an dernier, mais jamais côte à côte; et le délai fournisseur cité est la moyenne de l&#x27;année.</p><ul class="lede-list"><li>une métrique: ce que chaque pièce a vendu pendant la dernière récolte, et sa classe ABC sur cette valeur</li><li>une métrique: le délai de chaque fournisseur, de la commande à la réception, pendant la récolte et sur l&#x27;année</li><li>l&#x27;Entity pièce joint les deux à son stock et calcule des semaines</li><li>un Process à paliers: rouge sous le délai de récolte, orange sous deux délais; une décision quand une pièce de classe A entre dans un palier pire</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Achats</li><li class="tag">Magasin de pièces</li><li class="tag">Machinisme agricole</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Metric</li><li class="tag kind">Process</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-declare" data-step="declare" aria-current="step"><span class="num">1 · Déclarer</span><span class="sub">Lundi 1er juin: l&#x27;historique et le premier stock</span></a><a href="#step-join" data-step="join"><span class="num">2 · Joindre</span><span class="sub">La pièce, en semaines</span></a><a href="#step-w2" data-step="w2"><span class="num">3 · Orange</span><span class="sub">Lundi 8 juin</span></a><a href="#step-w3" data-step="w3"><span class="num">4 · Rouge</span><span class="sub">Lundi 15 juin</span></a><a href="#step-w4" data-step="w4"><span class="num">5 · Silences</span><span class="sub">Lundi 22 juin</span></a><a href="#step-w5" data-step="w5"><span class="num">6 · Retour</span><span class="sub">Lundi 29 juin</span></a></nav>
+  <section class="step" id="step-declare" aria-labelledby="declare-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="declare-title">Pendant la récolte, Vauclaire Pièces a livré en 20,7 jours; sur l&#x27;année, en 8,3</h2>
+      <p>L&#x27;ERP dépose trois fichiers sur son serveur SFTP: les ventes et les achats de janvier 2025 à mai 2026, une fois; le stock, chaque lundi.</p><ul class="prose-list"><li>parse-number, parse-date: les quantités, montants et dates sont typés à l&#x27;entrée</li><li>la dernière récolte: les neuf semaines du 30 juin au 31 août 2025, dans le where</li><li>across: la classe ABC de chaque pièce, sur la valeur vendue pendant la récolte</li><li>durations: delai, de commande_le à recu_le, en jours; une ligne pas encore reçue n&#x27;a pas de délai</li><li>delai_recolte lit les lignes commandées pendant la récolte; delai_annee, celles de 2025</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une moyenne d&#x27;année cache la moisson</strong><p>Vauclaire Pièces: 20,7 jours sur ses 30 lignes de récolte, 8,3 jours sur l&#x27;année. Ormelis Agri: 6,9 et 7,0.</p></div></li><li><span class="n">2</span><div><strong>Un fournisseur nouveau n&#x27;a pas de délai</strong><p>Sillonne Négoce livre AG-106 depuis janvier: aucune ligne pendant la dernière récolte, délai vide.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un délai en jours entre deux dates se déclare dans une métrique, filtré sur les semaines qui comptent.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-source-tab" data-view="source" aria-controls="declare-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="declare-source" aria-labelledby="declare-source-tab" tabindex="0"><figure class="source"><figcaption>ventes.csv</figcaption><pre class="code">ligne;article;date_vente;quantite;montant
+V00001;AG-105;2025-01-02;2;24.00
+V00002;AG-106;2025-01-02;3;420.00
+V00003;AG-109;2025-01-03;3;13.50
+V00004;AG-106;2025-01-07;3;420.00
+V00005;AG-109;2025-01-07;1;4.50
+V00006;AG-108;2025-01-09;1;60.00
+V00007;AG-108;2025-01-13;1;60.00
+V00008;AG-104;2025-01-14;1;200.00
+V00009;AG-102;2025-01-15;1;95.00
+V00010;AG-102;2025-01-15;3;285.00
+V00011;AG-105;2025-01-15;2;24.00
+V00012;AG-101;2025-01-20;3;540.00
+V00013;AG-102;2025-01-20;2;190.00
+V00014;AG-105;2025-01-20;3;36.00
+V00015;AG-106;2025-01-20;3;420.00
+V00016;AG-104;2025-01-22;3;600.00
+V00017;AG-102;2025-01-27;1;95.00
+V00018;AG-111;2025-01-28;2;30.00
+V00019;AG-102;2025-01-29;3;285.00</pre><p class="source-more">… 572 lignes de plus</p></figure><figure class="source"><figcaption>achats.csv</figcaption><pre class="code">ligne;fournisseur;article;quantite;commande_le;recu_le
+A00001;Vauclaire Pièces;AG-111;11;2025-01-02;2025-01-07
+A00002;Vauclaire Pièces;AG-101;7;2025-01-03;2025-01-09
+A00003;Vauclaire Pièces;AG-109;8;2025-01-07;2025-01-11
+A00004;Vauclaire Pièces;AG-111;9;2025-01-07;2025-01-14
+A00005;Ormelis Agri;AG-104;19;2025-01-08;2025-01-14
+A00006;Vauclaire Pièces;AG-109;12;2025-01-08;2025-01-16
+A00007;Vauclaire Pièces;AG-101;6;2025-01-09;2025-01-17
+A00008;Vauclaire Pièces;AG-102;10;2025-01-09;2025-01-14
+A00009;Ormelis Agri;AG-110;2;2025-01-09;2025-01-15
+A00010;Ormelis Agri;AG-103;7;2025-01-10;2025-01-17
+A00011;Vauclaire Pièces;AG-108;17;2025-01-10;2025-01-16
+A00012;Ormelis Agri;AG-110;12;2025-01-10;2025-01-19
+A00013;Ormelis Agri;AG-107;14;2025-01-13;2025-01-22
+A00014;Ormelis Agri;AG-106;17;2025-01-14;2025-01-21
+A00015;Ormelis Agri;AG-107;2;2025-01-14;2025-01-20
+A00016;Vauclaire Pièces;AG-109;5;2025-01-14;2025-01-19
+A00017;Ormelis Agri;AG-106;8;2025-01-15;2025-01-23
+A00018;Vauclaire Pièces;AG-101;5;2025-01-16;2025-01-24
+A00019;Vauclaire Pièces;AG-105;13;2025-01-16;2025-01-22</pre><p class="source-more">… 533 lignes de plus</p></figure><figure class="source"><figcaption>stock-1.csv</figcaption><pre class="code">article;designation;fournisseur;stock
+AG-101;Courroie de batteur;Vauclaire Pièces;50
+AG-102;Sections de lame de coupe, lot de 25;Vauclaire Pièces;200
+AG-103;Roulement d&#x27;arbre de rabatteur;Ormelis Agri;90
+AG-104;Filtre à huile hydraulique;Ormelis Agri;64
+AG-105;Doigt de releveur d&#x27;épis;Vauclaire Pièces;40
+AG-106;Capteur de pertes de grain;Sillonne Négoce;90
+AG-107;Chaîne d&#x27;élévateur à grain;Ormelis Agri;60
+AG-108;Couteau de broyeur de paille;Vauclaire Pièces;80
+AG-109;Goupille de section;Vauclaire Pièces;100
+AG-110;Graisseur droit M8;Ormelis Agri;60
+AG-111;Ressort de tendeur de courroie;Vauclaire Pièces;70
+AG-112;Boulon de section;Ormelis Agri;400</pre></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-ventes.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-ventes.yaml — the sales lines, history from January 2025 to May 2026, exported once.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-recolte-ventes-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [recolte-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2298</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /exports/ventes.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_RECOLTE_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the ERP&#x27;s export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:ERP_FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">refresh</span>:</span><span class="line hl">    <span class="key">snapshot</span>: true</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: quantite, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-number: { column: montant, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-date: { column: date_vente, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/11-achats.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 11-achats.yaml — the purchase lines, history from January 2025 to May 2026, exported once; `recu_le` is empty while</span></span><span class="line"><span class="comment"># the line is still on the way.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-recolte-achats-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [recolte-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2298</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /exports/achats.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_RECOLTE_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the ERP&#x27;s export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:ERP_FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">refresh</span>:</span><span class="line hl">    <span class="key">snapshot</span>: true</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: quantite, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-date: { column: commande_le, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span><span class="line">      - parse-date: { column: recu_le, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/12-stock.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 12-stock.yaml — each part&#x27;s stock and supplier, exported every Monday: the whole state (a snapshot). Its file time is</span></span><span class="line"><span class="comment"># the coverage the run attests.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-recolte-stock-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [recolte-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2298</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /exports/stock.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_RECOLTE_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the ERP&#x27;s export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:ERP_FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">refresh</span>:</span><span class="line hl">    <span class="key">snapshot</span>: true</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: stock, decimal-separator: <span class="str">&quot;.&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/20-vente.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-vente.yaml — one sales line, matched on its number.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioRecolteVenteA</span><span class="line"><span class="key">match</span>: [ligne]</span><span class="line"><span class="key">scopes</span>: [recolte-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_recolte_ventes_a</span><span class="line">    <span class="key">map</span>: { ligne: ligne, article: article, date_vente: date_vente, quantite: quantite, montant: montant }</span></code></pre><div class="file"><span class="filename">manifests/21-achat.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 21-achat.yaml — one purchase line, matched on its number. `zone: Europe/Paris`: a date is the business&#x27;s day.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioRecolteAchatA</span><span class="line"><span class="key">match</span>: [ligne]</span><span class="line"><span class="key">scopes</span>: [recolte-a]</span><span class="line"><span class="key">zone</span>: Europe/Paris</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_recolte_achats_a</span><span class="line">    <span class="key">map</span>: { ligne: ligne, fournisseur: fournisseur, article: article, quantite: quantite, commande_le: commande_le, recu_le: recu_le }</span></code></pre><div class="file"><span class="filename">manifests/30-demande.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-demande.yaml — what each part sold during last harvest, and its ABC class by that value.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Last harvest is the nine weeks from Monday 30 June to Sunday 31 August 2025, written in the manifest: the weekly demand</span></span><span class="line"><span class="comment"># is the quantity sold over them divided by 9 (a formula of the article entity). The class is the harvest&#x27;s: a part is A</span></span><span class="line"><span class="comment"># while the parts before it carry under 80 % of the harvest&#x27;s value.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_recolte_demande_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: recolte-a</span><span class="line">  <span class="key">title</span>: Demande de la dernière récolte, par pièce</span><span class="line">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioRecolteVenteA</span><span class="line">  <span class="key">by</span>: [article]</span><span class="line">  <span class="key">where</span>:</span><span class="line hl">    - date_vente&gt;=2025-06-30</span><span class="line">    - date_vente&lt;=2025-08-31</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">vendu_recolte</span>: { sum: quantite, unit: pièces }</span><span class="line">    <span class="key">valeur_recolte</span>: { sum: montant, unit: EUR }</span><span class="line">  <span class="key">across</span>:</span><span class="line hl">    <span class="key">classe</span>: { preset: abc, of: valeur_recolte }</span></code></pre><div class="file"><span class="filename">manifests/31-delai.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 31-delai.yaml — each supplier&#x27;s lead time in harvest season, measured from last year&#x27;s purchase lines.</span></span><span class="line"><span class="comment">#</span></span><span class="line hl"><span class="comment"># `delai` is the days from the order to the receipt. A line still on the way has none (`open: empty`): only what was</span></span><span class="line"><span class="comment"># received is measured. `delai_recolte` reads the lines ordered during last harvest&#x27;s nine weeks; `delai_annee` the</span></span><span class="line"><span class="comment"># lines ordered in 2025, the whole year — the average a buyer usually quotes.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_recolte_delai_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: recolte-a</span><span class="line">  <span class="key">title</span>: Délai fournisseur, récolte et année</span><span class="line">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioRecolteAchatA</span><span class="line">  <span class="key">by</span>: [fournisseur]</span><span class="line hl">  <span class="key">durations</span>:</span><span class="line hl">    <span class="key">delai</span>: { from: commande_le, to: recu_le, open: empty }</span><span class="line">  <span class="key">measures</span>:</span><span class="line hl">    <span class="key">lignes_recolte</span>: { count: delai, where: [commande_le&gt;=2025-06-30, commande_le&lt;=2025-08-31] }</span><span class="line hl">    <span class="key">delai_recolte</span>: { avg: delai, unit: days, where: [commande_le&gt;=2025-06-30, commande_le&lt;=2025-08-31] }</span><span class="line">    <span class="key">delai_annee</span>: { avg: delai, unit: days, where: [commande_le&gt;=2025-01-01, commande_le&lt;=2025-12-31] }</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-ventes.yaml</span>
+<span class="out">Applied connector &quot;scenario-recolte-ventes-hv1211c&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f 11-achats.yaml</span>
+<span class="out">Applied connector &quot;scenario-recolte-achats-hv1211c&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f 12-stock.yaml</span>
+<span class="out">Applied connector &quot;scenario-recolte-stock-hv1211c&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-recolte-ventes-hv1211c</span>
+<span class="out">run scheduled: c30b9602-06c0-455f-859a-16d10d77c942</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get c30b9602-06c0-455f-859a-16d10d77c942</span>
+<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN   OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+c30b9602  scenario-recolte-ventes-hv1211c  default   Completed  591  591  0        0             2026-12-11 01:01  2026-12-11 01:01  2026-06-01 09:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-recolte-achats-hv1211c</span>
+<span class="out">run scheduled: ed567da3-cb3d-49a2-ad14-fdaf9f0fa608</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get ed567da3-cb3d-49a2-ad14-fdaf9f0fa608</span>
+<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN   OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+ed567da3  scenario-recolte-achats-hv1211c  default   Completed  552  552  0        0             2026-12-11 01:01  2026-12-11 01:01  2026-06-01 09:00  no</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-recolte-stock-hv1211c</span>
+<span class="out">run scheduled: 63fb833f-5291-4cc7-8dcf-53d7a5f0ec5e</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 63fb833f-5291-4cc7-8dcf-53d7a5f0ec5e</span>
+<span class="out">ID        CONNECTOR                       ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+63fb833f  scenario-recolte-stock-hv1211c  default   Completed  12  12   0        0             2026-12-11 01:01  2026-12-11 01:01  2026-06-01 09:00  no</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-vente.yaml</span>
+<span class="out">Applied entity &quot;ScenarioRecolteVenteHv1211c&quot; → connector.&quot;v_scenariorecolteventehv1211c&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 21-achat.yaml</span>
+<span class="out">Applied entity &quot;ScenarioRecolteAchatHv1211c&quot; → connector.&quot;v_scenariorecolteachathv1211c&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-demande.yaml</span>
+<span class="out">Applied metric &quot;scenario_recolte_demande_hv1211c&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 31-delai.yaml</span>
+<span class="out">Applied metric &quot;scenario_recolte_delai_hv1211c&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_recolte_demande_hv1211c</span>
+<span class="out">Demande de la dernière récolte, par pièce
+
+ARTICLE  VENDU_RECOLTE  VALEUR_RECOLTE  CLASSE  CLASSE_BEFORE        CLASSE_COUNT  CLASSE_COUNT_SHARE   CLASSE_SHARE         CLASSE_POPULATION  CLASSE_UNCLASSIFIED  _DISPUTED
+AG-101   90             16200           A       21.2527964205816555  5             41.6666666666666667  92.3378076062639821  12                 0                    0
+AG-102   180            17100           A       0                    5             41.6666666666666667  92.3378076062639821  12                 0                    0
+AG-103   135            11475           A       78.0760626398210291  5             41.6666666666666667  92.3378076062639821  12                 0                    0
+AG-104   72             14400           A       60.1789709172259508  5             41.6666666666666667  92.3378076062639821  12                 0                    0
+AG-105   27             324             C       99.0492170022371365  6             50.0000000000000000  4.3064876957494407   12                 0                    0
+AG-106   108            15120           A       41.3870246085011186  5             41.6666666666666667  92.3378076062639821  12                 0                    0
+AG-107   54             2160            C       95.6935123042505593  6             50.0000000000000000  4.3064876957494407   12                 0                    0
+AG-108   45             2700            B       92.3378076062639821  1             8.3333333333333333   3.3557046979865772   12                 0                    0
+AG-109   18             81.0            C       99.8993288590604027  6             50.0000000000000000  4.3064876957494407   12                 0                    0
+AG-110   18             144             C       99.7203579418344519  6             50.0000000000000000  4.3064876957494407   12                 0                    0
+AG-111   36             540             C       98.3780760626398210  6             50.0000000000000000  4.3064876957494407   12                 0                    0
+AG-112   72             216             C       99.4519015659955257  6             50.0000000000000000  4.3064876957494407   12                 0                    0
+
+  vendu_recolte: pièces
+  valeur_recolte: EUR
+  classe_before: %
+  classe_count_share: %
+  classe_share: %
+  vendu_recolte = sum(quantite) where date_vente&gt;=2025-06-30 and date_vente&lt;=2025-08-31, by article
+  valeur_recolte = sum(montant) where date_vente&gt;=2025-06-30 and date_vente&lt;=2025-08-31, by article
+  classe = pareto(valeur_recolte, bounds [80, 95], labels [A, B, C]) over every group, prior mass, null and ≤ 0 unclassified
+  data as of: 2026-06-01T07:00:00Z (oldest source)
+  computed 2026-12-11T00:01:35.091204Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_recolte_delai_hv1211c</span>
+<span class="out">Délai fournisseur, récolte et année
+
+FOURNISSEUR       LIGNES_RECOLTE  DELAI_RECOLTE        DELAI_ANNEE         _DISPUTED
+Ormelis Agri      36              6.8888888888888889   6.9948453608247423  0
+Sillonne Négoce   0                                                        0
+Vauclaire Pièces  30              20.7333333333333333  8.2660098522167488  0
+
+  delai_recolte: days
+  delai_annee: days
+  lignes_recolte = count(delai) filter (commande_le&gt;=2025-06-30 and commande_le&lt;=2025-08-31), by fournisseur; delai = days from commande_le to recu_le (Europe/Paris), an open line left empty
+  delai_recolte = avg(delai) filter (commande_le&gt;=2025-06-30 and commande_le&lt;=2025-08-31), by fournisseur; delai = days from commande_le to recu_le (Europe/Paris), an open line left empty
+  delai_annee = avg(delai) filter (commande_le&gt;=2025-01-01 and commande_le&lt;=2025-12-31), by fournisseur; delai = days from commande_le to recu_le (Europe/Paris), an open line left empty
+  delai = days from commande_le to recu_le (Europe/Paris), an open line left empty
+  data as of: 2026-06-01T07:00:00Z (oldest source)
+  computed 2026-12-11T00:01:35.161188Z</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>sales lines</dt><dd>Completed · IN 591 · OUT 591</dd><dt>purchase lines</dt><dd>Completed · IN 552 · OUT 552</dd><dt>stock, 1 June</dt><dd>Completed · IN 12 · OUT 12</dd><dt>class A, last harvest&#x27;s value</dt><dd>AG-102 17100 EUR · AG-101 16200 EUR · AG-106 15120 EUR · AG-104 14400 EUR · AG-103 11475 EUR</dd><dt>Ormelis Agri</dt><dd>harvest 6.9 days over 36 lines · year 7.0 days</dd><dt>Sillonne Négoce</dt><dd>no line received in last harvest: lead time empty</dd><dt>Vauclaire Pièces</dt><dd>harvest 20.7 days over 30 lines · year 8.3 days</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 06-process.json, 07-inbox.json, 10-run-ventes.json, 11-run-achats.json, 12-run-stock.json, 19-demande.json, 19-delai.json, w1-articles.json, w2-articles.json, w3-articles.json, w4-articles.json, w5-articles.json, w2-run.json, w3-run.json, w4-run.json, w5-run.json, decision-w2-AG-102.json, decision-w3-AG-102.json, decision-w3-AG-103.json, decision-w5-AG-101.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-join" aria-labelledby="join-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="join-title">AG-101 couvre 5 semaines, sous deux délais de récolte: déjà orange, aucune décision</h2>
+      <p>Aucun fichier nouveau: l&#x27;Entity pièce lit le stock du 1er juin et joint les deux métriques.</p><ul class="prose-list"><li>joins: la demande et la classe par article, le délai par fournisseur</li><li>formulas: demande_hebdo = vendu / 9; couverture_sem = stock / demande_hebdo; delai_sem = delai_recolte / 7</li><li>bands: rouge, puis orange, le plus haut d&#x27;abord; vert par défaut</li><li>&quot;couverture_sem&lt;{delai_sem}&quot;: deux colonnes de la même ligne comparées</li><li>appliqué, le Process prend l&#x27;existant pour point de départ: AG-101 est orange, en silence</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Trois sources, une ligne</strong><p>Le stock vient de l&#x27;export du lundi, la demande des ventes, le délai des achats. La ligne de la pièce les porte côte à côte.</p></div></li><li><span class="n">2</span><div><strong>Ce qui est vrai au départ n&#x27;est pas une nouvelle</strong><p>AG-101 est déjà sous deux délais: le Process ne décide rien à l&#x27;application.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une règle de magasinier se déclare: deux métriques jointes, cinq formules, une table de deux paliers.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Joindre"><button type="button" role="tab" id="join-manifest-tab" data-view="manifest" aria-controls="join-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="join-commands-tab" data-view="commands" aria-controls="join-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="join-result-tab" data-view="result" aria-controls="join-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-manifest" id="join-manifest" aria-labelledby="join-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/40-article.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-article.yaml — each part with its stock, last harvest&#x27;s demand and class, and its supplier&#x27;s harvest lead time.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># The stock comes from the Monday export; the two metrics are joined to the row; the formulas turn them into weeks.</span></span><span class="line"><span class="comment"># A part whose supplier delivered nothing last harvest has no lead time: `delai_sem` stays empty.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioRecolteArticleA</span><span class="line"><span class="key">match</span>: [article]</span><span class="line"><span class="key">scopes</span>: [recolte-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_recolte_stock_a</span><span class="line">    <span class="key">map</span>: { article: article, designation: designation, fournisseur: fournisseur, stock: stock }</span><span class="line"><span class="key">joins</span>:</span><span class="line hl">  <span class="dash">-</span> <span class="key">metric</span>: scenario_recolte_demande_a</span><span class="line">    <span class="key">on</span>: { article: article }</span><span class="line">    <span class="key">map</span>: { vendu_recolte: vendu_recolte, classe: classe }</span><span class="line hl">  <span class="dash">-</span> <span class="key">metric</span>: scenario_recolte_delai_a</span><span class="line">    <span class="key">on</span>: { fournisseur: fournisseur }</span><span class="line">    <span class="key">map</span>: { lignes_recolte: lignes_recolte, delai_recolte: delai_recolte, delai_annee: delai_annee }</span><span class="line"><span class="key">formulas</span>:</span><span class="line">  <span class="key">demande_hebdo</span>: { formula: <span class="str">&quot;round(vendu_recolte / 9, 1)&quot;</span>, unit: pièces/semaine }</span><span class="line hl">  <span class="key">couverture_sem</span>: { formula: <span class="str">&quot;round(stock / demande_hebdo, 1)&quot;</span>, unit: semaines }</span><span class="line">  <span class="key">delai_sem</span>: { formula: <span class="str">&quot;round(delai_recolte / 7, 1)&quot;</span>, unit: semaines }</span><span class="line hl">  <span class="key">deux_delais</span>: { formula: <span class="str">&quot;delai_sem * 2&quot;</span>, unit: semaines }</span><span class="line">  <span class="key">delai_annee_sem</span>: { formula: <span class="str">&quot;round(delai_annee / 7, 1)&quot;</span>, unit: semaines }</span></code></pre><div class="file"><span class="filename">manifests/50-rupture.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 50-rupture.yaml — tell the parts manager when a class-A part ENTERS a worse band: its stock covers fewer weeks of last</span></span><span class="line"><span class="comment"># harvest&#x27;s demand than its supplier took to deliver in harvest (rouge), or fewer than twice that (orange).</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># The bands are read highest first: a part that jumps from vert to rouge decides once, as rouge. A descent (a delivery</span></span><span class="line"><span class="comment"># that restocks the part) is silent, and re-arms the next rise. A part with no harvest lead time is in no known band:</span></span><span class="line"><span class="comment"># a missing figure never becomes a band.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: recolte-rupture-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: recolte-a</span><span class="line">  <span class="key">on</span>: { event: data.row.changed, table: connector.v_scenariorecoltearticlea }</span><span class="line">  <span class="key">bands</span>:                         <span class="comment"># highest first</span></span><span class="line">    <span class="dash">-</span> <span class="key">name</span>: rouge</span><span class="line hl">      <span class="key">when</span>: [classe=A, <span class="str">&quot;couverture_sem&lt;{delai_sem}&quot;</span>]</span><span class="line">      <span class="key">message</span>: <span class="str">&quot;{article} {designation} : stock pour {couverture_sem} sem., {fournisseur} a livré en {delai_sem} sem. à la dernière récolte (sur l&#x27;année : {delai_annee_sem} sem.)&quot;</span></span><span class="line">    <span class="dash">-</span> <span class="key">name</span>: orange</span><span class="line hl">      <span class="key">when</span>: [classe=A, <span class="str">&quot;couverture_sem&lt;{deux_delais}&quot;</span>]</span><span class="line">      <span class="key">message</span>: <span class="str">&quot;{article} {designation} : stock pour {couverture_sem} sem., moins de deux délais de récolte de {fournisseur} ({deux_delais} sem.)&quot;</span></span><span class="line">  <span class="key">default</span>: { name: vert }</span><span class="line hl">  <span class="key">descent</span>: silent</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.recolte-rupture</span><span class="line">    <span class="key">key</span>: article</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="join-commands" aria-labelledby="join-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm entity apply -f 40-article.yaml</span>
+<span class="out">Applied entity &quot;ScenarioRecolteArticleHv1211c&quot; → connector.&quot;v_scenariorecoltearticlehv1211c&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioRecolteArticleHv1211c</span>
+<span class="out">ARTICLE  DESIGNATION                           FOURNISSEUR       STOCK  VENDU_RECOLTE  CLASSE  LIGNES_RECOLTE  DELAI_RECOLTE        DELAI_ANNEE         DEMANDE_HEBDO  COUVERTURE_SEM  DELAI_SEM  DEUX_DELAIS  DELAI_ANNEE_SEM  _CONFLICTS
+AG-101   Courroie de batteur                   Vauclaire Pièces  50     90             A       30              20.7333333333333333  8.2660098522167488  10.0           5.0             3.0        6.0          1.2              {}
+AG-102   Sections de lame de coupe, lot de 25  Vauclaire Pièces  200    180            A       30              20.7333333333333333  8.2660098522167488  20.0           10.0            3.0        6.0          1.2              {}
+AG-103   Roulement d&#x27;arbre de rabatteur        Ormelis Agri      90     135            A       36              6.8888888888888889   6.9948453608247423  15.0           6.0             1.0        2.0          1.0              {}
+AG-104   Filtre à huile hydraulique            Ormelis Agri      64     72             A       36              6.8888888888888889   6.9948453608247423  8.0            8.0             1.0        2.0          1.0              {}
+AG-105   Doigt de releveur d&#x27;épis              Vauclaire Pièces  40     27             C       30              20.7333333333333333  8.2660098522167488  3.0            13.3            3.0        6.0          1.2              {}
+AG-106   Capteur de pertes de grain            Sillonne Négoce   90     108            A       0                                                        12.0           7.5                                                      {}
+AG-107   Chaîne d&#x27;élévateur à grain            Ormelis Agri      60     54             C       36              6.8888888888888889   6.9948453608247423  6.0            10.0            1.0        2.0          1.0              {}
+AG-108   Couteau de broyeur de paille          Vauclaire Pièces  80     45             B       30              20.7333333333333333  8.2660098522167488  5.0            16.0            3.0        6.0          1.2              {}
+AG-109   Goupille de section                   Vauclaire Pièces  100    18             C       30              20.7333333333333333  8.2660098522167488  2.0            50.0            3.0        6.0          1.2              {}
+AG-110   Graisseur droit M8                    Ormelis Agri      60     18             C       36              6.8888888888888889   6.9948453608247423  2.0            30.0            1.0        2.0          1.0              {}
+AG-111   Ressort de tendeur de courroie        Vauclaire Pièces  70     36             C       30              20.7333333333333333  8.2660098522167488  4.0            17.5            3.0        6.0          1.2              {}
+AG-112   Boulon de section                     Ormelis Agri      400    72             C       36              6.8888888888888889   6.9948453608247423  8.0            50.0            1.0        2.0          1.0              {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 50-rupture.yaml</span>
+<span class="out">Applied process &quot;recolte-rupture-hv1211c&quot; → table connector.v_scenariorecoltearticlehv1211c, emits decision.recolte-rupture</span>
+<span class="note">warning: managed index on connector.t_scenario_recolte_stock_hv1211c is pending; Entity Process reads may be slower until it is ready</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process recolte-rupture-hv1211c</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="join-result" aria-labelledby="join-result-tab" tabindex="0" hidden><dl class="facts"><dt>process</dt><dd>recolte-rupture-hv1211c · observing</dd><dt>AG-101, 1 June</dt><dd>class A · stock 50 · covers 5.0 wk · harvest lead time 3.0 wk, twice 6.0 wk · orange from the start, silent</dd><dt>AG-102, 1 June</dt><dd>class A · stock 200 · covers 10.0 wk · harvest lead time 3.0 wk, twice 6.0 wk</dd><dt>AG-106, 1 June</dt><dd>class A · stock 90 · covers 7.5 wk · no harvest lead time</dd><dt>decisions at the starting point</dt><dd>0</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 06-process.json, 07-inbox.json, 10-run-ventes.json, 11-run-achats.json, 12-run-stock.json, 19-demande.json, 19-delai.json, w1-articles.json, w2-articles.json, w3-articles.json, w4-articles.json, w5-articles.json, w2-run.json, w3-run.json, w4-run.json, w5-run.json, decision-w2-AG-102.json, decision-w3-AG-102.json, decision-w3-AG-103.json, decision-w5-AG-101.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-w2" aria-labelledby="w2-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="w2-title">AG-102 tombe à 5 semaines de stock: il entre en orange</h2>
+      <p>Le stock du lundi arrive. Les ateliers préparent les machines: AG-102, sections de lame, passe de 200 à 100 pièces.</p><ul class="prose-list"><li>100 pièces pour 20 par semaine: 5 semaines</li><li>Vauclaire Pièces a livré en 3 semaines pendant la récolte: deux délais, 6 semaines</li><li>5 &lt; 6: AG-102 monte de vert à orange, une décision</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>La décision cite ce qu&#x27;elle a lu</strong><p>Chaque ligne du palier avec ses valeurs, puis les deux métriques jointes avec leur résultat et leur date, puis chaque formule dépliée.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une décision quand une pièce critique entre dans un palier, avec les chiffres qui l&#x27;ont fait entrer.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Orange"><button type="button" role="tab" id="w2-source-tab" data-view="source" aria-controls="w2-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="w2-commands-tab" data-view="commands" aria-controls="w2-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="w2-result-tab" data-view="result" aria-controls="w2-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="w2-source" aria-labelledby="w2-source-tab" tabindex="0"><figure class="source"><figcaption>stock-2.csv</figcaption><pre class="code">article;designation;fournisseur;stock
+AG-101;Courroie de batteur;Vauclaire Pièces;48
+AG-102;Sections de lame de coupe, lot de 25;Vauclaire Pièces;100
+AG-103;Roulement d&#x27;arbre de rabatteur;Ormelis Agri;75
+AG-104;Filtre à huile hydraulique;Ormelis Agri;48
+AG-105;Doigt de releveur d&#x27;épis;Vauclaire Pièces;30
+AG-106;Capteur de pertes de grain;Sillonne Négoce;80
+AG-107;Chaîne d&#x27;élévateur à grain;Ormelis Agri;60
+AG-108;Couteau de broyeur de paille;Vauclaire Pièces;75
+AG-109;Goupille de section;Vauclaire Pièces;100
+AG-110;Graisseur droit M8;Ormelis Agri;60
+AG-111;Ressort de tendeur de courroie;Vauclaire Pièces;65
+AG-112;Boulon de section;Ormelis Agri;380</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="w2-commands" aria-labelledby="w2-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-recolte-stock-hv1211c</span>
+<span class="out">run scheduled: e304ce18-2ba7-4794-8e5f-c8d34656fa14</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get e304ce18-2ba7-4794-8e5f-c8d34656fa14</span>
+<span class="out">ID        CONNECTOR                       ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+e304ce18  scenario-recolte-stock-hv1211c  default   Completed  12  12   0        0             2026-12-11 01:01  2026-12-11 01:01  2026-06-08 09:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioRecolteArticleHv1211c</span>
+<span class="out">ARTICLE  DESIGNATION                           FOURNISSEUR       STOCK  VENDU_RECOLTE  CLASSE  LIGNES_RECOLTE  DELAI_RECOLTE        DELAI_ANNEE         DEMANDE_HEBDO  COUVERTURE_SEM  DELAI_SEM  DEUX_DELAIS  DELAI_ANNEE_SEM  _CONFLICTS
+AG-101   Courroie de batteur                   Vauclaire Pièces  48     90             A       30              20.7333333333333333  8.2660098522167488  10.0           4.8             3.0        6.0          1.2              {}
+AG-102   Sections de lame de coupe, lot de 25  Vauclaire Pièces  100    180            A       30              20.7333333333333333  8.2660098522167488  20.0           5.0             3.0        6.0          1.2              {}
+AG-103   Roulement d&#x27;arbre de rabatteur        Ormelis Agri      75     135            A       36              6.8888888888888889   6.9948453608247423  15.0           5.0             1.0        2.0          1.0              {}
+AG-104   Filtre à huile hydraulique            Ormelis Agri      48     72             A       36              6.8888888888888889   6.9948453608247423  8.0            6.0             1.0        2.0          1.0              {}
+AG-105   Doigt de releveur d&#x27;épis              Vauclaire Pièces  30     27             C       30              20.7333333333333333  8.2660098522167488  3.0            10.0            3.0        6.0          1.2              {}
+AG-106   Capteur de pertes de grain            Sillonne Négoce   80     108            A       0                                                        12.0           6.7                                                      {}
+AG-107   Chaîne d&#x27;élévateur à grain            Ormelis Agri      60     54             C       36              6.8888888888888889   6.9948453608247423  6.0            10.0            1.0        2.0          1.0              {}
+AG-108   Couteau de broyeur de paille          Vauclaire Pièces  75     45             B       30              20.7333333333333333  8.2660098522167488  5.0            15.0            3.0        6.0          1.2              {}
+AG-109   Goupille de section                   Vauclaire Pièces  100    18             C       30              20.7333333333333333  8.2660098522167488  2.0            50.0            3.0        6.0          1.2              {}
+AG-110   Graisseur droit M8                    Ormelis Agri      60     18             C       36              6.8888888888888889   6.9948453608247423  2.0            30.0            1.0        2.0          1.0              {}
+AG-111   Ressort de tendeur de courroie        Vauclaire Pièces  65     36             C       30              20.7333333333333333  8.2660098522167488  4.0            16.3            3.0        6.0          1.2              {}
+AG-112   Boulon de section                     Ormelis Agri      380    72             C       36              6.8888888888888889   6.9948453608247423  8.0            47.5            1.0        2.0          1.0              {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 41543</span>
+<span class="out">DECISION   41543 · recolte-rupture-hv1211c · 2026-12-11 01:01 · open
+MESSAGE    AG-102 Sections de lame de coupe, lot de 25 : stock pour 5 sem., moins de deux délais de récolte de Vauclaire Pièces (6 sem.)
+BAND       orange · rise from vert
+           classe=A: holds (classe A)
+           couverture_sem&lt;{deux_delais}: holds (couverture_sem 5.0, deux_delais 6.0)
+KEY        AG-102
+JOINED     Demande de la dernière récolte, par pièce · result 546 · as of 2026-06-01 09:00
+           vendu_recolte: 180 pièces  (sum(quantite) where date_vente&gt;=2025-06-30 and date_vente&lt;=2025-08-31, by article)
+           classe: A  (pareto(valeur_recolte, bounds [80, 95], labels [A, B, C]) over every group, prior mass, null and ≤ 0 unclassified: this group&#x27;s class; null when unclassified)
+JOINED     Délai fournisseur, récolte et année · result 547 · as of 2026-06-01 09:00
+           delai_recolte: 20.7333 days  (avg(delai) filter (commande_le&gt;=2025-06-30 and commande_le&lt;=2025-08-31), by fournisseur; delai = days from commande_le to recu_le (Europe/Paris), an open line left empty)
+COMPOSED   couverture_sem: 5.0 semaines  (formula(round(stock / demande_hebdo, 1)); stock ← the row; demande_hebdo ← formula(round(vendu_recolte / 9, 1)); vendu_recolte ← scenario_recolte_demande_hv1211c: sum(quantite) where date_vente&gt;=2025-06-30 and date_vente&lt;=2025-08-31, by article)
+           deux_delais: 6.0 semaines  (formula(delai_sem * 2); delai_sem ← formula(round(delai_recolte / 7, 1)); delai_recolte ← scenario_recolte_delai_hv1211c: avg(delai) filter (commande_le&gt;=2025-06-30 and commande_le&lt;=2025-08-31), by fournisseur; delai = days from commande_le to recu_le (Europe/Paris), an open line left empty)
+           demande_hebdo: 20.0 pièces/semaine  (formula(round(vendu_recolte / 9, 1)); vendu_recolte ← scenario_recolte_demande_hv1211c: sum(quantite) where date_vente&gt;=2025-06-30 and date_vente&lt;=2025-08-31, by article)
+           delai_sem: 3.0 semaines  (formula(round(delai_recolte / 7, 1)); delai_recolte ← scenario_recolte_delai_hv1211c: avg(delai) filter (commande_le&gt;=2025-06-30 and commande_le&lt;=2025-08-31), by fournisseur; delai = days from commande_le to recu_le (Europe/Paris), an open line left empty)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process recolte-rupture-hv1211c</span>
+<span class="out">ID     WHEN      PROCESS                  MESSAGE                                                                                                                        ENTITY_KEY
+41543  just now  recolte-rupture-hv1211c  AG-102 Sections de lame de coupe, lot de 25 : stock pour 5 sem., moins de deux délais de récolte de Vauclaire Pièces (6 sem.)  AG-102</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="w2-result" aria-labelledby="w2-result-tab" tabindex="0" hidden><dl class="facts"><dt>stock, 8 June</dt><dd>Completed · IN 12 · OUT 12</dd><dt>decision</dt><dd>41543 · AG-102 · AG-102 Sections de lame de coupe, lot de 25 : stock pour 5 sem., moins de deux délais de récolte de Vauclaire Pièces (6 sem.)</dd><dt>AG-102 band</dt><dd>orange · rise from vert</dd><dt>AG-102 lines</dt><dd>classe=A: holds (classe A) · couverture_sem&lt;{deux_delais}: holds (couverture_sem 5.0, deux_delais 6.0)</dd><dt>decisions on 8 June</dt><dd>1</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 06-process.json, 07-inbox.json, 10-run-ventes.json, 11-run-achats.json, 12-run-stock.json, 19-demande.json, 19-delai.json, w1-articles.json, w2-articles.json, w3-articles.json, w4-articles.json, w5-articles.json, w2-run.json, w3-run.json, w4-run.json, w5-run.json, decision-w2-AG-102.json, decision-w3-AG-102.json, decision-w3-AG-103.json, decision-w5-AG-101.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-w3" aria-labelledby="w3-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="w3-title">AG-102 passe en rouge à 2,5 semaines; AG-104, à 2,5 semaines aussi, reste vert</h2>
+      <ul class="prose-list"><li>AG-102: 50 pièces, 2,5 semaines, sous les 3 semaines de Vauclaire Pièces: d&#x27;orange à rouge, une décision</li><li>AG-103: de 5 semaines à 0,8, sous la semaine d&#x27;Ormelis Agri: de vert directement à rouge, une seule décision</li><li>AG-104: 2,5 semaines aussi, mais Ormelis Agri livre en 1 semaine: vert</li><li>AG-101 est réapprovisionné, 12 semaines: il redescend à vert, en silence</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Le délai de la récolte, pas celui de l&#x27;année</strong><p>Sur l&#x27;année, Vauclaire Pièces livre en 1,2 semaine: deux délais, 2,4. AG-102 à 2,5 semaines serait vert. Le message donne les deux.</p></div></li><li><span class="n">2</span><div><strong>Un saut, une décision</strong><p>AG-103 saute un palier: il décide une fois, comme rouge.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>La même couverture ne dit pas le même risque: le fournisseur et sa saison le disent.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Rouge"><button type="button" role="tab" id="w3-source-tab" data-view="source" aria-controls="w3-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="w3-commands-tab" data-view="commands" aria-controls="w3-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="w3-result-tab" data-view="result" aria-controls="w3-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="w3-source" aria-labelledby="w3-source-tab" tabindex="0"><figure class="source"><figcaption>stock-3.csv</figcaption><pre class="code">article;designation;fournisseur;stock
+AG-101;Courroie de batteur;Vauclaire Pièces;120
+AG-102;Sections de lame de coupe, lot de 25;Vauclaire Pièces;50
+AG-103;Roulement d&#x27;arbre de rabatteur;Ormelis Agri;12
+AG-104;Filtre à huile hydraulique;Ormelis Agri;20
+AG-105;Doigt de releveur d&#x27;épis;Vauclaire Pièces;20
+AG-106;Capteur de pertes de grain;Sillonne Négoce;70
+AG-107;Chaîne d&#x27;élévateur à grain;Ormelis Agri;55
+AG-108;Couteau de broyeur de paille;Vauclaire Pièces;70
+AG-109;Goupille de section;Vauclaire Pièces;95
+AG-110;Graisseur droit M8;Ormelis Agri;60
+AG-111;Ressort de tendeur de courroie;Vauclaire Pièces;60
+AG-112;Boulon de section;Ormelis Agri;360</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="w3-commands" aria-labelledby="w3-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-recolte-stock-hv1211c</span>
+<span class="out">run scheduled: d06dd928-2d28-4d48-8f10-8abfc22e014e</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get d06dd928-2d28-4d48-8f10-8abfc22e014e</span>
+<span class="out">ID        CONNECTOR                       ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+d06dd928  scenario-recolte-stock-hv1211c  default   Completed  12  12   0        0             2026-12-11 01:02  2026-12-11 01:02  2026-06-15 09:00  no</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioRecolteArticleHv1211c</span>
+<span class="out">ARTICLE  DESIGNATION                           FOURNISSEUR       STOCK  VENDU_RECOLTE  CLASSE  LIGNES_RECOLTE  DELAI_RECOLTE        DELAI_ANNEE         DEMANDE_HEBDO  COUVERTURE_SEM  DELAI_SEM  DEUX_DELAIS  DELAI_ANNEE_SEM  _CONFLICTS
+AG-101   Courroie de batteur                   Vauclaire Pièces  120    90             A       30              20.7333333333333333  8.2660098522167488  10.0           12.0            3.0        6.0          1.2              {}
+AG-102   Sections de lame de coupe, lot de 25  Vauclaire Pièces  50     180            A       30              20.7333333333333333  8.2660098522167488  20.0           2.5             3.0        6.0          1.2              {}
+AG-103   Roulement d&#x27;arbre de rabatteur        Ormelis Agri      12     135            A       36              6.8888888888888889   6.9948453608247423  15.0           0.8             1.0        2.0          1.0              {}
+AG-104   Filtre à huile hydraulique            Ormelis Agri      20     72             A       36              6.8888888888888889   6.9948453608247423  8.0            2.5             1.0        2.0          1.0              {}
+AG-105   Doigt de releveur d&#x27;épis              Vauclaire Pièces  20     27             C       30              20.7333333333333333  8.2660098522167488  3.0            6.7             3.0        6.0          1.2              {}
+AG-106   Capteur de pertes de grain            Sillonne Négoce   70     108            A       0                                                        12.0           5.8                                                      {}
+AG-107   Chaîne d&#x27;élévateur à grain            Ormelis Agri      55     54             C       36              6.8888888888888889   6.9948453608247423  6.0            9.2             1.0        2.0          1.0              {}
+AG-108   Couteau de broyeur de paille          Vauclaire Pièces  70     45             B       30              20.7333333333333333  8.2660098522167488  5.0            14.0            3.0        6.0          1.2              {}
+AG-109   Goupille de section                   Vauclaire Pièces  95     18             C       30              20.7333333333333333  8.2660098522167488  2.0            47.5            3.0        6.0          1.2              {}
+AG-110   Graisseur droit M8                    Ormelis Agri      60     18             C       36              6.8888888888888889   6.9948453608247423  2.0            30.0            1.0        2.0          1.0              {}
+AG-111   Ressort de tendeur de courroie        Vauclaire Pièces  60     36             C       30              20.7333333333333333  8.2660098522167488  4.0            15.0            3.0        6.0          1.2              {}
+AG-112   Boulon de section                     Ormelis Agri      360    72             C       36              6.8888888888888889   6.9948453608247423  8.0            45.0            1.0        2.0          1.0              {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 41560</span>
+<span class="out">DECISION   41560 · recolte-rupture-hv1211c · 2026-12-11 01:02 · open
+MESSAGE    AG-102 Sections de lame de coupe, lot de 25 : stock pour 2.5 sem., Vauclaire Pièces a livré en 3 sem. à la dernière récolte (sur l&#x27;année : 1.2 sem.)
+BAND       rouge · rise from orange
+           classe=A: holds (classe A)
+           couverture_sem&lt;{delai_sem}: holds (couverture_sem 2.5, delai_sem 3.0)
+KEY        AG-102
+JOINED     Demande de la dernière récolte, par pièce · result 546 · as of 2026-06-01 09:00
+           vendu_recolte: 180 pièces  (sum(quantite) where date_vente&gt;=2025-06-30 and date_vente&lt;=2025-08-31, by article)
+           classe: A  (pareto(valeur_recolte, bounds [80, 95], labels [A, B, C]) over every group, prior mass, null and ≤ 0 unclassified: this group&#x27;s class; null when unclassified)
+JOINED     Délai fournisseur, récolte et année · result 547 · as of 2026-06-01 09:00
+           delai_recolte: 20.7333 days  (avg(delai) filter (commande_le&gt;=2025-06-30 and commande_le&lt;=2025-08-31), by fournisseur; delai = days from commande_le to recu_le (Europe/Paris), an open line left empty)
+           delai_annee: 8.2660 days  (avg(delai) filter (commande_le&gt;=2025-01-01 and commande_le&lt;=2025-12-31), by fournisseur; delai = days from commande_le to recu_le (Europe/Paris), an open line left empty)
+COMPOSED   couverture_sem: 2.5 semaines  (formula(round(stock / demande_hebdo, 1)); stock ← the row; demande_hebdo ← formula(round(vendu_recolte / 9, 1)); vendu_recolte ← scenario_recolte_demande_hv1211c: sum(quantite) where date_vente&gt;=2025-06-30 and date_vente&lt;=2025-08-31, by article)
+           delai_sem: 3.0 semaines  (formula(round(delai_recolte / 7, 1)); delai_recolte ← scenario_recolte_delai_hv1211c: avg(delai) filter (commande_le&gt;=2025-06-30 and commande_le&lt;=2025-08-31), by fournisseur; delai = days from commande_le to recu_le (Europe/Paris), an open line left empty)
+           delai_annee_sem: 1.2 semaines  (formula(round(delai_annee / 7, 1)); delai_annee ← scenario_recolte_delai_hv1211c: avg(delai) filter (commande_le&gt;=2025-01-01 and commande_le&lt;=2025-12-31), by fournisseur; delai = days from commande_le to recu_le (Europe/Paris), an open line left empty)
+           demande_hebdo: 20.0 pièces/semaine  (formula(round(vendu_recolte / 9, 1)); vendu_recolte ← scenario_recolte_demande_hv1211c: sum(quantite) where date_vente&gt;=2025-06-30 and date_vente&lt;=2025-08-31, by article)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 41561</span>
+<span class="out">DECISION   41561 · recolte-rupture-hv1211c · 2026-12-11 01:02 · open
+MESSAGE    AG-103 Roulement d&#x27;arbre de rabatteur : stock pour 0.8 sem., Ormelis Agri a livré en 1 sem. à la dernière récolte (sur l&#x27;année : 1 sem.)
+BAND       rouge · rise from vert
+           classe=A: holds (classe A)
+           couverture_sem&lt;{delai_sem}: holds (couverture_sem 0.8, delai_sem 1.0)
+KEY        AG-103
+JOINED     Demande de la dernière récolte, par pièce · result 546 · as of 2026-06-01 09:00
+           vendu_recolte: 135 pièces  (sum(quantite) where date_vente&gt;=2025-06-30 and date_vente&lt;=2025-08-31, by article)
+           classe: A  (pareto(valeur_recolte, bounds [80, 95], labels [A, B, C]) over every group, prior mass, null and ≤ 0 unclassified: this group&#x27;s class; null when unclassified)
+JOINED     Délai fournisseur, récolte et année · result 547 · as of 2026-06-01 09:00
+           delai_recolte: 6.8889 days  (avg(delai) filter (commande_le&gt;=2025-06-30 and commande_le&lt;=2025-08-31), by fournisseur; delai = days from commande_le to recu_le (Europe/Paris), an open line left empty)
+           delai_annee: 6.9948 days  (avg(delai) filter (commande_le&gt;=2025-01-01 and commande_le&lt;=2025-12-31), by fournisseur; delai = days from commande_le to recu_le (Europe/Paris), an open line left empty)
+COMPOSED   couverture_sem: 0.8 semaines  (formula(round(stock / demande_hebdo, 1)); stock ← the row; demande_hebdo ← formula(round(vendu_recolte / 9, 1)); vendu_recolte ← scenario_recolte_demande_hv1211c: sum(quantite) where date_vente&gt;=2025-06-30 and date_vente&lt;=2025-08-31, by article)
+           delai_sem: 1.0 semaines  (formula(round(delai_recolte / 7, 1)); delai_recolte ← scenario_recolte_delai_hv1211c: avg(delai) filter (commande_le&gt;=2025-06-30 and commande_le&lt;=2025-08-31), by fournisseur; delai = days from commande_le to recu_le (Europe/Paris), an open line left empty)
+           delai_annee_sem: 1.0 semaines  (formula(round(delai_annee / 7, 1)); delai_annee ← scenario_recolte_delai_hv1211c: avg(delai) filter (commande_le&gt;=2025-01-01 and commande_le&lt;=2025-12-31), by fournisseur; delai = days from commande_le to recu_le (Europe/Paris), an open line left empty)
+           demande_hebdo: 15.0 pièces/semaine  (formula(round(vendu_recolte / 9, 1)); vendu_recolte ← scenario_recolte_demande_hv1211c: sum(quantite) where date_vente&gt;=2025-06-30 and date_vente&lt;=2025-08-31, by article)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process recolte-rupture-hv1211c</span>
+<span class="out">ID     WHEN      PROCESS                  MESSAGE                                                                                                                                               ENTITY_KEY
+41561  just now  recolte-rupture-hv1211c  AG-103 Roulement d&#x27;arbre de rabatteur : stock pour 0.8 sem., Ormelis Agri a livré en 1 sem. à la dernière récolte (sur l&#x27;année : 1 sem.)              AG-103
+41560  just now  recolte-rupture-hv1211c  AG-102 Sections de lame de coupe, lot de 25 : stock pour 2.5 sem., Vauclaire Pièces a livré en 3 sem. à la dernière récolte (sur l&#x27;année : 1.2 sem.)  AG-102
+41543  just now  recolte-rupture-hv1211c  AG-102 Sections de lame de coupe, lot de 25 : stock pour 5 sem., moins de deux délais de récolte de Vauclaire Pièces (6 sem.)                         AG-102</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="w3-result" aria-labelledby="w3-result-tab" tabindex="0" hidden><dl class="facts"><dt>stock, 15 June</dt><dd>Completed · IN 12 · OUT 12</dd><dt>decision</dt><dd>41560 · AG-102 · AG-102 Sections de lame de coupe, lot de 25 : stock pour 2.5 sem., Vauclaire Pièces a livré en 3 sem. à la dernière récolte (sur l&#x27;année : 1.2 sem.)</dd><dt>AG-102 band</dt><dd>rouge · rise from orange</dd><dt>AG-102 lines</dt><dd>classe=A: holds (classe A) · couverture_sem&lt;{delai_sem}: holds (couverture_sem 2.5, delai_sem 3.0)</dd><dt>decision</dt><dd>41561 · AG-103 · AG-103 Roulement d&#x27;arbre de rabatteur : stock pour 0.8 sem., Ormelis Agri a livré en 1 sem. à la dernière récolte (sur l&#x27;année : 1 sem.)</dd><dt>AG-103 band</dt><dd>rouge · rise from vert</dd><dt>AG-103 lines</dt><dd>classe=A: holds (classe A) · couverture_sem&lt;{delai_sem}: holds (couverture_sem 0.8, delai_sem 1.0)</dd><dt>AG-104</dt><dd>class A · stock 20 · covers 2.5 wk · harvest lead time 1.0 wk, twice 2.0 wk · vert, no decision</dd><dt>AG-101</dt><dd>class A · stock 120 · covers 12.0 wk · harvest lead time 3.0 wk, twice 6.0 wk · down to vert, silent</dd><dt>decisions on 15 June</dt><dd>2</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 06-process.json, 07-inbox.json, 10-run-ventes.json, 11-run-achats.json, 12-run-stock.json, 19-demande.json, 19-delai.json, w1-articles.json, w2-articles.json, w3-articles.json, w4-articles.json, w5-articles.json, w2-run.json, w3-run.json, w4-run.json, w5-run.json, decision-w2-AG-102.json, decision-w3-AG-102.json, decision-w3-AG-103.json, decision-w5-AG-101.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-w4" aria-labelledby="w4-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="w4-title">AG-106 à 0,5 semaine et AG-105 à 1 semaine: aucune décision, chacune pour sa raison</h2>
+      <ul class="prose-list"><li>AG-105, doigt de releveur: 1 semaine contre 3, mais classe C: hors du périmètre déclaré</li><li>AG-106, capteur de pertes: 0,5 semaine, mais son fournisseur n&#x27;a aucun délai de récolte: le palier est inconnu, pas vert, et rien ne décide</li><li>AG-102 reste rouge: déjà dedans, rien</li><li>AG-103 est réapprovisionné: il redescend, en silence</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Un chiffre manquant ne devient pas un palier</strong><p>Le délai d&#x27;AG-106 est vide: la ligne « couverture_sem&lt;{delai_sem} » ne dit rien. lumnik ne le lit ni comme rouge, ni comme vert.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Le silence a ses raisons, et elles se lisent dans la ligne de la pièce.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Silences"><button type="button" role="tab" id="w4-source-tab" data-view="source" aria-controls="w4-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="w4-commands-tab" data-view="commands" aria-controls="w4-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="w4-result-tab" data-view="result" aria-controls="w4-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="w4-source" aria-labelledby="w4-source-tab" tabindex="0"><figure class="source"><figcaption>stock-4.csv</figcaption><pre class="code">article;designation;fournisseur;stock
+AG-101;Courroie de batteur;Vauclaire Pièces;110
+AG-102;Sections de lame de coupe, lot de 25;Vauclaire Pièces;40
+AG-103;Roulement d&#x27;arbre de rabatteur;Ormelis Agri;150
+AG-104;Filtre à huile hydraulique;Ormelis Agri;60
+AG-105;Doigt de releveur d&#x27;épis;Vauclaire Pièces;3
+AG-106;Capteur de pertes de grain;Sillonne Négoce;6
+AG-107;Chaîne d&#x27;élévateur à grain;Ormelis Agri;50
+AG-108;Couteau de broyeur de paille;Vauclaire Pièces;70
+AG-109;Goupille de section;Vauclaire Pièces;90
+AG-110;Graisseur droit M8;Ormelis Agri;55
+AG-111;Ressort de tendeur de courroie;Vauclaire Pièces;60
+AG-112;Boulon de section;Ormelis Agri;340</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="w4-commands" aria-labelledby="w4-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-recolte-stock-hv1211c</span>
+<span class="out">run scheduled: 078b44cf-8064-4aca-becc-3a225ca7885d</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 078b44cf-8064-4aca-becc-3a225ca7885d</span>
+<span class="out">ID        CONNECTOR                       ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+078b44cf  scenario-recolte-stock-hv1211c  default   Completed  12  12   0        0             2026-12-11 01:02  2026-12-11 01:02  2026-06-22 09:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioRecolteArticleHv1211c</span>
+<span class="out">ARTICLE  DESIGNATION                           FOURNISSEUR       STOCK  VENDU_RECOLTE  CLASSE  LIGNES_RECOLTE  DELAI_RECOLTE        DELAI_ANNEE         DEMANDE_HEBDO  COUVERTURE_SEM  DELAI_SEM  DEUX_DELAIS  DELAI_ANNEE_SEM  _CONFLICTS
+AG-101   Courroie de batteur                   Vauclaire Pièces  110    90             A       30              20.7333333333333333  8.2660098522167488  10.0           11.0            3.0        6.0          1.2              {}
+AG-102   Sections de lame de coupe, lot de 25  Vauclaire Pièces  40     180            A       30              20.7333333333333333  8.2660098522167488  20.0           2.0             3.0        6.0          1.2              {}
+AG-103   Roulement d&#x27;arbre de rabatteur        Ormelis Agri      150    135            A       36              6.8888888888888889   6.9948453608247423  15.0           10.0            1.0        2.0          1.0              {}
+AG-104   Filtre à huile hydraulique            Ormelis Agri      60     72             A       36              6.8888888888888889   6.9948453608247423  8.0            7.5             1.0        2.0          1.0              {}
+AG-105   Doigt de releveur d&#x27;épis              Vauclaire Pièces  3      27             C       30              20.7333333333333333  8.2660098522167488  3.0            1.0             3.0        6.0          1.2              {}
+AG-106   Capteur de pertes de grain            Sillonne Négoce   6      108            A       0                                                        12.0           0.5                                                      {}
+AG-107   Chaîne d&#x27;élévateur à grain            Ormelis Agri      50     54             C       36              6.8888888888888889   6.9948453608247423  6.0            8.3             1.0        2.0          1.0              {}
+AG-108   Couteau de broyeur de paille          Vauclaire Pièces  70     45             B       30              20.7333333333333333  8.2660098522167488  5.0            14.0            3.0        6.0          1.2              {}
+AG-109   Goupille de section                   Vauclaire Pièces  90     18             C       30              20.7333333333333333  8.2660098522167488  2.0            45.0            3.0        6.0          1.2              {}
+AG-110   Graisseur droit M8                    Ormelis Agri      55     18             C       36              6.8888888888888889   6.9948453608247423  2.0            27.5            1.0        2.0          1.0              {}
+AG-111   Ressort de tendeur de courroie        Vauclaire Pièces  60     36             C       30              20.7333333333333333  8.2660098522167488  4.0            15.0            3.0        6.0          1.2              {}
+AG-112   Boulon de section                     Ormelis Agri      340    72             C       36              6.8888888888888889   6.9948453608247423  8.0            42.5            1.0        2.0          1.0              {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process recolte-rupture-hv1211c</span>
+<span class="out">ID     WHEN      PROCESS                  MESSAGE                                                                                                                                               ENTITY_KEY
+41561  just now  recolte-rupture-hv1211c  AG-103 Roulement d&#x27;arbre de rabatteur : stock pour 0.8 sem., Ormelis Agri a livré en 1 sem. à la dernière récolte (sur l&#x27;année : 1 sem.)              AG-103
+41560  just now  recolte-rupture-hv1211c  AG-102 Sections de lame de coupe, lot de 25 : stock pour 2.5 sem., Vauclaire Pièces a livré en 3 sem. à la dernière récolte (sur l&#x27;année : 1.2 sem.)  AG-102
+41543  1min      recolte-rupture-hv1211c  AG-102 Sections de lame de coupe, lot de 25 : stock pour 5 sem., moins de deux délais de récolte de Vauclaire Pièces (6 sem.)                         AG-102</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="w4-result" aria-labelledby="w4-result-tab" tabindex="0" hidden><dl class="facts"><dt>stock, 22 June</dt><dd>Completed · IN 12 · OUT 12</dd><dt>AG-105</dt><dd>class C · stock 3 · covers 1.0 wk · harvest lead time 3.0 wk, twice 6.0 wk · not class A, no decision</dd><dt>AG-106</dt><dd>class A · stock 6 · covers 0.5 wk · no harvest lead time · band unknown, no decision</dd><dt>AG-102</dt><dd>class A · stock 40 · covers 2.0 wk · harvest lead time 3.0 wk, twice 6.0 wk · still rouge, no decision</dd><dt>decisions on 22 June</dt><dd>0</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 06-process.json, 07-inbox.json, 10-run-ventes.json, 11-run-achats.json, 12-run-stock.json, 19-demande.json, 19-delai.json, w1-articles.json, w2-articles.json, w3-articles.json, w4-articles.json, w5-articles.json, w2-run.json, w3-run.json, w4-run.json, w5-run.json, decision-w2-AG-102.json, decision-w3-AG-102.json, decision-w3-AG-103.json, decision-w5-AG-101.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-w5" aria-labelledby="w5-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="w5-title">AG-101 redescend à 5,5 semaines: il entre de nouveau en orange</h2>
+      <ul class="prose-list"><li>AG-101 était redescendu à vert le 15 juin, en silence</li><li>55 pièces pour 10 par semaine: 5,5 semaines, sous les 6 semaines de deux délais</li><li>de vert à orange: une décision</li><li>quatre décisions en cinq lundis, celles que l&#x27;oracle avait annoncées</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une descente silencieuse réarme</strong><p>Orange au départ sans décision, vert après la livraison, orange de nouveau: cette fois, c&#x27;est une entrée.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une décision par entrée dans un palier pire, jamais une alerte répétée chaque lundi.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Retour"><button type="button" role="tab" id="w5-source-tab" data-view="source" aria-controls="w5-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="w5-commands-tab" data-view="commands" aria-controls="w5-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="w5-result-tab" data-view="result" aria-controls="w5-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="w5-source" aria-labelledby="w5-source-tab" tabindex="0"><figure class="source"><figcaption>stock-5.csv</figcaption><pre class="code">article;designation;fournisseur;stock
+AG-101;Courroie de batteur;Vauclaire Pièces;55
+AG-102;Sections de lame de coupe, lot de 25;Vauclaire Pièces;30
+AG-103;Roulement d&#x27;arbre de rabatteur;Ormelis Agri;140
+AG-104;Filtre à huile hydraulique;Ormelis Agri;56
+AG-105;Doigt de releveur d&#x27;épis;Vauclaire Pièces;3
+AG-106;Capteur de pertes de grain;Sillonne Négoce;6
+AG-107;Chaîne d&#x27;élévateur à grain;Ormelis Agri;50
+AG-108;Couteau de broyeur de paille;Vauclaire Pièces;65
+AG-109;Goupille de section;Vauclaire Pièces;90
+AG-110;Graisseur droit M8;Ormelis Agri;55
+AG-111;Ressort de tendeur de courroie;Vauclaire Pièces;60
+AG-112;Boulon de section;Ormelis Agri;330</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="w5-commands" aria-labelledby="w5-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-recolte-stock-hv1211c</span>
+<span class="out">run scheduled: a5e91435-7b27-4af9-aa2a-c716851ae43a</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get a5e91435-7b27-4af9-aa2a-c716851ae43a</span>
+<span class="out">ID        CONNECTOR                       ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+a5e91435  scenario-recolte-stock-hv1211c  default   Completed  12  12   0        0             2026-12-11 01:02  2026-12-11 01:02  2026-06-29 09:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioRecolteArticleHv1211c</span>
+<span class="out">ARTICLE  DESIGNATION                           FOURNISSEUR       STOCK  VENDU_RECOLTE  CLASSE  LIGNES_RECOLTE  DELAI_RECOLTE        DELAI_ANNEE         DEMANDE_HEBDO  COUVERTURE_SEM  DELAI_SEM  DEUX_DELAIS  DELAI_ANNEE_SEM  _CONFLICTS
+AG-101   Courroie de batteur                   Vauclaire Pièces  55     90             A       30              20.7333333333333333  8.2660098522167488  10.0           5.5             3.0        6.0          1.2              {}
+AG-102   Sections de lame de coupe, lot de 25  Vauclaire Pièces  30     180            A       30              20.7333333333333333  8.2660098522167488  20.0           1.5             3.0        6.0          1.2              {}
+AG-103   Roulement d&#x27;arbre de rabatteur        Ormelis Agri      140    135            A       36              6.8888888888888889   6.9948453608247423  15.0           9.3             1.0        2.0          1.0              {}
+AG-104   Filtre à huile hydraulique            Ormelis Agri      56     72             A       36              6.8888888888888889   6.9948453608247423  8.0            7.0             1.0        2.0          1.0              {}
+AG-105   Doigt de releveur d&#x27;épis              Vauclaire Pièces  3      27             C       30              20.7333333333333333  8.2660098522167488  3.0            1.0             3.0        6.0          1.2              {}
+AG-106   Capteur de pertes de grain            Sillonne Négoce   6      108            A       0                                                        12.0           0.5                                                      {}
+AG-107   Chaîne d&#x27;élévateur à grain            Ormelis Agri      50     54             C       36              6.8888888888888889   6.9948453608247423  6.0            8.3             1.0        2.0          1.0              {}
+AG-108   Couteau de broyeur de paille          Vauclaire Pièces  65     45             B       30              20.7333333333333333  8.2660098522167488  5.0            13.0            3.0        6.0          1.2              {}
+AG-109   Goupille de section                   Vauclaire Pièces  90     18             C       30              20.7333333333333333  8.2660098522167488  2.0            45.0            3.0        6.0          1.2              {}
+AG-110   Graisseur droit M8                    Ormelis Agri      55     18             C       36              6.8888888888888889   6.9948453608247423  2.0            27.5            1.0        2.0          1.0              {}
+AG-111   Ressort de tendeur de courroie        Vauclaire Pièces  60     36             C       30              20.7333333333333333  8.2660098522167488  4.0            15.0            3.0        6.0          1.2              {}
+AG-112   Boulon de section                     Ormelis Agri      330    72             C       36              6.8888888888888889   6.9948453608247423  8.0            41.3            1.0        2.0          1.0              {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 41589</span>
+<span class="out">DECISION   41589 · recolte-rupture-hv1211c · 2026-12-11 01:03 · open
+MESSAGE    AG-101 Courroie de batteur : stock pour 5.5 sem., moins de deux délais de récolte de Vauclaire Pièces (6 sem.)
+BAND       orange · rise from vert
+           classe=A: holds (classe A)
+           couverture_sem&lt;{deux_delais}: holds (couverture_sem 5.5, deux_delais 6.0)
+KEY        AG-101
+JOINED     Demande de la dernière récolte, par pièce · result 546 · as of 2026-06-01 09:00
+           vendu_recolte: 90 pièces  (sum(quantite) where date_vente&gt;=2025-06-30 and date_vente&lt;=2025-08-31, by article)
+           classe: A  (pareto(valeur_recolte, bounds [80, 95], labels [A, B, C]) over every group, prior mass, null and ≤ 0 unclassified: this group&#x27;s class; null when unclassified)
+JOINED     Délai fournisseur, récolte et année · result 547 · as of 2026-06-01 09:00
+           delai_recolte: 20.7333 days  (avg(delai) filter (commande_le&gt;=2025-06-30 and commande_le&lt;=2025-08-31), by fournisseur; delai = days from commande_le to recu_le (Europe/Paris), an open line left empty)
+COMPOSED   couverture_sem: 5.5 semaines  (formula(round(stock / demande_hebdo, 1)); stock ← the row; demande_hebdo ← formula(round(vendu_recolte / 9, 1)); vendu_recolte ← scenario_recolte_demande_hv1211c: sum(quantite) where date_vente&gt;=2025-06-30 and date_vente&lt;=2025-08-31, by article)
+           deux_delais: 6.0 semaines  (formula(delai_sem * 2); delai_sem ← formula(round(delai_recolte / 7, 1)); delai_recolte ← scenario_recolte_delai_hv1211c: avg(delai) filter (commande_le&gt;=2025-06-30 and commande_le&lt;=2025-08-31), by fournisseur; delai = days from commande_le to recu_le (Europe/Paris), an open line left empty)
+           demande_hebdo: 10.0 pièces/semaine  (formula(round(vendu_recolte / 9, 1)); vendu_recolte ← scenario_recolte_demande_hv1211c: sum(quantite) where date_vente&gt;=2025-06-30 and date_vente&lt;=2025-08-31, by article)
+           delai_sem: 3.0 semaines  (formula(round(delai_recolte / 7, 1)); delai_recolte ← scenario_recolte_delai_hv1211c: avg(delai) filter (commande_le&gt;=2025-06-30 and commande_le&lt;=2025-08-31), by fournisseur; delai = days from commande_le to recu_le (Europe/Paris), an open line left empty)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process recolte-rupture-hv1211c</span>
+<span class="out">ID     WHEN      PROCESS                  MESSAGE                                                                                                                                               ENTITY_KEY
+41589  just now  recolte-rupture-hv1211c  AG-101 Courroie de batteur : stock pour 5.5 sem., moins de deux délais de récolte de Vauclaire Pièces (6 sem.)                                        AG-101
+41561  just now  recolte-rupture-hv1211c  AG-103 Roulement d&#x27;arbre de rabatteur : stock pour 0.8 sem., Ormelis Agri a livré en 1 sem. à la dernière récolte (sur l&#x27;année : 1 sem.)              AG-103
+41560  just now  recolte-rupture-hv1211c  AG-102 Sections de lame de coupe, lot de 25 : stock pour 2.5 sem., Vauclaire Pièces a livré en 3 sem. à la dernière récolte (sur l&#x27;année : 1.2 sem.)  AG-102
+41543  1min      recolte-rupture-hv1211c  AG-102 Sections de lame de coupe, lot de 25 : stock pour 5 sem., moins de deux délais de récolte de Vauclaire Pièces (6 sem.)                         AG-102</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="w5-result" aria-labelledby="w5-result-tab" tabindex="0" hidden><dl class="facts"><dt>stock, 29 June</dt><dd>Completed · IN 12 · OUT 12</dd><dt>decision</dt><dd>41589 · AG-101 · AG-101 Courroie de batteur : stock pour 5.5 sem., moins de deux délais de récolte de Vauclaire Pièces (6 sem.)</dd><dt>AG-101 band</dt><dd>orange · rise from vert</dd><dt>AG-101 lines</dt><dd>classe=A: holds (classe A) · couverture_sem&lt;{deux_delais}: holds (couverture_sem 5.5, deux_delais 6.0)</dd><dt>decisions in five Mondays</dt><dd>4, as announced</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 06-process.json, 07-inbox.json, 10-run-ventes.json, 11-run-achats.json, 12-run-stock.json, 19-demande.json, 19-delai.json, w1-articles.json, w2-articles.json, w3-articles.json, w4-articles.json, w5-articles.json, w2-run.json, w3-run.json, w4-run.json, w5-run.json, decision-w2-AG-102.json, decision-w3-AG-102.json, decision-w3-AG-103.json, decision-w5-AG-101.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>La demande est celle de la dernière récolte, divisée par neuf semaines. Une moisson plus grosse, un été humide, un nouveau client: rien n&#x27;est prévu. lumnik dit combien de semaines dure le stock au rythme de l&#x27;an dernier.</li><li>Le délai est celui de l&#x27;an dernier, dans les mêmes semaines. Ce n&#x27;est pas une promesse: la page ne dit jamais qu&#x27;un fournisseur sera en retard.</li><li>Une pièce sans délai de récolte n&#x27;est pas devinée. Le fournisseur d&#x27;AG-106 n&#x27;a aucune ligne pendant la dernière récolte: son palier reste inconnu, et elle ne décide jamais, même à 0,5 semaine de stock. Un chiffre manquant ne devient jamais un palier.</li><li>Seule la classe A est surveillée, par choix du manifeste. AG-105, classe C, à 1 semaine de stock contre 3, ne décide rien.</li><li>Les neuf semaines de la dernière récolte sont des dates écrites dans les métriques. L&#x27;an prochain, on les déclare de nouveau.</li><li>lumnik ne commande rien: la décision dit qu&#x27;une pièce entre dans un palier; une personne décide de commander, et combien.</li><li>Les paliers lisent la ligne de l&#x27;Entity, pas une métrique: une métrique sur l&#x27;Entity ne lit pas encore les colonnes jointes.</li><li>Rejoué sur la stack self-host construite depuis main, lm de main (48cefa1f0). Pièces, fournisseurs, ventes et achats synthétiques.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>

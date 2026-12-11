@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ventes legacy: les propositions de quatre politiques commerciales s&#x27;empilent; un fichier dit chaque lundi ce qui reste à traiter — lumnik</title>
+<meta name="description" content="Un fichier, pour le directeur commercial, de chaque décision pas encore traitée, la plus ancienne d&#x27;abord, avec ce sur quoi elle s&#x27;est fondée; un acquittement en retire exactement sa ligne. Quatre politiques décident chacune son jour: un client éligible aux conditions VIP, une famille dont la croissance détruit la marge, un portefeuille qui repose sur un client, un bon client devenu silencieux. Le lundi matin, le directeur commercial veut la liste de ce qui reste à traiter. Les quatre scénarios de la série sur le chiffre d&#x27;affaires, rejoués dans un seul scope, semaine après semaine, chacun avec ses données. Un Export dont la source est decisions: une ligne par décision non acquittée, la plus ancienne d&#x27;abord, avec ce qu&#x27;elle a lu. Lm inbox ack: le directeur dit « traité »; le fichier suivant n&#x27;a plus la ligne. Les mêmes octets ne partent pas deux fois; une ligne garde les chiffres du jour de sa décision.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/manager-portfolio-of-open-decisions/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/manager-portfolio-of-open-decisions/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>Ventes legacy: les propositions de quatre politiques commerciales s&#x27;empilent; un fichier dit chaque lundi ce qui reste à traiter</h1>
+    <p class="goal"><strong>Objectif</strong> Un fichier, pour le directeur commercial, de chaque décision pas encore traitée, la plus ancienne d&#x27;abord, avec ce sur quoi elle s&#x27;est fondée; un acquittement en retire exactement sa ligne.</p>
+    <p class="lede">Quatre politiques décident chacune son jour: un client éligible aux conditions VIP, une famille dont la croissance détruit la marge, un portefeuille qui repose sur un client, un bon client devenu silencieux. Le lundi matin, le directeur commercial veut la liste de ce qui reste à traiter.</p><ul class="lede-list"><li>les quatre scénarios de la série sur le chiffre d&#x27;affaires, rejoués dans un seul scope, semaine après semaine, chacun avec ses données</li><li>un Export dont la source est decisions: une ligne par décision non acquittée, la plus ancienne d&#x27;abord, avec ce qu&#x27;elle a lu</li><li>lm inbox ack: le directeur dit « traité »; le fichier suivant n&#x27;a plus la ligne</li><li>les mêmes octets ne partent pas deux fois; une ligne garde les chiffres du jour de sa décision</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Direction commerciale</li><li class="tag">Ventes</li><li class="tag">Pilotage</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Metric</li><li class="tag kind">Process</li><li class="tag kind">Export</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-declare" data-step="declare" aria-current="step"><span class="num">1 · Déclarer</span><span class="sub">Semaine 1, quatre politiques, un Export</span></a><a href="#step-file" data-step="file"><span class="num">2 · Le fichier</span><span class="sub">Semaines 2 et 3</span></a><a href="#step-ack" data-step="ack"><span class="num">3 · Acquitter</span><span class="sub">Un geste</span></a><a href="#step-unchanged" data-step="unchanged"><span class="num">4 · Rien n&#x27;a bougé</span><span class="sub">Un second envoi</span></a><a href="#step-twice" data-step="twice"><span class="num">5 · Deux fois</span><span class="sub">Semaine 4</span></a><a href="#step-figures" data-step="figures"><span class="num">6 · Les chiffres du jour</span><span class="sub">Après la semaine 4</span></a><a href="#step-removed" data-step="removed"><span class="num">7 · Retirer</span><span class="sub">Une politique supprimée</span></a></nav>
+  <section class="step" id="step-declare" aria-labelledby="declare-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="declare-title">Quatre politiques dans un scope, un Export sur leurs décisions: le premier fichier n&#x27;a que son en-tête</h2>
+      <p>Chaque scénario garde ses exports, ses métriques et sa politique; ici ils jouent dans un seul scope, revenus-rcm1211, chaque lundi dans le même ordre: conditions VIP, croissance, portefeuille, client silencieux.</p><ul class="prose-list"><li>source: decisions: les quatre Process, nommés</li><li>une ligne par décision non acquittée, par occurred_at puis decision_id</li><li>path: /out/portefeuille-${timestamp}.csv: un fichier par envoi</li><li>schedule: chaque matin à 06:00 UTC; ici, chaque envoi est lancé à la main</li><li>semaine 1: le point de départ, aucune décision; r0 envoie l&#x27;en-tête seul</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Sept colonnes</strong><p>decision_id, occurred_at, process, band, subject, message, evidence: l&#x27;identifiant que montre lm inbox, l&#x27;instant, la politique, le palier, le sujet, la phrase, ce qu&#x27;elle a lu.</p></div></li><li><span class="n">2</span><div><strong>Un ordre connu d&#x27;avance</strong><p>Chaque lundi, chaque politique attend ses décisions avant la suivante: l&#x27;ordre des lignes est celui des décisions.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un Export lit les décisions comme il lirait une métrique: déclaré, nommé, envoyé.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-source-tab" data-view="source" aria-controls="declare-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="declare-source" aria-labelledby="declare-source-tab" tabindex="0"><figure class="source"><figcaption>vip-clients-1.csv</figcaption><pre class="code">client;nom;commercial
+C-101;Brasserie du Marché;V-01
+C-102;Traiteur Ondine;V-02
+C-103;Cantine Horizon;V-01
+C-104;Hôtel Belvédère;V-03
+C-105;Épicerie fine Albe;V-02</pre></figure><figure class="source"><figcaption>vip-reglements-1.csv</figcaption><pre class="code">facture;client;echeance;paye_le;jours_retard
+FA-1001;C-101;2026-02-14;2026-02-14;0
+FA-1024;C-103;2026-02-24;2026-02-24;0
+FA-1035;C-104;2026-03-06;2026-03-06;0
+FA-1011;C-102;2026-03-16;2026-03-16;0
+FA-1002;C-101;2026-03-21;2026-03-21;0
+FA-1025;C-103;2026-03-26;2026-03-26;0
+FA-1026;C-103;2026-04-25;2026-04-25;0
+FA-1003;C-101;2026-04-25;2026-04-27;2
+FA-1012;C-102;2026-04-25;2026-04-29;4
+FA-1036;C-104;2026-04-20;2026-05-04;14
+FA-1027;C-103;2026-05-25;2026-05-25;0
+FA-1004;C-101;2026-05-30;2026-06-04;5
+FA-1013;C-102;2026-06-04;2026-06-04;0
+FA-1028;C-103;2026-06-24;2026-06-24;0
+FA-1005;C-101;2026-07-04;2026-07-04;0
+FA-1037;C-104;2026-06-04;2026-06-22;18
+FA-1014;C-102;2026-07-14;2026-07-20;6
+FA-1029;C-103;2026-07-24;2026-07-24;0
+FA-1038;C-104;2026-07-19;2026-07-21;2</pre><p class="source-more">… 13 lignes de plus</p></figure><figure class="source"><figcaption>vip-ventes-1.csv</figcaption><pre class="code">piece;type;client;date_piece;montant_ht;cout_ht
+FA-1001;FACTURE;C-101;2026-01-15;9000.00;6480.00
+FA-1024;FACTURE;C-103;2026-01-25;11000.00;9460.00
+FA-1035;FACTURE;C-104;2026-02-04;11000.00;7920.00
+FA-1011;FACTURE;C-102;2026-02-14;7000.00;4900.00
+FA-1002;FACTURE;C-101;2026-02-19;9000.00;6480.00
+FA-1025;FACTURE;C-103;2026-02-24;11000.00;9460.00
+FA-1036;FACTURE;C-104;2026-03-21;11000.00;7920.00
+FA-1003;FACTURE;C-101;2026-03-26;9000.00;6480.00
+FA-1012;FACTURE;C-102;2026-03-26;7000.00;4900.00
+FA-1026;FACTURE;C-103;2026-03-26;11000.00;9460.00
+FA-1027;FACTURE;C-103;2026-04-25;11000.00;9460.00
+FA-1004;FACTURE;C-101;2026-04-30;9000.00;6480.00
+FA-1013;FACTURE;C-102;2026-05-05;7000.00;4900.00
+FA-1037;FACTURE;C-104;2026-05-05;11000.00;7920.00
+FA-1028;FACTURE;C-103;2026-05-25;11000.00;9460.00
+FA-1005;FACTURE;C-101;2026-06-04;9000.00;6480.00
+FA-1014;FACTURE;C-102;2026-06-14;7000.00;4900.00
+FA-1038;FACTURE;C-104;2026-06-19;11000.00;7920.00
+FA-1029;FACTURE;C-103;2026-06-24;11000.00;9460.00</pre><p class="source-more">… 20 lignes de plus</p></figure><figure class="source"><figcaption>croissance-familles-1.csv</figcaption><pre class="code">famille;libelle
+F-A;Boissons
+F-B;Épicerie
+F-C;Frais
+F-D;Cave</pre></figure><figure class="source"><figcaption>croissance-ventes-1.csv</figcaption><pre class="code">ligne;famille;date_piece;montant_ht;cout_ht;remise_ht
+L-001;F-A;2026-09-02;60000;42000;3000
+L-002;F-A;2026-09-22;40000;28000;2000
+L-003;F-B;2026-09-12;50000;35000;0
+L-004;F-C;2026-08-23;80000;56000;0
+L-005;F-D;2026-10-02;8000;5600;0
+L-006;F-A;2026-10-22;80000;60000;12000
+L-007;F-B;2026-11-01;40000;28000;0
+L-008;F-C;2026-10-27;30000;24000;0</pre></figure><figure class="source"><figcaption>portefeuille-ventes-1.csv</figcaption><pre class="code">piece;commercial;client;date_piece;montant_ht
+FA-101;V-01;C-11;2026-05-25;60000
+FA-102;V-01;C-12;2026-06-14;50000
+FA-103;V-01;C-13;2026-07-14;50000
+FA-104;V-01;C-14;2026-08-13;40000
+FA-201;V-02;C-21;2026-06-04;72000
+FA-202;V-02;C-22;2026-07-04;48000
+FA-203;V-02;C-23;2026-09-02;40000
+FA-301;V-03;C-31;2026-09-12;50000</pre></figure><figure class="source"><figcaption>dormant-commandes-1.csv</figcaption><pre class="code">commande;client;date_commande;montant_ht;cout_ht
+CM-1-001;C-1;2025-12-12;4500;3150
+CM-1-002;C-1;2025-12-26;4500;3150
+CM-1-003;C-1;2026-01-09;4500;3150
+CM-1-004;C-1;2026-01-23;4500;3150
+CM-1-005;C-1;2026-02-06;4500;3150
+CM-1-006;C-1;2026-02-20;4500;3150
+CM-1-007;C-1;2026-03-06;4500;3150
+CM-1-008;C-1;2026-03-20;4500;3150
+CM-1-009;C-1;2026-04-03;4500;3150
+CM-1-010;C-1;2026-04-17;4500;3150
+CM-1-011;C-1;2026-05-01;4500;3150
+CM-1-012;C-1;2026-05-15;4500;3150
+CM-1-013;C-1;2026-05-29;4500;3150
+CM-1-014;C-1;2026-06-12;4500;3150
+CM-1-015;C-1;2026-06-26;4500;3150
+CM-1-016;C-1;2026-07-10;4500;3150
+CM-1-017;C-1;2026-07-24;4500;3150
+CM-1-018;C-1;2026-08-07;4500;3150
+CM-1-019;C-1;2026-08-21;4500;3150</pre><p class="source-more">… 94 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/60-portefeuille-manager.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 60-portefeuille-manager.yaml — the manager&#x27;s portfolio: the decisions of the four revenue policies still open in the</span></span><span class="line"><span class="comment"># scope, one file, every morning at 06:00 UTC, or by hand (lm export run).</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># One line per decision nobody has acked, in order of occurred_at, then decision_id: its process, band, subject,</span></span><span class="line"><span class="comment"># message and the evidence stored when it was taken. An ack takes its line out of the next file. The same bytes as the</span></span><span class="line hl"><span class="comment"># last file delivered leave nothing and end Unchanged. ${timestamp} is required: a file&#x27;s name is final.</span></span><span class="line"><span class="comment"># The password&#x27;s secret serves the Export&#x27;s scope only: lm secret scope SCENARIO_REVENUS_A_SFTP revenus-a</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Export</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: portefeuille-manager-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: revenus-a</span><span class="line">  <span class="key">source</span>:</span><span class="line hl">    <span class="key">decisions</span>:</span><span class="line hl">      <span class="key">processes</span>: [client-vip-a, croissance-destructrice-a, portefeuille-concentre-a, client-dormant-a]</span><span class="line">  <span class="key">format</span>: { kind: csv }</span><span class="line hl">  <span class="key">mode</span>: snapshot</span><span class="line hl">  <span class="key">schedule</span>: <span class="str">&quot;0 6 * * *&quot;</span></span><span class="line">  <span class="key">destination</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2300</span><span class="line">    <span class="key">user</span>: erp</span><span class="line hl">    <span class="key">path</span>: /out/portefeuille-${timestamp}.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_REVENUS_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the manager&#x27;s SFTP server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:ERP_FINGERPRINT_READ_AT_REPLAY&quot;</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f vip-10-clients.yaml</span>
+<span class="out">Applied connector &quot;scenario-clients-rcm1211&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f vip-11-ventes.yaml</span>
+<span class="out">Applied connector &quot;scenario-journal-ventes-rcm1211&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f vip-12-reglements.yaml</span>
+<span class="out">Applied connector &quot;scenario-reglements-rcm1211&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f croissance-10-familles.yaml</span>
+<span class="out">Applied connector &quot;scenario-croissance-familles-rcm1211&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f croissance-11-ventes.yaml</span>
+<span class="out">Applied connector &quot;scenario-croissance-journal-ventes-rcm1211&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f portefeuille-10-ventes.yaml</span>
+<span class="out">Applied connector &quot;scenario-portefeuille-ventes-rcm1211&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f dormant-10-commandes.yaml</span>
+<span class="out">Applied connector &quot;scenario-dormant-commandes-rcm1211&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-clients-rcm1211</span>
+<span class="out">run scheduled: 40a3c7e4-20d7-40ce-8f0c-40a0cdf2c682</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-reglements-rcm1211</span>
+<span class="out">run scheduled: ef26a6e6-e17e-4e81-9def-da6938264d26</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-journal-ventes-rcm1211</span>
+<span class="out">run scheduled: 625fa1db-a9af-485f-9894-9bde704d1813</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-croissance-familles-rcm1211</span>
+<span class="out">run scheduled: d45cb622-0509-455d-a075-1d9edb18cf06</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-croissance-journal-ventes-rcm1211</span>
+<span class="out">run scheduled: a8b10f78-3781-49ee-920f-05dec4104bc0</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-portefeuille-ventes-rcm1211</span>
+<span class="out">run scheduled: 4e0b3da2-478d-4732-9fdd-5e493700e55f</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-dormant-commandes-rcm1211</span>
+<span class="out">run scheduled: e1587dcc-fa4d-4f25-b3e5-94f9a248a94e</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f vip-20-piece.yaml</span>
+<span class="out">Applied entity &quot;ScenarioPieceRcm1211&quot; → connector.&quot;v_scenariopiecercm1211&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f vip-21-reglement.yaml</span>
+<span class="out">Applied entity &quot;ScenarioReglementRcm1211&quot; → connector.&quot;v_scenarioreglementrcm1211&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f croissance-20-ligne.yaml</span>
+<span class="out">Applied entity &quot;ScenarioCroissanceLigneRcm1211&quot; → connector.&quot;v_scenariocroissancelignercm1211&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f portefeuille-20-piece.yaml</span>
+<span class="out">Applied entity &quot;ScenarioPortefeuillePieceRcm1211&quot; → connector.&quot;v_scenarioportefeuillepiecercm1211&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f dormant-20-commande.yaml</span>
+<span class="out">Applied entity &quot;ScenarioDormantCommandeRcm1211&quot; → connector.&quot;v_scenariodormantcommandercm1211&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f vip-30-ventes-client.yaml</span>
+<span class="out">Applied metric &quot;scenario_ventes_client_rcm1211&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f vip-31-paiement-client.yaml</span>
+<span class="out">Applied metric &quot;scenario_paiement_client_rcm1211&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f croissance-30-trimestre-precedent.yaml</span>
+<span class="out">Applied metric &quot;scenario_croissance_precedent_rcm1211&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f croissance-31-trimestre-en-cours.yaml</span>
+<span class="out">Applied metric &quot;scenario_croissance_en_cours_rcm1211&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f portefeuille-30-portefeuille.yaml</span>
+<span class="out">Applied metric &quot;scenario_portefeuille_rcm1211&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f dormant-30-client.yaml</span>
+<span class="out">Applied metric &quot;scenario_dormant_client_rcm1211&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f vip-40-client.yaml</span>
+<span class="out">Applied entity &quot;ScenarioClientRcm1211&quot; → connector.&quot;v_scenarioclientrcm1211&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f croissance-40-famille.yaml</span>
+<span class="out">Applied entity &quot;ScenarioCroissanceFamilleRcm1211&quot; → connector.&quot;v_scenariocroissancefamillercm1211&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f vip-50-client-vip.yaml</span>
+<span class="out">Applied process &quot;client-vip-rcm1211&quot; → table connector.v_scenarioclientrcm1211, emits decision.client-vip-rcm1211</span>
+<span class="note">warning: managed index on connector.t_scenario_clients_rcm1211 is pending; Entity Process reads may be slower until it is ready</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f croissance-50-croissance-destructrice.yaml</span>
+<span class="out">Applied process &quot;croissance-destructrice-rcm1211&quot; → table connector.v_scenariocroissancefamillercm1211, emits decision.croissance-destructrice-rcm1211</span>
+<span class="note">warning: managed index on connector.t_scenario_croissance_familles_rcm1211 is pending; Entity Process reads may be slower until it is ready</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f portefeuille-50-portefeuille-concentre.yaml</span>
+<span class="out">Applied process &quot;portefeuille-concentre-rcm1211&quot; → metric scenario_portefeuille_rcm1211, emits decision.portefeuille-concentre-rcm1211</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f dormant-50-client-dormant.yaml</span>
+<span class="out">Applied process &quot;client-dormant-rcm1211&quot; → metric scenario_dormant_client_rcm1211, emits decision.client-dormant-rcm1211</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export apply -f 60-portefeuille-manager.yaml</span>
+<span class="out">Applied export &quot;portefeuille-manager-rcm1211&quot; → decisions: client-vip-rcm1211, croissance-destructrice-rcm1211, portefeuille-concentre-rcm1211, client-dormant-rcm1211, scope revenus-rcm1211</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run portefeuille-manager-rcm1211 --wait</span>
+<span class="out">Run           926a69a0-da92-4fb6-a407-31548c962ac2
+Export        portefeuille-manager-rcm1211
+Source        open decisions
+Scope         revenus-rcm1211
+Destination   sftp
+Status        Completed
+Trigger       manual
+Attempt       1
+Started       2026-12-11 01:01:29
+Ended         2026-12-11 01:01:29
+Rows          0
+Bytes         77
+SHA-256       2a459c8e79ff7dac8760fe3942a1bd316bace8c03b3d97bbe7b0abe1fa3ad8a2
+Location      /out/portefeuille-20261211T000129Z.csv</span>
+<span class="note">• export run 926a69a0-da92-4fb6-a407-31548c962ac2 accepted — waiting for the hub to record its outcome</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>vip, week 1</dt><dd>clients Completed · IN 5 · OUT 5 · reglements Completed · IN 32 · OUT 32 · ventes Completed · IN 39 · OUT 39</dd><dt>croissance, week 1</dt><dd>familles Completed · IN 4 · OUT 4 · ventes Completed · IN 8 · OUT 8</dd><dt>portefeuille, week 1</dt><dd>ventes Completed · IN 8 · OUT 8</dd><dt>dormant, week 1</dt><dd>commandes Completed · IN 113 · OUT 113</dd><dt>policies</dt><dd>client-dormant-rcm1211 · client-vip-rcm1211 · croissance-destructrice-rcm1211 · portefeuille-concentre-rcm1211</dd><dt>export</dt><dd>Applied export &quot;portefeuille-manager-rcm1211&quot; → decisions: client-vip-rcm1211, croissance-destructrice-rcm1211, portefeuille-concentre-rcm1211, client-dormant-rcm1211, scope revenus-rcm1211</dd><dt>r0</dt><dd>Completed · 0 lines · 77 bytes · /out/portefeuille-20261211T000129Z.csv</dd><dt>header</dt><dd>&quot;decision_id&quot;,&quot;occurred_at&quot;,&quot;process&quot;,&quot;band&quot;,&quot;subject&quot;,&quot;message&quot;,&quot;evidence&quot;</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 06-export-apply.txt, 30-step2-ack.txt, 41-step3-out-before.txt, 42-step3-out-after.txt, 60-step5-familles-now.json, 61-step5-dormant-now.txt, 70-step6-process-rm.txt, 71-step6-process-list.txt, 73-step6-ack.txt, 91-out.txt, export-runs.json, portefeuille-20261211T000129Z.csv, portefeuille-20261211T000712Z.csv, portefeuille-20261211T000715Z.csv, portefeuille-20261211T001002Z.csv, portefeuille-20261211T001008Z.csv, d1.json, d2.json, d3.json, d4.json, d5.json, d6.json, d7.json, d8.json, d9.json, 10-run-familles.json, 11-run-ventes.json, 20-run-ventes.json, 30-run-ventes.json, 40-run-ventes.json, 10-run-commandes.json, 20-run-commandes.json, 30-run-commandes.json, 40-run-commandes.json, 10-run-ventes.json, 20-run-ventes.json, 30-run-ventes.json, 40-run-ventes.json, 10-run-clients.json, 11-run-reglements.json, 12-run-ventes.json, 20-run-clients.json, 21-run-reglements.json, 22-run-ventes.json, 30-run-clients.json, 31-run-reglements.json, 32-run-ventes.json, 40-run-clients.json, 41-run-reglements.json, 42-run-ventes.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-file" aria-labelledby="file-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="file-title">Sept décisions en deux semaines, une ligne chacune, la plus ancienne d&#x27;abord</h2>
+      <p>Les quatre politiques décident chacune sur ses propres données; l&#x27;onglet Données montre les lignes que chaque export ajoute.</p><ul class="prose-list"><li>semaine 2: C-102 entre dans la politique VIP à 52 000 €; F-A vend 105 000 € contre 100 000 €, avec moins de marge; C-11 pèse 44% du portefeuille de V-01</li><li>semaine 3: C-105 entre sur son sixième règlement; un retour de 15 000 € sur F-B; V-03 n&#x27;a qu&#x27;un client, C-31; C-1 n&#x27;a rien commandé depuis six semaines complètes</li><li>r1: sept lignes, de 41565 à 41627; band vide, aucune politique ici ne déclare de palier</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>La ligne garde la preuve</strong><p>evidence: ce que la décision a lu, en JSON sur une ligne, clés triées: chaque métrique, son résultat, chaque valeur citée.</p></div></li><li><span class="n">2</span><div><strong>Un sujet a sa forme</strong><p>Un client (C-102), une famille (F-A), ou les groupes d&#x27;une métrique en JSON: {&quot;commercial&quot;:&quot;V-01&quot;,&quot;client&quot;:&quot;C-11&quot;}.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Quatre politiques, un fichier: ce qui reste à traiter, dans l&#x27;ordre où cela a été décidé.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Le fichier"><button type="button" role="tab" id="file-source-tab" data-view="source" aria-controls="file-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="file-commands-tab" data-view="commands" aria-controls="file-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="file-result-tab" data-view="result" aria-controls="file-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="file-source" aria-labelledby="file-source-tab" tabindex="0"><figure class="source"><figcaption>vip-clients-nouvelles-lignes-s2-s3.csv</figcaption><pre class="code">client;nom;commercial
+C-106;Restaurant Les Arcades;V-03</pre></figure><figure class="source"><figcaption>vip-reglements-nouvelles-lignes-s2-s3.csv</figcaption><pre class="code">facture;client;echeance;paye_le;jours_retard
+FA-1044;C-105;2026-11-21;2026-11-21;0
+FA-1045;C-105;2026-11-26;2026-11-28;2
+FA-1046;C-105;2026-12-01;2026-12-01;0</pre></figure><figure class="source"><figcaption>vip-ventes-nouvelles-lignes-s2-s3.csv</figcaption><pre class="code">piece;type;client;date_piece;montant_ht;cout_ht
+FA-1010;FACTURE;C-101;2026-11-22;9000.00;6480.00
+FA-1034;FACTURE;C-103;2026-11-23;22000.00;18920.00
+FA-1047;FACTURE;C-106;2026-11-23;18000.00;12600.00
+FA-1048;FACTURE;C-106;2026-11-24;18000.00;12600.00
+FA-1019;FACTURE;C-102;2026-11-25;4500.00;3150.00
+FA-1049;FACTURE;C-106;2026-11-26;18000.00;12600.00
+AV-1020;AVOIR;C-102;2026-12-01;-2400.00;0.00</pre></figure><figure class="source"><figcaption>croissance-ventes-nouvelles-lignes-s2-s3.csv</figcaption><pre class="code">ligne;famille;date_piece;montant_ht;cout_ht;remise_ht
+L-009;F-A;2026-11-24;25000;23750;8000
+L-010;F-B;2026-11-25;20000;14000;0
+L-011;F-D;2026-11-26;12000;10800;0
+L-012;F-A;2026-12-01;10000;6000;0
+L-013;F-B;2026-12-02;-15000;0;0
+L-014;F-C;2026-11-29;30000;24000;0</pre></figure><figure class="source"><figcaption>portefeuille-ventes-nouvelles-lignes-s2-s3.csv</figcaption><pre class="code">piece;commercial;client;date_piece;montant_ht
+FA-105;V-01;C-11;2026-11-23;50000
+FA-204;V-02;C-21;2026-11-24;8000
+FA-205;V-02;C-23;2026-11-25;32000
+FA-106;V-01;C-12;2026-11-29;40000
+FA-107;V-01;C-14;2026-11-30;30000
+FA-302;V-03;C-31;2026-12-01;50000</pre></figure><figure class="source"><figcaption>dormant-commandes-nouvelles-lignes-s2-s3.csv</figcaption><pre class="code">commande;client;date_commande;montant_ht;cout_ht
+CM-2-026;C-2;2026-11-27;4500;3150</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="file-commands" aria-labelledby="file-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-clients-rcm1211</span>
+<span class="out">run scheduled: 89585aac-33c5-4e1c-8801-78b77983f3e9</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-reglements-rcm1211</span>
+<span class="out">run scheduled: a4cbb5c4-1df7-4673-a6f7-2e5efc7a1d5f</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-journal-ventes-rcm1211</span>
+<span class="out">run scheduled: 57202674-086f-4385-a8aa-30c6774e7560</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 41565</span>
+<span class="out">DECISION   41565 · client-vip-rcm1211 · 2026-12-11 01:02 · open
+MESSAGE    C-102 — Traiteur Ondine (commercial V-02) : éligible aux conditions VIP — 52000 € vendus sur 12 mois, marge 28.7 %, avoirs 1.8 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 2 j, max 6 j)
+KEY        C-102
+JOINED     Ventes par client · result 550 · as of 2026-12-11 01:01
+           ventes: 52000 EUR  (sum(greatest(montant_ht, 0)), by client)
+           taux_marge: 28.7 %  (formula(round((marge / (ventes - avoirs)) * 100, 1)); marge = sum(montant_ht - cout_ht); ventes = sum(greatest(montant_ht, 0)); avoirs = sum(-least(montant_ht, 0)); over: by client)
+           taux_avoirs: 1.8 %  (formula(round((avoirs / ventes) * 100, 1)); avoirs = sum(-least(montant_ht, 0)); ventes = sum(greatest(montant_ht, 0)); over: by client)
+JOINED     Paiements par client · result 549 · as of 2026-12-11 01:01
+           reglements: 6  (count(rows), by client)
+           taux_a_l_heure: 100.0 %  (formula(round((a_l_heure / reglements) * 100, 1)); a_l_heure = count(rows) filter (jours_retard&lt;=10); reglements = count(rows); over: by client)
+           retard_moyen: 2.0 jours  (formula(round(retard_brut, 1)); retard_brut = avg(jours_retard); over: by client)
+           retard_max: 6 jours  (max(jours_retard), by client)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-croissance-journal-ventes-rcm1211</span>
+<span class="out">run scheduled: 10dec289-90f1-4880-a71a-6efd71dde56f</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 41591</span>
+<span class="out">DECISION   41591 · croissance-destructrice-rcm1211 · 2026-12-11 01:03 · open
+MESSAGE    F-A — Boissons : le trimestre en cours vend déjà plus que le précédent, avec moins de marge — CA 105000 € contre 100000 €, marge 21250 € contre 30000 € (20.2 % contre 30 %), remises 16 % contre 4.8 %, avoirs 0 €
+KEY        F-A
+JOINED     Ventes du trimestre précédent · result 552 · as of 2026-12-11 01:02
+           ca_t1: 100000 EUR  (sum(greatest(montant_ht, 0)) where date_piece&gt;=2026-08-14 and date_piece&lt;=2026-10-08, by famille)
+           marge_t1: 30000 EUR  (sum(montant_ht - cout_ht) where date_piece&gt;=2026-08-14 and date_piece&lt;=2026-10-08, by famille)
+           taux_marge_t1: 30.0 %  (formula(round((marge / (ca - avoirs)) * 100, 1)); marge = sum(montant_ht - cout_ht); ca = sum(greatest(montant_ht, 0)); avoirs = sum(-least(montant_ht, 0)); over: where date_piece&gt;=2026-08-14 and date_piece&lt;=2026-10-08, by famille)
+           taux_remise_t1: 4.8 %  (formula(round((remises / (ca + remises)) * 100, 1)); remises = sum(remise_ht); ca = sum(greatest(montant_ht, 0)); over: where date_piece&gt;=2026-08-14 and date_piece&lt;=2026-10-08, by famille)
+JOINED     Ventes du trimestre en cours · result 551 · as of 2026-12-11 01:02
+           ca_t2: 105000 EUR  (sum(greatest(montant_ht, 0)) where date_piece&gt;=2026-10-09 and date_piece&lt;=2027-01-08, by famille)
+           avoirs_t2: 0 EUR  (sum(-least(montant_ht, 0)) where date_piece&gt;=2026-10-09 and date_piece&lt;=2027-01-08, by famille)
+           marge_t2: 21250 EUR  (sum(montant_ht - cout_ht) where date_piece&gt;=2026-10-09 and date_piece&lt;=2027-01-08, by famille)
+           taux_marge_t2: 20.2 %  (formula(round((marge / (ca - avoirs)) * 100, 1)); marge = sum(montant_ht - cout_ht); ca = sum(greatest(montant_ht, 0)); avoirs = sum(-least(montant_ht, 0)); over: where date_piece&gt;=2026-10-09 and date_piece&lt;=2027-01-08, by famille)
+           taux_remise_t2: 16.0 %  (formula(round((remises / (ca + remises)) * 100, 1)); remises = sum(remise_ht); ca = sum(greatest(montant_ht, 0)); over: where date_piece&gt;=2026-10-09 and date_piece&lt;=2027-01-08, by famille)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-portefeuille-ventes-rcm1211</span>
+<span class="out">run scheduled: acbba103-8104-4280-84c2-be068babd6ae</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 41595</span>
+<span class="out">DECISION   41595 · portefeuille-concentre-rcm1211 · 2026-12-11 01:03 · open
+MESSAGE    C-11 pèse 44 % du chiffre d&#x27;affaires de V-01 sur 12 mois — 110000 € sur 250000 €, rang 1
+METRIC     Portefeuille par commercial · result 553 · as of 2026-12-11 01:03
+SUBJECT    commercial V-01 · client C-11
+WHY        part &gt;= 40: 44.00 %  (share(ca) within commercial: this group&#x27;s share of the total)
+           part_total &gt;= 100000: 250000 EUR  (share(ca) within commercial: the total of ca the share is taken of)
+CITED      ca: 110000 EUR  (sum(montant_ht), by commercial, client)
+           rang: 1  (rank(ca) within commercial, 1 = largest: this group&#x27;s rank, 1 = largest, tie peers share a rank)
+SINCE      not met at result 544
+ENDS WHEN  part &lt; 40 or part_total &lt; 100000
+DISPUTED   0</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-dormant-commandes-rcm1211</span>
+<span class="out">run scheduled: 760ffb52-817a-4b78-a78c-05a14720eea5</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-clients-rcm1211</span>
+<span class="out">run scheduled: 0b46ed6e-8d77-4798-bbab-1387b437e66a</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-reglements-rcm1211</span>
+<span class="out">run scheduled: 3b67bec2-7cb8-4885-ad34-505270353ef2</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-journal-ventes-rcm1211</span>
+<span class="out">run scheduled: 8778ec98-1fbb-4b78-bc99-23b6551f2d9c</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 41610</span>
+<span class="out">DECISION   41610 · client-vip-rcm1211 · 2026-12-11 01:04 · open
+MESSAGE    C-105 — Épicerie fine Albe (commercial V-02) : éligible aux conditions VIP — 57000 € vendus sur 12 mois, marge 35 %, avoirs 0 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 0.5 j, max 2 j)
+KEY        C-105
+JOINED     Ventes par client · result 550 · as of 2026-12-11 01:01
+           ventes: 57000 EUR  (sum(greatest(montant_ht, 0)), by client)
+           taux_marge: 35.0 %  (formula(round((marge / (ventes - avoirs)) * 100, 1)); marge = sum(montant_ht - cout_ht); ventes = sum(greatest(montant_ht, 0)); avoirs = sum(-least(montant_ht, 0)); over: by client)
+           taux_avoirs: 0.0 %  (formula(round((avoirs / ventes) * 100, 1)); avoirs = sum(-least(montant_ht, 0)); ventes = sum(greatest(montant_ht, 0)); over: by client)
+JOINED     Paiements par client · result 556 · as of 2026-12-11 01:04
+           reglements: 6  (count(rows), by client)
+           taux_a_l_heure: 100.0 %  (formula(round((a_l_heure / reglements) * 100, 1)); a_l_heure = count(rows) filter (jours_retard&lt;=10); reglements = count(rows); over: by client)
+           retard_moyen: 0.5 jours  (formula(round(retard_brut, 1)); retard_brut = avg(jours_retard); over: by client)
+           retard_max: 2 jours  (max(jours_retard), by client)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-croissance-journal-ventes-rcm1211</span>
+<span class="out">run scheduled: 8e2b5bc9-1910-419b-afff-e6ade0a6b138</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 41619</span>
+<span class="out">DECISION   41619 · croissance-destructrice-rcm1211 · 2026-12-11 01:05 · open
+MESSAGE    F-B — Épicerie : le trimestre en cours vend déjà plus que le précédent, avec moins de marge — CA 60000 € contre 50000 €, marge 3000 € contre 15000 € (6.7 % contre 30 %), remises 0 % contre 0 %, avoirs 15000 €
+KEY        F-B
+JOINED     Ventes du trimestre précédent · result 559 · as of 2026-12-11 01:05
+           ca_t1: 50000 EUR  (sum(greatest(montant_ht, 0)) where date_piece&gt;=2026-08-14 and date_piece&lt;=2026-10-08, by famille)
+           marge_t1: 15000 EUR  (sum(montant_ht - cout_ht) where date_piece&gt;=2026-08-14 and date_piece&lt;=2026-10-08, by famille)
+           taux_marge_t1: 30.0 %  (formula(round((marge / (ca - avoirs)) * 100, 1)); marge = sum(montant_ht - cout_ht); ca = sum(greatest(montant_ht, 0)); avoirs = sum(-least(montant_ht, 0)); over: where date_piece&gt;=2026-08-14 and date_piece&lt;=2026-10-08, by famille)
+           taux_remise_t1: 0.0 %  (formula(round((remises / (ca + remises)) * 100, 1)); remises = sum(remise_ht); ca = sum(greatest(montant_ht, 0)); over: where date_piece&gt;=2026-08-14 and date_piece&lt;=2026-10-08, by famille)
+JOINED     Ventes du trimestre en cours · result 558 · as of 2026-12-11 01:05
+           ca_t2: 60000 EUR  (sum(greatest(montant_ht, 0)) where date_piece&gt;=2026-10-09 and date_piece&lt;=2027-01-08, by famille)
+           avoirs_t2: 15000 EUR  (sum(-least(montant_ht, 0)) where date_piece&gt;=2026-10-09 and date_piece&lt;=2027-01-08, by famille)
+           marge_t2: 3000 EUR  (sum(montant_ht - cout_ht) where date_piece&gt;=2026-10-09 and date_piece&lt;=2027-01-08, by famille)
+           taux_marge_t2: 6.7 %  (formula(round((marge / (ca - avoirs)) * 100, 1)); marge = sum(montant_ht - cout_ht); ca = sum(greatest(montant_ht, 0)); avoirs = sum(-least(montant_ht, 0)); over: where date_piece&gt;=2026-10-09 and date_piece&lt;=2027-01-08, by famille)
+           taux_remise_t2: 0.0 %  (formula(round((remises / (ca + remises)) * 100, 1)); remises = sum(remise_ht); ca = sum(greatest(montant_ht, 0)); over: where date_piece&gt;=2026-10-09 and date_piece&lt;=2027-01-08, by famille)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-portefeuille-ventes-rcm1211</span>
+<span class="out">run scheduled: 8b55be6f-e914-4c10-b9d4-a2815fd7189e</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 41623</span>
+<span class="out">DECISION   41623 · portefeuille-concentre-rcm1211 · 2026-12-11 01:06 · open
+MESSAGE    C-31 pèse 100 % du chiffre d&#x27;affaires de V-03 sur 12 mois — 100000 € sur 100000 €, rang 1
+METRIC     Portefeuille par commercial · result 560 · as of 2026-12-11 01:06
+SUBJECT    commercial V-03 · client C-31
+WHY        part &gt;= 40: 100.00 %  (share(ca) within commercial: this group&#x27;s share of the total)
+           part_total &gt;= 100000: 100000 EUR  (share(ca) within commercial: the total of ca the share is taken of)
+CITED      ca: 100000 EUR  (sum(montant_ht), by commercial, client)
+           rang: 1  (rank(ca) within commercial, 1 = largest: this group&#x27;s rank, 1 = largest, tie peers share a rank)
+SINCE      not met at result 553
+ENDS WHEN  part &lt; 40 or part_total &lt; 100000
+DISPUTED   0</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-dormant-commandes-rcm1211</span>
+<span class="out">run scheduled: b7f4234b-2fd0-40f2-b353-fe28654b34c7</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 41627</span>
+<span class="out">DECISION   41627 · client-dormant-rcm1211 · 2026-12-11 01:06 · open
+MESSAGE    C-1 : aucune commande depuis le 2026-10-16 — 23 commandes et 103500 € sur 12 mois à 30 % de marge, 0.4 commande par semaine sur 25 semaines, aucune sur les 6 semaines complètes jusqu&#x27;à celle du 2026-11-23
+METRIC     Valeur et rythme des clients · result 561 · as of 2026-11-30 07:00
+SUBJECT    client C-1
+WHY        ca &gt;= 40000: 103500 EUR  (sum(montant_ht), by client)
+           taux_marge &gt;= 20: 30.0 %  (formula(round((marge / ca) * 100, 1)); marge = sum(montant_ht - cout_ht); ca = sum(montant_ht); over: by client)
+           rythme_mean &gt;= 0.3: 0.4000  (series of commandes by week of date_commande (UTC): the 25 complete weeks before the sources&#x27; coverage, from the group&#x27;s first week, a week with no row counting 0: the mean per period over the series of commandes)
+           recent_mean &lt;= 0: 0.0000  (series of commandes by week of date_commande (UTC): the 6 complete weeks before the sources&#x27; coverage, from the group&#x27;s first week, a week with no row counting 0: the mean per period over the series of commandes)
+CITED      derniere_commande: 2026-10-16  (max(date_commande), by client)
+           commandes: 23  (count(rows), by client)
+           recent_period_end: 2026-11-23  (series of commandes by week of date_commande (UTC): the 6 complete weeks before the sources&#x27; coverage, from the group&#x27;s first week, a week with no row counting 0: the first day of the last complete period the sources&#x27; coverage attests)
+SINCE      not met at result 554
+ENDS WHEN  ca &lt; 40000 or taux_marge &lt; 20 or rythme_mean &lt; 0.3 or recent_mean &gt; 0
+DISPUTED   0</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run portefeuille-manager-rcm1211 --wait</span>
+<span class="out">Run           cac6276f-0171-4b49-9acb-05fd14efa62c
+Export        portefeuille-manager-rcm1211
+Source        open decisions
+Scope         revenus-rcm1211
+Destination   sftp
+Status        Completed
+Trigger       manual
+Attempt       1
+Started       2026-12-11 01:07:12
+Ended         2026-12-11 01:07:13
+Rows          7
+Bytes         18466
+SHA-256       183d9f3d440eeff532c34f3dc9ed82a96b7812ca43907f99c9952d2c1afcdfe1
+Location      /out/portefeuille-20261211T000712Z.csv</span>
+<span class="note">• export run cac6276f-0171-4b49-9acb-05fd14efa62c accepted — waiting for the hub to record its outcome</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process client-vip-rcm1211</span>
+<span class="out">ID     WHEN  PROCESS             MESSAGE                                                                                                                                                                                                   ENTITY_KEY
+41610  2min  client-vip-rcm1211  C-105 — Épicerie fine Albe (commercial V-02) : éligible aux conditions VIP — 57000 € vendus sur 12 mois, marge 35 %, avoirs 0 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 0.5 j, max 2 j)  C-105
+41565  4min  client-vip-rcm1211  C-102 — Traiteur Ondine (commercial V-02) : éligible aux conditions VIP — 52000 € vendus sur 12 mois, marge 28.7 %, avoirs 1.8 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 2 j, max 6 j)   C-102</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process croissance-destructrice-rcm1211</span>
+<span class="out">ID     WHEN  PROCESS                          MESSAGE                                                                                                                                                                                                              ENTITY_KEY
+41619  1min  croissance-destructrice-rcm1211  F-B — Épicerie : le trimestre en cours vend déjà plus que le précédent, avec moins de marge — CA 60000 € contre 50000 €, marge 3000 € contre 15000 € (6.7 % contre 30 %), remises 0 % contre 0 %, avoirs 15000 €     F-B
+41591  4min  croissance-destructrice-rcm1211  F-A — Boissons : le trimestre en cours vend déjà plus que le précédent, avec moins de marge — CA 105000 € contre 100000 €, marge 21250 € contre 30000 € (20.2 % contre 30 %), remises 16 % contre 4.8 %, avoirs 0 €  F-A</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process portefeuille-concentre-rcm1211</span>
+<span class="out">ID     WHEN      PROCESS                         MESSAGE                                                                                    ENTITY_KEY
+41623  just now  portefeuille-concentre-rcm1211  C-31 pèse 100 % du chiffre d&#x27;affaires de V-03 sur 12 mois — 100000 € sur 100000 €, rang 1  {&quot;commercial&quot;:&quot;V-03&quot;,&quot;client&quot;:&quot;C-31&quot;}
+41595  3min      portefeuille-concentre-rcm1211  C-11 pèse 44 % du chiffre d&#x27;affaires de V-01 sur 12 mois — 110000 € sur 250000 €, rang 1   {&quot;commercial&quot;:&quot;V-01&quot;,&quot;client&quot;:&quot;C-11&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process client-dormant-rcm1211</span>
+<span class="out">ID     WHEN      PROCESS                 MESSAGE                                                                                                                                                                                                       ENTITY_KEY
+41627  just now  client-dormant-rcm1211  C-1 : aucune commande depuis le 2026-10-16 — 23 commandes et 103500 € sur 12 mois à 30 % de marge, 0.4 commande par semaine sur 25 semaines, aucune sur les 6 semaines complètes jusqu&#x27;à celle du 2026-11-23  {&quot;client&quot;:&quot;C-1&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="file-result" aria-labelledby="file-result-tab" tabindex="0" hidden><dl class="facts"><dt>vip, week 2</dt><dd>clients Completed · IN 6 · OUT 6 · reglements Completed · IN 33 · OUT 33 · ventes Completed · IN 45 · OUT 45</dd><dt>croissance, week 2</dt><dd>ventes Completed · IN 11 · OUT 11</dd><dt>portefeuille, week 2</dt><dd>ventes Completed · IN 11 · OUT 11</dd><dt>dormant, week 2</dt><dd>commandes Completed · IN 113 · OUT 113</dd><dt>vip, week 3</dt><dd>clients Completed · IN 6 · OUT 6 · reglements Completed · IN 35 · OUT 35 · ventes Completed · IN 46 · OUT 46</dd><dt>croissance, week 3</dt><dd>ventes Completed · IN 14 · OUT 14</dd><dt>portefeuille, week 3</dt><dd>ventes Completed · IN 14 · OUT 14</dd><dt>dormant, week 3</dt><dd>commandes Completed · IN 114 · OUT 114</dd><dt>r1</dt><dd>Completed · 7 lines · 18466 bytes · /out/portefeuille-20261211T000712Z.csv</dd><dt>header</dt><dd>&quot;decision_id&quot;,&quot;occurred_at&quot;,&quot;process&quot;,&quot;band&quot;,&quot;subject&quot;,&quot;message&quot;,&quot;evidence&quot;</dd><dt>41565</dt><dd>2026-12-11T00:02:32.058832Z · client-vip-rcm1211 · C-102 · C-102 — Traiteur Ondine (commercial V-02) : éligible aux conditions VIP — 52000 € vendus sur 12 mois, marge 28.7 %, avoirs 1.8 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 2 j, max 6 j) · read: Ventes par client, result 550: ventes 52000 EUR, taux_marge 28.7 %, taux_avoirs 1.8 % · Paiements par client, result 549: reglements 6, taux_a_l_heure 100 %, retard_moyen 2 jours, retard_max 6 jours</dd><dt>41591</dt><dd>2026-12-11T00:03:06.074651Z · croissance-destructrice-rcm1211 · F-A · F-A — Boissons : le trimestre en cours vend déjà plus que le précédent, avec moins de marge — CA 105000 € contre 100000 €, marge 21250 € contre 30000 € (20.2 % contre 30 %), remises 16 % contre 4.8 %, avoirs 0 € · read: Ventes du trimestre précédent, result 552: ca_t1 100000 EUR, marge_t1 30000 EUR, taux_marge_t1 30 %, taux_remise_t1 4.8 % · Ventes du trimestre en cours, result 551: ca_t2 105000 EUR, avoirs_t2 0 EUR, marge_t2 21250 EUR, taux_marge_t2 20.2 %, taux_remise_t2 16 %</dd><dt>41595</dt><dd>2026-12-11T00:03:35.031932Z · portefeuille-concentre-rcm1211 · {&quot;commercial&quot;:&quot;V-01&quot;,&quot;client&quot;:&quot;C-11&quot;} · C-11 pèse 44 % du chiffre d&#x27;affaires de V-01 sur 12 mois — 110000 € sur 250000 €, rang 1 · read: Portefeuille par commercial, result 553: part 44 %, part_total 250000 EUR, ca 110000 EUR, rang 1</dd><dt>41610</dt><dd>2026-12-11T00:04:56.030766Z · client-vip-rcm1211 · C-105 · C-105 — Épicerie fine Albe (commercial V-02) : éligible aux conditions VIP — 57000 € vendus sur 12 mois, marge 35 %, avoirs 0 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 0.5 j, max 2 j) · read: Ventes par client, result 550: ventes 57000 EUR, taux_marge 35 %, taux_avoirs 0 % · Paiements par client, result 556: reglements 6, taux_a_l_heure 100 %, retard_moyen 0.5 jours, retard_max 2 jours</dd><dt>41619</dt><dd>2026-12-11T00:05:52.041807Z · croissance-destructrice-rcm1211 · F-B · F-B — Épicerie : le trimestre en cours vend déjà plus que le précédent, avec moins de marge — CA 60000 € contre 50000 €, marge 3000 € contre 15000 € (6.7 % contre 30 %), remises 0 % contre 0 %, avoirs 15000 € · read: Ventes du trimestre précédent, result 559: ca_t1 50000 EUR, marge_t1 15000 EUR, taux_marge_t1 30 %, taux_remise_t1 0 % · Ventes du trimestre en cours, result 558: ca_t2 60000 EUR, avoirs_t2 15000 EUR, marge_t2 3000 EUR, taux_marge_t2 6.7 %, taux_remise_t2 0 %</dd><dt>41623</dt><dd>2026-12-11T00:06:20.035749Z · portefeuille-concentre-rcm1211 · {&quot;commercial&quot;:&quot;V-03&quot;,&quot;client&quot;:&quot;C-31&quot;} · C-31 pèse 100 % du chiffre d&#x27;affaires de V-03 sur 12 mois — 100000 € sur 100000 €, rang 1 · read: Portefeuille par commercial, result 560: part 100 %, part_total 100000 EUR, ca 100000 EUR, rang 1</dd><dt>41627</dt><dd>2026-12-11T00:06:50.033950Z · client-dormant-rcm1211 · {&quot;client&quot;:&quot;C-1&quot;} · C-1 : aucune commande depuis le 2026-10-16 — 23 commandes et 103500 € sur 12 mois à 30 % de marge, 0.4 commande par semaine sur 25 semaines, aucune sur les 6 semaines complètes jusqu&#x27;à celle du 2026-11-23 · read: Valeur et rythme des clients, result 561: ca 103500 EUR, taux_marge 30 %, rythme_mean 0.4, recent_mean 0, derniere_commande 2026-10-16, commandes 23, recent_period_end 2026-11-23</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 06-export-apply.txt, 30-step2-ack.txt, 41-step3-out-before.txt, 42-step3-out-after.txt, 60-step5-familles-now.json, 61-step5-dormant-now.txt, 70-step6-process-rm.txt, 71-step6-process-list.txt, 73-step6-ack.txt, 91-out.txt, export-runs.json, portefeuille-20261211T000129Z.csv, portefeuille-20261211T000712Z.csv, portefeuille-20261211T000715Z.csv, portefeuille-20261211T001002Z.csv, portefeuille-20261211T001008Z.csv, d1.json, d2.json, d3.json, d4.json, d5.json, d6.json, d7.json, d8.json, d9.json, 10-run-familles.json, 11-run-ventes.json, 20-run-ventes.json, 30-run-ventes.json, 40-run-ventes.json, 10-run-commandes.json, 20-run-commandes.json, 30-run-commandes.json, 40-run-commandes.json, 10-run-ventes.json, 20-run-ventes.json, 30-run-ventes.json, 40-run-ventes.json, 10-run-clients.json, 11-run-reglements.json, 12-run-ventes.json, 20-run-clients.json, 21-run-reglements.json, 22-run-ventes.json, 30-run-clients.json, 31-run-reglements.json, 32-run-ventes.json, 40-run-clients.json, 41-run-reglements.json, 42-run-ventes.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-ack" aria-labelledby="ack-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="ack-title">Le directeur acquitte la revue du portefeuille de V-03: sa ligne quitte le fichier suivant, et elle seule</h2>
+      <p>Aucune donnée nouvelle: un geste, lm inbox ack 41623.</p><ul class="prose-list"><li>r2: six lignes</li><li>r2 est r1 sans la ligne de 41623, octet pour octet</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Un acquittement, une ligne</strong><p>Les six autres lignes ne bougent pas: mêmes identifiants, mêmes instants, mêmes preuves.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Acquitter retire exactement la décision traitée, rien d&#x27;autre.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Acquitter"><button type="button" role="tab" id="ack-commands-tab" data-view="commands" aria-controls="ack-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="ack-result-tab" data-view="result" aria-controls="ack-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="ack-commands" aria-labelledby="ack-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm inbox ack 41623</span>
+<span class="out">acked.</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run portefeuille-manager-rcm1211 --wait</span>
+<span class="out">Run           495c441c-e7d0-41e3-9133-e00cccdc495b
+Export        portefeuille-manager-rcm1211
+Source        open decisions
+Scope         revenus-rcm1211
+Destination   sftp
+Status        Completed
+Trigger       manual
+Attempt       1
+Started       2026-12-11 01:07:15
+Ended         2026-12-11 01:07:16
+Rows          6
+Bytes         17191
+SHA-256       ba277a639212b28f875f38bfb16a7cd825005e5eea5555c49039048d8a798722
+Location      /out/portefeuille-20261211T000715Z.csv</span>
+<span class="note">• export run 495c441c-e7d0-41e3-9133-e00cccdc495b accepted — waiting for the hub to record its outcome</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="ack-result" aria-labelledby="ack-result-tab" tabindex="0" hidden><dl class="facts"><dt>ack</dt><dd>41623 · acked.</dd><dt>r2</dt><dd>Completed · 6 lines · 17191 bytes · /out/portefeuille-20261211T000715Z.csv</dd><dt>header</dt><dd>&quot;decision_id&quot;,&quot;occurred_at&quot;,&quot;process&quot;,&quot;band&quot;,&quot;subject&quot;,&quot;message&quot;,&quot;evidence&quot;</dd><dt>41565</dt><dd>2026-12-11T00:02:32.058832Z · client-vip-rcm1211 · C-102 · C-102 — Traiteur Ondine (commercial V-02) : éligible aux conditions VIP — 52000 € vendus sur 12 mois, marge 28.7 %, avoirs 1.8 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 2 j, max 6 j) · read: Ventes par client, result 550: ventes 52000 EUR, taux_marge 28.7 %, taux_avoirs 1.8 % · Paiements par client, result 549: reglements 6, taux_a_l_heure 100 %, retard_moyen 2 jours, retard_max 6 jours</dd><dt>41591</dt><dd>2026-12-11T00:03:06.074651Z · croissance-destructrice-rcm1211 · F-A · F-A — Boissons : le trimestre en cours vend déjà plus que le précédent, avec moins de marge — CA 105000 € contre 100000 €, marge 21250 € contre 30000 € (20.2 % contre 30 %), remises 16 % contre 4.8 %, avoirs 0 € · read: Ventes du trimestre précédent, result 552: ca_t1 100000 EUR, marge_t1 30000 EUR, taux_marge_t1 30 %, taux_remise_t1 4.8 % · Ventes du trimestre en cours, result 551: ca_t2 105000 EUR, avoirs_t2 0 EUR, marge_t2 21250 EUR, taux_marge_t2 20.2 %, taux_remise_t2 16 %</dd><dt>41595</dt><dd>2026-12-11T00:03:35.031932Z · portefeuille-concentre-rcm1211 · {&quot;commercial&quot;:&quot;V-01&quot;,&quot;client&quot;:&quot;C-11&quot;} · C-11 pèse 44 % du chiffre d&#x27;affaires de V-01 sur 12 mois — 110000 € sur 250000 €, rang 1 · read: Portefeuille par commercial, result 553: part 44 %, part_total 250000 EUR, ca 110000 EUR, rang 1</dd><dt>41610</dt><dd>2026-12-11T00:04:56.030766Z · client-vip-rcm1211 · C-105 · C-105 — Épicerie fine Albe (commercial V-02) : éligible aux conditions VIP — 57000 € vendus sur 12 mois, marge 35 %, avoirs 0 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 0.5 j, max 2 j) · read: Ventes par client, result 550: ventes 57000 EUR, taux_marge 35 %, taux_avoirs 0 % · Paiements par client, result 556: reglements 6, taux_a_l_heure 100 %, retard_moyen 0.5 jours, retard_max 2 jours</dd><dt>41619</dt><dd>2026-12-11T00:05:52.041807Z · croissance-destructrice-rcm1211 · F-B · F-B — Épicerie : le trimestre en cours vend déjà plus que le précédent, avec moins de marge — CA 60000 € contre 50000 €, marge 3000 € contre 15000 € (6.7 % contre 30 %), remises 0 % contre 0 %, avoirs 15000 € · read: Ventes du trimestre précédent, result 559: ca_t1 50000 EUR, marge_t1 15000 EUR, taux_marge_t1 30 %, taux_remise_t1 0 % · Ventes du trimestre en cours, result 558: ca_t2 60000 EUR, avoirs_t2 15000 EUR, marge_t2 3000 EUR, taux_marge_t2 6.7 %, taux_remise_t2 0 %</dd><dt>41627</dt><dd>2026-12-11T00:06:50.033950Z · client-dormant-rcm1211 · {&quot;client&quot;:&quot;C-1&quot;} · C-1 : aucune commande depuis le 2026-10-16 — 23 commandes et 103500 € sur 12 mois à 30 % de marge, 0.4 commande par semaine sur 25 semaines, aucune sur les 6 semaines complètes jusqu&#x27;à celle du 2026-11-23 · read: Valeur et rythme des clients, result 561: ca 103500 EUR, taux_marge 30 %, rythme_mean 0.4, recent_mean 0, derniere_commande 2026-10-16, commandes 23, recent_period_end 2026-11-23</dd><dt>against r1&#x27;s file</dt><dd>the same bytes without the line of 41623</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 06-export-apply.txt, 30-step2-ack.txt, 41-step3-out-before.txt, 42-step3-out-after.txt, 60-step5-familles-now.json, 61-step5-dormant-now.txt, 70-step6-process-rm.txt, 71-step6-process-list.txt, 73-step6-ack.txt, 91-out.txt, export-runs.json, portefeuille-20261211T000129Z.csv, portefeuille-20261211T000712Z.csv, portefeuille-20261211T000715Z.csv, portefeuille-20261211T001002Z.csv, portefeuille-20261211T001008Z.csv, d1.json, d2.json, d3.json, d4.json, d5.json, d6.json, d7.json, d8.json, d9.json, 10-run-familles.json, 11-run-ventes.json, 20-run-ventes.json, 30-run-ventes.json, 40-run-ventes.json, 10-run-commandes.json, 20-run-commandes.json, 30-run-commandes.json, 40-run-commandes.json, 10-run-ventes.json, 20-run-ventes.json, 30-run-ventes.json, 40-run-ventes.json, 10-run-clients.json, 11-run-reglements.json, 12-run-ventes.json, 20-run-clients.json, 21-run-reglements.json, 22-run-ventes.json, 30-run-clients.json, 31-run-reglements.json, 32-run-ventes.json, 40-run-clients.json, 41-run-reglements.json, 42-run-ventes.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-unchanged" aria-labelledby="unchanged-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="unchanged-title">Rien n&#x27;a bougé: l&#x27;envoi finit Unchanged, aucun fichier n&#x27;arrive</h2>
+      <p>Aucune donnée nouvelle, aucun acquittement; lm export run de nouveau.</p><ul class="prose-list"><li>l&#x27;Export rend le fichier et trouve les octets du dernier envoyé à la même adresse</li><li>r3: Unchanged, mêmes octets que le fichier de r2</li><li>/out contient les mêmes trois fichiers avant et après</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Même adresse, mêmes octets</strong><p>L&#x27;adresse est comparée avec ${timestamp} non résolu: un nouveau nom ne suffit pas à renvoyer le même contenu.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Le directeur ne reçoit pas deux fois la même liste.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Rien n&#x27;a bougé"><button type="button" role="tab" id="unchanged-commands-tab" data-view="commands" aria-controls="unchanged-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="unchanged-result-tab" data-view="result" aria-controls="unchanged-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="unchanged-commands" aria-labelledby="unchanged-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm export run portefeuille-manager-rcm1211 --wait</span>
+<span class="out">Run           ddbbd035-3ed9-4513-9d86-733f55c3ee84
+Export        portefeuille-manager-rcm1211
+Source        open decisions
+Scope         revenus-rcm1211
+Destination   sftp
+Status        Unchanged
+Trigger       manual
+Attempt       1
+Started       2026-12-11 01:07:17
+Ended         2026-12-11 01:07:17
+Rows          6
+Bytes         17191
+SHA-256       ba277a639212b28f875f38bfb16a7cd825005e5eea5555c49039048d8a798722
+Same as       /out/portefeuille-20261211T000715Z.csv</span>
+<span class="note">• export run ddbbd035-3ed9-4513-9d86-733f55c3ee84 accepted — waiting for the hub to record its outcome</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="unchanged-result" aria-labelledby="unchanged-result-tab" tabindex="0" hidden><dl class="facts"><dt>r3</dt><dd>Unchanged · 6 lines · 17191 bytes · same as /out/portefeuille-20261211T000715Z.csv</dd><dt>/out before the run</dt><dd>portefeuille-20261211T000129Z.csv · portefeuille-20261211T000712Z.csv · portefeuille-20261211T000715Z.csv</dd><dt>/out after the run</dt><dd>portefeuille-20261211T000129Z.csv · portefeuille-20261211T000712Z.csv · portefeuille-20261211T000715Z.csv</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 06-export-apply.txt, 30-step2-ack.txt, 41-step3-out-before.txt, 42-step3-out-after.txt, 60-step5-familles-now.json, 61-step5-dormant-now.txt, 70-step6-process-rm.txt, 71-step6-process-list.txt, 73-step6-ack.txt, 91-out.txt, export-runs.json, portefeuille-20261211T000129Z.csv, portefeuille-20261211T000712Z.csv, portefeuille-20261211T000715Z.csv, portefeuille-20261211T001002Z.csv, portefeuille-20261211T001008Z.csv, d1.json, d2.json, d3.json, d4.json, d5.json, d6.json, d7.json, d8.json, d9.json, 10-run-familles.json, 11-run-ventes.json, 20-run-ventes.json, 30-run-ventes.json, 40-run-ventes.json, 10-run-commandes.json, 20-run-commandes.json, 30-run-commandes.json, 40-run-commandes.json, 10-run-ventes.json, 20-run-ventes.json, 30-run-ventes.json, 40-run-ventes.json, 10-run-clients.json, 11-run-reglements.json, 12-run-ventes.json, 20-run-clients.json, 21-run-reglements.json, 22-run-ventes.json, 30-run-clients.json, 31-run-reglements.json, 32-run-ventes.json, 40-run-clients.json, 41-run-reglements.json, 42-run-ventes.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-twice" aria-labelledby="twice-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="twice-title">C-102 et C-11 décidés une seconde fois avant que la première soit traitée: deux lignes chacun</h2>
+      <p>La semaine 4 apporte trois commandes de C-102 et un avoir de 45 000 € dans le portefeuille de V-01.</p><ul class="prose-list"><li>C-102 était sorti de la politique VIP en semaine 3, sur un avoir; il y rentre à 73 000 €: 41642</li><li>C-11 était descendu à 34,4% du portefeuille de V-01; il en repèse 40%, sur 275 000 €, sans rien acheter: 41650</li><li>aucune première décision n&#x27;était acquittée: r4 a huit lignes, deux pour C-102 (52 000 € et 73 000 €), deux pour C-11 (44% et 40%)</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Un sujet, deux obligations</strong><p>Chaque ligne garde sa propre preuve: pour C-102, 52 000 € au résultat 550, 73 000 € au résultat 563.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Deux décisions du même sujet restent deux lignes tant qu&#x27;aucune n&#x27;est traitée.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Deux fois"><button type="button" role="tab" id="twice-source-tab" data-view="source" aria-controls="twice-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="twice-commands-tab" data-view="commands" aria-controls="twice-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="twice-result-tab" data-view="result" aria-controls="twice-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="twice-source" aria-labelledby="twice-source-tab" tabindex="0"><figure class="source"><figcaption>vip-ventes-nouvelles-lignes-s4.csv</figcaption><pre class="code">piece;type;client;date_piece;montant_ht;cout_ht
+FA-1021;FACTURE;C-102;2026-12-05;7000.00;4900.00
+FA-1022;FACTURE;C-102;2026-12-07;7000.00;4900.00
+FA-1023;FACTURE;C-102;2026-12-09;7000.00;4900.00</pre></figure><figure class="source"><figcaption>croissance-ventes-nouvelles-lignes-s4.csv</figcaption><pre class="code">ligne;famille;date_piece;montant_ht;cout_ht;remise_ht
+L-015;F-A;2026-12-08;20000;12000;0</pre></figure><figure class="source"><figcaption>portefeuille-ventes-nouvelles-lignes-s4.csv</figcaption><pre class="code">piece;commercial;client;date_piece;montant_ht
+AV-108;V-01;C-12;2026-12-07;-45000</pre></figure><figure class="source"><figcaption>dormant-commandes-nouvelles-lignes-s4.csv</figcaption><pre class="code">commande;client;date_commande;montant_ht;cout_ht
+CM-1-024;C-1;2026-12-04;4500;3150</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="twice-commands" aria-labelledby="twice-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-clients-rcm1211</span>
+<span class="out">run scheduled: 303a6b36-5522-4796-b1b1-d35ebccd18ef</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-reglements-rcm1211</span>
+<span class="out">run scheduled: 4418780f-92ac-4017-a25a-f222392d441a</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-journal-ventes-rcm1211</span>
+<span class="out">run scheduled: 403844fd-72ef-4fd4-847e-a8155998ac17</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 41642</span>
+<span class="out">DECISION   41642 · client-vip-rcm1211 · 2026-12-11 01:08 · open
+MESSAGE    C-102 — Traiteur Ondine (commercial V-02) : éligible aux conditions VIP — 73000 € vendus sur 12 mois, marge 26.6 %, avoirs 4.6 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 2 j, max 6 j)
+KEY        C-102
+JOINED     Ventes par client · result 563 · as of 2026-12-11 01:07
+           ventes: 73000 EUR  (sum(greatest(montant_ht, 0)), by client)
+           taux_marge: 26.6 %  (formula(round((marge / (ventes - avoirs)) * 100, 1)); marge = sum(montant_ht - cout_ht); ventes = sum(greatest(montant_ht, 0)); avoirs = sum(-least(montant_ht, 0)); over: by client)
+           taux_avoirs: 4.6 %  (formula(round((avoirs / ventes) * 100, 1)); avoirs = sum(-least(montant_ht, 0)); ventes = sum(greatest(montant_ht, 0)); over: by client)
+JOINED     Paiements par client · result 556 · as of 2026-12-11 01:07
+           reglements: 6  (count(rows), by client)
+           taux_a_l_heure: 100.0 %  (formula(round((a_l_heure / reglements) * 100, 1)); a_l_heure = count(rows) filter (jours_retard&lt;=10); reglements = count(rows); over: by client)
+           retard_moyen: 2.0 jours  (formula(round(retard_brut, 1)); retard_brut = avg(jours_retard); over: by client)
+           retard_max: 6 jours  (max(jours_retard), by client)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-croissance-journal-ventes-rcm1211</span>
+<span class="out">run scheduled: db1e4a89-f230-4bee-b8bd-32914e9280f6</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-portefeuille-ventes-rcm1211</span>
+<span class="out">run scheduled: bb9891bc-9986-4ecd-b1b6-69d87c24bd24</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 41650</span>
+<span class="out">DECISION   41650 · portefeuille-concentre-rcm1211 · 2026-12-11 01:09 · open
+MESSAGE    C-11 pèse 40 % du chiffre d&#x27;affaires de V-01 sur 12 mois — 110000 € sur 275000 €, rang 1
+METRIC     Portefeuille par commercial · result 566 · as of 2026-12-11 01:09
+SUBJECT    commercial V-01 · client C-11
+WHY        part &gt;= 40: 40.00 %  (share(ca) within commercial: this group&#x27;s share of the total)
+           part_total &gt;= 100000: 275000 EUR  (share(ca) within commercial: the total of ca the share is taken of)
+CITED      ca: 110000 EUR  (sum(montant_ht), by commercial, client)
+           rang: 1  (rank(ca) within commercial, 1 = largest: this group&#x27;s rank, 1 = largest, tie peers share a rank)
+SINCE      not met at result 560
+ENDS WHEN  part &lt; 40 or part_total &lt; 100000
+DISPUTED   0</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-dormant-commandes-rcm1211</span>
+<span class="out">run scheduled: 452471b5-9757-447b-9561-c98572be5ba8</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run portefeuille-manager-rcm1211 --wait</span>
+<span class="out">Run           d97a8ef3-d4fc-4b06-b86b-b1b3cff8557d
+Export        portefeuille-manager-rcm1211
+Source        open decisions
+Scope         revenus-rcm1211
+Destination   sftp
+Status        Completed
+Trigger       manual
+Attempt       1
+Started       2026-12-11 01:10:02
+Ended         2026-12-11 01:10:03
+Rows          8
+Bytes         21216
+SHA-256       83418abec0a1b8c1cd67e6404cff2c16b02862c3359257fab300fe7ad3c0a90d
+Location      /out/portefeuille-20261211T001002Z.csv</span>
+<span class="note">• export run d97a8ef3-d4fc-4b06-b86b-b1b3cff8557d accepted — waiting for the hub to record its outcome</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process client-vip-rcm1211</span>
+<span class="out">ID     WHEN  PROCESS             MESSAGE                                                                                                                                                                                                   ENTITY_KEY
+41642  1min  client-vip-rcm1211  C-102 — Traiteur Ondine (commercial V-02) : éligible aux conditions VIP — 73000 € vendus sur 12 mois, marge 26.6 %, avoirs 4.6 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 2 j, max 6 j)   C-102
+41610  5min  client-vip-rcm1211  C-105 — Épicerie fine Albe (commercial V-02) : éligible aux conditions VIP — 57000 € vendus sur 12 mois, marge 35 %, avoirs 0 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 0.5 j, max 2 j)  C-105
+41565  7min  client-vip-rcm1211  C-102 — Traiteur Ondine (commercial V-02) : éligible aux conditions VIP — 52000 € vendus sur 12 mois, marge 28.7 %, avoirs 1.8 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 2 j, max 6 j)   C-102</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process portefeuille-concentre-rcm1211</span>
+<span class="out">ID     WHEN      PROCESS                         MESSAGE                                                                                   ENTITY_KEY
+41650  just now  portefeuille-concentre-rcm1211  C-11 pèse 40 % du chiffre d&#x27;affaires de V-01 sur 12 mois — 110000 € sur 275000 €, rang 1  {&quot;commercial&quot;:&quot;V-01&quot;,&quot;client&quot;:&quot;C-11&quot;}
+41595  6min      portefeuille-concentre-rcm1211  C-11 pèse 44 % du chiffre d&#x27;affaires de V-01 sur 12 mois — 110000 € sur 250000 €, rang 1  {&quot;commercial&quot;:&quot;V-01&quot;,&quot;client&quot;:&quot;C-11&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="twice-result" aria-labelledby="twice-result-tab" tabindex="0" hidden><dl class="facts"><dt>vip, week 4</dt><dd>clients Completed · IN 6 · OUT 6 · reglements Completed · IN 35 · OUT 35 · ventes Completed · IN 49 · OUT 49</dd><dt>croissance, week 4</dt><dd>ventes Completed · IN 15 · OUT 15</dd><dt>portefeuille, week 4</dt><dd>ventes Completed · IN 15 · OUT 15</dd><dt>dormant, week 4</dt><dd>commandes Completed · IN 115 · OUT 115</dd><dt>new decision</dt><dd>41642 · week 4 · client-vip-rcm1211 · C-102</dd><dt>new decision</dt><dd>41650 · week 4 · portefeuille-concentre-rcm1211 · {&quot;commercial&quot;:&quot;V-01&quot;,&quot;client&quot;:&quot;C-11&quot;}</dd><dt>r4</dt><dd>Completed · 8 lines · 21216 bytes · /out/portefeuille-20261211T001002Z.csv</dd><dt>header</dt><dd>&quot;decision_id&quot;,&quot;occurred_at&quot;,&quot;process&quot;,&quot;band&quot;,&quot;subject&quot;,&quot;message&quot;,&quot;evidence&quot;</dd><dt>41565</dt><dd>2026-12-11T00:02:32.058832Z · client-vip-rcm1211 · C-102 · C-102 — Traiteur Ondine (commercial V-02) : éligible aux conditions VIP — 52000 € vendus sur 12 mois, marge 28.7 %, avoirs 1.8 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 2 j, max 6 j) · read: Ventes par client, result 550: ventes 52000 EUR, taux_marge 28.7 %, taux_avoirs 1.8 % · Paiements par client, result 549: reglements 6, taux_a_l_heure 100 %, retard_moyen 2 jours, retard_max 6 jours</dd><dt>41591</dt><dd>2026-12-11T00:03:06.074651Z · croissance-destructrice-rcm1211 · F-A · F-A — Boissons : le trimestre en cours vend déjà plus que le précédent, avec moins de marge — CA 105000 € contre 100000 €, marge 21250 € contre 30000 € (20.2 % contre 30 %), remises 16 % contre 4.8 %, avoirs 0 € · read: Ventes du trimestre précédent, result 552: ca_t1 100000 EUR, marge_t1 30000 EUR, taux_marge_t1 30 %, taux_remise_t1 4.8 % · Ventes du trimestre en cours, result 551: ca_t2 105000 EUR, avoirs_t2 0 EUR, marge_t2 21250 EUR, taux_marge_t2 20.2 %, taux_remise_t2 16 %</dd><dt>41595</dt><dd>2026-12-11T00:03:35.031932Z · portefeuille-concentre-rcm1211 · {&quot;commercial&quot;:&quot;V-01&quot;,&quot;client&quot;:&quot;C-11&quot;} · C-11 pèse 44 % du chiffre d&#x27;affaires de V-01 sur 12 mois — 110000 € sur 250000 €, rang 1 · read: Portefeuille par commercial, result 553: part 44 %, part_total 250000 EUR, ca 110000 EUR, rang 1</dd><dt>41610</dt><dd>2026-12-11T00:04:56.030766Z · client-vip-rcm1211 · C-105 · C-105 — Épicerie fine Albe (commercial V-02) : éligible aux conditions VIP — 57000 € vendus sur 12 mois, marge 35 %, avoirs 0 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 0.5 j, max 2 j) · read: Ventes par client, result 550: ventes 57000 EUR, taux_marge 35 %, taux_avoirs 0 % · Paiements par client, result 556: reglements 6, taux_a_l_heure 100 %, retard_moyen 0.5 jours, retard_max 2 jours</dd><dt>41619</dt><dd>2026-12-11T00:05:52.041807Z · croissance-destructrice-rcm1211 · F-B · F-B — Épicerie : le trimestre en cours vend déjà plus que le précédent, avec moins de marge — CA 60000 € contre 50000 €, marge 3000 € contre 15000 € (6.7 % contre 30 %), remises 0 % contre 0 %, avoirs 15000 € · read: Ventes du trimestre précédent, result 559: ca_t1 50000 EUR, marge_t1 15000 EUR, taux_marge_t1 30 %, taux_remise_t1 0 % · Ventes du trimestre en cours, result 558: ca_t2 60000 EUR, avoirs_t2 15000 EUR, marge_t2 3000 EUR, taux_marge_t2 6.7 %, taux_remise_t2 0 %</dd><dt>41627</dt><dd>2026-12-11T00:06:50.033950Z · client-dormant-rcm1211 · {&quot;client&quot;:&quot;C-1&quot;} · C-1 : aucune commande depuis le 2026-10-16 — 23 commandes et 103500 € sur 12 mois à 30 % de marge, 0.4 commande par semaine sur 25 semaines, aucune sur les 6 semaines complètes jusqu&#x27;à celle du 2026-11-23 · read: Valeur et rythme des clients, result 561: ca 103500 EUR, taux_marge 30 %, rythme_mean 0.4, recent_mean 0, derniere_commande 2026-10-16, commandes 23, recent_period_end 2026-11-23</dd><dt>41642</dt><dd>2026-12-11T00:08:22.031412Z · client-vip-rcm1211 · C-102 · C-102 — Traiteur Ondine (commercial V-02) : éligible aux conditions VIP — 73000 € vendus sur 12 mois, marge 26.6 %, avoirs 4.6 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 2 j, max 6 j) · read: Ventes par client, result 563: ventes 73000 EUR, taux_marge 26.6 %, taux_avoirs 4.6 % · Paiements par client, result 556: reglements 6, taux_a_l_heure 100 %, retard_moyen 2 jours, retard_max 6 jours</dd><dt>41650</dt><dd>2026-12-11T00:09:15.036523Z · portefeuille-concentre-rcm1211 · {&quot;commercial&quot;:&quot;V-01&quot;,&quot;client&quot;:&quot;C-11&quot;} · C-11 pèse 40 % du chiffre d&#x27;affaires de V-01 sur 12 mois — 110000 € sur 275000 €, rang 1 · read: Portefeuille par commercial, result 566: part 40 %, part_total 275000 EUR, ca 110000 EUR, rang 1</dd><dt>C-102, twice</dt><dd>41565 and 41642</dd><dt>{&quot;commercial&quot;:&quot;V-01&quot;,&quot;client&quot;:&quot;C-11&quot;}, twice</dt><dd>41595 and 41650</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 06-export-apply.txt, 30-step2-ack.txt, 41-step3-out-before.txt, 42-step3-out-after.txt, 60-step5-familles-now.json, 61-step5-dormant-now.txt, 70-step6-process-rm.txt, 71-step6-process-list.txt, 73-step6-ack.txt, 91-out.txt, export-runs.json, portefeuille-20261211T000129Z.csv, portefeuille-20261211T000712Z.csv, portefeuille-20261211T000715Z.csv, portefeuille-20261211T001002Z.csv, portefeuille-20261211T001008Z.csv, d1.json, d2.json, d3.json, d4.json, d5.json, d6.json, d7.json, d8.json, d9.json, 10-run-familles.json, 11-run-ventes.json, 20-run-ventes.json, 30-run-ventes.json, 40-run-ventes.json, 10-run-commandes.json, 20-run-commandes.json, 30-run-commandes.json, 40-run-commandes.json, 10-run-ventes.json, 20-run-ventes.json, 30-run-ventes.json, 40-run-ventes.json, 10-run-clients.json, 11-run-reglements.json, 12-run-ventes.json, 20-run-clients.json, 21-run-reglements.json, 22-run-ventes.json, 30-run-clients.json, 31-run-reglements.json, 32-run-ventes.json, 40-run-clients.json, 41-run-reglements.json, 42-run-ventes.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-figures" aria-labelledby="figures-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="figures-title">F-A et C-1 sont sortis de leur condition; leurs lignes gardent les chiffres du jour de la décision</h2>
+      <p>Aucune donnée nouvelle: on relit l&#x27;Entity des familles et la métrique des clients.</p><ul class="prose-list"><li>F-A aujourd&#x27;hui: 135 000 € de CA, 33 250 € de marge, 24,6%: hors condition, sans décision</li><li>C-1 a commandé le 4 décembre: recent_mean 0,1667, hors condition</li><li>leurs lignes dans le fichier de r4 lisent toujours 105 000 € et 21 250 €, et recent_mean 0</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>La ligne est celle de la décision</strong><p>Où en est le sujet aujourd&#x27;hui, c&#x27;est à l&#x27;Entity ou à la métrique de le dire, pas au fichier.</p></div></li><li><span class="n">2</span><div><strong>Sortir ne traite pas</strong><p>La décision de C-1 reste ouverte jusqu&#x27;à ce qu&#x27;on l&#x27;acquitte.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Le fichier dit ce qui a été décidé et sur quoi, pas ce que valent les chiffres ce matin.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Les chiffres du jour"><button type="button" role="tab" id="figures-commands-tab" data-view="commands" aria-controls="figures-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="figures-result-tab" data-view="result" aria-controls="figures-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="figures-commands" aria-labelledby="figures-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm entity get scenariocroissancefamillercm1211</span>
+<span class="out">FAMILLE  LIBELLE   CA_T1   MARGE_T1  TAUX_MARGE_T1  TAUX_REMISE_T1  CA_T2   AVOIRS_T2  MARGE_T2  TAUX_MARGE_T2  TAUX_REMISE_T2  _CONFLICTS
+F-A      Boissons  100000  30000     30.0           4.8             135000  0          33250     24.6           12.9            {}
+F-B      Épicerie  50000   15000     30.0           0.0             60000   15000      3000      6.7            0.0             {}
+F-C      Frais     80000   24000     30.0           0.0             60000   0          12000     20.0           0.0             {}
+F-D      Cave      8000    2400      30.0           0.0             12000   0          1200      10.0           0.0             {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_dormant_client_rcm1211</span>
+<span class="out">Valeur et rythme des clients
+
+CLIENT  COMMANDES  CA      MARGE  TAUX_MARGE  DERNIERE_COMMANDE  RYTHME_MEAN             RYTHME_STDDEV           RYTHME_PERIOD_START  RYTHME_PERIOD_END  RYTHME_PERIOD_COUNT  RYTHME_COVERAGE_AS_OF          RECENT_MEAN             RECENT_STDDEV           RECENT_PERIOD_START  RECENT_PERIOD_END  RECENT_PERIOD_COUNT  RECENT_COVERAGE_AS_OF          _DISPUTED
+C-1     24         108000  32400  30.0        2026-12-04         0.40000000000000000000  0.48989794855663561964  2026-06-15           2026-11-30         25                   2026-12-07T06:00:00.000+00:00  0.16666666666666666667  0.37267799624996494940  2026-10-26           2026-11-30         6                    2026-12-07T06:00:00.000+00:00  0
+C-2     26         117000  35100  30.0        2026-11-27         0.48000000000000000000  0.49959983987187185647  2026-06-15           2026-11-30         25                   2026-12-07T06:00:00.000+00:00  0.50000000000000000000  0.50000000000000000000  2026-10-26           2026-11-30         6                    2026-12-07T06:00:00.000+00:00  0
+C-3     6          90000   22500  25.0        2026-11-07         0.12000000000000000000  0.32496153618543841442  2026-06-15           2026-11-30         25                   2026-12-07T06:00:00.000+00:00  0.16666666666666666667  0.37267799624996494940  2026-10-26           2026-11-30         6                    2026-12-07T06:00:00.000+00:00  0
+C-4     21         6300    2520   40.0        2026-10-08         0.68000000000000000000  0.46647615158762403767  2026-06-15           2026-11-30         25                   2026-12-07T06:00:00.000+00:00  0                       0                       2026-10-26           2026-11-30         6                    2026-12-07T06:00:00.000+00:00  0
+C-5     22         110000  8800   8.0         2026-10-02         0.32000000000000000000  0.46647615158762403767  2026-06-15           2026-11-30         25                   2026-12-07T06:00:00.000+00:00  0                       0                       2026-10-26           2026-11-30         6                    2026-12-07T06:00:00.000+00:00  0
+C-6     16         80000   24000  30.0        2026-09-18         0.28000000000000000000  0.44899888641287296627  2026-06-15           2026-11-30         25                   2026-12-07T06:00:00.000+00:00  0                       0                       2026-10-26           2026-11-30         6                    2026-12-07T06:00:00.000+00:00  0
+
+  ca: EUR
+  marge: EUR
+  taux_marge: %
+  commandes = count(rows), by client
+  ca = sum(montant_ht), by client
+  marge = sum(montant_ht - cout_ht), by client
+  taux_marge = formula(round((marge / ca) * 100, 1)), by client
+  derniere_commande = max(date_commande), by client
+  rythme = series of commandes by week of date_commande (UTC): the 25 complete weeks before the sources&#x27; coverage, from the group&#x27;s first week, a week with no row counting 0
+  recent = series of commandes by week of date_commande (UTC): the 6 complete weeks before the sources&#x27; coverage, from the group&#x27;s first week, a week with no row counting 0
+  data as of: 2026-12-07T06:00:00Z (oldest source)
+  computed 2026-12-11T00:09:40.035877Z
+  coverage 2026-12-07T06:00:00Z</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="figures-result" aria-labelledby="figures-result-tab" tabindex="0" hidden><dl class="facts"><dt>F-A now</dt><dd>ca_t2 135000 · marge_t2 33250 · taux_marge_t2 24.6: out of its condition</dd><dt>F-A&#x27;s line in r4&#x27;s file</dt><dd>41591 · read: Ventes du trimestre précédent, result 552: ca_t1 100000 EUR, marge_t1 30000 EUR, taux_marge_t1 30 %, taux_remise_t1 4.8 % · Ventes du trimestre en cours, result 551: ca_t2 105000 EUR, avoirs_t2 0 EUR, marge_t2 21250 EUR, taux_marge_t2 20.2 %, taux_remise_t2 16 %</dd><dt>C-1 now</dt><dd>last order 2026-12-04 · recent_mean 0.1667: out of its condition</dd><dt>C-1&#x27;s line in r4&#x27;s file</dt><dd>41627 · read: Valeur et rythme des clients, result 561: ca 103500 EUR, taux_marge 30 %, rythme_mean 0.4, recent_mean 0, derniere_commande 2026-10-16, commandes 23, recent_period_end 2026-11-23</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 06-export-apply.txt, 30-step2-ack.txt, 41-step3-out-before.txt, 42-step3-out-after.txt, 60-step5-familles-now.json, 61-step5-dormant-now.txt, 70-step6-process-rm.txt, 71-step6-process-list.txt, 73-step6-ack.txt, 91-out.txt, export-runs.json, portefeuille-20261211T000129Z.csv, portefeuille-20261211T000712Z.csv, portefeuille-20261211T000715Z.csv, portefeuille-20261211T001002Z.csv, portefeuille-20261211T001008Z.csv, d1.json, d2.json, d3.json, d4.json, d5.json, d6.json, d7.json, d8.json, d9.json, 10-run-familles.json, 11-run-ventes.json, 20-run-ventes.json, 30-run-ventes.json, 40-run-ventes.json, 10-run-commandes.json, 20-run-commandes.json, 30-run-commandes.json, 40-run-commandes.json, 10-run-ventes.json, 20-run-ventes.json, 30-run-ventes.json, 40-run-ventes.json, 10-run-clients.json, 11-run-reglements.json, 12-run-ventes.json, 20-run-clients.json, 21-run-reglements.json, 22-run-ventes.json, 30-run-clients.json, 31-run-reglements.json, 32-run-ventes.json, 40-run-clients.json, 41-run-reglements.json, 42-run-ventes.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-removed" aria-labelledby="removed-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="removed-title">La politique du client silencieux est supprimée; sa décision ouverte reste dans le fichier</h2>
+      <p>Aucune donnée nouvelle: lm process rm client-dormant-rcm1211.</p><ul class="prose-list"><li>lm process list n&#x27;a plus que trois politiques</li><li>r5: Unchanged, mêmes octets que le fichier de r4: la ligne de C-1 y est toujours</li><li>le directeur acquitte la proposition VIP de C-105, 41610</li><li>r6: sept lignes, celle de C-1 comprise</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une obligation survit à sa politique</strong><p>Supprimer la politique n&#x27;efface pas ce qu&#x27;elle a décidé et qui n&#x27;est pas traité.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une décision ouverte ne quitte le fichier que par un acquittement.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Retirer"><button type="button" role="tab" id="removed-commands-tab" data-view="commands" aria-controls="removed-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="removed-result-tab" data-view="result" aria-controls="removed-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="removed-commands" aria-labelledby="removed-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm process rm client-dormant-rcm1211</span>
+<span class="out">process client-dormant-rcm1211 deleted</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run portefeuille-manager-rcm1211 --wait</span>
+<span class="out">Run           2967a1c5-c8c7-4e6d-a425-9ded4d392899
+Export        portefeuille-manager-rcm1211
+Source        open decisions
+Scope         revenus-rcm1211
+Destination   sftp
+Status        Unchanged
+Trigger       manual
+Attempt       1
+Started       2026-12-11 01:10:06
+Ended         2026-12-11 01:10:06
+Rows          8
+Bytes         21216
+SHA-256       83418abec0a1b8c1cd67e6404cff2c16b02862c3359257fab300fe7ad3c0a90d
+Same as       /out/portefeuille-20261211T001002Z.csv</span>
+<span class="note">• export run 2967a1c5-c8c7-4e6d-a425-9ded4d392899 accepted — waiting for the hub to record its outcome</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox ack 41610</span>
+<span class="out">acked.</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run portefeuille-manager-rcm1211 --wait</span>
+<span class="out">Run           1237c0c8-1438-47df-95d3-1b1629d5b8ea
+Export        portefeuille-manager-rcm1211
+Source        open decisions
+Scope         revenus-rcm1211
+Destination   sftp
+Status        Completed
+Trigger       manual
+Attempt       1
+Started       2026-12-11 01:10:08
+Ended         2026-12-11 01:10:09
+Rows          7
+Bytes         18462
+SHA-256       34d6a7eeefdaee6264e341f76e54cd1ff35669b9c02588baa2c3b5d8cb156a14
+Location      /out/portefeuille-20261211T001008Z.csv</span>
+<span class="note">• export run 1237c0c8-1438-47df-95d3-1b1629d5b8ea accepted — waiting for the hub to record its outcome</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process client-dormant-rcm1211 --all</span>
+<span class="out">ID     WHEN  PROCESS                 MESSAGE                                                                                                                                                                                                       ENTITY_KEY
+41627  3min  client-dormant-rcm1211  C-1 : aucune commande depuis le 2026-10-16 — 23 commandes et 103500 € sur 12 mois à 30 % de marge, 0.4 commande par semaine sur 25 semaines, aucune sur les 6 semaines complètes jusqu&#x27;à celle du 2026-11-23  {&quot;client&quot;:&quot;C-1&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs portefeuille-manager-rcm1211</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+1237c0c8  Completed  manual             1        7     18462  2026-12-11 01:10  2026-12-11 01:10  
+2967a1c5  Unchanged  manual             1        8     21216  2026-12-11 01:10  2026-12-11 01:10  same bytes as /out/portefeuille-20261211T001002Z.csv
+d97a8ef3  Completed  manual             1        8     21216  2026-12-11 01:10  2026-12-11 01:10  
+ddbbd035  Unchanged  manual             1        6     17191  2026-12-11 01:07  2026-12-11 01:07  same bytes as /out/portefeuille-20261211T000715Z.csv
+495c441c  Completed  manual             1        6     17191  2026-12-11 01:07  2026-12-11 01:07  
+cac6276f  Completed  manual             1        7     18466  2026-12-11 01:07  2026-12-11 01:07  
+926a69a0  Completed  manual             1        0     77     2026-12-11 01:01  2026-12-11 01:01  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="removed-result" aria-labelledby="removed-result-tab" tabindex="0" hidden><dl class="facts"><dt>process removed</dt><dd>process client-dormant-rcm1211 deleted</dd><dt>policies left</dt><dd>client-vip-rcm1211 · croissance-destructrice-rcm1211 · portefeuille-concentre-rcm1211</dd><dt>r5</dt><dd>Unchanged · 8 lines · 21216 bytes · same as /out/portefeuille-20261211T001002Z.csv</dd><dt>ack</dt><dd>41610 · acked.</dd><dt>r6</dt><dd>Completed · 7 lines · 18462 bytes · /out/portefeuille-20261211T001008Z.csv</dd><dt>header</dt><dd>&quot;decision_id&quot;,&quot;occurred_at&quot;,&quot;process&quot;,&quot;band&quot;,&quot;subject&quot;,&quot;message&quot;,&quot;evidence&quot;</dd><dt>41565</dt><dd>2026-12-11T00:02:32.058832Z · client-vip-rcm1211 · C-102 · C-102 — Traiteur Ondine (commercial V-02) : éligible aux conditions VIP — 52000 € vendus sur 12 mois, marge 28.7 %, avoirs 1.8 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 2 j, max 6 j) · read: Ventes par client, result 550: ventes 52000 EUR, taux_marge 28.7 %, taux_avoirs 1.8 % · Paiements par client, result 549: reglements 6, taux_a_l_heure 100 %, retard_moyen 2 jours, retard_max 6 jours</dd><dt>41591</dt><dd>2026-12-11T00:03:06.074651Z · croissance-destructrice-rcm1211 · F-A · F-A — Boissons : le trimestre en cours vend déjà plus que le précédent, avec moins de marge — CA 105000 € contre 100000 €, marge 21250 € contre 30000 € (20.2 % contre 30 %), remises 16 % contre 4.8 %, avoirs 0 € · read: Ventes du trimestre précédent, result 552: ca_t1 100000 EUR, marge_t1 30000 EUR, taux_marge_t1 30 %, taux_remise_t1 4.8 % · Ventes du trimestre en cours, result 551: ca_t2 105000 EUR, avoirs_t2 0 EUR, marge_t2 21250 EUR, taux_marge_t2 20.2 %, taux_remise_t2 16 %</dd><dt>41595</dt><dd>2026-12-11T00:03:35.031932Z · portefeuille-concentre-rcm1211 · {&quot;commercial&quot;:&quot;V-01&quot;,&quot;client&quot;:&quot;C-11&quot;} · C-11 pèse 44 % du chiffre d&#x27;affaires de V-01 sur 12 mois — 110000 € sur 250000 €, rang 1 · read: Portefeuille par commercial, result 553: part 44 %, part_total 250000 EUR, ca 110000 EUR, rang 1</dd><dt>41619</dt><dd>2026-12-11T00:05:52.041807Z · croissance-destructrice-rcm1211 · F-B · F-B — Épicerie : le trimestre en cours vend déjà plus que le précédent, avec moins de marge — CA 60000 € contre 50000 €, marge 3000 € contre 15000 € (6.7 % contre 30 %), remises 0 % contre 0 %, avoirs 15000 € · read: Ventes du trimestre précédent, result 559: ca_t1 50000 EUR, marge_t1 15000 EUR, taux_marge_t1 30 %, taux_remise_t1 0 % · Ventes du trimestre en cours, result 558: ca_t2 60000 EUR, avoirs_t2 15000 EUR, marge_t2 3000 EUR, taux_marge_t2 6.7 %, taux_remise_t2 0 %</dd><dt>41627</dt><dd>2026-12-11T00:06:50.033950Z · client-dormant-rcm1211 · {&quot;client&quot;:&quot;C-1&quot;} · C-1 : aucune commande depuis le 2026-10-16 — 23 commandes et 103500 € sur 12 mois à 30 % de marge, 0.4 commande par semaine sur 25 semaines, aucune sur les 6 semaines complètes jusqu&#x27;à celle du 2026-11-23 · read: Valeur et rythme des clients, result 561: ca 103500 EUR, taux_marge 30 %, rythme_mean 0.4, recent_mean 0, derniere_commande 2026-10-16, commandes 23, recent_period_end 2026-11-23</dd><dt>41642</dt><dd>2026-12-11T00:08:22.031412Z · client-vip-rcm1211 · C-102 · C-102 — Traiteur Ondine (commercial V-02) : éligible aux conditions VIP — 73000 € vendus sur 12 mois, marge 26.6 %, avoirs 4.6 %, 100 % des 6 règlements à 10 jours au plus (retard moyen 2 j, max 6 j) · read: Ventes par client, result 563: ventes 73000 EUR, taux_marge 26.6 %, taux_avoirs 4.6 % · Paiements par client, result 556: reglements 6, taux_a_l_heure 100 %, retard_moyen 2 jours, retard_max 6 jours</dd><dt>41650</dt><dd>2026-12-11T00:09:15.036523Z · portefeuille-concentre-rcm1211 · {&quot;commercial&quot;:&quot;V-01&quot;,&quot;client&quot;:&quot;C-11&quot;} · C-11 pèse 40 % du chiffre d&#x27;affaires de V-01 sur 12 mois — 110000 € sur 275000 €, rang 1 · read: Portefeuille par commercial, result 566: part 40 %, part_total 275000 EUR, ca 110000 EUR, rang 1</dd><dt>files on the server</dt><dd>portefeuille-20261211T000129Z.csv · portefeuille-20261211T000712Z.csv · portefeuille-20261211T000715Z.csv · portefeuille-20261211T001002Z.csv · portefeuille-20261211T001008Z.csv</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 06-export-apply.txt, 30-step2-ack.txt, 41-step3-out-before.txt, 42-step3-out-after.txt, 60-step5-familles-now.json, 61-step5-dormant-now.txt, 70-step6-process-rm.txt, 71-step6-process-list.txt, 73-step6-ack.txt, 91-out.txt, export-runs.json, portefeuille-20261211T000129Z.csv, portefeuille-20261211T000712Z.csv, portefeuille-20261211T000715Z.csv, portefeuille-20261211T001002Z.csv, portefeuille-20261211T001008Z.csv, d1.json, d2.json, d3.json, d4.json, d5.json, d6.json, d7.json, d8.json, d9.json, 10-run-familles.json, 11-run-ventes.json, 20-run-ventes.json, 30-run-ventes.json, 40-run-ventes.json, 10-run-commandes.json, 20-run-commandes.json, 30-run-commandes.json, 40-run-commandes.json, 10-run-ventes.json, 20-run-ventes.json, 30-run-ventes.json, 40-run-ventes.json, 10-run-clients.json, 11-run-reglements.json, 12-run-ventes.json, 20-run-clients.json, 21-run-reglements.json, 22-run-ventes.json, 30-run-clients.json, 31-run-reglements.json, 32-run-ventes.json, 40-run-clients.json, 41-run-reglements.json, 42-run-ventes.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>Ce qui reste à traiter, jamais ce qui viendra: le fichier liste les décisions prises et non acquittées. Il ne prévoit pas les suivantes; un sujet dans une politique dès le départ, sans décision, n&#x27;y est pas.</li><li>Un acquittement est la parole du directeur, pas une preuve: lm inbox ack dit « traité »; rien ne vérifie que le client a eu ses conditions, que les prix de la famille ont été revus, ou que le client silencieux a été appelé.</li><li>La preuve est ce qui a été lu à la décision: une ligne n&#x27;est pas rafraîchie. Où en est le sujet aujourd&#x27;hui, c&#x27;est à l&#x27;Entity ou à la métrique de le dire.</li><li>Un sujet sorti n&#x27;est pas une décision traitée: C-1 a commandé de nouveau; sa décision reste jusqu&#x27;à ce qu&#x27;on l&#x27;acquitte.</li><li>Un fichier par scope, pas par directeur: un portefeuille par commercial, tiré d&#x27;un attribut du sujet, ne se déclare pas.</li><li>Rien n&#x27;est envoyé au client ni écrit dans l&#x27;ERP: le fichier est la liste du directeur; une personne décide.</li><li>Non montré ici: une décision ouverte n&#x27;est jamais purgée, mais trente jours de rétention ne passent pas dans un rejeu. Le schedule de 06:00 UTC est déclaré; chaque envoi de cette page est lancé à la main.</li><li>Rejoué sur la stack self-host, lumnik main redéployé le 2026-12-10 (un Export dont la source est decisions, après v1.19.0), instance rcm1211. Clients, familles, commerciaux et montants synthétiques, ceux des quatre scénarios.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>

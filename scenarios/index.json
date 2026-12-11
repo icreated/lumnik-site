@@ -870,6 +870,28 @@
       "evidenceDigest": "sha256:cb21f3ce44c2c0edc7405e65d1eb3eb9fede9e703e365adaf6d08de6ee7a7279"
     },
     {
+      "slug": "first-cold-morning",
+      "title": "Commandes legacy: la vague d'hiver a commencé cette semaine; lumnik ne dit pas quand elle viendra",
+      "goal": "Recevoir une décision le lundi qui suit la première semaine froide, quand les garages commandent en même temps, une seule par vague, et aucune pour une grosse commande isolée.",
+      "lede": "Un distributeur de batteries livre des garages. Les batteries lâchent aux premiers matins froids; la date bouge chaque année avec la météo. Chaque lundi, l'ERP dépose toutes les lignes de commande.\n- une métrique stockée: par famille, la dernière semaine complète contre la précédente, en lignes et en batteries\n- un Process: une décision quand une famille entre dans « +80 % de lignes, au moins 40 lignes »\n- le même avec roll: rearm, joué à côté pour montrer le piège\n- deux hivers: la vague part en semaine 44 en 2025, en semaine 47 en 2026",
+      "tags": {
+        "domain": [
+          "Distribution B2B",
+          "Achats",
+          "Saisonnalité"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Process"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-11",
+      "evidenceDigest": "sha256:91f12ea7ed9426ba38a804f0d11b4f5f44842bcefe9e8db8f7b366206ba974c6"
+    },
+    {
       "slug": "gmao-candy-line-incident",
       "title": "Un incident critique reste sans technicien",
       "goal": "Prévenir le responsable maintenance dès qu'un incident critique n'a pas de technicien.",
@@ -949,6 +971,28 @@
       "edition": "pro",
       "replayedAt": "2026-11-21",
       "evidenceDigest": "sha256:70cd09bc78196a1a5ec203aa17a5f90ea52552f31abb99ab4d96d24e958d461b"
+    },
+    {
+      "slug": "harvest-cannot-wait",
+      "title": "Pièces agricoles legacy: le délai moyen du fournisseur cache celui de la moisson",
+      "goal": "Recevoir une décision en juin, avant la moisson, quand une pièce critique couvre moins de semaines que son fournisseur n'a mis à livrer pendant la dernière récolte.",
+      "lede": "Un concessionnaire de machines agricoles. En juillet, une moissonneuse en panne n'attend pas deux semaines. L'ERP connaît le stock, les ventes et les achats de l'an dernier, mais jamais côte à côte; et le délai fournisseur cité est la moyenne de l'année.\n- une métrique: ce que chaque pièce a vendu pendant la dernière récolte, et sa classe ABC sur cette valeur\n- une métrique: le délai de chaque fournisseur, de la commande à la réception, pendant la récolte et sur l'année\n- l'Entity pièce joint les deux à son stock et calcule des semaines\n- un Process à paliers: rouge sous le délai de récolte, orange sous deux délais; une décision quand une pièce de classe A entre dans un palier pire",
+      "tags": {
+        "domain": [
+          "Achats",
+          "Magasin de pièces",
+          "Machinisme agricole"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Process"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-11",
+      "evidenceDigest": "sha256:a755a8d67ee85e12d9ae8b20805acd019d99c67386732fe96405d70cac48172f"
     },
     {
       "slug": "hl7-analyser-results",
@@ -1236,6 +1280,28 @@
       "evidenceDigest": "sha256:da6b2a3b56746ce7a8f6944908abc8bcd7c86105ac2d2107e3ff3b456f8eb187"
     },
     {
+      "slug": "made-to-order-supplier-slows-down",
+      "title": "Achats legacy: une pièce commandée à la demande tient tant que le fournisseur livre en quelques jours",
+      "goal": "Recevoir une décision le jour où un fournisseur des références « sur commande » passe 10 jours de délai moyen, avant que le client qui attend ne le dise.",
+      "lede": "Un distributeur de pièces de piscine ne stocke pas tout. Les achats tiennent une courte liste de références commandées seulement quand un client les demande: une cellule d'électrolyseur, son porte-électrode, une pompe doseuse. Ce choix tient tant que le fournisseur livre en quelques jours.\n- la liste des achats, un fichier écrit à la main: lumnik la lit, il ne la calcule pas\n- chaque lundi, l'export des lignes d'achat de l'ERP: commandé le, reçu le\n- une métrique stockée: le délai de la commande à la réception, par fournisseur, sur les 4 dernières semaines complètes; une ligne encore ouverte compte jusqu'au jour que les sources attestent\n- un Process décide quand un fournisseur entre au-delà de 10 jours en moyenne\n- 19 lundis: Ondelys ralentit le 6 avril, une décision le 27 avril; Corvane ralentit autant, sur des pièces en stock: rien",
+      "tags": {
+        "domain": [
+          "Achats",
+          "Approvisionnement",
+          "Fournisseurs"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Process"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-11",
+      "evidenceDigest": "sha256:71cf599de35a3dafb891acb27a211dde46a4d95dc4d37d58f02b09e59e4f77c0"
+    },
+    {
       "slug": "mail-relay-password-changed",
       "title": "Les alertes de chambre froide bloquées par un mot de passe SMTP changé",
       "goal": "Envoyer par mail les sorties de plage d'une chambre froide, savoir le jour même qu'un mail n'est pas parti et pourquoi, puis le renvoyer sans doublon.",
@@ -1254,6 +1320,52 @@
       "edition": "open",
       "replayedAt": "2026-11-08",
       "evidenceDigest": "sha256:b2a7b1957e5154ba20f0c57d83199c45c5113241b54008421ed33974ec7b9a3a"
+    },
+    {
+      "slug": "maintenance-store-four-quadrants",
+      "title": "Sorties de magasin legacy : chaque pièce dans son quadrant, avec les deux nombres qui l'y mettent",
+      "goal": "Montrer au magasin de maintenance comment sort chacune de ses pièces, en quatre quadrants lus sur 26 semaines, avec la politique qu'il a déclarée pour chacun, et une décision le jour où une pièce change de quadrant.",
+      "lede": "Le magasin de maintenance d'une petite usine sort des gants chaque semaine, de l'huile par campagnes, un roulement de temps en temps, des joints par douzaines avant une révision. La GMAO, son logiciel de maintenance, dépose chaque lundi toutes ses sorties.\n- une métrique par pièce, deux lectures de la même série hebdomadaire : XYZ et Syntetos–Boylan\n- adi : tous les combien la pièce sort ; cv2 : combien la quantité varie quand elle sort\n- quatre quadrants : smooth, erratic, intermittent, lumpy ; XYZ met toutes les pièces rares en Z\n- un Export : la politique du magasin, une ligne par pièce, envoyée seulement quand une pièce change de quadrant\n- un Process : une décision quand une pièce entre en lumpy",
+      "tags": {
+        "domain": [
+          "Maintenance",
+          "Stock",
+          "Pièces détachées"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Export",
+          "Process"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-11",
+      "evidenceDigest": "sha256:920056ade4075fd75c199d0b8a12e63b932cfb2d5f966ded86a67e8003d6ed71"
+    },
+    {
+      "slug": "manager-portfolio-of-open-decisions",
+      "title": "Ventes legacy: les propositions de quatre politiques commerciales s'empilent; un fichier dit chaque lundi ce qui reste à traiter",
+      "goal": "Un fichier, pour le directeur commercial, de chaque décision pas encore traitée, la plus ancienne d'abord, avec ce sur quoi elle s'est fondée; un acquittement en retire exactement sa ligne.",
+      "lede": "Quatre politiques décident chacune son jour: un client éligible aux conditions VIP, une famille dont la croissance détruit la marge, un portefeuille qui repose sur un client, un bon client devenu silencieux. Le lundi matin, le directeur commercial veut la liste de ce qui reste à traiter.\n- les quatre scénarios de la série sur le chiffre d'affaires, rejoués dans un seul scope, semaine après semaine, chacun avec ses données\n- un Export dont la source est decisions: une ligne par décision non acquittée, la plus ancienne d'abord, avec ce qu'elle a lu\n- lm inbox ack: le directeur dit « traité »; le fichier suivant n'a plus la ligne\n- les mêmes octets ne partent pas deux fois; une ligne garde les chiffres du jour de sa décision",
+      "tags": {
+        "domain": [
+          "Direction commerciale",
+          "Ventes",
+          "Pilotage"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Process",
+          "Export"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-11",
+      "evidenceDigest": "sha256:8879535f1d4d8d2d3359c6343b37874fe5151a1aeafea4e4ab8b89c9afb67ac4"
     },
     {
       "slug": "marketplace-order-items",
@@ -1501,6 +1613,27 @@
       "evidenceDigest": "sha256:8e8aa0a50b919c7fa1e055651327ee806f76e1e7a8efdaabed23ef1e44384c8c"
     },
     {
+      "slug": "pre-season-price-after-the-deadline",
+      "title": "Commandes legacy: le tarif de présaison accordé après la date limite, sans décision",
+      "goal": "Recevoir une décision quand une ligne de commande porte le tarif de présaison après la date limite de sa campagne, et aucune pour les lignes passées à temps.",
+      "lede": "Un négoce de pièces de piscine accorde son tarif de présaison aux commandes passées avant la date limite. Après, le tarif reste parfois sur la ligne: une marge donnée sans que la décision soit prise.\n- deux exports SFTP: les lignes de commande de la saison, et les campagnes, une ligne par saison\n- l'Entity joint à chaque ligne la campagne de sa saison\n- un Process compare deux colonnes de la ligne: le tarif, et la date de commande avec la date limite\n- en cinq lundis: la dernière semaine se tait, deux lignes après la date limite décident, une ligne corrigée sort en silence puis revient",
+      "tags": {
+        "domain": [
+          "Administration des ventes",
+          "Négoce B2B saisonnier",
+          "Pièces de piscine"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Process"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-11",
+      "evidenceDigest": "sha256:acba0da70b5d9ba4b3729d174adf5bc66849d6d92e7885a0a7b1ad6d795ba63b"
+    },
+    {
       "slug": "progress-openedge-customers",
       "title": "OpenEdge: la commande de 1999 qui ne doit pas devenir 2099",
       "goal": "Lire l'export clients d'un ERP OpenEdge avec chaque année dans son siècle, et être prévenu quand un client dormant est réactivé, pour vérifier son crédit avant la première livraison.",
@@ -1660,6 +1793,51 @@
       "edition": "open",
       "replayedAt": "2026-11-03",
       "evidenceDigest": "sha256:4c91c7c4205d8d30a6e085f8302ec976e3b1f451e2d2ad6e8c6d3e94fd9774a2"
+    },
+    {
+      "slug": "rare-and-expensive-on-the-shelf",
+      "title": "Stock legacy: une pièce rare et chère arrive en rayon, voulue ou non",
+      "goal": "Recevoir une décision le jour où une référence rare et chère entre en stock, avec ses deux classes et leurs définitions, et aucune tant qu'elle y reste.",
+      "lede": "Un distributeur de pièces de piscine ne peut pas tout stocker. Pour les références rares, les achats décident « à l'expérience »: en garder une, ou commander quand le client demande. L'historique le dit déjà; le matin où un achat arrive, il n'est pas relu.\n- une métrique stockée, deux classes par référence: le rang de prix (H, M, L) et la forme de la demande sur 26 semaines (Syntetos–Boylan)\n- l'Entity stock joint les deux à sa ligne\n- un Process à deux paliers: une décision quand une référence entre « en stock, H, rare »\n- en trois rounds: deux achats décident, puis une classe qui bouge seule",
+      "tags": {
+        "domain": [
+          "Achats",
+          "Stock",
+          "Distribution"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Process"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-11",
+      "evidenceDigest": "sha256:850aafa8a57321ee7650fede25568dfb28b60f57bf6930c0f66649f0c19b6bd6"
+    },
+    {
+      "slug": "rare-references-stock-or-order",
+      "title": "Ventes legacy : les pièces rares à garder en un exemplaire, et celles à commander à la demande",
+      "goal": "Donner aux achats, pour chaque pièce rare, sa classe de demande sur la saison avec ses preuves, la liste à garder et la liste à commander à la demande, et une décision le jour où une pièce passe de l'une à l'autre.",
+      "lede": "Un distributeur de pièces de piscine ne peut pas tout stocker. Pour les pièces rares, les achats décident « à l'expérience ». L'ERP dépose chaque lundi toutes ses lignes de vente.\n- une métrique par référence : la classe de Syntetos–Boylan sur les 26 dernières semaines de saison (mars à août)\n- intermittent : rare, toujours à peu près la même quantité, en garder un ou deux ; lumpy : rare et imprévisible, commander à la demande\n- deux Exports : la liste « garder-un-ou-deux » et la liste « commander-a-la-demande », envoyées seulement quand elles changent\n- un Process, une table de deux bandes : une décision quand une référence passe d'intermittent à lumpy (from: [intermittent])\n- joué lundi après lundi, de mars à août 2026 : deux références changent de classe, deux décisions ; les autres se taisent",
+      "tags": {
+        "domain": [
+          "Achats",
+          "Stock",
+          "Pièces détachées"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Export",
+          "Process"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-11",
+      "evidenceDigest": "sha256:5cab750c69cb060dcd56b8a2d542201654aee655ff9146676e14be710a3dcf21"
     },
     {
       "slug": "request-type-enters-time-class-a",
@@ -2053,8 +2231,8 @@
     {
       "slug": "salesperson-enters-bonus-band",
       "title": "Primes legacy: un palier de bonus arrêté dans un tableur, impossible à refaire après un avoir tardif ou une marge redéfinie",
-      "goal": "Une décision le jour où un commercial entre dans un palier du bonus, et une période close qui garde, pour chaque commercial, son palier et ses chiffres du jour de la clôture.",
-      "lede": "Le bonus du trimestre se décide dans un tableur à la clôture; trois mois plus tard, quelles factures, quels avoirs, quelle marge?\n- l'ERP exporte chaque lundi son équipe, son journal des ventes et ses encaissements\n- deux métriques stockées les additionnent par commercial sur la période déclarée; un Process par palier décide quand un commercial y entre\n- à la fin de la période, lm period close garde le palier et les chiffres de chacun; les paliers sont ensuite désactivés\n- une facture et un avoir tardifs, une marge redéfinie: aucune décision, la période close reste telle qu'elle a été close",
+      "goal": "Une décision le jour où un commercial monte dans un palier du bonus, et une période close qui garde, pour chaque commercial, son palier et ses chiffres du jour de la clôture.",
+      "lede": "Le bonus du trimestre se décide dans un tableur à la clôture; trois mois plus tard, quelles factures, quels avoirs, quelle marge?\n- l'ERP exporte chaque lundi son équipe, son journal des ventes et ses encaissements\n- deux métriques stockées les additionnent par commercial sur la période déclarée\n- un Process tient le barème entier, palier le plus haut d'abord: une décision quand un commercial monte dans un palier\n- à la fin de la période, lm period close garde le palier et les chiffres de chacun; le barème est ensuite désactivé\n- une facture et un avoir tardifs, une marge redéfinie: aucune décision, la période close reste telle qu'elle a été close",
       "tags": {
         "domain": [
           "Ventes",
@@ -2069,8 +2247,8 @@
         ]
       },
       "edition": "open",
-      "replayedAt": "2026-12-07",
-      "evidenceDigest": "sha256:d2f2c716d309454bc2d82bea89d3d90f208aea28ff6cd26226a541cb79c54ba4"
+      "replayedAt": "2026-12-09",
+      "evidenceDigest": "sha256:b016a5c80560b505056ef2c43ed4f881db75236e5beb7789cdb8effe607f7b04"
     },
     {
       "slug": "sap-idoc-orders",
@@ -2152,6 +2330,28 @@
       "edition": "open",
       "replayedAt": "2026-11-21",
       "evidenceDigest": "sha256:a348d2d7c7c4436525e5454b10af9e22de820f7afd75116da56e38f758acb213"
+    },
+    {
+      "slug": "season-runs-ahead-of-last-year",
+      "title": "Commandes legacy: ce printemps est-il en avance sur l'an dernier, famille par famille, hors présaison",
+      "goal": "Une décision le jour où une famille de pièces passe 20% d'avance sur l'an dernier à date, comptée sur les seules commandes de saison, et une fois par an.",
+      "lede": "Un grossiste en pièces de motoculture: au printemps, les tondeuses qui ne redémarrent pas. L'ERP donne un mois ou une année, jamais « depuis le 1er janvier contre les mêmes jours de l'an dernier », et il mêle la campagne de présaison.\n- l'ERP exporte chaque lundi soir toutes ses lignes de commande\n- une métrique stockée compte, par famille, les lignes de saison depuis le 1er janvier contre les mêmes jours de l'an dernier, et l'écart en %\n- un Process décide quand une famille entre dans « 20% d'avance, au moins 50 lignes l'an dernier »; chaque nouvelle année repart\n- deux printemps: les kits décident en 2025 et de nouveau en 2026; les lames prennent de l'avance puis la perdent; les bougies restent au niveau",
+      "tags": {
+        "domain": [
+          "Distribution",
+          "Achats",
+          "Ventes"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Process"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-11",
+      "evidenceDigest": "sha256:cec11b35dfec1b92205313cfea8b95e3c1db6ec45e5e93ab18a58139b16a27e3"
     },
     {
       "slug": "senaite-culture-plates",
@@ -2291,6 +2491,28 @@
       "evidenceDigest": "sha256:0c6f66cb004ffaaee93350ee13734b278b8226d69a2b288280de8f547d9ff67b"
     },
     {
+      "slug": "stock-sleeps-through-the-off-season",
+      "title": "Stock legacy: l'achat de déstockage qui tombe sur un article qui n'a rien vendu en début de saison",
+      "goal": "Recevoir une décision le lundi où une livraison fait passer un article au-delà de 500 € en rayon alors qu'il n'a rien vendu les six premières semaines des deux dernières saisons de chauffe; rien pour les articles qui se vendent.",
+      "lede": "Au printemps, les fournisseurs déstockent à prix cassés et l'acheteur remplit le rayon pour l'hiver suivant. Une partie se vendra en octobre; une autre dormira.\n- l'ERP exporte trois saisons de ventes une fois, et son stock un lundi sur deux\n- une métrique: ce que chaque article a vendu du 1er octobre au 11 novembre 2024, puis 2025\n- le stock la joint; sa valeur se calcule sur la ligne, quantité × coût unitaire\n- une livraison qui fait passer un article mort au-delà de 500 €: une décision; lumnik ne commande rien",
+      "tags": {
+        "domain": [
+          "Achats",
+          "Stock",
+          "Saisonnalité"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Process"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-11",
+      "evidenceDigest": "sha256:badea8d9678aad468816fb1144a7df9de2791d68344c2e78ce663ca34883363a"
+    },
+    {
       "slug": "struts-displaytag-export",
       "title": "Struts 1 sans API: les retours SAV qui attendent une pièce",
       "goal": "Lire les retours clients par l'export CSV de l'écran, seule sortie de l'application, et être prévenu quand un retour attend une pièce depuis plus de 30 jours.",
@@ -2310,6 +2532,29 @@
       "edition": "open",
       "replayedAt": "2026-11-07",
       "evidenceDigest": "sha256:d274ec6ef1eb0a7fe16a3c55f8fc1a5a1829d604c4fc11b08dc08a3378011eb0"
+    },
+    {
+      "slug": "supplier-breaks-promises-in-the-rush",
+      "title": "Achats legacy: un fournisseur cesse de tenir ses promesses quand la saison démarre, et l'ERP ne le montre qu'à la réception",
+      "goal": "Recevoir une décision la semaine où un fournisseur passe au-dessus de 30% de lignes en retard de plus de 7 jours sur quatre semaines, lignes encore en route comprises, et aucune tant qu'il y reste.",
+      "lede": "Un distributeur de pièces de piscine achète à trois grossistes. Chaque lundi, l'ERP exporte toutes ses lignes d'achat: commandée le, promise le, reçue le. La réception arrive en retard, c'est le problème: l'attendre cache la saison.\n- une métrique stockée: par fournisseur, sur les quatre dernières semaines complètes de promesses, les lignes dues, celles à plus de 7 jours de retard, leur part\n- une ligne passée sa promesse et pas encore reçue compte, jusqu'au jour que la source atteste\n- un Process décide quand un fournisseur entre au-dessus de 30%, au moins 10 lignes dues\n- un Export envoie le tableau des fournisseurs à l'acheteur à chaque résultat\n- 23 lundis, du 2 mars au 3 août: Quintessa Aqua entre le 23 mars et sort le 25 mai; Brasilis Pièces entre le 20 juillet; Tamarel Négoce jamais",
+      "tags": {
+        "domain": [
+          "Achats",
+          "Approvisionnement",
+          "Distribution de pièces de piscine"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Process",
+          "Export"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-11",
+      "evidenceDigest": "sha256:db683f17805edc061957b278dd08263d214b0c7c2802f4efd545ca1d19f13dc5"
     },
     {
       "slug": "supplier-master-edi",
@@ -2351,6 +2596,49 @@
       "edition": "open",
       "replayedAt": "2026-12-02",
       "evidenceDigest": "sha256:139e8626cde443795d57c2fbf09eac448cd45ddde8341b28da9fbd19b5081c65"
+    },
+    {
+      "slug": "the-average-that-hides-the-rush",
+      "title": "ERP legacy: le délai moyen d'un fournisseur est juste, et ne dit rien de mars",
+      "goal": "Poser au chat la question que tout acheteur pose d'abord, le délai moyen d'un fournisseur, et voir si la réponse vraie dit ce qui compte en mars.",
+      "lede": "Lundi 2 mars, avant la saison, l'acheteur d'un distributeur de pièces de piscine interroge trois saisons de lignes d'achat. Quintessa Aqua casse ses promesses de mi-mars à mai, chaque année. L'entité déclare le délai de livraison, delai_livraison.\n- la question telle qu'il la tape, posée d'abord dans sa langue: 12,46 jours, lus dans cette colonne, juste, et rien sur mars; en anglais, abstention\n- avec les mots des données: la même colonne, les mêmes 12,46 jours\n- par fournisseur, la moyenne la plus longue désigne le mauvais fournisseur\n- la métrique déclarée répond juste: 58,3% de retard en mars 2025\n- invité à recompter les jours depuis les deux dates: refus, et la colonne nommée",
+      "tags": {
+        "domain": [
+          "Achats",
+          "Saisonnier",
+          "IA"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric"
+        ]
+      },
+      "edition": "pro",
+      "replayedAt": "2026-12-11",
+      "evidenceDigest": "sha256:d0d3bfb5578f68ae2f2962b883efe2f707ca413b95817a9b2b8b9c5ec9e8fff3"
+    },
+    {
+      "slug": "the-class-that-follows-the-calendar",
+      "title": "Ventes legacy: en décembre, une référence change de classe sans une vente de plus",
+      "goal": "Lire la classe de demande d'une pièce de piscine sur sa saison, mars à août: la même en août et en décembre, tant que les ventes ne changent pas.",
+      "lede": "Les achats classent chaque référence par la régularité de sa demande: X, Y, Z. En décembre, les 26 dernières semaines vont de juin à novembre; la moitié est hors saison. Un panier de skimmer vendu chaque semaine de l'été y lit Z, « à commander à la demande ».\n- un export ERP: 281 lignes de vente de huit références, mars à août 2026\n- une métrique stockée, quatre entrées: XYZ et Syntetos–Boylan, sur 26 semaines et sur la saison\n- deux Process: une décision quand une référence entre en Z, l'un sur chaque classe XYZ\n- le même fichier exporté le 31 août puis le 7 décembre",
+      "tags": {
+        "domain": [
+          "Achats",
+          "Stock",
+          "Distribution"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Process"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-11",
+      "evidenceDigest": "sha256:079fc31a1f527b84a402cd73750e4543ca2a937c35866cde106a62dc3b8f4242"
     },
     {
       "slug": "town-hall-request-durations",

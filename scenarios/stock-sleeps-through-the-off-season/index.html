@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock legacy: l&#x27;achat de déstockage qui tombe sur un article qui n&#x27;a rien vendu en début de saison — lumnik</title>
+<meta name="description" content="Recevoir une décision le lundi où une livraison fait passer un article au-delà de 500 € en rayon alors qu&#x27;il n&#x27;a rien vendu les six premières semaines des deux dernières saisons de chauffe; rien pour les articles qui se vendent. Au printemps, les fournisseurs déstockent à prix cassés et l&#x27;acheteur remplit le rayon pour l&#x27;hiver suivant. Une partie se vendra en octobre; une autre dormira. L&#x27;ERP exporte trois saisons de ventes une fois, et son stock un lundi sur deux. Une métrique: ce que chaque article a vendu du 1er octobre au 11 novembre 2024, puis 2025. Le stock la joint; sa valeur se calcule sur la ligne, quantité × coût unitaire. Une livraison qui fait passer un article mort au-delà de 500 €: une décision; lumnik ne commande rien.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/stock-sleeps-through-the-off-season/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/stock-sleeps-through-the-off-season/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>Stock legacy: l&#x27;achat de déstockage qui tombe sur un article qui n&#x27;a rien vendu en début de saison</h1>
+    <p class="goal"><strong>Objectif</strong> Recevoir une décision le lundi où une livraison fait passer un article au-delà de 500 € en rayon alors qu&#x27;il n&#x27;a rien vendu les six premières semaines des deux dernières saisons de chauffe; rien pour les articles qui se vendent.</p>
+    <p class="lede">Au printemps, les fournisseurs déstockent à prix cassés et l&#x27;acheteur remplit le rayon pour l&#x27;hiver suivant. Une partie se vendra en octobre; une autre dormira.</p><ul class="lede-list"><li>l&#x27;ERP exporte trois saisons de ventes une fois, et son stock un lundi sur deux</li><li>une métrique: ce que chaque article a vendu du 1er octobre au 11 novembre 2024, puis 2025</li><li>le stock la joint; sa valeur se calcule sur la ligne, quantité × coût unitaire</li><li>une livraison qui fait passer un article mort au-delà de 500 €: une décision; lumnik ne commande rien</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Achats</li><li class="tag">Stock</li><li class="tag">Saisonnalité</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Metric</li><li class="tag kind">Process</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-declare" data-step="declare" aria-current="step"><span class="num">1 · Déclarer</span><span class="sub">Lundi 27 avril</span></a><a href="#step-clearance" data-step="clearance"><span class="num">2 · Déstockage</span><span class="sub">Lundi 11 mai</span></a><a href="#step-spring" data-step="spring"><span class="num">3 · Deux semaines après</span><span class="sub">Lundi 25 mai</span></a></nav>
+  <section class="step" id="step-declare" aria-labelledby="declare-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="declare-title">Ce que chaque article a vendu en début des deux dernières saisons devient une colonne de sa ligne de stock</h2>
+      <p>Fin avril, l&#x27;ERP dépose sur son serveur SFTP le journal des ventes de trois saisons et son stock.</p><ul class="prose-list"><li>where: chaque mesure garde sa fenêtre, du 1er octobre au 11 novembre, 2024 puis 2025</li><li>joins: le stock joint la métrique, chaque mesure sous son nom</li><li>formulas: valeur = quantite * cout_unitaire, en EUR: l&#x27;ERP n&#x27;exporte aucune valeur</li><li>ECH-PL14 n&#x27;a aucune ligne en trois saisons: aucun groupe dans la métrique, ses sommes valent 0</li><li>CRT-G1, une carte de chaudière ancienne: 720 € en rayon, rien vendu en début de saison. Dans la règle dès le départ: aucune décision</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Les fenêtres sont passées</strong><p>Rien n&#x27;y entre pendant le printemps. Ce qui bouge, c&#x27;est le stock: l&#x27;entrée, c&#x27;est la livraison.</p></div></li><li><span class="n">2</span><div><strong>Le point de départ</strong><p>Une fois appliqué, le Process prend l&#x27;existant pour point de départ: observing, aucune décision.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>« Rien vendu en début de saison » se déclare: une métrique à deux mesures filtrées, jointe à la ligne de stock, et une valeur calculée sur la ligne.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-source-tab" data-view="source" aria-controls="declare-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="declare-source" aria-labelledby="declare-source-tab" tabindex="0"><figure class="source"><figcaption>ventes.csv</figcaption><pre class="code">ligne;client;article;quantite;date_vente
+V-000001;C-0035;CIR-2560;1;2023-10-02
+V-000002;C-0015;ELA-01;1;2023-10-02
+V-000003;C-0061;SND-NTC;2;2023-10-02
+V-000004;C-0061;THR-RF;2;2023-10-02
+V-000005;C-0066;VEX-18;2;2023-10-02
+V-000006;C-0021;VN3-22;1;2023-10-02
+V-000007;C-0083;CIR-2560;1;2023-10-03
+V-000008;C-0059;SND-NTC;2;2023-10-03
+V-000009;C-0119;THR-RF;1;2023-10-03
+V-000010;C-0009;VEX-18;2;2023-10-03
+V-000011;C-0116;CIR-2560;1;2023-10-04
+V-000012;C-0122;PRS-EAU;2;2023-10-04
+V-000013;C-0067;SND-NTC;2;2023-10-04
+V-000014;C-0028;THR-RF;1;2023-10-04
+V-000015;C-0054;VEX-18;2;2023-10-04
+V-000016;C-0093;VN3-22;4;2023-10-04
+V-000017;C-0134;CIR-2560;1;2023-10-05
+V-000018;C-0047;ELA-01;2;2023-10-05
+V-000019;C-0012;SND-NTC;2;2023-10-05</pre><p class="source-more">… 1618 lignes de plus</p></figure><figure class="source"><figcaption>stock-1.csv</figcaption><pre class="code">article;libelle;famille;quantite;cout_unitaire
+CIR-2560;Circulateur chauffage 25-60 180 mm;Circulateurs;6;142
+VN3-22;Vanne 3 voies 22 mm;Hydraulique;4;88
+VEX-18;Vase d&#x27;expansion 18 L;Hydraulique;10;38
+THR-RF;Thermostat d&#x27;ambiance radio;Régulation;5;64
+SND-NTC;Sonde extérieure NTC 10 kOhm;Régulation;25;17
+ELA-01;Électrode d&#x27;allumage-ionisation;Brûleur;18;21
+PRS-EAU;Pressostat manque d&#x27;eau;Sécurité;12;29
+ECH-PL14;Échangeur à plaques 14 plaques;Hydraulique;2;96
+VEN-EC45;Moto-ventilateur EC 450 mm pour PAC;Pompe à chaleur;1;165
+CRT-G1;Carte électronique chaudière, ancienne génération;Électronique;6;120</pre></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-ventes.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-ventes.yaml — the sales journal as the ERP exports it at the end of April: one row per line sold to an installer,</span></span><span class="line"><span class="comment"># three heating seasons (October 2023 to April 2026). Read once: the windows the metric reads are in the past.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-sommeil-ventes-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [sommeil-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2373</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /exports/ventes.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_SOMMEIL_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the ERP&#x27;s export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:ERP_FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none               <span class="comment"># the next export overwrites it where it is</span></span><span class="line">  <span class="key">refresh</span>:</span><span class="line">    <span class="key">snapshot</span>: true                   <span class="comment"># each version is the whole state</span></span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: quantite, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-date: { column: date_vente, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/11-stock.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 11-stock.yaml — the stock as the ERP holds it every other Monday: one row per article, its quantity on the shelf and</span></span><span class="line"><span class="comment"># its unit cost. A clearance delivery raises a quantity; a sale lowers it.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-sommeil-stock-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [sommeil-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2373</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /exports/stock.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_SOMMEIL_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the ERP&#x27;s export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:ERP_FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none               <span class="comment"># the next export overwrites it where it is</span></span><span class="line">  <span class="key">refresh</span>:</span><span class="line">    <span class="key">snapshot</span>: true                   <span class="comment"># each version is the whole state</span></span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: quantite, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-number: { column: cout_unitaire, decimal-separator: <span class="str">&quot;.&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/20-vente.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-vente.yaml — one line of the sales journal, matched on its number.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioSommeilVenteA</span><span class="line"><span class="key">match</span>: [ligne]</span><span class="line"><span class="key">scopes</span>: [sommeil-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_sommeil_ventes_a</span><span class="line">    <span class="key">map</span>: { ligne: ligne, client: client, article: article, quantite: quantite, date_vente: date_vente }</span></code></pre><div class="file"><span class="filename">manifests/30-debuts-de-saison.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-debuts-de-saison.yaml — what each article sold in the first six weeks of the last two heating seasons, and over</span></span><span class="line"><span class="comment"># the three seasons the journal holds.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># The windows are dates written here, both ends included: 1 October to 11 November, 2024 and 2025. Next autumn someone</span></span><span class="line"><span class="comment"># writes the next ones; a new definition of the metric is a new starting point for every process on the stock.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_sommeil_debuts_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: sommeil-a</span><span class="line">  <span class="key">title</span>: Ventes des débuts de saison, par article</span><span class="line">  <span class="key">description</span>: Quantités vendues du 1er octobre au 11 novembre 2024, puis 2025, et sur les trois saisons.</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioSommeilVenteA</span><span class="line">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">by</span>: [article]</span><span class="line">  <span class="key">measures</span>:</span><span class="line hl">    <span class="key">debut_2024</span>: { sum: quantite, unit: u, where: [date_vente&gt;=2024-10-01, date_vente&lt;=2024-11-11] }</span><span class="line hl">    <span class="key">debut_2025</span>: { sum: quantite, unit: u, where: [date_vente&gt;=2025-10-01, date_vente&lt;=2025-11-11] }</span><span class="line">    <span class="key">trois_saisons</span>: { sum: quantite, unit: u }</span></code></pre><div class="file"><span class="filename">manifests/40-stock.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-stock.yaml — one article on the shelf, beside what it sold at the start of the last two seasons. Its value is the</span></span><span class="line"><span class="comment"># quantity times the unit cost, computed on its row.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># An article that sold nothing at all has no group in the metric: its joined sums read 0, not empty.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioSommeilStockA</span><span class="line"><span class="key">match</span>: [article]</span><span class="line"><span class="key">scopes</span>: [sommeil-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_sommeil_stock_a</span><span class="line">    <span class="key">map</span>: { article: article, libelle: libelle, famille: famille, quantite: quantite, cout_unitaire: cout_unitaire }</span><span class="line"><span class="key">joins</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">metric</span>: scenario_sommeil_debuts_a</span><span class="line">    <span class="key">on</span>: { article: article }</span><span class="line hl">    <span class="key">map</span>: { debut_2024: vendu_debut_2024, debut_2025: vendu_debut_2025, trois_saisons: vendu_trois_saisons }</span><span class="line"><span class="key">formulas</span>:</span><span class="line hl">  <span class="key">valeur</span>: { formula: <span class="str">&quot;quantite * cout_unitaire&quot;</span>, unit: EUR }</span></code></pre><div class="file"><span class="filename">manifests/50-achat-sur-stock-mort.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 50-achat-sur-stock-mort.yaml — the purchasing policy: an article ENTERS « more than 500 EUR on the shelf, nothing</span></span><span class="line"><span class="comment"># sold in the first six weeks of either of the last two seasons ». In spring that entry is a delivery: a clearance buy</span></span><span class="line"><span class="comment"># landing on stock that will sleep until October.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># An article already inside when the process is applied is the starting point, silent. Inside, a further delivery</span></span><span class="line"><span class="comment"># decides nothing; an article sold off below 500 EUR leaves silently. lumnik orders and cancels nothing: the decision</span></span><span class="line"><span class="comment"># is the warning before the next cut-price order; a person decides.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: sommeil-achat-sur-stock-mort-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: sommeil-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: data.row.changed</span><span class="line">    <span class="key">table</span>: connector.v_scenariosommeilstocka</span><span class="line">  <span class="key">when</span>:</span><span class="line hl">    - valeur&gt;500</span><span class="line hl">    - vendu_debut_2024=0</span><span class="line hl">    - vendu_debut_2025=0</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.sommeil-stock-mort-a</span><span class="line">    <span class="key">key</span>: article</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{article} — {libelle} : {quantite} en stock, {valeur} € qui dormiront jusqu&#x27;en octobre — rien vendu les six premières semaines des saisons 2024 et 2025 ({vendu_trois_saisons} vendus en trois saisons)&quot;</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-ventes.yaml</span>
+<span class="out">Applied connector &quot;scenario-sommeil-ventes-r1211&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f 11-stock.yaml</span>
+<span class="out">Applied connector &quot;scenario-sommeil-stock-r1211&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-sommeil-ventes-r1211</span>
+<span class="out">run scheduled: 2941f1f1-5cdf-4676-a40f-a7627702ad9d</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 2941f1f1-5cdf-4676-a40f-a7627702ad9d</span>
+<span class="out">ID        CONNECTOR                      ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+2941f1f1  scenario-sommeil-ventes-r1211  default   Completed  1637  1637  0        0             2026-12-11 00:53  2026-12-11 00:53  2026-04-27 09:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-sommeil-stock-r1211</span>
+<span class="out">run scheduled: e94ce2c4-27c6-4bde-be50-33a34d5f83ab</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get e94ce2c4-27c6-4bde-be50-33a34d5f83ab</span>
+<span class="out">ID        CONNECTOR                     ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+e94ce2c4  scenario-sommeil-stock-r1211  default   Completed  10  10   0        0             2026-12-11 00:53  2026-12-11 00:53  2026-04-27 09:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-vente.yaml</span>
+<span class="out">Applied entity &quot;ScenarioSommeilVenteR1211&quot; → connector.&quot;v_scenariosommeilventer1211&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-debuts-de-saison.yaml</span>
+<span class="out">Applied metric &quot;scenario_sommeil_debuts_r1211&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_sommeil_debuts_r1211</span>
+<span class="out">Ventes des débuts de saison, par article
+
+ARTICLE   DEBUT_2024  DEBUT_2025  TROIS_SAISONS  _DISPUTED
+CIR-2560  52          34          473            0
+CRT-G1    0           0           5              0
+ELA-01    49          45          655            0
+PRS-EAU   24          21          381            0
+SND-NTC   35          53          565            0
+THR-RF    33          31          384            0
+VEN-EC45  0           0           3              0
+VEX-18    37          31          436            0
+VN3-22    25          40          355            0
+
+  debut_2024: u
+  debut_2025: u
+  trois_saisons: u
+  debut_2024 = sum(quantite) filter (date_vente&gt;=2024-10-01 and date_vente&lt;=2024-11-11), by article
+  debut_2025 = sum(quantite) filter (date_vente&gt;=2025-10-01 and date_vente&lt;=2025-11-11), by article
+  trois_saisons = sum(quantite), by article
+  data as of: 2026-04-27T07:00:00Z (oldest source)
+  computed 2026-12-10T23:53:55.143404Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 40-stock.yaml</span>
+<span class="out">Applied entity &quot;ScenarioSommeilStockR1211&quot; → connector.&quot;v_scenariosommeilstockr1211&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioSommeilStockR1211</span>
+<span class="out">ARTICLE   LIBELLE                                            FAMILLE          QUANTITE  COUT_UNITAIRE  VENDU_DEBUT_2024  VENDU_DEBUT_2025  VENDU_TROIS_SAISONS  VALEUR  _CONFLICTS
+CIR-2560  Circulateur chauffage 25-60 180 mm                 Circulateurs     6         142            52                34                473                  852     {}
+CRT-G1    Carte électronique chaudière, ancienne génération  Électronique     6         120            0                 0                 5                    720     {}
+ECH-PL14  Échangeur à plaques 14 plaques                     Hydraulique      2         96             0                 0                 0                    192     {}
+ELA-01    Électrode d&#x27;allumage-ionisation                    Brûleur          18        21             49                45                655                  378     {}
+PRS-EAU   Pressostat manque d&#x27;eau                            Sécurité         12        29             24                21                381                  348     {}
+SND-NTC   Sonde extérieure NTC 10 kOhm                       Régulation       25        17             35                53                565                  425     {}
+THR-RF    Thermostat d&#x27;ambiance radio                        Régulation       5         64             33                31                384                  320     {}
+VEN-EC45  Moto-ventilateur EC 450 mm pour PAC                Pompe à chaleur  1         165            0                 0                 3                    165     {}
+VEX-18    Vase d&#x27;expansion 18 L                              Hydraulique      10        38             37                31                436                  380     {}
+VN3-22    Vanne 3 voies 22 mm                                Hydraulique      4         88             25                40                355                  352     {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 50-achat-sur-stock-mort.yaml</span>
+<span class="out">Applied process &quot;sommeil-achat-sur-stock-mort-r1211&quot; → table connector.v_scenariosommeilstockr1211, emits decision.sommeil-stock-mort-r1211</span>
+<span class="note">warning: managed index on connector.t_scenario_sommeil_stock_r1211 is pending; Entity Process reads may be slower until it is ready</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>sales journal, three seasons</dt><dd>Completed · IN 1637 · OUT 1637</dd><dt>stock, 27 April</dt><dd>Completed · IN 10 · OUT 10</dd><dt>articles in the metric</dt><dd>9 of 10: ECH-PL14 has no line in three seasons</dd><dt>CIR-2560, Circulateur chauffage 25-60 180 mm</dt><dd>6 on the shelf · 852 EUR · sold 52 (2024 start) and 34 (2025 start), 473 in three seasons · sold at both season starts</dd><dt>ECH-PL14, Échangeur à plaques 14 plaques</dt><dd>2 on the shelf · 192 EUR · sold 0 (2024 start) and 0 (2025 start), 0 in three seasons · no group: its sums read 0</dd><dt>CRT-G1, Carte électronique chaudière, ancienne génération</dt><dd>6 on the shelf · 720 EUR · sold 0 (2024 start) and 0 (2025 start), 5 in three seasons · inside from the start</dd><dt>inside the policy</dt><dd>CRT-G1</dd><dt>process</dt><dd>sommeil-achat-sur-stock-mort-r1211 · observing</dd><dt>decisions at the starting point</dt><dd>0</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-ventes.json, 11-run-stock.json, 15-stock.json, 19-metric.json, 21-run-stock.json, 25-stock.json, 26-inbox.txt, 31-run-stock.json, 35-stock.json, 36-inbox.txt, decision-2-ECH-PL14.json, decision-3-VEN-EC45.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-clearance" aria-labelledby="clearance-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="clearance-title">Trois livraisons à prix cassé: une tombe sur un article qui n&#x27;a jamais vendu, une décision</h2>
+      <p>Le stock du 11 mai arrive. Rien d&#x27;autre ne change.</p><ul class="prose-list"><li>CIR-2560, circulateur: 6 → 26, 3 692 €; vendu 52 puis 34 en début de saison: rien</li><li>VN3-22, vanne 3 voies: 4 → 16, 1 408 €; vendu 25 puis 40: rien</li><li>ECH-PL14, échangeur à plaques: 2 → 12, 1 152 €; jamais vendu: une décision</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Ce qui mérite de dormir</strong><p>Le circulateur et la vanne se vendront en octobre, comme à chaque début de saison: les acheter moins cher en mai, c&#x27;est le métier.</p></div></li><li><span class="n">2</span><div><strong>Ce que cite la décision</strong><p>lm inbox get montre la valeur sous COMPOSED, sa formule dépliée, et les deux débuts de saison sous JOINED, avec le résultat de la métrique.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une livraison qui tombe sur du stock mort devient une décision le lundi où elle est lue; une livraison sur ce qui se vend ne dit rien.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déstockage"><button type="button" role="tab" id="clearance-source-tab" data-view="source" aria-controls="clearance-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="clearance-commands-tab" data-view="commands" aria-controls="clearance-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="clearance-result-tab" data-view="result" aria-controls="clearance-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="clearance-source" aria-labelledby="clearance-source-tab" tabindex="0"><figure class="source"><figcaption>stock-2.csv</figcaption><pre class="code">article;libelle;famille;quantite;cout_unitaire
+CIR-2560;Circulateur chauffage 25-60 180 mm;Circulateurs;26;142
+VN3-22;Vanne 3 voies 22 mm;Hydraulique;16;88
+VEX-18;Vase d&#x27;expansion 18 L;Hydraulique;10;38
+THR-RF;Thermostat d&#x27;ambiance radio;Régulation;5;64
+SND-NTC;Sonde extérieure NTC 10 kOhm;Régulation;25;17
+ELA-01;Électrode d&#x27;allumage-ionisation;Brûleur;18;21
+PRS-EAU;Pressostat manque d&#x27;eau;Sécurité;12;29
+ECH-PL14;Échangeur à plaques 14 plaques;Hydraulique;12;96
+VEN-EC45;Moto-ventilateur EC 450 mm pour PAC;Pompe à chaleur;1;165
+CRT-G1;Carte électronique chaudière, ancienne génération;Électronique;6;120</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="clearance-commands" aria-labelledby="clearance-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-sommeil-stock-r1211</span>
+<span class="out">run scheduled: e5f979d9-b496-432c-b0f8-f0cc7c764f5a</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get e5f979d9-b496-432c-b0f8-f0cc7c764f5a</span>
+<span class="out">ID        CONNECTOR                     ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+e5f979d9  scenario-sommeil-stock-r1211  default   Completed  10  10   0        0             2026-12-11 00:54  2026-12-11 00:54  2026-05-11 09:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioSommeilStockR1211</span>
+<span class="out">ARTICLE   LIBELLE                                            FAMILLE          QUANTITE  COUT_UNITAIRE  VENDU_DEBUT_2024  VENDU_DEBUT_2025  VENDU_TROIS_SAISONS  VALEUR  _CONFLICTS
+CIR-2560  Circulateur chauffage 25-60 180 mm                 Circulateurs     26        142            52                34                473                  3692    {}
+CRT-G1    Carte électronique chaudière, ancienne génération  Électronique     6         120            0                 0                 5                    720     {}
+ECH-PL14  Échangeur à plaques 14 plaques                     Hydraulique      12        96             0                 0                 0                    1152    {}
+ELA-01    Électrode d&#x27;allumage-ionisation                    Brûleur          18        21             49                45                655                  378     {}
+PRS-EAU   Pressostat manque d&#x27;eau                            Sécurité         12        29             24                21                381                  348     {}
+SND-NTC   Sonde extérieure NTC 10 kOhm                       Régulation       25        17             35                53                565                  425     {}
+THR-RF    Thermostat d&#x27;ambiance radio                        Régulation       5         64             33                31                384                  320     {}
+VEN-EC45  Moto-ventilateur EC 450 mm pour PAC                Pompe à chaleur  1         165            0                 0                 3                    165     {}
+VEX-18    Vase d&#x27;expansion 18 L                              Hydraulique      10        38             37                31                436                  380     {}
+VN3-22    Vanne 3 voies 22 mm                                Hydraulique      16        88             25                40                355                  1408    {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process sommeil-achat-sur-stock-mort-r1211</span>
+<span class="out">ID     WHEN      PROCESS                             MESSAGE                                                                                                                                                                                      ENTITY_KEY
+41273  just now  sommeil-achat-sur-stock-mort-r1211  ECH-PL14 — Échangeur à plaques 14 plaques : 12 en stock, 1152 € qui dormiront jusqu&#x27;en octobre — rien vendu les six premières semaines des saisons 2024 et 2025 (0 vendus en trois saisons)  ECH-PL14</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 41273</span>
+<span class="out">DECISION   41273 · sommeil-achat-sur-stock-mort-r1211 · 2026-12-11 00:54 · open
+MESSAGE    ECH-PL14 — Échangeur à plaques 14 plaques : 12 en stock, 1152 € qui dormiront jusqu&#x27;en octobre — rien vendu les six premières semaines des saisons 2024 et 2025 (0 vendus en trois saisons)
+KEY        ECH-PL14
+JOINED     Ventes des débuts de saison, par article · result 511 · as of 2026-04-27 09:00
+           vendu_debut_2024: 0 u  (sum(quantite) filter (date_vente&gt;=2024-10-01 and date_vente&lt;=2024-11-11), by article)
+           vendu_debut_2025: 0 u  (sum(quantite) filter (date_vente&gt;=2025-10-01 and date_vente&lt;=2025-11-11), by article)
+           vendu_trois_saisons: 0 u  (sum(quantite), by article)
+COMPOSED   valeur: 1152 EUR  (formula(quantite * cout_unitaire); quantite ← the row; cout_unitaire ← the row)</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="clearance-result" aria-labelledby="clearance-result-tab" tabindex="0" hidden><dl class="facts"><dt>stock, 11 May</dt><dd>Completed · IN 10 · OUT 10</dd><dt>CIR-2560, Circulateur chauffage 25-60 180 mm</dt><dd>26 on the shelf · 3692 EUR · sold 52 (2024 start) and 34 (2025 start), 473 in three seasons · silent</dd><dt>VN3-22, Vanne 3 voies 22 mm</dt><dd>16 on the shelf · 1408 EUR · sold 25 (2024 start) and 40 (2025 start), 355 in three seasons · silent</dd><dt>ECH-PL14, Échangeur à plaques 14 plaques</dt><dd>12 on the shelf · 1152 EUR · sold 0 (2024 start) and 0 (2025 start), 0 in three seasons · enters</dd><dt>decision</dt><dd>41273 · ECH-PL14 · ECH-PL14 — Échangeur à plaques 14 plaques : 12 en stock, 1152 € qui dormiront jusqu&#x27;en octobre — rien vendu les six premières semaines des saisons 2024 et 2025 (0 vendus en trois saisons)</dd><dt>ECH-PL14 read</dt><dd>Ventes des débuts de saison, par article · result 511 · valeur composed on the row</dd><dt>inside the policy</dt><dd>CRT-G1 · ECH-PL14</dd><dt>decisions in the inbox</dt><dd>1</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-ventes.json, 11-run-stock.json, 15-stock.json, 19-metric.json, 21-run-stock.json, 25-stock.json, 26-inbox.txt, 31-run-stock.json, 35-stock.json, 36-inbox.txt, decision-2-ECH-PL14.json, decision-3-VEN-EC45.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-spring" aria-labelledby="spring-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="spring-title">Un second article mort entre; celui déjà dedans se tait; la vieille carte bradée sort sans un mot</h2>
+      <p>Le stock du 25 mai arrive.</p><ul class="prose-list"><li>THR-RF, thermostat radio: 5 → 20, 1 280 €; vendu 33 puis 31: rien</li><li>VEN-EC45, ventilateur de PAC: 1 → 6, 990 €; rien en début de saison, 3 vendus en janvier 2025: une décision</li><li>ECH-PL14: 12 → 18, 1 728 €; déjà dans la règle: pas de deuxième décision</li><li>CRT-G1: bradée de 6 à 3, 360 €; sous 500 €, elle sort sans décision</li><li>deux décisions en tout, une par entrée</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Un avertissement par entrée</strong><p>ECH-PL14 reçoit encore du stock dans la règle: la décision du 11 mai attend toujours son traitement; rien ne la répète.</p></div></li><li><span class="n">2</span><div><strong>Trois saisons à côté de deux fenêtres</strong><p>Le message cite ce que VEN-EC45 a vendu en trois saisons: 3. La règle ne lit que les débuts de saison, et le dit.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Chaque article décide une fois, quand il entre; une nouvelle livraison ou un bradage sous le seuil ne dit rien.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Deux semaines après"><button type="button" role="tab" id="spring-source-tab" data-view="source" aria-controls="spring-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="spring-commands-tab" data-view="commands" aria-controls="spring-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="spring-result-tab" data-view="result" aria-controls="spring-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="spring-source" aria-labelledby="spring-source-tab" tabindex="0"><figure class="source"><figcaption>stock-3.csv</figcaption><pre class="code">article;libelle;famille;quantite;cout_unitaire
+CIR-2560;Circulateur chauffage 25-60 180 mm;Circulateurs;26;142
+VN3-22;Vanne 3 voies 22 mm;Hydraulique;16;88
+VEX-18;Vase d&#x27;expansion 18 L;Hydraulique;10;38
+THR-RF;Thermostat d&#x27;ambiance radio;Régulation;20;64
+SND-NTC;Sonde extérieure NTC 10 kOhm;Régulation;25;17
+ELA-01;Électrode d&#x27;allumage-ionisation;Brûleur;18;21
+PRS-EAU;Pressostat manque d&#x27;eau;Sécurité;12;29
+ECH-PL14;Échangeur à plaques 14 plaques;Hydraulique;18;96
+VEN-EC45;Moto-ventilateur EC 450 mm pour PAC;Pompe à chaleur;6;165
+CRT-G1;Carte électronique chaudière, ancienne génération;Électronique;3;120</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="spring-commands" aria-labelledby="spring-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-sommeil-stock-r1211</span>
+<span class="out">run scheduled: d6a2090a-981b-4e22-8a22-c5b1a39c4a5d</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get d6a2090a-981b-4e22-8a22-c5b1a39c4a5d</span>
+<span class="out">ID        CONNECTOR                     ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+d6a2090a  scenario-sommeil-stock-r1211  default   Completed  10  10   0        0             2026-12-11 00:55  2026-12-11 00:55  2026-05-25 09:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioSommeilStockR1211</span>
+<span class="out">ARTICLE   LIBELLE                                            FAMILLE          QUANTITE  COUT_UNITAIRE  VENDU_DEBUT_2024  VENDU_DEBUT_2025  VENDU_TROIS_SAISONS  VALEUR  _CONFLICTS
+CIR-2560  Circulateur chauffage 25-60 180 mm                 Circulateurs     26        142            52                34                473                  3692    {}
+CRT-G1    Carte électronique chaudière, ancienne génération  Électronique     3         120            0                 0                 5                    360     {}
+ECH-PL14  Échangeur à plaques 14 plaques                     Hydraulique      18        96             0                 0                 0                    1728    {}
+ELA-01    Électrode d&#x27;allumage-ionisation                    Brûleur          18        21             49                45                655                  378     {}
+PRS-EAU   Pressostat manque d&#x27;eau                            Sécurité         12        29             24                21                381                  348     {}
+SND-NTC   Sonde extérieure NTC 10 kOhm                       Régulation       25        17             35                53                565                  425     {}
+THR-RF    Thermostat d&#x27;ambiance radio                        Régulation       20        64             33                31                384                  1280    {}
+VEN-EC45  Moto-ventilateur EC 450 mm pour PAC                Pompe à chaleur  6         165            0                 0                 3                    990     {}
+VEX-18    Vase d&#x27;expansion 18 L                              Hydraulique      10        38             37                31                436                  380     {}
+VN3-22    Vanne 3 voies 22 mm                                Hydraulique      16        88             25                40                355                  1408    {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process sommeil-achat-sur-stock-mort-r1211</span>
+<span class="out">ID     WHEN      PROCESS                             MESSAGE                                                                                                                                                                                         ENTITY_KEY
+41297  just now  sommeil-achat-sur-stock-mort-r1211  VEN-EC45 — Moto-ventilateur EC 450 mm pour PAC : 6 en stock, 990 € qui dormiront jusqu&#x27;en octobre — rien vendu les six premières semaines des saisons 2024 et 2025 (3 vendus en trois saisons)  VEN-EC45
+41273  1min      sommeil-achat-sur-stock-mort-r1211  ECH-PL14 — Échangeur à plaques 14 plaques : 12 en stock, 1152 € qui dormiront jusqu&#x27;en octobre — rien vendu les six premières semaines des saisons 2024 et 2025 (0 vendus en trois saisons)     ECH-PL14</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 41297</span>
+<span class="out">DECISION   41297 · sommeil-achat-sur-stock-mort-r1211 · 2026-12-11 00:55 · open
+MESSAGE    VEN-EC45 — Moto-ventilateur EC 450 mm pour PAC : 6 en stock, 990 € qui dormiront jusqu&#x27;en octobre — rien vendu les six premières semaines des saisons 2024 et 2025 (3 vendus en trois saisons)
+KEY        VEN-EC45
+JOINED     Ventes des débuts de saison, par article · result 511 · as of 2026-04-27 09:00
+           vendu_debut_2024: 0 u  (sum(quantite) filter (date_vente&gt;=2024-10-01 and date_vente&lt;=2024-11-11), by article)
+           vendu_debut_2025: 0 u  (sum(quantite) filter (date_vente&gt;=2025-10-01 and date_vente&lt;=2025-11-11), by article)
+           vendu_trois_saisons: 3 u  (sum(quantite), by article)
+COMPOSED   valeur: 990 EUR  (formula(quantite * cout_unitaire); quantite ← the row; cout_unitaire ← the row)</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="spring-result" aria-labelledby="spring-result-tab" tabindex="0" hidden><dl class="facts"><dt>stock, 25 May</dt><dd>Completed · IN 10 · OUT 10</dd><dt>THR-RF, Thermostat d&#x27;ambiance radio</dt><dd>20 on the shelf · 1280 EUR · sold 33 (2024 start) and 31 (2025 start), 384 in three seasons · silent</dd><dt>VEN-EC45, Moto-ventilateur EC 450 mm pour PAC</dt><dd>6 on the shelf · 990 EUR · sold 0 (2024 start) and 0 (2025 start), 3 in three seasons · enters</dd><dt>ECH-PL14, Échangeur à plaques 14 plaques</dt><dd>18 on the shelf · 1728 EUR · sold 0 (2024 start) and 0 (2025 start), 0 in three seasons · already inside: silent</dd><dt>CRT-G1, Carte électronique chaudière, ancienne génération</dt><dd>3 on the shelf · 360 EUR · sold 0 (2024 start) and 0 (2025 start), 5 in three seasons · leaves, silently</dd><dt>decision</dt><dd>41297 · VEN-EC45 · VEN-EC45 — Moto-ventilateur EC 450 mm pour PAC : 6 en stock, 990 € qui dormiront jusqu&#x27;en octobre — rien vendu les six premières semaines des saisons 2024 et 2025 (3 vendus en trois saisons)</dd><dt>VEN-EC45 read</dt><dd>Ventes des débuts de saison, par article · result 511 · valeur composed on the row</dd><dt>inside the policy</dt><dd>ECH-PL14 · VEN-EC45</dd><dt>decisions in the inbox</dt><dd>2</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 07-inbox.json, 10-run-ventes.json, 11-run-stock.json, 15-stock.json, 19-metric.json, 21-run-stock.json, 25-stock.json, 26-inbox.txt, 31-run-stock.json, 35-stock.json, 36-inbox.txt, decision-2-ECH-PL14.json, decision-3-VEN-EC45.json, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>« Mort » veut dire « rien vendu dans les fenêtres déclarées », pas « ne se vendra pas »: VEN-EC45 a vendu 3 pièces en janvier 2025, et décide.</li><li>Aucune prévision: lumnik ne dit pas ce qui se vendra en octobre, ni combien garder.</li><li>Les fenêtres sont des dates écrites dans la métrique. À l&#x27;automne suivant, quelqu&#x27;un écrit les suivantes; une nouvelle définition est un nouveau point de départ, relu sans décision par chaque Process sur le stock.</li><li>Une décision est une entrée: un article déjà dans la règle ne décide plus, quoi qu&#x27;il reçoive; en sortir ne décide rien.</li><li>La règle lit 500 € immobilisés en rayon: un article mort qui vaut moins ne décide pas, même s&#x27;il dort longtemps.</li><li>Le coût est celui de l&#x27;ERP: lumnik le multiplie par la quantité; il ne calcule ni prix de revient ni dépréciation.</li><li>lumnik ne commande et n&#x27;annule rien: la décision est l&#x27;avertissement avant la prochaine commande à prix cassé; une personne décide.</li><li>Rejoué sur la stack self-host construite depuis lumnik main (48cefa1f0), lm du même commit. Les formules d&#x27;Entity ne sont pas dans v1.19.0. Installateurs, ventes, quantités et coûts synthétiques.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>
