@@ -889,7 +889,7 @@
       },
       "edition": "open",
       "replayedAt": "2026-12-11",
-      "evidenceDigest": "sha256:fda9315b341aadbdd5c9d86cb320ea0cc5464dd318dd83fb549987f5966440eb"
+      "evidenceDigest": "sha256:91f12ea7ed9426ba38a804f0d11b4f5f44842bcefe9e8db8f7b366206ba974c6"
     },
     {
       "slug": "gmao-candy-line-incident",
@@ -1299,7 +1299,7 @@
       },
       "edition": "open",
       "replayedAt": "2026-12-11",
-      "evidenceDigest": "sha256:43745507be36f9b785c8bff982e61c816e9c7ad236f6313a3dd69a261783f8ea"
+      "evidenceDigest": "sha256:71cf599de35a3dafb891acb27a211dde46a4d95dc4d37d58f02b09e59e4f77c0"
     },
     {
       "slug": "mail-relay-password-changed",
@@ -1814,13 +1814,13 @@
       },
       "edition": "open",
       "replayedAt": "2026-12-11",
-      "evidenceDigest": "sha256:a6541dc4dddae0bfa3a1ebc33cbf97cb022c753731ce3a5d903a4a49b4bf21e4"
+      "evidenceDigest": "sha256:850aafa8a57321ee7650fede25568dfb28b60f57bf6930c0f66649f0c19b6bd6"
     },
     {
       "slug": "rare-references-stock-or-order",
       "title": "Ventes legacy : les pièces rares à garder en un exemplaire, et celles à commander à la demande",
       "goal": "Donner aux achats, pour chaque pièce rare, sa classe de demande sur la saison avec ses preuves, la liste à garder et la liste à commander à la demande, et une décision le jour où une pièce passe de l'une à l'autre.",
-      "lede": "Un distributeur de pièces de piscine ne peut pas tout stocker. Pour les pièces rares, les achats décident « à l'expérience ». L'ERP dépose chaque lundi toutes ses lignes de vente.\n- une métrique par référence : la classe de Syntetos–Boylan sur les 26 dernières semaines de saison (mars à août)\n- intermittent : rare, toujours à peu près la même quantité, en garder un ou deux ; lumpy : rare et imprévisible, commander à la demande\n- deux Exports : la liste « garder-un-ou-deux » et la liste « commander-a-la-demande », envoyées seulement quand elles changent\n- un Process : une décision quand une référence entre en lumpy\n- joué lundi après lundi, de mars à août 2026 : deux références changent de classe, deux décisions ; les autres se taisent",
+      "lede": "Un distributeur de pièces de piscine ne peut pas tout stocker. Pour les pièces rares, les achats décident « à l'expérience ». L'ERP dépose chaque lundi toutes ses lignes de vente.\n- une métrique par référence : la classe de Syntetos–Boylan sur les 26 dernières semaines de saison (mars à août)\n- intermittent : rare, toujours à peu près la même quantité, en garder un ou deux ; lumpy : rare et imprévisible, commander à la demande\n- deux Exports : la liste « garder-un-ou-deux » et la liste « commander-a-la-demande », envoyées seulement quand elles changent\n- un Process, une table de deux bandes : une décision quand une référence passe d'intermittent à lumpy (from: [intermittent])\n- joué lundi après lundi, de mars à août 2026 : deux références changent de classe, deux décisions ; les autres se taisent",
       "tags": {
         "domain": [
           "Achats",
@@ -1837,7 +1837,7 @@
       },
       "edition": "open",
       "replayedAt": "2026-12-11",
-      "evidenceDigest": "sha256:210cca9fd755406644677841b05aee7bf12e58a737a0980de114270bb8d1ae6d"
+      "evidenceDigest": "sha256:5cab750c69cb060dcd56b8a2d542201654aee655ff9146676e14be710a3dcf21"
     },
     {
       "slug": "request-type-enters-time-class-a",
@@ -2351,7 +2351,7 @@
       },
       "edition": "open",
       "replayedAt": "2026-12-11",
-      "evidenceDigest": "sha256:280e9277b086f16e0bcb0253259aaefd877d4a6c81dee59892094c6b63600d3b"
+      "evidenceDigest": "sha256:cec11b35dfec1b92205313cfea8b95e3c1db6ec45e5e93ab18a58139b16a27e3"
     },
     {
       "slug": "senaite-culture-plates",
@@ -2601,7 +2601,7 @@
       "slug": "the-average-that-hides-the-rush",
       "title": "ERP legacy: le délai moyen d'un fournisseur est juste, et ne dit rien de mars",
       "goal": "Poser au chat la question que tout acheteur pose d'abord, le délai moyen d'un fournisseur, et voir si la réponse vraie dit ce qui compte en mars.",
-      "lede": "Lundi 2 mars, avant la saison, l'acheteur d'un distributeur de pièces de piscine interroge trois saisons de lignes d'achat. Quintessa Aqua casse ses promesses de mi-mars à mai, chaque année.\n- la question telle qu'il la tape: le chat s'abstient\n- avec les mots des données: 12,96 jours, juste, et rien sur mars\n- par fournisseur, la moyenne la plus longue désigne le mauvais fournisseur\n- la métrique déclarée répond juste: 58,3% de retard en mars 2025",
+      "lede": "Lundi 2 mars, avant la saison, l'acheteur d'un distributeur de pièces de piscine interroge trois saisons de lignes d'achat. Quintessa Aqua casse ses promesses de mi-mars à mai, chaque année. L'entité déclare le délai de livraison, delai_livraison.\n- la question telle qu'il la tape, posée d'abord dans sa langue: 12,46 jours, lus dans cette colonne, juste, et rien sur mars; en anglais, abstention\n- avec les mots des données: la même colonne, les mêmes 12,46 jours\n- par fournisseur, la moyenne la plus longue désigne le mauvais fournisseur\n- la métrique déclarée répond juste: 58,3% de retard en mars 2025\n- invité à recompter les jours depuis les deux dates: refus, et la colonne nommée",
       "tags": {
         "domain": [
           "Achats",
@@ -2616,7 +2616,7 @@
       },
       "edition": "pro",
       "replayedAt": "2026-12-11",
-      "evidenceDigest": "sha256:fac63a500e273c0f8dcee4ca30023871deda44a8f6e8e683b2762408733a9ece"
+      "evidenceDigest": "sha256:d0d3bfb5578f68ae2f2962b883efe2f707ca413b95817a9b2b8b9c5ec9e8fff3"
     },
     {
       "slug": "the-class-that-follows-the-calendar",

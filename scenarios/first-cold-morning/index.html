@@ -53,22 +53,22 @@ CL-000029;G-0053;Start-Stop;AGM 80Ah 800A;1;2025-06-04
 CL-000030;G-0094;Start-Stop;EFB 70Ah 720A;2;2025-06-04
 CL-000038;G-0043;Start-Stop;EFB 70Ah 720A;1;2025-06-04
 CL-000040;G-0117;Start-Stop;AGM 70Ah 760A;2;2025-06-04</pre><p class="source-more">… 850 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-commandes.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-commandes.yaml — the order lines the ERP exports every Monday at 07:00 UTC: one row per line a garage ordered,</span></span><span class="line"><span class="comment"># every line taken before that Monday. Each export is the whole state (a snapshot); its file time is the coverage the</span></span><span class="line"><span class="comment"># run attests.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-froid-commandes-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [froid-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2355</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /exports/commandes.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_FROID_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the ERP&#x27;s export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:ERP_FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">refresh</span>:</span><span class="line hl">    <span class="key">snapshot</span>: true</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: quantite, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-date: { column: commande_le, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/20-ligne.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line hl"><span class="comment"># 20-ligne.yaml — one order line, matched on its number. `zone: Europe/Paris`: a week runs Monday to Sunday in Paris,</span></span><span class="line"><span class="comment"># the business&#x27;s week.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioFroidLigneA</span><span class="line"><span class="key">match</span>: [ligne]</span><span class="line"><span class="key">scopes</span>: [froid-a]</span><span class="line hl"><span class="key">zone</span>: Europe/Paris</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_froid_commandes_a</span><span class="line">    <span class="key">map</span>: { ligne: ligne, garage: garage, famille: famille, reference: reference, quantite: quantite, commande_le: commande_le }</span></code></pre><div class="file"><span class="filename">manifests/30-semaine.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-semaine.yaml — per battery family, the last complete week (Monday to Sunday) against the week before.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># The wave is read in order LINES: many garages ordering at once. The quantity is shown beside it, never decided on:</span></span><span class="line"><span class="comment"># one fleet ordering 144 batteries is one customer, not the first cold morning. A rise between two counts has no unit</span></span><span class="line"><span class="comment"># of its own, so it is written as a rate: (current - previous) / previous * 100, in %.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_froid_familles_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: froid-a</span><span class="line">  <span class="key">title</span>: Commandes de batteries par famille, semaine complète</span><span class="line hl">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioFroidLigneA</span><span class="line">  <span class="key">by</span>: [famille]</span><span class="line">  <span class="key">measures</span>:</span><span class="line hl">    <span class="key">lignes</span>: { count: rows }</span><span class="line">    <span class="key">quantite</span>: { sum: quantite, unit: u }</span><span class="line">  <span class="key">periods</span>:</span><span class="line">    <span class="key">semaine</span>:</span><span class="line">      <span class="key">on</span>: commande_le</span><span class="line hl">      <span class="key">period</span>: week</span><span class="line hl">      <span class="key">compare</span>: complete</span><span class="line">      <span class="key">measures</span>: [lignes, quantite]</span><span class="line">      <span class="key">formulas</span>:</span><span class="line hl">        <span class="key">hausse_lignes</span>: { formula: <span class="str">&quot;round((lignes_current - lignes_previous) / lignes_previous * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span><span class="line">        <span class="key">hausse_quantite</span>: { formula: <span class="str">&quot;round((quantite_current - quantite_previous) / quantite_previous * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/40-vague.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-vague.yaml — tell the buyer when a family ENTERS « at least 80 % more lines than the week before, at least 40</span></span><span class="line"><span class="comment"># lines »: the week the winter wave starts.</span></span><span class="line"><span class="comment">#</span></span><span class="line hl"><span class="comment"># `roll: continue`: every Monday is a new week, and a family already inside stays inside without deciding again. The</span></span><span class="line"><span class="comment"># second week of a steep rise (+80 % again) is the same wave: no second decision. The family leaves silently when the</span></span><span class="line"><span class="comment"># rise slows, and decides again only after it has left and enters again.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: froid-vague-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: froid-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_froid_familles_a</span><span class="line">  <span class="key">when</span>:</span><span class="line hl">    - semaine_hausse_lignes&gt;=80</span><span class="line hl">    - semaine_lignes_current&gt;=40</span><span class="line hl">  <span class="key">roll</span>: continue</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.froid-vague</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{famille} : {semaine_lignes_current} lignes la semaine du {semaine_current_start}, contre {semaine_lignes_previous} la semaine d&#x27;avant (+{semaine_hausse_lignes} %)&quot;</span></span></code></pre><div class="file"><span class="filename">manifests/41-vague-rearm.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line hl"><span class="comment"># 41-vague-rearm.yaml — the same rule with `roll: rearm`, played beside 40-vague.yaml to show the trap it avoids.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Every Monday starts a new week: under `rearm` every family starts again outside, so a family still rising by 80 % on</span></span><span class="line"><span class="comment"># the wave&#x27;s second week decides a second time. One wave, two decisions. The scenario keeps `continue`.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: froid-vague-rearm-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: froid-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_froid_familles_a</span><span class="line">  <span class="key">when</span>:</span><span class="line hl">    - semaine_hausse_lignes&gt;=80</span><span class="line hl">    - semaine_lignes_current&gt;=40</span><span class="line hl">  <span class="key">roll</span>: rearm</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.froid-vague-rearm</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{famille} : {semaine_lignes_current} lignes la semaine du {semaine_current_start}, contre {semaine_lignes_previous} la semaine d&#x27;avant (+{semaine_hausse_lignes} %)&quot;</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-commandes.yaml</span>
-<span class="out">Applied connector &quot;scenario-froid-commandes-f1211b&quot; — 1 endpoint</span>
+<span class="out">Applied connector &quot;scenario-froid-commandes-f1211c&quot; — 1 endpoint</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211b</span>
-<span class="out">run scheduled: e425856c-7852-4183-a152-3cd702d2858e</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211c</span>
+<span class="out">run scheduled: 0757e45d-5544-4c93-9384-4d9ca10b0a65</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get e425856c-7852-4183-a152-3cd702d2858e</span>
-<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN   OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
-e425856c  scenario-froid-commandes-f1211b  default   Completed  869  869  0        0             2026-12-11 00:35  2026-12-11 00:35  2025-10-06 09:00  yes</span>
+<span class="cmd"><span class="prompt">$</span> lm run get 0757e45d-5544-4c93-9384-4d9ca10b0a65</span>
+<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN   OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+0757e45d  scenario-froid-commandes-f1211c  default   Completed  869  869  0        0             2026-12-11 18:22  2026-12-11 18:22  2025-10-06 09:00</span>
 
 <span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-ligne.yaml</span>
-<span class="out">Applied entity &quot;ScenarioFroidLigneF1211b&quot; → connector.&quot;v_scenariofroidlignef1211b&quot;</span>
+<span class="out">Applied entity &quot;ScenarioFroidLigneF1211c&quot; → connector.&quot;v_scenariofroidlignef1211c&quot;</span>
 
 <span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-semaine.yaml</span>
-<span class="out">Applied metric &quot;scenario_froid_familles_f1211b&quot; (definition version 1)</span>
+<span class="out">Applied metric &quot;scenario_froid_familles_f1211c&quot; (definition version 1)</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211c</span>
 <span class="out">Commandes de batteries par famille, semaine complète
 
 FAMILLE     LIGNES  QUANTITE  SEMAINE_LIGNES_CURRENT  SEMAINE_LIGNES_PREVIOUS  SEMAINE_QUANTITE_CURRENT  SEMAINE_QUANTITE_PREVIOUS  SEMAINE_HAUSSE_LIGNES  SEMAINE_HAUSSE_QUANTITE  SEMAINE_CURRENT_START  SEMAINE_CURRENT_END  SEMAINE_PREVIOUS_START  SEMAINE_PREVIOUS_END  SEMAINE_DAYS  SEMAINE_COVERAGE_AS_OF         _DISPUTED
@@ -86,15 +86,15 @@ Start-Stop  327     540       19                      16                       3
   quantite = sum(quantite), by famille
   semaine = over commande_le, the last complete week against the complete week before (Europe/Paris)
   semaine: current [2025-09-29, 2025-10-06), previous [2025-09-22, 2025-09-29), 7 complete days
-  data as of: 2025-10-06T07:00:00Z (oldest source)
-  computed 2026-12-10T23:36:00.059321Z
+  data as of: 2025-10-06T07:00:00Z (held by scenario-froid-commandes-f1211c/default)
+  computed 2026-12-11T17:22:28.067225Z
   coverage 2025-10-06T07:00:00Z</span>
 
 <span class="cmd"><span class="prompt">$</span> lm process apply -f 40-vague.yaml</span>
-<span class="out">Applied process &quot;froid-vague-f1211b&quot; → metric scenario_froid_familles_f1211b, emits decision.froid-vague</span>
+<span class="out">Applied process &quot;froid-vague-f1211c&quot; → metric scenario_froid_familles_f1211c, emits decision.froid-vague</span>
 
 <span class="cmd"><span class="prompt">$</span> lm process apply -f 41-vague-rearm.yaml</span>
-<span class="out">Applied process &quot;froid-vague-rearm-f1211b&quot; → metric scenario_froid_familles_f1211b, emits decision.froid-vague-rearm</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>run 2025-10-06</dt><dd>Completed · IN 869 · OUT 869 · coverage 2025-10-06T07:00:00Z</dd><dt>metric</dt><dd>2025-10-06, week 2025-09-29 to 2025-10-06 (end excluded)</dd><dt>Auto 12V</dt><dd>27 lines against 25, 8 % · batteries 57 against 51, 11.8 %</dd><dt>Start-Stop</dt><dd>19 lines against 16, 18.8 % · batteries 34 against 25, 36 %</dd><dt>Moto</dt><dd>8 lines against 9, -11.1 % · batteries 10 against 13, -23.1 %</dd><dt>process</dt><dd>froid-vague-f1211b · enabled true · observing</dd><dt>process</dt><dd>froid-vague-rearm-f1211b · enabled true · observing</dd><dt>decisions at the starting point</dt><dd>0</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 91-inbox-continue.json, 92-inbox-rearm.json, r1-metric.json, r1-run.json, r2-metric.json, r2-run.json, r3-metric.json, r3-run.json, r4-metric.json, r4-run.json, r5-metric.json, r5-run.json, r6-metric.json, r6-run.json, r7-metric.json, r7-run.json, r8-metric.json, r8-run.json, r9-metric.json, r9-run.json, r10-metric.json, r10-run.json, r11-metric.json, r11-run.json, r12-metric.json, r12-run.json, r13-metric.json, r13-run.json, r14-metric.json, r14-run.json, r15-metric.json, r15-run.json, r16-metric.json, r16-run.json, r17-metric.json, r17-run.json, r18-metric.json, r18-run.json, r19-metric.json, r19-run.json, r20-metric.json, r20-run.json, r21-metric.json, r21-run.json, decision-continue-r5.json, decision-rearm-r5.json, decision-rearm-r6.json, decision-continue-r19.json, decision-rearm-r19.json, decision-rearm-r20.json · transform v1</p></div>
+<span class="out">Applied process &quot;froid-vague-rearm-f1211c&quot; → metric scenario_froid_familles_f1211c, emits decision.froid-vague-rearm</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>run 2025-10-06</dt><dd>Completed · IN 869 · OUT 869 · coverage 2025-10-06T07:00:00Z</dd><dt>metric</dt><dd>2025-10-06, week 2025-09-29 to 2025-10-06 (end excluded)</dd><dt>Auto 12V</dt><dd>27 lines against 25, 8 % · batteries 57 against 51, 11.8 %</dd><dt>Start-Stop</dt><dd>19 lines against 16, 18.8 % · batteries 34 against 25, 36 %</dd><dt>Moto</dt><dd>8 lines against 9, -11.1 % · batteries 10 against 13, -23.1 %</dd><dt>process</dt><dd>froid-vague-f1211c · enabled true · observing</dd><dt>process</dt><dd>froid-vague-rearm-f1211c · enabled true · observing</dd><dt>decisions at the starting point</dt><dd>0</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 91-inbox-continue.json, 92-inbox-rearm.json, r1-metric.json, r1-run.json, r2-metric.json, r2-run.json, r3-metric.json, r3-run.json, r4-metric.json, r4-run.json, r5-metric.json, r5-run.json, r6-metric.json, r6-run.json, r7-metric.json, r7-run.json, r8-metric.json, r8-run.json, r9-metric.json, r9-run.json, r10-metric.json, r10-run.json, r11-metric.json, r11-run.json, r12-metric.json, r12-run.json, r13-metric.json, r13-run.json, r14-metric.json, r14-run.json, r15-metric.json, r15-run.json, r16-metric.json, r16-run.json, r17-metric.json, r17-run.json, r18-metric.json, r18-run.json, r19-metric.json, r19-run.json, r20-metric.json, r20-run.json, r21-metric.json, r21-run.json, decision-continue-r5.json, decision-rearm-r5.json, decision-rearm-r6.json, decision-continue-r19.json, decision-rearm-r19.json, decision-rearm-r20.json · transform v1</p></div>
   </div>
 </section>
 <section class="step" id="step-calm-2025" aria-labelledby="calm-2025-title" data-inactive>
@@ -165,14 +165,14 @@ CL-001010;G-0123;Start-Stop;EFB 70Ah 720A;1;2025-10-21
 CL-001016;G-0119;Start-Stop;EFB 60Ah 640A;2;2025-10-21
 CL-001017;G-0073;Start-Stop;EFB 70Ah 720A;3;2025-10-21
 CL-001019;G-0104;Start-Stop;AGM 70Ah 760A;1;2025-10-21
-CL-001024;G-0070;Moto;Moto 12V 6Ah;4;2025-10-21</pre><p class="source-more">… 35 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="calm-2025-commands" aria-labelledby="calm-2025-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211b</span>
-<span class="out">run scheduled: a770348a-dcfb-47b8-bedb-a44845e8b132</span>
+CL-001024;G-0070;Moto;Moto 12V 6Ah;4;2025-10-21</pre><p class="source-more">… 35 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="calm-2025-commands" aria-labelledby="calm-2025-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211c</span>
+<span class="out">run scheduled: 15a587f1-9ecd-41b2-9aef-be2f9fd4fb90</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get a770348a-dcfb-47b8-bedb-a44845e8b132</span>
-<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN   OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
-a770348a  scenario-froid-commandes-f1211b  default   Completed  921  921  0        0             2026-12-11 00:36  2026-12-11 00:36  2025-10-13 09:00  no</span>
+<span class="cmd"><span class="prompt">$</span> lm run get 15a587f1-9ecd-41b2-9aef-be2f9fd4fb90</span>
+<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN   OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+15a587f1  scenario-froid-commandes-f1211c  default   Completed  921  921  0        0             2026-12-11 18:22  2026-12-11 18:22  2025-10-13 09:00</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211c</span>
 <span class="out">Commandes de batteries par famille, semaine complète
 
 FAMILLE     LIGNES  QUANTITE  SEMAINE_LIGNES_CURRENT  SEMAINE_LIGNES_PREVIOUS  SEMAINE_QUANTITE_CURRENT  SEMAINE_QUANTITE_PREVIOUS  SEMAINE_HAUSSE_LIGNES  SEMAINE_HAUSSE_QUANTITE  SEMAINE_CURRENT_START  SEMAINE_CURRENT_END  SEMAINE_PREVIOUS_START  SEMAINE_PREVIOUS_END  SEMAINE_DAYS  SEMAINE_COVERAGE_AS_OF         _DISPUTED
@@ -190,18 +190,18 @@ Start-Stop  343     572       16                      19                       3
   quantite = sum(quantite), by famille
   semaine = over commande_le, the last complete week against the complete week before (Europe/Paris)
   semaine: current [2025-10-06, 2025-10-13), previous [2025-09-29, 2025-10-06), 7 complete days
-  data as of: 2025-10-13T07:00:00Z (oldest source)
-  computed 2026-12-10T23:36:20.107373Z
+  data as of: 2025-10-13T07:00:00Z (held by scenario-froid-commandes-f1211c/default)
+  computed 2026-12-11T17:22:43.025848Z
   coverage 2025-10-13T07:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211b</span>
-<span class="out">run scheduled: 7909056b-9884-4711-9542-a89e455e2246</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211c</span>
+<span class="out">run scheduled: 0604141f-3a95-4de4-8bbd-1bdde85e95e0</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get 7909056b-9884-4711-9542-a89e455e2246</span>
-<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN   OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
-7909056b  scenario-froid-commandes-f1211b  default   Completed  973  973  0        0             2026-12-11 00:36  2026-12-11 00:36  2025-10-20 09:00  yes</span>
+<span class="cmd"><span class="prompt">$</span> lm run get 0604141f-3a95-4de4-8bbd-1bdde85e95e0</span>
+<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN   OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+0604141f  scenario-froid-commandes-f1211c  default   Completed  973  973  0        0             2026-12-11 18:22  2026-12-11 18:22  2025-10-20 09:00</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211c</span>
 <span class="out">Commandes de batteries par famille, semaine complète
 
 FAMILLE     LIGNES  QUANTITE  SEMAINE_LIGNES_CURRENT  SEMAINE_LIGNES_PREVIOUS  SEMAINE_QUANTITE_CURRENT  SEMAINE_QUANTITE_PREVIOUS  SEMAINE_HAUSSE_LIGNES  SEMAINE_HAUSSE_QUANTITE  SEMAINE_CURRENT_START  SEMAINE_CURRENT_END  SEMAINE_PREVIOUS_START  SEMAINE_PREVIOUS_END  SEMAINE_DAYS  SEMAINE_COVERAGE_AS_OF         _DISPUTED
@@ -219,18 +219,18 @@ Start-Stop  359     602       16                      16                       3
   quantite = sum(quantite), by famille
   semaine = over commande_le, the last complete week against the complete week before (Europe/Paris)
   semaine: current [2025-10-13, 2025-10-20), previous [2025-10-06, 2025-10-13), 7 complete days
-  data as of: 2025-10-20T07:00:00Z (oldest source)
-  computed 2026-12-10T23:36:35.017803Z
+  data as of: 2025-10-20T07:00:00Z (held by scenario-froid-commandes-f1211c/default)
+  computed 2026-12-11T17:23:03.025479Z
   coverage 2025-10-20T07:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211b</span>
-<span class="out">run scheduled: 54d4429b-99ae-4494-adbc-83018cacfb84</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211c</span>
+<span class="out">run scheduled: ec514d98-2d7b-4a06-a532-aabf8592b356</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get 54d4429b-99ae-4494-adbc-83018cacfb84</span>
-<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
-54d4429b  scenario-froid-commandes-f1211b  default   Completed  1027  1027  0        0             2026-12-11 00:36  2026-12-11 00:36  2025-10-27 08:00  yes</span>
+<span class="cmd"><span class="prompt">$</span> lm run get ec514d98-2d7b-4a06-a532-aabf8592b356</span>
+<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+ec514d98  scenario-froid-commandes-f1211c  default   Completed  1027  1027  0        0             2026-12-11 18:23  2026-12-11 18:23  2025-10-27 08:00</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211c</span>
 <span class="out">Commandes de batteries par famille, semaine complète
 
 FAMILLE     LIGNES  QUANTITE  SEMAINE_LIGNES_CURRENT  SEMAINE_LIGNES_PREVIOUS  SEMAINE_QUANTITE_CURRENT  SEMAINE_QUANTITE_PREVIOUS  SEMAINE_HAUSSE_LIGNES  SEMAINE_HAUSSE_QUANTITE  SEMAINE_CURRENT_START  SEMAINE_CURRENT_END  SEMAINE_PREVIOUS_START  SEMAINE_PREVIOUS_END  SEMAINE_DAYS  SEMAINE_COVERAGE_AS_OF         _DISPUTED
@@ -248,8 +248,8 @@ Start-Stop  379     640       20                      16                       3
   quantite = sum(quantite), by famille
   semaine = over commande_le, the last complete week against the complete week before (Europe/Paris)
   semaine: current [2025-10-20, 2025-10-27), previous [2025-10-13, 2025-10-20), 7 complete days
-  data as of: 2025-10-27T07:00:00Z (oldest source)
-  computed 2026-12-10T23:36:55.018535Z
+  data as of: 2025-10-27T07:00:00Z (held by scenario-froid-commandes-f1211c/default)
+  computed 2026-12-11T17:23:23.025731Z
   coverage 2025-10-27T07:00:00Z</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="calm-2025-result" aria-labelledby="calm-2025-result-tab" tabindex="0" hidden><dl class="facts"><dt>run 2025-10-13</dt><dd>Completed · IN 921 · OUT 921 · coverage 2025-10-13T07:00:00Z</dd><dt>run 2025-10-20</dt><dd>Completed · IN 973 · OUT 973 · coverage 2025-10-20T07:00:00Z</dd><dt>run 2025-10-27</dt><dd>Completed · IN 1027 · OUT 1027 · coverage 2025-10-27T07:00:00Z</dd><dt>Auto 12V, 2025-10-13</dt><dd>28 lines against 27, 3.7 %</dd><dt>Auto 12V, 2025-10-20</dt><dd>29 lines against 28, 3.6 %</dd><dt>Auto 12V, 2025-10-27</dt><dd>26 lines against 29, -10.3 %</dd><dt>decisions</dt><dd>none, under either roll</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 91-inbox-continue.json, 92-inbox-rearm.json, r1-metric.json, r1-run.json, r2-metric.json, r2-run.json, r3-metric.json, r3-run.json, r4-metric.json, r4-run.json, r5-metric.json, r5-run.json, r6-metric.json, r6-run.json, r7-metric.json, r7-run.json, r8-metric.json, r8-run.json, r9-metric.json, r9-run.json, r10-metric.json, r10-run.json, r11-metric.json, r11-run.json, r12-metric.json, r12-run.json, r13-metric.json, r13-run.json, r14-metric.json, r14-run.json, r15-metric.json, r15-run.json, r16-metric.json, r16-run.json, r17-metric.json, r17-run.json, r18-metric.json, r18-run.json, r19-metric.json, r19-run.json, r20-metric.json, r20-run.json, r21-metric.json, r21-run.json, decision-continue-r5.json, decision-rearm-r5.json, decision-rearm-r6.json, decision-continue-r19.json, decision-rearm-r19.json, decision-rearm-r20.json · transform v1</p></div>
   </div>
 </section>
@@ -283,14 +283,14 @@ CL-001095;G-0100;Start-Stop;EFB 70Ah 720A;2;2025-10-27
 CL-001107;G-0059;Start-Stop;AGM 70Ah 760A;1;2025-10-27
 CL-001114;G-0078;Start-Stop;AGM 80Ah 800A;2;2025-10-27
 CL-001116;G-0043;Start-Stop;AGM 80Ah 800A;2;2025-10-27
-CL-001118;G-0010;Start-Stop;AGM 70Ah 760A;2;2025-10-27</pre><p class="source-more">… 79 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="onset-2025-commands" aria-labelledby="onset-2025-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211b</span>
-<span class="out">run scheduled: 15db7e57-0830-4369-bcf5-e08daf746ea5</span>
+CL-001118;G-0010;Start-Stop;AGM 70Ah 760A;2;2025-10-27</pre><p class="source-more">… 79 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="onset-2025-commands" aria-labelledby="onset-2025-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211c</span>
+<span class="out">run scheduled: e0bacbc0-929b-4e98-b1ca-fb61bf56c6d0</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get 15db7e57-0830-4369-bcf5-e08daf746ea5</span>
-<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
-15db7e57  scenario-froid-commandes-f1211b  default   Completed  1125  1125  0        0             2026-12-11 00:37  2026-12-11 00:37  2025-11-03 08:00  yes</span>
+<span class="cmd"><span class="prompt">$</span> lm run get e0bacbc0-929b-4e98-b1ca-fb61bf56c6d0</span>
+<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+e0bacbc0  scenario-froid-commandes-f1211c  default   Completed  1125  1125  0        0             2026-12-11 18:23  2026-12-11 18:23  2025-11-03 08:00</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211c</span>
 <span class="out">Commandes de batteries par famille, semaine complète
 
 FAMILLE     LIGNES  QUANTITE  SEMAINE_LIGNES_CURRENT  SEMAINE_LIGNES_PREVIOUS  SEMAINE_QUANTITE_CURRENT  SEMAINE_QUANTITE_PREVIOUS  SEMAINE_HAUSSE_LIGNES  SEMAINE_HAUSSE_QUANTITE  SEMAINE_CURRENT_START  SEMAINE_CURRENT_END  SEMAINE_PREVIOUS_START  SEMAINE_PREVIOUS_END  SEMAINE_DAYS  SEMAINE_COVERAGE_AS_OF         _DISPUTED
@@ -308,27 +308,27 @@ Start-Stop  405     681       26                      20                       4
   quantite = sum(quantite), by famille
   semaine = over commande_le, the last complete week against the complete week before (Europe/Paris)
   semaine: current [2025-10-27, 2025-11-03), previous [2025-10-20, 2025-10-27), 7 complete days
-  data as of: 2025-11-03T07:00:00Z (oldest source)
-  computed 2026-12-10T23:37:15.019072Z
+  data as of: 2025-11-03T07:00:00Z (held by scenario-froid-commandes-f1211c/default)
+  computed 2026-12-11T17:23:38.025828Z
   coverage 2025-11-03T07:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox get 40689</span>
-<span class="out">DECISION   40689 · froid-vague-f1211b · 2026-12-11 00:37 · open
+<span class="cmd"><span class="prompt">$</span> lm inbox get 42307</span>
+<span class="out">DECISION   42307 · froid-vague-f1211c · 2026-12-11 18:23 · open
 MESSAGE    Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %)
-METRIC     Commandes de batteries par famille, semaine complète · result 380 · as of 2025-11-03 08:00
+METRIC     Commandes de batteries par famille, semaine complète · result 687 · as of 2025-11-03 08:00 (held by scenario-froid-commandes-f1211c/default)
 SUBJECT    famille Auto 12V
 WHY        semaine_hausse_lignes &gt;= 80: 157.7 %  (formula(round(((semaine_lignes_current - semaine_lignes_previous) / semaine_lignes_previous) * 100, 1)); semaine_lignes_current = lignes over the current window; semaine_lignes_previous = lignes over the previous window; lignes = count(rows); over: by famille; over commande_le, the last complete week against the complete week before (Europe/Paris); current [2025-10-27, 2025-11-03), previous [2025-10-20, 2025-10-27), 7 complete days, coverage 2025-11-03T07:00:00Z)
            semaine_lignes_current &gt;= 40: 67  (count(rows), by famille; over commande_le, the last complete week (Europe/Paris): lignes over the current window; current [2025-10-27, 2025-11-03), previous [2025-10-20, 2025-10-27), 7 complete days, coverage 2025-11-03T07:00:00Z)
 CITED      semaine_current_start: 2025-10-27  (over commande_le, the last complete week against the complete week before (Europe/Paris): the first day of the current window; current [2025-10-27, 2025-11-03), previous [2025-10-20, 2025-10-27), 7 complete days, coverage 2025-11-03T07:00:00Z)
            semaine_lignes_previous: 26  (count(rows), by famille; over commande_le, the complete week before (Europe/Paris): lignes over the previous window; current [2025-10-27, 2025-11-03), previous [2025-10-20, 2025-10-27), 7 complete days, coverage 2025-11-03T07:00:00Z)
-SINCE      not met at result 374
+SINCE      not met at result 686
 ENDS WHEN  semaine_hausse_lignes &lt; 80 or semaine_lignes_current &lt; 40
 DISPUTED   0</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox get 40690</span>
-<span class="out">DECISION   40690 · froid-vague-rearm-f1211b · 2026-12-11 00:37 · open
+<span class="cmd"><span class="prompt">$</span> lm inbox get 42308</span>
+<span class="out">DECISION   42308 · froid-vague-rearm-f1211c · 2026-12-11 18:23 · open
 MESSAGE    Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %)
-METRIC     Commandes de batteries par famille, semaine complète · result 380 · as of 2025-11-03 08:00
+METRIC     Commandes de batteries par famille, semaine complète · result 687 · as of 2025-11-03 08:00 (held by scenario-froid-commandes-f1211c/default)
 SUBJECT    famille Auto 12V
 WHY        semaine_hausse_lignes &gt;= 80: 157.7 %  (formula(round(((semaine_lignes_current - semaine_lignes_previous) / semaine_lignes_previous) * 100, 1)); semaine_lignes_current = lignes over the current window; semaine_lignes_previous = lignes over the previous window; lignes = count(rows); over: by famille; over commande_le, the last complete week against the complete week before (Europe/Paris); current [2025-10-27, 2025-11-03), previous [2025-10-20, 2025-10-27), 7 complete days, coverage 2025-11-03T07:00:00Z)
            semaine_lignes_current &gt;= 40: 67  (count(rows), by famille; over commande_le, the last complete week (Europe/Paris): lignes over the current window; current [2025-10-27, 2025-11-03), previous [2025-10-20, 2025-10-27), 7 complete days, coverage 2025-11-03T07:00:00Z)
@@ -338,13 +338,13 @@ SINCE      a new period: semaine from 2025-10-27
 ENDS WHEN  semaine_hausse_lignes &lt; 80 or semaine_lignes_current &lt; 40
 DISPUTED   0</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox --process froid-vague-f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm inbox --process froid-vague-f1211c</span>
 <span class="out">ID     WHEN      PROCESS             MESSAGE                                                                                 ENTITY_KEY
-40689  just now  froid-vague-f1211b  Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}</span>
+42307  just now  froid-vague-f1211c  Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox --process froid-vague-rearm-f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm inbox --process froid-vague-rearm-f1211c</span>
 <span class="out">ID     WHEN      PROCESS                   MESSAGE                                                                                 ENTITY_KEY
-40690  just now  froid-vague-rearm-f1211b  Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="onset-2025-result" aria-labelledby="onset-2025-result-tab" tabindex="0" hidden><dl class="facts"><dt>run 2025-11-03</dt><dd>Completed · IN 1125 · OUT 1125 · coverage 2025-11-03T07:00:00Z</dd><dt>metric</dt><dd>2025-11-03, week 2025-10-27 to 2025-11-03 (end excluded)</dd><dt>Auto 12V</dt><dd>67 lines against 26, 157.7 %</dd><dt>Start-Stop</dt><dd>26 lines against 20, 30 %</dd><dt>Moto</dt><dd>5 lines against 8, -37.5 %</dd><dt>roll: continue</dt><dd>decision 40689 · Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %) · data as of 2025-11-03T07:00:00Z</dd><dt>roll: rearm</dt><dd>decision 40690 · Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %) · data as of 2025-11-03T07:00:00Z</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 91-inbox-continue.json, 92-inbox-rearm.json, r1-metric.json, r1-run.json, r2-metric.json, r2-run.json, r3-metric.json, r3-run.json, r4-metric.json, r4-run.json, r5-metric.json, r5-run.json, r6-metric.json, r6-run.json, r7-metric.json, r7-run.json, r8-metric.json, r8-run.json, r9-metric.json, r9-run.json, r10-metric.json, r10-run.json, r11-metric.json, r11-run.json, r12-metric.json, r12-run.json, r13-metric.json, r13-run.json, r14-metric.json, r14-run.json, r15-metric.json, r15-run.json, r16-metric.json, r16-run.json, r17-metric.json, r17-run.json, r18-metric.json, r18-run.json, r19-metric.json, r19-run.json, r20-metric.json, r20-run.json, r21-metric.json, r21-run.json, decision-continue-r5.json, decision-rearm-r5.json, decision-rearm-r6.json, decision-continue-r19.json, decision-rearm-r19.json, decision-rearm-r20.json · transform v1</p></div>
+42308  just now  froid-vague-rearm-f1211c  Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="onset-2025-result" aria-labelledby="onset-2025-result-tab" tabindex="0" hidden><dl class="facts"><dt>run 2025-11-03</dt><dd>Completed · IN 1125 · OUT 1125 · coverage 2025-11-03T07:00:00Z</dd><dt>metric</dt><dd>2025-11-03, week 2025-10-27 to 2025-11-03 (end excluded)</dd><dt>Auto 12V</dt><dd>67 lines against 26, 157.7 %</dd><dt>Start-Stop</dt><dd>26 lines against 20, 30 %</dd><dt>Moto</dt><dd>5 lines against 8, -37.5 %</dd><dt>roll: continue</dt><dd>decision 42307 · Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %) · data as of 2025-11-03T07:00:00Z</dd><dt>roll: rearm</dt><dd>decision 42308 · Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %) · data as of 2025-11-03T07:00:00Z</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 91-inbox-continue.json, 92-inbox-rearm.json, r1-metric.json, r1-run.json, r2-metric.json, r2-run.json, r3-metric.json, r3-run.json, r4-metric.json, r4-run.json, r5-metric.json, r5-run.json, r6-metric.json, r6-run.json, r7-metric.json, r7-run.json, r8-metric.json, r8-run.json, r9-metric.json, r9-run.json, r10-metric.json, r10-run.json, r11-metric.json, r11-run.json, r12-metric.json, r12-run.json, r13-metric.json, r13-run.json, r14-metric.json, r14-run.json, r15-metric.json, r15-run.json, r16-metric.json, r16-run.json, r17-metric.json, r17-run.json, r18-metric.json, r18-run.json, r19-metric.json, r19-run.json, r20-metric.json, r20-run.json, r21-metric.json, r21-run.json, decision-continue-r5.json, decision-rearm-r5.json, decision-rearm-r6.json, decision-continue-r19.json, decision-rearm-r19.json, decision-rearm-r20.json · transform v1</p></div>
   </div>
 </section>
 <section class="step" id="step-second-week" aria-labelledby="second-week-title" data-inactive>
@@ -377,14 +377,14 @@ CL-001220;G-0036;Auto 12V;12V 60Ah 540A;2;2025-11-03
 CL-001223;G-0076;Auto 12V;12V 74Ah 680A;2;2025-11-03
 CL-001224;G-0137;Auto 12V;12V 74Ah 680A;2;2025-11-03
 CL-001226;G-0084;Auto 12V;12V 95Ah 800A;1;2025-11-03
-CL-001233;G-0020;Auto 12V;12V 95Ah 800A;1;2025-11-03</pre><p class="source-more">… 164 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="second-week-commands" aria-labelledby="second-week-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211b</span>
-<span class="out">run scheduled: 0d3ce304-09fa-41bc-804c-29d7bd1de21c</span>
+CL-001233;G-0020;Auto 12V;12V 95Ah 800A;1;2025-11-03</pre><p class="source-more">… 164 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="second-week-commands" aria-labelledby="second-week-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211c</span>
+<span class="out">run scheduled: 547bcf16-2fc7-4345-b62a-1fa59abbd7f0</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get 0d3ce304-09fa-41bc-804c-29d7bd1de21c</span>
-<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
-0d3ce304  scenario-froid-commandes-f1211b  default   Completed  1308  1308  0        0             2026-12-11 00:37  2026-12-11 00:37  2025-11-10 08:00  yes</span>
+<span class="cmd"><span class="prompt">$</span> lm run get 547bcf16-2fc7-4345-b62a-1fa59abbd7f0</span>
+<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+547bcf16  scenario-froid-commandes-f1211c  default   Completed  1308  1308  0        0             2026-12-11 18:23  2026-12-11 18:23  2025-11-10 08:00</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211c</span>
 <span class="out">Commandes de batteries par famille, semaine complète
 
 FAMILLE     LIGNES  QUANTITE  SEMAINE_LIGNES_CURRENT  SEMAINE_LIGNES_PREVIOUS  SEMAINE_QUANTITE_CURRENT  SEMAINE_QUANTITE_PREVIOUS  SEMAINE_HAUSSE_LIGNES  SEMAINE_HAUSSE_QUANTITE  SEMAINE_CURRENT_START  SEMAINE_CURRENT_END  SEMAINE_PREVIOUS_START  SEMAINE_PREVIOUS_END  SEMAINE_DAYS  SEMAINE_COVERAGE_AS_OF         _DISPUTED
@@ -402,14 +402,14 @@ Start-Stop  443     752       38                      26                       7
   quantite = sum(quantite), by famille
   semaine = over commande_le, the last complete week against the complete week before (Europe/Paris)
   semaine: current [2025-11-03, 2025-11-10), previous [2025-10-27, 2025-11-03), 7 complete days
-  data as of: 2025-11-10T07:00:00Z (oldest source)
-  computed 2026-12-10T23:37:40.019458Z
+  data as of: 2025-11-10T07:00:00Z (held by scenario-froid-commandes-f1211c/default)
+  computed 2026-12-11T17:23:58.023858Z
   coverage 2025-11-10T07:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox get 40714</span>
-<span class="out">DECISION   40714 · froid-vague-rearm-f1211b · 2026-12-11 00:37 · open
+<span class="cmd"><span class="prompt">$</span> lm inbox get 42312</span>
+<span class="out">DECISION   42312 · froid-vague-rearm-f1211c · 2026-12-11 18:24 · open
 MESSAGE    Auto 12V : 136 lignes la semaine du 2025-11-03, contre 67 la semaine d&#x27;avant (+103 %)
-METRIC     Commandes de batteries par famille, semaine complète · result 384 · as of 2025-11-10 08:00
+METRIC     Commandes de batteries par famille, semaine complète · result 688 · as of 2025-11-10 08:00 (held by scenario-froid-commandes-f1211c/default)
 SUBJECT    famille Auto 12V
 WHY        semaine_hausse_lignes &gt;= 80: 103.0 %  (formula(round(((semaine_lignes_current - semaine_lignes_previous) / semaine_lignes_previous) * 100, 1)); semaine_lignes_current = lignes over the current window; semaine_lignes_previous = lignes over the previous window; lignes = count(rows); over: by famille; over commande_le, the last complete week against the complete week before (Europe/Paris); current [2025-11-03, 2025-11-10), previous [2025-10-27, 2025-11-03), 7 complete days, coverage 2025-11-10T07:00:00Z)
            semaine_lignes_current &gt;= 40: 136  (count(rows), by famille; over commande_le, the last complete week (Europe/Paris): lignes over the current window; current [2025-11-03, 2025-11-10), previous [2025-10-27, 2025-11-03), 7 complete days, coverage 2025-11-10T07:00:00Z)
@@ -419,14 +419,14 @@ SINCE      a new period: semaine from 2025-11-03
 ENDS WHEN  semaine_hausse_lignes &lt; 80 or semaine_lignes_current &lt; 40
 DISPUTED   0</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox --process froid-vague-f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm inbox --process froid-vague-f1211c</span>
 <span class="out">ID     WHEN      PROCESS             MESSAGE                                                                                 ENTITY_KEY
-40689  just now  froid-vague-f1211b  Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}</span>
+42307  just now  froid-vague-f1211c  Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox --process froid-vague-rearm-f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm inbox --process froid-vague-rearm-f1211c</span>
 <span class="out">ID     WHEN      PROCESS                   MESSAGE                                                                                 ENTITY_KEY
-40714  just now  froid-vague-rearm-f1211b  Auto 12V : 136 lignes la semaine du 2025-11-03, contre 67 la semaine d&#x27;avant (+103 %)   {&quot;famille&quot;:&quot;Auto 12V&quot;}
-40690  just now  froid-vague-rearm-f1211b  Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="second-week-result" aria-labelledby="second-week-result-tab" tabindex="0" hidden><dl class="facts"><dt>run 2025-11-10</dt><dd>Completed · IN 1308 · OUT 1308 · coverage 2025-11-10T07:00:00Z</dd><dt>metric</dt><dd>2025-11-10, week 2025-11-03 to 2025-11-10 (end excluded)</dd><dt>Auto 12V</dt><dd>136 lines against 67, 103 %</dd><dt>Start-Stop</dt><dd>38 lines against 26, 46.2 %</dd><dt>Moto</dt><dd>9 lines against 5, 80 %</dd><dt>roll: continue</dt><dd>no decision</dd><dt>roll: rearm</dt><dd>decision 40714 · Auto 12V : 136 lignes la semaine du 2025-11-03, contre 67 la semaine d&#x27;avant (+103 %) · data as of 2025-11-10T07:00:00Z</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 91-inbox-continue.json, 92-inbox-rearm.json, r1-metric.json, r1-run.json, r2-metric.json, r2-run.json, r3-metric.json, r3-run.json, r4-metric.json, r4-run.json, r5-metric.json, r5-run.json, r6-metric.json, r6-run.json, r7-metric.json, r7-run.json, r8-metric.json, r8-run.json, r9-metric.json, r9-run.json, r10-metric.json, r10-run.json, r11-metric.json, r11-run.json, r12-metric.json, r12-run.json, r13-metric.json, r13-run.json, r14-metric.json, r14-run.json, r15-metric.json, r15-run.json, r16-metric.json, r16-run.json, r17-metric.json, r17-run.json, r18-metric.json, r18-run.json, r19-metric.json, r19-run.json, r20-metric.json, r20-run.json, r21-metric.json, r21-run.json, decision-continue-r5.json, decision-rearm-r5.json, decision-rearm-r6.json, decision-continue-r19.json, decision-rearm-r19.json, decision-rearm-r20.json · transform v1</p></div>
+42312  just now  froid-vague-rearm-f1211c  Auto 12V : 136 lignes la semaine du 2025-11-03, contre 67 la semaine d&#x27;avant (+103 %)   {&quot;famille&quot;:&quot;Auto 12V&quot;}
+42308  just now  froid-vague-rearm-f1211c  Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="second-week-result" aria-labelledby="second-week-result-tab" tabindex="0" hidden><dl class="facts"><dt>run 2025-11-10</dt><dd>Completed · IN 1308 · OUT 1308 · coverage 2025-11-10T07:00:00Z</dd><dt>metric</dt><dd>2025-11-10, week 2025-11-03 to 2025-11-10 (end excluded)</dd><dt>Auto 12V</dt><dd>136 lines against 67, 103 %</dd><dt>Start-Stop</dt><dd>38 lines against 26, 46.2 %</dd><dt>Moto</dt><dd>9 lines against 5, 80 %</dd><dt>roll: continue</dt><dd>no decision</dd><dt>roll: rearm</dt><dd>decision 42312 · Auto 12V : 136 lignes la semaine du 2025-11-03, contre 67 la semaine d&#x27;avant (+103 %) · data as of 2025-11-10T07:00:00Z</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 91-inbox-continue.json, 92-inbox-rearm.json, r1-metric.json, r1-run.json, r2-metric.json, r2-run.json, r3-metric.json, r3-run.json, r4-metric.json, r4-run.json, r5-metric.json, r5-run.json, r6-metric.json, r6-run.json, r7-metric.json, r7-run.json, r8-metric.json, r8-run.json, r9-metric.json, r9-run.json, r10-metric.json, r10-run.json, r11-metric.json, r11-run.json, r12-metric.json, r12-run.json, r13-metric.json, r13-run.json, r14-metric.json, r14-run.json, r15-metric.json, r15-run.json, r16-metric.json, r16-run.json, r17-metric.json, r17-run.json, r18-metric.json, r18-run.json, r19-metric.json, r19-run.json, r20-metric.json, r20-run.json, r21-metric.json, r21-run.json, decision-continue-r5.json, decision-rearm-r5.json, decision-rearm-r6.json, decision-continue-r19.json, decision-rearm-r19.json, decision-rearm-r20.json · transform v1</p></div>
   </div>
 </section>
 <section class="step" id="step-plateau" aria-labelledby="plateau-title" data-inactive>
@@ -535,14 +535,14 @@ CL-002370;G-0031;Auto 12V;12V 45Ah 400A;3;2025-12-08
 CL-002386;G-0091;Auto 12V;12V 74Ah 680A;1;2025-12-08
 CL-002390;G-0004;Auto 12V;12V 45Ah 400A;1;2025-12-08
 CL-002397;G-0144;Auto 12V;12V 95Ah 800A;1;2025-12-08
-CL-002398;G-0125;Auto 12V;12V 70Ah 640A;2;2025-12-08</pre><p class="source-more">… 225 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="plateau-commands" aria-labelledby="plateau-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211b</span>
-<span class="out">run scheduled: 2dd333b1-c84c-432d-9329-b95c9f232472</span>
+CL-002398;G-0125;Auto 12V;12V 70Ah 640A;2;2025-12-08</pre><p class="source-more">… 225 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="plateau-commands" aria-labelledby="plateau-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211c</span>
+<span class="out">run scheduled: 406cf21d-9a37-49fe-80a5-9e5f12e23bb6</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get 2dd333b1-c84c-432d-9329-b95c9f232472</span>
-<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
-2dd333b1  scenario-froid-commandes-f1211b  default   Completed  1534  1534  0        0             2026-12-11 00:38  2026-12-11 00:38  2025-11-17 08:00  no</span>
+<span class="cmd"><span class="prompt">$</span> lm run get 406cf21d-9a37-49fe-80a5-9e5f12e23bb6</span>
+<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+406cf21d  scenario-froid-commandes-f1211c  default   Completed  1534  1534  0        0             2026-12-11 18:24  2026-12-11 18:24  2025-11-17 08:00</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211c</span>
 <span class="out">Commandes de batteries par famille, semaine complète
 
 FAMILLE     LIGNES  QUANTITE  SEMAINE_LIGNES_CURRENT  SEMAINE_LIGNES_PREVIOUS  SEMAINE_QUANTITE_CURRENT  SEMAINE_QUANTITE_PREVIOUS  SEMAINE_HAUSSE_LIGNES  SEMAINE_HAUSSE_QUANTITE  SEMAINE_CURRENT_START  SEMAINE_CURRENT_END  SEMAINE_PREVIOUS_START  SEMAINE_PREVIOUS_END  SEMAINE_DAYS  SEMAINE_COVERAGE_AS_OF         _DISPUTED
@@ -560,18 +560,18 @@ Start-Stop  493     832       50                      38                       8
   quantite = sum(quantite), by famille
   semaine = over commande_le, the last complete week against the complete week before (Europe/Paris)
   semaine: current [2025-11-10, 2025-11-17), previous [2025-11-03, 2025-11-10), 7 complete days
-  data as of: 2025-11-17T07:00:00Z (oldest source)
-  computed 2026-12-10T23:38:05.020462Z
+  data as of: 2025-11-17T07:00:00Z (held by scenario-froid-commandes-f1211c/default)
+  computed 2026-12-11T17:24:23.023663Z
   coverage 2025-11-17T07:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211b</span>
-<span class="out">run scheduled: 70d87a1f-4f6d-4035-a2a3-7797b0701b10</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211c</span>
+<span class="out">run scheduled: c75d8a27-541b-4c81-94ba-ef436663b14f</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get 70d87a1f-4f6d-4035-a2a3-7797b0701b10</span>
-<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
-70d87a1f  scenario-froid-commandes-f1211b  default   Completed  1762  1762  0        0             2026-12-11 00:38  2026-12-11 00:38  2025-11-24 08:00  yes</span>
+<span class="cmd"><span class="prompt">$</span> lm run get c75d8a27-541b-4c81-94ba-ef436663b14f</span>
+<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+c75d8a27  scenario-froid-commandes-f1211c  default   Completed  1762  1762  0        0             2026-12-11 18:24  2026-12-11 18:24  2025-11-24 08:00</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211c</span>
 <span class="out">Commandes de batteries par famille, semaine complète
 
 FAMILLE     LIGNES  QUANTITE  SEMAINE_LIGNES_CURRENT  SEMAINE_LIGNES_PREVIOUS  SEMAINE_QUANTITE_CURRENT  SEMAINE_QUANTITE_PREVIOUS  SEMAINE_HAUSSE_LIGNES  SEMAINE_HAUSSE_QUANTITE  SEMAINE_CURRENT_START  SEMAINE_CURRENT_END  SEMAINE_PREVIOUS_START  SEMAINE_PREVIOUS_END  SEMAINE_DAYS  SEMAINE_COVERAGE_AS_OF         _DISPUTED
@@ -589,18 +589,18 @@ Start-Stop  556     939       63                      50                       1
   quantite = sum(quantite), by famille
   semaine = over commande_le, the last complete week against the complete week before (Europe/Paris)
   semaine: current [2025-11-17, 2025-11-24), previous [2025-11-10, 2025-11-17), 7 complete days
-  data as of: 2025-11-24T07:00:00Z (oldest source)
-  computed 2026-12-10T23:38:20.064960Z
+  data as of: 2025-11-24T07:00:00Z (held by scenario-froid-commandes-f1211c/default)
+  computed 2026-12-11T17:24:43.023967Z
   coverage 2025-11-24T07:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211b</span>
-<span class="out">run scheduled: 1da7f3c4-bb3a-4561-9342-32f961789e3d</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211c</span>
+<span class="out">run scheduled: 29f16106-022c-4290-8117-d57a07c7f775</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get 1da7f3c4-bb3a-4561-9342-32f961789e3d</span>
-<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
-1da7f3c4  scenario-froid-commandes-f1211b  default   Completed  2014  2014  0        0             2026-12-11 00:38  2026-12-11 00:38  2025-12-01 08:00  no</span>
+<span class="cmd"><span class="prompt">$</span> lm run get 29f16106-022c-4290-8117-d57a07c7f775</span>
+<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+29f16106  scenario-froid-commandes-f1211c  default   Completed  2014  2014  0        0             2026-12-11 18:24  2026-12-11 18:24  2025-12-01 08:00</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211c</span>
 <span class="out">Commandes de batteries par famille, semaine complète
 
 FAMILLE     LIGNES  QUANTITE  SEMAINE_LIGNES_CURRENT  SEMAINE_LIGNES_PREVIOUS  SEMAINE_QUANTITE_CURRENT  SEMAINE_QUANTITE_PREVIOUS  SEMAINE_HAUSSE_LIGNES  SEMAINE_HAUSSE_QUANTITE  SEMAINE_CURRENT_START  SEMAINE_CURRENT_END  SEMAINE_PREVIOUS_START  SEMAINE_PREVIOUS_END  SEMAINE_DAYS  SEMAINE_COVERAGE_AS_OF         _DISPUTED
@@ -618,18 +618,18 @@ Start-Stop  634     1062      78                      63                       1
   quantite = sum(quantite), by famille
   semaine = over commande_le, the last complete week against the complete week before (Europe/Paris)
   semaine: current [2025-11-24, 2025-12-01), previous [2025-11-17, 2025-11-24), 7 complete days
-  data as of: 2025-12-01T07:00:00Z (oldest source)
-  computed 2026-12-10T23:38:40.018814Z
+  data as of: 2025-12-01T07:00:00Z (held by scenario-froid-commandes-f1211c/default)
+  computed 2026-12-11T17:24:58.023666Z
   coverage 2025-12-01T07:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211b</span>
-<span class="out">run scheduled: ae329dad-990f-4741-8ade-63cffd55fc8f</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211c</span>
+<span class="out">run scheduled: a9bc6840-a554-40c7-8649-de0996eb9d54</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get ae329dad-990f-4741-8ade-63cffd55fc8f</span>
-<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
-ae329dad  scenario-froid-commandes-f1211b  default   Completed  2260  2260  0        0             2026-12-11 00:38  2026-12-11 00:38  2025-12-08 08:00  no</span>
+<span class="cmd"><span class="prompt">$</span> lm run get a9bc6840-a554-40c7-8649-de0996eb9d54</span>
+<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+a9bc6840  scenario-froid-commandes-f1211c  default   Completed  2260  2260  0        0             2026-12-11 18:25  2026-12-11 18:25  2025-12-08 08:00</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211c</span>
 <span class="out">Commandes de batteries par famille, semaine complète
 
 FAMILLE     LIGNES  QUANTITE  SEMAINE_LIGNES_CURRENT  SEMAINE_LIGNES_PREVIOUS  SEMAINE_QUANTITE_CURRENT  SEMAINE_QUANTITE_PREVIOUS  SEMAINE_HAUSSE_LIGNES  SEMAINE_HAUSSE_QUANTITE  SEMAINE_CURRENT_START  SEMAINE_CURRENT_END  SEMAINE_PREVIOUS_START  SEMAINE_PREVIOUS_END  SEMAINE_DAYS  SEMAINE_COVERAGE_AS_OF         _DISPUTED
@@ -647,18 +647,18 @@ Start-Stop  715     1194      81                      78                       1
   quantite = sum(quantite), by famille
   semaine = over commande_le, the last complete week against the complete week before (Europe/Paris)
   semaine: current [2025-12-01, 2025-12-08), previous [2025-11-24, 2025-12-01), 7 complete days
-  data as of: 2025-12-08T07:00:00Z (oldest source)
-  computed 2026-12-10T23:39:00.018551Z
+  data as of: 2025-12-08T07:00:00Z (held by scenario-froid-commandes-f1211c/default)
+  computed 2026-12-11T17:25:18.023753Z
   coverage 2025-12-08T07:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211b</span>
-<span class="out">run scheduled: ec3b71c5-d862-4610-8865-e8b728d27b5a</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211c</span>
+<span class="out">run scheduled: 5318a54c-cb2a-477c-be3a-bef6f3d3c5a3</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get ec3b71c5-d862-4610-8865-e8b728d27b5a</span>
-<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
-ec3b71c5  scenario-froid-commandes-f1211b  default   Completed  2504  2504  0        0             2026-12-11 00:39  2026-12-11 00:39  2025-12-15 08:00  no</span>
+<span class="cmd"><span class="prompt">$</span> lm run get 5318a54c-cb2a-477c-be3a-bef6f3d3c5a3</span>
+<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+5318a54c  scenario-froid-commandes-f1211c  default   Completed  2504  2504  0        0             2026-12-11 18:25  2026-12-11 18:25  2025-12-15 08:00</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211c</span>
 <span class="out">Commandes de batteries par famille, semaine complète
 
 FAMILLE     LIGNES  QUANTITE  SEMAINE_LIGNES_CURRENT  SEMAINE_LIGNES_PREVIOUS  SEMAINE_QUANTITE_CURRENT  SEMAINE_QUANTITE_PREVIOUS  SEMAINE_HAUSSE_LIGNES  SEMAINE_HAUSSE_QUANTITE  SEMAINE_CURRENT_START  SEMAINE_CURRENT_END  SEMAINE_PREVIOUS_START  SEMAINE_PREVIOUS_END  SEMAINE_DAYS  SEMAINE_COVERAGE_AS_OF         _DISPUTED
@@ -676,8 +676,8 @@ Start-Stop  793     1339      78                      81                       1
   quantite = sum(quantite), by famille
   semaine = over commande_le, the last complete week against the complete week before (Europe/Paris)
   semaine: current [2025-12-08, 2025-12-15), previous [2025-12-01, 2025-12-08), 7 complete days
-  data as of: 2025-12-15T07:00:00Z (oldest source)
-  computed 2026-12-10T23:39:20.019630Z
+  data as of: 2025-12-15T07:00:00Z (held by scenario-froid-commandes-f1211c/default)
+  computed 2026-12-11T17:25:38.023856Z
   coverage 2025-12-15T07:00:00Z</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="plateau-result" aria-labelledby="plateau-result-tab" tabindex="0" hidden><dl class="facts"><dt>run 2025-11-17</dt><dd>Completed · IN 1534 · OUT 1534 · coverage 2025-11-17T07:00:00Z</dd><dt>run 2025-11-24</dt><dd>Completed · IN 1762 · OUT 1762 · coverage 2025-11-24T07:00:00Z</dd><dt>run 2025-12-01</dt><dd>Completed · IN 2014 · OUT 2014 · coverage 2025-12-01T07:00:00Z</dd><dt>run 2025-12-08</dt><dd>Completed · IN 2260 · OUT 2260 · coverage 2025-12-08T07:00:00Z</dd><dt>run 2025-12-15</dt><dd>Completed · IN 2504 · OUT 2504 · coverage 2025-12-15T07:00:00Z</dd><dt>Auto 12V, 2025-11-17</dt><dd>168 lines against 136, 23.5 %</dd><dt>Auto 12V, 2025-11-24</dt><dd>157 lines against 168, -6.5 %</dd><dt>Auto 12V, 2025-12-01</dt><dd>165 lines against 157, 5.1 %</dd><dt>Auto 12V, 2025-12-08</dt><dd>156 lines against 165, -5.5 %</dd><dt>Auto 12V, 2025-12-15</dt><dd>158 lines against 156, 1.3 %</dd><dt>Start-Stop, 2025-11-17</dt><dd>50 lines against 38, 31.6 %</dd><dt>Start-Stop, 2025-11-24</dt><dd>63 lines against 50, 26 %</dd><dt>Start-Stop, 2025-12-01</dt><dd>78 lines against 63, 23.8 %</dd><dt>Start-Stop, 2025-12-08</dt><dd>81 lines against 78, 3.8 %</dd><dt>Start-Stop, 2025-12-15</dt><dd>78 lines against 81, -3.7 %</dd><dt>decisions</dt><dd>none, under either roll</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 91-inbox-continue.json, 92-inbox-rearm.json, r1-metric.json, r1-run.json, r2-metric.json, r2-run.json, r3-metric.json, r3-run.json, r4-metric.json, r4-run.json, r5-metric.json, r5-run.json, r6-metric.json, r6-run.json, r7-metric.json, r7-run.json, r8-metric.json, r8-run.json, r9-metric.json, r9-run.json, r10-metric.json, r10-run.json, r11-metric.json, r11-run.json, r12-metric.json, r12-run.json, r13-metric.json, r13-run.json, r14-metric.json, r14-run.json, r15-metric.json, r15-run.json, r16-metric.json, r16-run.json, r17-metric.json, r17-run.json, r18-metric.json, r18-run.json, r19-metric.json, r19-run.json, r20-metric.json, r20-run.json, r21-metric.json, r21-run.json, decision-continue-r5.json, decision-rearm-r5.json, decision-rearm-r6.json, decision-continue-r19.json, decision-rearm-r19.json, decision-rearm-r20.json · transform v1</p></div>
   </div>
 </section>
@@ -825,14 +825,14 @@ CL-006970;G-0069;Auto 12V;12V 95Ah 800A;1;2026-11-10
 CL-006971;G-0177;Auto 12V;12V 95Ah 800A;1;2026-11-10
 CL-006975;G-0071;Start-Stop;AGM 70Ah 760A;1;2026-11-10
 CL-006983;G-0121;Start-Stop;AGM 70Ah 760A;4;2026-11-10
-CL-006993;G-0105;Moto;Moto 12V 9Ah;2;2026-11-10</pre><p class="source-more">… 34 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="autumn-2026-commands" aria-labelledby="autumn-2026-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211b</span>
-<span class="out">run scheduled: cc22ecdf-2c4d-47d7-820a-2d83ecd06a98</span>
+CL-006993;G-0105;Moto;Moto 12V 9Ah;2;2026-11-10</pre><p class="source-more">… 34 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="autumn-2026-commands" aria-labelledby="autumn-2026-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211c</span>
+<span class="out">run scheduled: 1c3bab89-6ef1-4995-8880-b74efcfc0618</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get cc22ecdf-2c4d-47d7-820a-2d83ecd06a98</span>
-<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
-cc22ecdf  scenario-froid-commandes-f1211b  default   Completed  6672  6672  0        0             2026-12-11 00:39  2026-12-11 00:39  2026-10-05 09:00  no</span>
+<span class="cmd"><span class="prompt">$</span> lm run get 1c3bab89-6ef1-4995-8880-b74efcfc0618</span>
+<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+1c3bab89  scenario-froid-commandes-f1211c  default   Completed  6672  6672  0        0             2026-12-11 18:25  2026-12-11 18:25  2026-10-05 09:00</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211c</span>
 <span class="out">Commandes de batteries par famille, semaine complète
 
 FAMILLE     LIGNES  QUANTITE  SEMAINE_LIGNES_CURRENT  SEMAINE_LIGNES_PREVIOUS  SEMAINE_QUANTITE_CURRENT  SEMAINE_QUANTITE_PREVIOUS  SEMAINE_HAUSSE_LIGNES  SEMAINE_HAUSSE_QUANTITE  SEMAINE_CURRENT_START  SEMAINE_CURRENT_END  SEMAINE_PREVIOUS_START  SEMAINE_PREVIOUS_END  SEMAINE_DAYS  SEMAINE_COVERAGE_AS_OF         _DISPUTED
@@ -850,18 +850,18 @@ Start-Stop  2151    3660      17                      18                       2
   quantite = sum(quantite), by famille
   semaine = over commande_le, the last complete week against the complete week before (Europe/Paris)
   semaine: current [2026-09-28, 2026-10-05), previous [2026-09-21, 2026-09-28), 7 complete days
-  data as of: 2026-10-05T07:00:00Z (oldest source)
-  computed 2026-12-10T23:39:40.098084Z
+  data as of: 2026-10-05T07:00:00Z (held by scenario-froid-commandes-f1211c/default)
+  computed 2026-12-11T17:25:53.023928Z
   coverage 2026-10-05T07:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211b</span>
-<span class="out">run scheduled: c2e31691-68dd-4527-8f08-2cdf7415e479</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211c</span>
+<span class="out">run scheduled: 607c5452-1759-4c0b-9f53-34baf0218247</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get c2e31691-68dd-4527-8f08-2cdf7415e479</span>
-<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
-c2e31691  scenario-froid-commandes-f1211b  default   Completed  6727  6727  0        0             2026-12-11 00:39  2026-12-11 00:39  2026-10-12 09:00  yes</span>
+<span class="cmd"><span class="prompt">$</span> lm run get 607c5452-1759-4c0b-9f53-34baf0218247</span>
+<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+607c5452  scenario-froid-commandes-f1211c  default   Completed  6727  6727  0        0             2026-12-11 18:26  2026-12-11 18:26  2026-10-12 09:00</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211c</span>
 <span class="out">Commandes de batteries par famille, semaine complète
 
 FAMILLE     LIGNES  QUANTITE  SEMAINE_LIGNES_CURRENT  SEMAINE_LIGNES_PREVIOUS  SEMAINE_QUANTITE_CURRENT  SEMAINE_QUANTITE_PREVIOUS  SEMAINE_HAUSSE_LIGNES  SEMAINE_HAUSSE_QUANTITE  SEMAINE_CURRENT_START  SEMAINE_CURRENT_END  SEMAINE_PREVIOUS_START  SEMAINE_PREVIOUS_END  SEMAINE_DAYS  SEMAINE_COVERAGE_AS_OF         _DISPUTED
@@ -879,18 +879,18 @@ Start-Stop  2167    3692      16                      17                       3
   quantite = sum(quantite), by famille
   semaine = over commande_le, the last complete week against the complete week before (Europe/Paris)
   semaine: current [2026-10-05, 2026-10-12), previous [2026-09-28, 2026-10-05), 7 complete days
-  data as of: 2026-10-12T07:00:00Z (oldest source)
-  computed 2026-12-10T23:40:00.019192Z
+  data as of: 2026-10-12T07:00:00Z (held by scenario-froid-commandes-f1211c/default)
+  computed 2026-12-11T17:26:13.023476Z
   coverage 2026-10-12T07:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211b</span>
-<span class="out">run scheduled: 1607f166-5ccb-4ff5-93ff-edf6111c53ca</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211c</span>
+<span class="out">run scheduled: d12518a5-9fef-4dff-b84f-3715c7296d03</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get 1607f166-5ccb-4ff5-93ff-edf6111c53ca</span>
-<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
-1607f166  scenario-froid-commandes-f1211b  default   Completed  6777  6777  0        0             2026-12-11 00:40  2026-12-11 00:40  2026-10-19 09:00  yes</span>
+<span class="cmd"><span class="prompt">$</span> lm run get d12518a5-9fef-4dff-b84f-3715c7296d03</span>
+<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+d12518a5  scenario-froid-commandes-f1211c  default   Completed  6777  6777  0        0             2026-12-11 18:26  2026-12-11 18:26  2026-10-19 09:00</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211c</span>
 <span class="out">Commandes de batteries par famille, semaine complète
 
 FAMILLE     LIGNES  QUANTITE  SEMAINE_LIGNES_CURRENT  SEMAINE_LIGNES_PREVIOUS  SEMAINE_QUANTITE_CURRENT  SEMAINE_QUANTITE_PREVIOUS  SEMAINE_HAUSSE_LIGNES  SEMAINE_HAUSSE_QUANTITE  SEMAINE_CURRENT_START  SEMAINE_CURRENT_END  SEMAINE_PREVIOUS_START  SEMAINE_PREVIOUS_END  SEMAINE_DAYS  SEMAINE_COVERAGE_AS_OF         _DISPUTED
@@ -908,18 +908,18 @@ Start-Stop  2183    3719      16                      16                       2
   quantite = sum(quantite), by famille
   semaine = over commande_le, the last complete week against the complete week before (Europe/Paris)
   semaine: current [2026-10-12, 2026-10-19), previous [2026-10-05, 2026-10-12), 7 complete days
-  data as of: 2026-10-19T07:00:00Z (oldest source)
-  computed 2026-12-10T23:40:20.019409Z
+  data as of: 2026-10-19T07:00:00Z (held by scenario-froid-commandes-f1211c/default)
+  computed 2026-12-11T17:26:33.023782Z
   coverage 2026-10-19T07:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211b</span>
-<span class="out">run scheduled: f8b5935c-d90e-4e59-bc5c-6911a3eb4809</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211c</span>
+<span class="out">run scheduled: 084b1ae5-d454-4237-bc92-cb21a707d669</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get f8b5935c-d90e-4e59-bc5c-6911a3eb4809</span>
-<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
-f8b5935c  scenario-froid-commandes-f1211b  default   Completed  6843  6843  0        0             2026-12-11 00:40  2026-12-11 00:40  2026-10-26 08:00  yes</span>
+<span class="cmd"><span class="prompt">$</span> lm run get 084b1ae5-d454-4237-bc92-cb21a707d669</span>
+<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+084b1ae5  scenario-froid-commandes-f1211c  default   Completed  6843  6843  0        0             2026-12-11 18:26  2026-12-11 18:26  2026-10-26 08:00</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211c</span>
 <span class="out">Commandes de batteries par famille, semaine complète
 
 FAMILLE     LIGNES  QUANTITE  SEMAINE_LIGNES_CURRENT  SEMAINE_LIGNES_PREVIOUS  SEMAINE_QUANTITE_CURRENT  SEMAINE_QUANTITE_PREVIOUS  SEMAINE_HAUSSE_LIGNES  SEMAINE_HAUSSE_QUANTITE  SEMAINE_CURRENT_START  SEMAINE_CURRENT_END  SEMAINE_PREVIOUS_START  SEMAINE_PREVIOUS_END  SEMAINE_DAYS  SEMAINE_COVERAGE_AS_OF         _DISPUTED
@@ -937,18 +937,18 @@ Start-Stop  2202    3751      19                      16                       3
   quantite = sum(quantite), by famille
   semaine = over commande_le, the last complete week against the complete week before (Europe/Paris)
   semaine: current [2026-10-19, 2026-10-26), previous [2026-10-12, 2026-10-19), 7 complete days
-  data as of: 2026-10-26T07:00:00Z (oldest source)
-  computed 2026-12-10T23:40:35.019204Z
+  data as of: 2026-10-26T07:00:00Z (held by scenario-froid-commandes-f1211c/default)
+  computed 2026-12-11T17:26:48.023598Z
   coverage 2026-10-26T07:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211b</span>
-<span class="out">run scheduled: 315c1302-f412-47fa-9fdd-e980a4bfce3a</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211c</span>
+<span class="out">run scheduled: d7e01ef8-5778-4ef1-8544-636057bce3df</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get 315c1302-f412-47fa-9fdd-e980a4bfce3a</span>
-<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
-315c1302  scenario-froid-commandes-f1211b  default   Completed  6893  6893  0        0             2026-12-11 00:40  2026-12-11 00:40  2026-11-02 08:00  yes</span>
+<span class="cmd"><span class="prompt">$</span> lm run get d7e01ef8-5778-4ef1-8544-636057bce3df</span>
+<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+d7e01ef8  scenario-froid-commandes-f1211c  default   Completed  6893  6893  0        0             2026-12-11 18:27  2026-12-11 18:27  2026-11-02 08:00</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211c</span>
 <span class="out">Commandes de batteries par famille, semaine complète
 
 FAMILLE     LIGNES  QUANTITE  SEMAINE_LIGNES_CURRENT  SEMAINE_LIGNES_PREVIOUS  SEMAINE_QUANTITE_CURRENT  SEMAINE_QUANTITE_PREVIOUS  SEMAINE_HAUSSE_LIGNES  SEMAINE_HAUSSE_QUANTITE  SEMAINE_CURRENT_START  SEMAINE_CURRENT_END  SEMAINE_PREVIOUS_START  SEMAINE_PREVIOUS_END  SEMAINE_DAYS  SEMAINE_COVERAGE_AS_OF         _DISPUTED
@@ -966,18 +966,18 @@ Start-Stop  2218    3780      16                      19                       2
   quantite = sum(quantite), by famille
   semaine = over commande_le, the last complete week against the complete week before (Europe/Paris)
   semaine: current [2026-10-26, 2026-11-02), previous [2026-10-19, 2026-10-26), 7 complete days
-  data as of: 2026-11-02T07:00:00Z (oldest source)
-  computed 2026-12-10T23:40:55.019236Z
+  data as of: 2026-11-02T07:00:00Z (held by scenario-froid-commandes-f1211c/default)
+  computed 2026-12-11T17:27:08.024081Z
   coverage 2026-11-02T07:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211b</span>
-<span class="out">run scheduled: 754cc493-0ff0-4e1a-bda2-21165d368186</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211c</span>
+<span class="out">run scheduled: 5e43fc13-4732-49a8-817e-214a12f931e3</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get 754cc493-0ff0-4e1a-bda2-21165d368186</span>
-<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
-754cc493  scenario-froid-commandes-f1211b  default   Completed  6947  6947  0        0             2026-12-11 00:41  2026-12-11 00:41  2026-11-09 08:00  yes</span>
+<span class="cmd"><span class="prompt">$</span> lm run get 5e43fc13-4732-49a8-817e-214a12f931e3</span>
+<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+5e43fc13  scenario-froid-commandes-f1211c  default   Completed  6947  6947  0        0             2026-12-11 18:27  2026-12-11 18:27  2026-11-09 08:00</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211c</span>
 <span class="out">Commandes de batteries par famille, semaine complète
 
 FAMILLE     LIGNES  QUANTITE  SEMAINE_LIGNES_CURRENT  SEMAINE_LIGNES_PREVIOUS  SEMAINE_QUANTITE_CURRENT  SEMAINE_QUANTITE_PREVIOUS  SEMAINE_HAUSSE_LIGNES  SEMAINE_HAUSSE_QUANTITE  SEMAINE_CURRENT_START  SEMAINE_CURRENT_END  SEMAINE_PREVIOUS_START  SEMAINE_PREVIOUS_END  SEMAINE_DAYS  SEMAINE_COVERAGE_AS_OF         _DISPUTED
@@ -995,18 +995,18 @@ Start-Stop  2236    3811      18                      16                       3
   quantite = sum(quantite), by famille
   semaine = over commande_le, the last complete week against the complete week before (Europe/Paris)
   semaine: current [2026-11-02, 2026-11-09), previous [2026-10-26, 2026-11-02), 7 complete days
-  data as of: 2026-11-09T07:00:00Z (oldest source)
-  computed 2026-12-10T23:41:10.019682Z
+  data as of: 2026-11-09T07:00:00Z (held by scenario-froid-commandes-f1211c/default)
+  computed 2026-12-11T17:27:28.023977Z
   coverage 2026-11-09T07:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211b</span>
-<span class="out">run scheduled: 06eafd24-6344-4d03-b6e4-22468743d5d0</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211c</span>
+<span class="out">run scheduled: f4bc64a8-a345-4b7a-9fb5-29d033f29bbc</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get 06eafd24-6344-4d03-b6e4-22468743d5d0</span>
-<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
-06eafd24  scenario-froid-commandes-f1211b  default   Completed  7000  7000  0        0             2026-12-11 00:41  2026-12-11 00:41  2026-11-16 08:00  no</span>
+<span class="cmd"><span class="prompt">$</span> lm run get f4bc64a8-a345-4b7a-9fb5-29d033f29bbc</span>
+<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+f4bc64a8  scenario-froid-commandes-f1211c  default   Completed  7000  7000  0        0             2026-12-11 18:27  2026-12-11 18:27  2026-11-16 08:00</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211c</span>
 <span class="out">Commandes de batteries par famille, semaine complète
 
 FAMILLE     LIGNES  QUANTITE  SEMAINE_LIGNES_CURRENT  SEMAINE_LIGNES_PREVIOUS  SEMAINE_QUANTITE_CURRENT  SEMAINE_QUANTITE_PREVIOUS  SEMAINE_HAUSSE_LIGNES  SEMAINE_HAUSSE_QUANTITE  SEMAINE_CURRENT_START  SEMAINE_CURRENT_END  SEMAINE_PREVIOUS_START  SEMAINE_PREVIOUS_END  SEMAINE_DAYS  SEMAINE_COVERAGE_AS_OF         _DISPUTED
@@ -1024,8 +1024,8 @@ Start-Stop  2253    3851      17                      18                       4
   quantite = sum(quantite), by famille
   semaine = over commande_le, the last complete week against the complete week before (Europe/Paris)
   semaine: current [2026-11-09, 2026-11-16), previous [2026-11-02, 2026-11-09), 7 complete days
-  data as of: 2026-11-16T07:00:00Z (oldest source)
-  computed 2026-12-10T23:41:30.019987Z
+  data as of: 2026-11-16T07:00:00Z (held by scenario-froid-commandes-f1211c/default)
+  computed 2026-12-11T17:27:43.024014Z
   coverage 2026-11-16T07:00:00Z</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="autumn-2026-result" aria-labelledby="autumn-2026-result-tab" tabindex="0" hidden><dl class="facts"><dt>run 2026-10-05</dt><dd>Completed · IN 6672 · OUT 6672 · coverage 2026-10-05T07:00:00Z</dd><dt>run 2026-10-12</dt><dd>Completed · IN 6727 · OUT 6727 · coverage 2026-10-12T07:00:00Z</dd><dt>run 2026-10-19</dt><dd>Completed · IN 6777 · OUT 6777 · coverage 2026-10-19T07:00:00Z</dd><dt>run 2026-10-26</dt><dd>Completed · IN 6843 · OUT 6843 · coverage 2026-10-26T07:00:00Z</dd><dt>run 2026-11-02</dt><dd>Completed · IN 6893 · OUT 6893 · coverage 2026-11-02T07:00:00Z</dd><dt>run 2026-11-09</dt><dd>Completed · IN 6947 · OUT 6947 · coverage 2026-11-09T07:00:00Z</dd><dt>run 2026-11-16</dt><dd>Completed · IN 7000 · OUT 7000 · coverage 2026-11-16T07:00:00Z</dd><dt>Auto 12V, 2026-10-05</dt><dd>31 lines against 27, 14.8 % · batteries 50 against 40, 25 %</dd><dt>Auto 12V, 2026-10-12</dt><dd>30 lines against 31, -3.2 % · batteries 186 against 50, 272 %</dd><dt>Auto 12V, 2026-10-19</dt><dd>25 lines against 30, -16.7 % · batteries 50 against 186, -73.1 %</dd><dt>Auto 12V, 2026-10-26</dt><dd>28 lines against 25, 12 % · batteries 42 against 50, -16 %</dd><dt>Auto 12V, 2026-11-02</dt><dd>26 lines against 28, -7.1 % · batteries 41 against 42, -2.4 %</dd><dt>Auto 12V, 2026-11-09</dt><dd>30 lines against 26, 15.4 % · batteries 57 against 41, 39 %</dd><dt>Auto 12V, 2026-11-16</dt><dd>27 lines against 30, -10 % · batteries 47 against 57, -17.5 %</dd><dt>Moto, 2026-10-26</dt><dd>19 lines against 9, 111.1 %</dd><dt>decisions</dt><dd>none, under either roll</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 91-inbox-continue.json, 92-inbox-rearm.json, r1-metric.json, r1-run.json, r2-metric.json, r2-run.json, r3-metric.json, r3-run.json, r4-metric.json, r4-run.json, r5-metric.json, r5-run.json, r6-metric.json, r6-run.json, r7-metric.json, r7-run.json, r8-metric.json, r8-run.json, r9-metric.json, r9-run.json, r10-metric.json, r10-run.json, r11-metric.json, r11-run.json, r12-metric.json, r12-run.json, r13-metric.json, r13-run.json, r14-metric.json, r14-run.json, r15-metric.json, r15-run.json, r16-metric.json, r16-run.json, r17-metric.json, r17-run.json, r18-metric.json, r18-run.json, r19-metric.json, r19-run.json, r20-metric.json, r20-run.json, r21-metric.json, r21-run.json, decision-continue-r5.json, decision-rearm-r5.json, decision-rearm-r6.json, decision-continue-r19.json, decision-rearm-r19.json, decision-rearm-r20.json · transform v1</p></div>
   </div>
 </section>
@@ -1097,14 +1097,14 @@ CL-007358;G-0058;Auto 12V;12V 60Ah 540A;1;2026-11-30
 CL-007363;G-0024;Auto 12V;12V 45Ah 400A;1;2026-11-30
 CL-007369;G-0174;Auto 12V;12V 95Ah 800A;1;2026-11-30
 CL-007373;G-0120;Auto 12V;12V 95Ah 800A;1;2026-11-30
-CL-007374;G-0060;Auto 12V;12V 70Ah 640A;4;2026-11-30</pre><p class="source-more">… 202 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="onset-2026-commands" aria-labelledby="onset-2026-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211b</span>
-<span class="out">run scheduled: b1e8bc7a-60b2-4a65-bf1c-f6d9a53d74ae</span>
+CL-007374;G-0060;Auto 12V;12V 70Ah 640A;4;2026-11-30</pre><p class="source-more">… 202 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="onset-2026-commands" aria-labelledby="onset-2026-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211c</span>
+<span class="out">run scheduled: 158df36f-5184-4a69-8c26-54d1beba1fe2</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get b1e8bc7a-60b2-4a65-bf1c-f6d9a53d74ae</span>
-<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
-b1e8bc7a  scenario-froid-commandes-f1211b  default   Completed  7101  7101  0        0             2026-12-11 00:41  2026-12-11 00:41  2026-11-23 08:00  yes</span>
+<span class="cmd"><span class="prompt">$</span> lm run get 158df36f-5184-4a69-8c26-54d1beba1fe2</span>
+<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+158df36f  scenario-froid-commandes-f1211c  default   Completed  7101  7101  0        0             2026-12-11 18:27  2026-12-11 18:27  2026-11-23 08:00</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211c</span>
 <span class="out">Commandes de batteries par famille, semaine complète
 
 FAMILLE     LIGNES  QUANTITE  SEMAINE_LIGNES_CURRENT  SEMAINE_LIGNES_PREVIOUS  SEMAINE_QUANTITE_CURRENT  SEMAINE_QUANTITE_PREVIOUS  SEMAINE_HAUSSE_LIGNES  SEMAINE_HAUSSE_QUANTITE  SEMAINE_CURRENT_START  SEMAINE_CURRENT_END  SEMAINE_PREVIOUS_START  SEMAINE_PREVIOUS_END  SEMAINE_DAYS  SEMAINE_COVERAGE_AS_OF         _DISPUTED
@@ -1122,27 +1122,27 @@ Start-Stop  2280    3898      27                      17                       4
   quantite = sum(quantite), by famille
   semaine = over commande_le, the last complete week against the complete week before (Europe/Paris)
   semaine: current [2026-11-16, 2026-11-23), previous [2026-11-09, 2026-11-16), 7 complete days
-  data as of: 2026-11-23T07:00:00Z (oldest source)
-  computed 2026-12-10T23:41:45.019317Z
+  data as of: 2026-11-23T07:00:00Z (held by scenario-froid-commandes-f1211c/default)
+  computed 2026-12-11T17:28:03.023569Z
   coverage 2026-11-23T07:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox get 40883</span>
-<span class="out">DECISION   40883 · froid-vague-f1211b · 2026-12-11 00:41 · open
+<span class="cmd"><span class="prompt">$</span> lm inbox get 42355</span>
+<span class="out">DECISION   42355 · froid-vague-f1211c · 2026-12-11 18:28 · open
 MESSAGE    Auto 12V : 66 lignes la semaine du 2026-11-16, contre 27 la semaine d&#x27;avant (+144.4 %)
-METRIC     Commandes de batteries par famille, semaine complète · result 430 · as of 2026-11-23 08:00
+METRIC     Commandes de batteries par famille, semaine complète · result 701 · as of 2026-11-23 08:00 (held by scenario-froid-commandes-f1211c/default)
 SUBJECT    famille Auto 12V
 WHY        semaine_hausse_lignes &gt;= 80: 144.4 %  (formula(round(((semaine_lignes_current - semaine_lignes_previous) / semaine_lignes_previous) * 100, 1)); semaine_lignes_current = lignes over the current window; semaine_lignes_previous = lignes over the previous window; lignes = count(rows); over: by famille; over commande_le, the last complete week against the complete week before (Europe/Paris); current [2026-11-16, 2026-11-23), previous [2026-11-09, 2026-11-16), 7 complete days, coverage 2026-11-23T07:00:00Z)
            semaine_lignes_current &gt;= 40: 66  (count(rows), by famille; over commande_le, the last complete week (Europe/Paris): lignes over the current window; current [2026-11-16, 2026-11-23), previous [2026-11-09, 2026-11-16), 7 complete days, coverage 2026-11-23T07:00:00Z)
 CITED      semaine_current_start: 2026-11-16  (over commande_le, the last complete week against the complete week before (Europe/Paris): the first day of the current window; current [2026-11-16, 2026-11-23), previous [2026-11-09, 2026-11-16), 7 complete days, coverage 2026-11-23T07:00:00Z)
            semaine_lignes_previous: 27  (count(rows), by famille; over commande_le, the complete week before (Europe/Paris): lignes over the previous window; current [2026-11-16, 2026-11-23), previous [2026-11-09, 2026-11-16), 7 complete days, coverage 2026-11-23T07:00:00Z)
-SINCE      not met at result 428
+SINCE      not met at result 700
 ENDS WHEN  semaine_hausse_lignes &lt; 80 or semaine_lignes_current &lt; 40
 DISPUTED   0</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox get 40884</span>
-<span class="out">DECISION   40884 · froid-vague-rearm-f1211b · 2026-12-11 00:41 · open
+<span class="cmd"><span class="prompt">$</span> lm inbox get 42356</span>
+<span class="out">DECISION   42356 · froid-vague-rearm-f1211c · 2026-12-11 18:28 · open
 MESSAGE    Auto 12V : 66 lignes la semaine du 2026-11-16, contre 27 la semaine d&#x27;avant (+144.4 %)
-METRIC     Commandes de batteries par famille, semaine complète · result 430 · as of 2026-11-23 08:00
+METRIC     Commandes de batteries par famille, semaine complète · result 701 · as of 2026-11-23 08:00 (held by scenario-froid-commandes-f1211c/default)
 SUBJECT    famille Auto 12V
 WHY        semaine_hausse_lignes &gt;= 80: 144.4 %  (formula(round(((semaine_lignes_current - semaine_lignes_previous) / semaine_lignes_previous) * 100, 1)); semaine_lignes_current = lignes over the current window; semaine_lignes_previous = lignes over the previous window; lignes = count(rows); over: by famille; over commande_le, the last complete week against the complete week before (Europe/Paris); current [2026-11-16, 2026-11-23), previous [2026-11-09, 2026-11-16), 7 complete days, coverage 2026-11-23T07:00:00Z)
            semaine_lignes_current &gt;= 40: 66  (count(rows), by famille; over commande_le, the last complete week (Europe/Paris): lignes over the current window; current [2026-11-16, 2026-11-23), previous [2026-11-09, 2026-11-16), 7 complete days, coverage 2026-11-23T07:00:00Z)
@@ -1152,25 +1152,25 @@ SINCE      a new period: semaine from 2026-11-16
 ENDS WHEN  semaine_hausse_lignes &lt; 80 or semaine_lignes_current &lt; 40
 DISPUTED   0</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox --process froid-vague-f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm inbox --process froid-vague-f1211c</span>
 <span class="out">ID     WHEN      PROCESS             MESSAGE                                                                                 ENTITY_KEY
-40883  just now  froid-vague-f1211b  Auto 12V : 66 lignes la semaine du 2026-11-16, contre 27 la semaine d&#x27;avant (+144.4 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}
-40689  4min      froid-vague-f1211b  Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}</span>
+42355  just now  froid-vague-f1211c  Auto 12V : 66 lignes la semaine du 2026-11-16, contre 27 la semaine d&#x27;avant (+144.4 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}
+42307  4min      froid-vague-f1211c  Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox --process froid-vague-rearm-f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm inbox --process froid-vague-rearm-f1211c</span>
 <span class="out">ID     WHEN      PROCESS                   MESSAGE                                                                                 ENTITY_KEY
-40884  just now  froid-vague-rearm-f1211b  Auto 12V : 66 lignes la semaine du 2026-11-16, contre 27 la semaine d&#x27;avant (+144.4 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}
-40714  4min      froid-vague-rearm-f1211b  Auto 12V : 136 lignes la semaine du 2025-11-03, contre 67 la semaine d&#x27;avant (+103 %)   {&quot;famille&quot;:&quot;Auto 12V&quot;}
-40690  4min      froid-vague-rearm-f1211b  Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}</span>
+42356  just now  froid-vague-rearm-f1211c  Auto 12V : 66 lignes la semaine du 2026-11-16, contre 27 la semaine d&#x27;avant (+144.4 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}
+42312  4min      froid-vague-rearm-f1211c  Auto 12V : 136 lignes la semaine du 2025-11-03, contre 67 la semaine d&#x27;avant (+103 %)   {&quot;famille&quot;:&quot;Auto 12V&quot;}
+42308  4min      froid-vague-rearm-f1211c  Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211b</span>
-<span class="out">run scheduled: 829fbe8e-d542-4933-aa3a-4430df1aa171</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211c</span>
+<span class="out">run scheduled: fe034b17-83fe-482e-9b1c-a3de8e9bfd05</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get 829fbe8e-d542-4933-aa3a-4430df1aa171</span>
-<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
-829fbe8e  scenario-froid-commandes-f1211b  default   Completed  7274  7274  0        0             2026-12-11 00:42  2026-12-11 00:42  2026-11-30 08:00  no</span>
+<span class="cmd"><span class="prompt">$</span> lm run get fe034b17-83fe-482e-9b1c-a3de8e9bfd05</span>
+<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+fe034b17  scenario-froid-commandes-f1211c  default   Completed  7274  7274  0        0             2026-12-11 18:28  2026-12-11 18:28  2026-11-30 08:00</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211c</span>
 <span class="out">Commandes de batteries par famille, semaine complète
 
 FAMILLE     LIGNES  QUANTITE  SEMAINE_LIGNES_CURRENT  SEMAINE_LIGNES_PREVIOUS  SEMAINE_QUANTITE_CURRENT  SEMAINE_QUANTITE_PREVIOUS  SEMAINE_HAUSSE_LIGNES  SEMAINE_HAUSSE_QUANTITE  SEMAINE_CURRENT_START  SEMAINE_CURRENT_END  SEMAINE_PREVIOUS_START  SEMAINE_PREVIOUS_END  SEMAINE_DAYS  SEMAINE_COVERAGE_AS_OF         _DISPUTED
@@ -1188,14 +1188,14 @@ Start-Stop  2316    3960      36                      27                       6
   quantite = sum(quantite), by famille
   semaine = over commande_le, the last complete week against the complete week before (Europe/Paris)
   semaine: current [2026-11-23, 2026-11-30), previous [2026-11-16, 2026-11-23), 7 complete days
-  data as of: 2026-11-30T07:00:00Z (oldest source)
-  computed 2026-12-10T23:42:10.019903Z
+  data as of: 2026-11-30T07:00:00Z (held by scenario-froid-commandes-f1211c/default)
+  computed 2026-12-11T17:28:28.023233Z
   coverage 2026-11-30T07:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox get 40891</span>
-<span class="out">DECISION   40891 · froid-vague-rearm-f1211b · 2026-12-11 00:42 · open
+<span class="cmd"><span class="prompt">$</span> lm inbox get 42360</span>
+<span class="out">DECISION   42360 · froid-vague-rearm-f1211c · 2026-12-11 18:28 · open
 MESSAGE    Auto 12V : 130 lignes la semaine du 2026-11-23, contre 66 la semaine d&#x27;avant (+97 %)
-METRIC     Commandes de batteries par famille, semaine complète · result 432 · as of 2026-11-30 08:00
+METRIC     Commandes de batteries par famille, semaine complète · result 702 · as of 2026-11-30 08:00 (held by scenario-froid-commandes-f1211c/default)
 SUBJECT    famille Auto 12V
 WHY        semaine_hausse_lignes &gt;= 80: 97.0 %  (formula(round(((semaine_lignes_current - semaine_lignes_previous) / semaine_lignes_previous) * 100, 1)); semaine_lignes_current = lignes over the current window; semaine_lignes_previous = lignes over the previous window; lignes = count(rows); over: by famille; over commande_le, the last complete week against the complete week before (Europe/Paris); current [2026-11-23, 2026-11-30), previous [2026-11-16, 2026-11-23), 7 complete days, coverage 2026-11-30T07:00:00Z)
            semaine_lignes_current &gt;= 40: 130  (count(rows), by famille; over commande_le, the last complete week (Europe/Paris): lignes over the current window; current [2026-11-23, 2026-11-30), previous [2026-11-16, 2026-11-23), 7 complete days, coverage 2026-11-30T07:00:00Z)
@@ -1205,26 +1205,26 @@ SINCE      a new period: semaine from 2026-11-23
 ENDS WHEN  semaine_hausse_lignes &lt; 80 or semaine_lignes_current &lt; 40
 DISPUTED   0</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox --process froid-vague-f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm inbox --process froid-vague-f1211c</span>
 <span class="out">ID     WHEN      PROCESS             MESSAGE                                                                                 ENTITY_KEY
-40883  just now  froid-vague-f1211b  Auto 12V : 66 lignes la semaine du 2026-11-16, contre 27 la semaine d&#x27;avant (+144.4 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}
-40689  5min      froid-vague-f1211b  Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}</span>
+42355  just now  froid-vague-f1211c  Auto 12V : 66 lignes la semaine du 2026-11-16, contre 27 la semaine d&#x27;avant (+144.4 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}
+42307  5min      froid-vague-f1211c  Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox --process froid-vague-rearm-f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm inbox --process froid-vague-rearm-f1211c</span>
 <span class="out">ID     WHEN      PROCESS                   MESSAGE                                                                                 ENTITY_KEY
-40891  just now  froid-vague-rearm-f1211b  Auto 12V : 130 lignes la semaine du 2026-11-23, contre 66 la semaine d&#x27;avant (+97 %)    {&quot;famille&quot;:&quot;Auto 12V&quot;}
-40884  just now  froid-vague-rearm-f1211b  Auto 12V : 66 lignes la semaine du 2026-11-16, contre 27 la semaine d&#x27;avant (+144.4 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}
-40714  4min      froid-vague-rearm-f1211b  Auto 12V : 136 lignes la semaine du 2025-11-03, contre 67 la semaine d&#x27;avant (+103 %)   {&quot;famille&quot;:&quot;Auto 12V&quot;}
-40690  5min      froid-vague-rearm-f1211b  Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}</span>
+42360  just now  froid-vague-rearm-f1211c  Auto 12V : 130 lignes la semaine du 2026-11-23, contre 66 la semaine d&#x27;avant (+97 %)    {&quot;famille&quot;:&quot;Auto 12V&quot;}
+42356  just now  froid-vague-rearm-f1211c  Auto 12V : 66 lignes la semaine du 2026-11-16, contre 27 la semaine d&#x27;avant (+144.4 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}
+42312  4min      froid-vague-rearm-f1211c  Auto 12V : 136 lignes la semaine du 2025-11-03, contre 67 la semaine d&#x27;avant (+103 %)   {&quot;famille&quot;:&quot;Auto 12V&quot;}
+42308  5min      froid-vague-rearm-f1211c  Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211b</span>
-<span class="out">run scheduled: 4695caf3-b7f7-492c-b1e1-357ff54c1c09</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-froid-commandes-f1211c</span>
+<span class="out">run scheduled: bdc2be1c-85b5-4fe0-888c-46de9e9aefad</span>
 
-<span class="cmd"><span class="prompt">$</span> lm run get 4695caf3-b7f7-492c-b1e1-357ff54c1c09</span>
-<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
-4695caf3  scenario-froid-commandes-f1211b  default   Completed  7495  7495  0        0             2026-12-11 00:42  2026-12-11 00:42  2026-12-07 08:00  no</span>
+<span class="cmd"><span class="prompt">$</span> lm run get bdc2be1c-85b5-4fe0-888c-46de9e9aefad</span>
+<span class="out">ID        CONNECTOR                        ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+bdc2be1c  scenario-froid-commandes-f1211c  default   Completed  7495  7495  0        0             2026-12-11 18:28  2026-12-11 18:28  2026-12-07 08:00</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_froid_familles_f1211c</span>
 <span class="out">Commandes de batteries par famille, semaine complète
 
 FAMILLE     LIGNES  QUANTITE  SEMAINE_LIGNES_CURRENT  SEMAINE_LIGNES_PREVIOUS  SEMAINE_QUANTITE_CURRENT  SEMAINE_QUANTITE_PREVIOUS  SEMAINE_HAUSSE_LIGNES  SEMAINE_HAUSSE_QUANTITE  SEMAINE_CURRENT_START  SEMAINE_CURRENT_END  SEMAINE_PREVIOUS_START  SEMAINE_PREVIOUS_END  SEMAINE_DAYS  SEMAINE_COVERAGE_AS_OF         _DISPUTED
@@ -1242,21 +1242,21 @@ Start-Stop  2365    4044      49                      36                       8
   quantite = sum(quantite), by famille
   semaine = over commande_le, the last complete week against the complete week before (Europe/Paris)
   semaine: current [2026-11-30, 2026-12-07), previous [2026-11-23, 2026-11-30), 7 complete days
-  data as of: 2026-12-07T07:00:00Z (oldest source)
-  computed 2026-12-10T23:42:35.019791Z
+  data as of: 2026-12-07T07:00:00Z (held by scenario-froid-commandes-f1211c/default)
+  computed 2026-12-11T17:28:53.023512Z
   coverage 2026-12-07T07:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox --process froid-vague-f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm inbox --process froid-vague-f1211c</span>
 <span class="out">ID     WHEN  PROCESS             MESSAGE                                                                                 ENTITY_KEY
-40883  1min  froid-vague-f1211b  Auto 12V : 66 lignes la semaine du 2026-11-16, contre 27 la semaine d&#x27;avant (+144.4 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}
-40689  5min  froid-vague-f1211b  Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}</span>
+42355  1min  froid-vague-f1211c  Auto 12V : 66 lignes la semaine du 2026-11-16, contre 27 la semaine d&#x27;avant (+144.4 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}
+42307  5min  froid-vague-f1211c  Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox --process froid-vague-rearm-f1211b</span>
+<span class="cmd"><span class="prompt">$</span> lm inbox --process froid-vague-rearm-f1211c</span>
 <span class="out">ID     WHEN      PROCESS                   MESSAGE                                                                                 ENTITY_KEY
-40891  just now  froid-vague-rearm-f1211b  Auto 12V : 130 lignes la semaine du 2026-11-23, contre 66 la semaine d&#x27;avant (+97 %)    {&quot;famille&quot;:&quot;Auto 12V&quot;}
-40884  1min      froid-vague-rearm-f1211b  Auto 12V : 66 lignes la semaine du 2026-11-16, contre 27 la semaine d&#x27;avant (+144.4 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}
-40714  5min      froid-vague-rearm-f1211b  Auto 12V : 136 lignes la semaine du 2025-11-03, contre 67 la semaine d&#x27;avant (+103 %)   {&quot;famille&quot;:&quot;Auto 12V&quot;}
-40690  5min      froid-vague-rearm-f1211b  Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="onset-2026-result" aria-labelledby="onset-2026-result-tab" tabindex="0" hidden><dl class="facts"><dt>run 2026-11-23</dt><dd>Completed · IN 7101 · OUT 7101 · coverage 2026-11-23T07:00:00Z</dd><dt>run 2026-11-30</dt><dd>Completed · IN 7274 · OUT 7274 · coverage 2026-11-30T07:00:00Z</dd><dt>run 2026-12-07</dt><dd>Completed · IN 7495 · OUT 7495 · coverage 2026-12-07T07:00:00Z</dd><dt>Auto 12V, 2026-11-23</dt><dd>66 lines against 27, 144.4 %</dd><dt>roll: continue</dt><dd>decision 40883 · Auto 12V : 66 lignes la semaine du 2026-11-16, contre 27 la semaine d&#x27;avant (+144.4 %) · data as of 2026-11-23T07:00:00Z</dd><dt>roll: rearm</dt><dd>decision 40884 · Auto 12V : 66 lignes la semaine du 2026-11-16, contre 27 la semaine d&#x27;avant (+144.4 %) · data as of 2026-11-23T07:00:00Z</dd><dt>Auto 12V, 2026-11-30</dt><dd>130 lines against 66, 97 %</dd><dt>roll: continue</dt><dd>no decision</dd><dt>roll: rearm</dt><dd>decision 40891 · Auto 12V : 130 lignes la semaine du 2026-11-23, contre 66 la semaine d&#x27;avant (+97 %) · data as of 2026-11-30T07:00:00Z</dd><dt>Auto 12V, 2026-12-07</dt><dd>163 lines against 130, 25.4 %</dd><dt>roll: continue</dt><dd>no decision</dd><dt>roll: rearm</dt><dd>no decision</dd><dt>decisions over two winters</dt><dd>roll: continue 2 · roll: rearm 4</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 91-inbox-continue.json, 92-inbox-rearm.json, r1-metric.json, r1-run.json, r2-metric.json, r2-run.json, r3-metric.json, r3-run.json, r4-metric.json, r4-run.json, r5-metric.json, r5-run.json, r6-metric.json, r6-run.json, r7-metric.json, r7-run.json, r8-metric.json, r8-run.json, r9-metric.json, r9-run.json, r10-metric.json, r10-run.json, r11-metric.json, r11-run.json, r12-metric.json, r12-run.json, r13-metric.json, r13-run.json, r14-metric.json, r14-run.json, r15-metric.json, r15-run.json, r16-metric.json, r16-run.json, r17-metric.json, r17-run.json, r18-metric.json, r18-run.json, r19-metric.json, r19-run.json, r20-metric.json, r20-run.json, r21-metric.json, r21-run.json, decision-continue-r5.json, decision-rearm-r5.json, decision-rearm-r6.json, decision-continue-r19.json, decision-rearm-r19.json, decision-rearm-r20.json · transform v1</p></div>
+42360  just now  froid-vague-rearm-f1211c  Auto 12V : 130 lignes la semaine du 2026-11-23, contre 66 la semaine d&#x27;avant (+97 %)    {&quot;famille&quot;:&quot;Auto 12V&quot;}
+42356  1min      froid-vague-rearm-f1211c  Auto 12V : 66 lignes la semaine du 2026-11-16, contre 27 la semaine d&#x27;avant (+144.4 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}
+42312  5min      froid-vague-rearm-f1211c  Auto 12V : 136 lignes la semaine du 2025-11-03, contre 67 la semaine d&#x27;avant (+103 %)   {&quot;famille&quot;:&quot;Auto 12V&quot;}
+42308  5min      froid-vague-rearm-f1211c  Auto 12V : 67 lignes la semaine du 2025-10-27, contre 26 la semaine d&#x27;avant (+157.7 %)  {&quot;famille&quot;:&quot;Auto 12V&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="onset-2026-result" aria-labelledby="onset-2026-result-tab" tabindex="0" hidden><dl class="facts"><dt>run 2026-11-23</dt><dd>Completed · IN 7101 · OUT 7101 · coverage 2026-11-23T07:00:00Z</dd><dt>run 2026-11-30</dt><dd>Completed · IN 7274 · OUT 7274 · coverage 2026-11-30T07:00:00Z</dd><dt>run 2026-12-07</dt><dd>Completed · IN 7495 · OUT 7495 · coverage 2026-12-07T07:00:00Z</dd><dt>Auto 12V, 2026-11-23</dt><dd>66 lines against 27, 144.4 %</dd><dt>roll: continue</dt><dd>decision 42355 · Auto 12V : 66 lignes la semaine du 2026-11-16, contre 27 la semaine d&#x27;avant (+144.4 %) · data as of 2026-11-23T07:00:00Z</dd><dt>roll: rearm</dt><dd>decision 42356 · Auto 12V : 66 lignes la semaine du 2026-11-16, contre 27 la semaine d&#x27;avant (+144.4 %) · data as of 2026-11-23T07:00:00Z</dd><dt>Auto 12V, 2026-11-30</dt><dd>130 lines against 66, 97 %</dd><dt>roll: continue</dt><dd>no decision</dd><dt>roll: rearm</dt><dd>decision 42360 · Auto 12V : 130 lignes la semaine du 2026-11-23, contre 66 la semaine d&#x27;avant (+97 %) · data as of 2026-11-30T07:00:00Z</dd><dt>Auto 12V, 2026-12-07</dt><dd>163 lines against 130, 25.4 %</dd><dt>roll: continue</dt><dd>no decision</dd><dt>roll: rearm</dt><dd>no decision</dd><dt>decisions over two winters</dt><dd>roll: continue 2 · roll: rearm 4</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 05-process-list.txt, 91-inbox-continue.json, 92-inbox-rearm.json, r1-metric.json, r1-run.json, r2-metric.json, r2-run.json, r3-metric.json, r3-run.json, r4-metric.json, r4-run.json, r5-metric.json, r5-run.json, r6-metric.json, r6-run.json, r7-metric.json, r7-run.json, r8-metric.json, r8-run.json, r9-metric.json, r9-run.json, r10-metric.json, r10-run.json, r11-metric.json, r11-run.json, r12-metric.json, r12-run.json, r13-metric.json, r13-run.json, r14-metric.json, r14-run.json, r15-metric.json, r15-run.json, r16-metric.json, r16-run.json, r17-metric.json, r17-run.json, r18-metric.json, r18-run.json, r19-metric.json, r19-run.json, r20-metric.json, r20-run.json, r21-metric.json, r21-run.json, decision-continue-r5.json, decision-rearm-r5.json, decision-rearm-r6.json, decision-continue-r19.json, decision-rearm-r19.json, decision-rearm-r20.json · transform v1</p></div>
   </div>
 </section>
   <section class="limits"><h2>Limites</h2><ul><li>Détecter, pas prévoir: la décision arrive le lundi qui suit la première semaine de la vague, jamais avant. Le départ suit la météo, que lumnik ne lit pas. lumnik ne dit ni quand la vague viendra, ni quelle sera sa taille.</li><li>La règle est celle qui est déclarée: Start-Stop monte aussi, de 20 à 81 lignes en six semaines, sans jamais +80 % en une semaine. La règle ne le voit pas; une autre règle serait une autre décision.</li><li>Une semaine est une semaine entière: le jeudi de la première semaine froide, rien n&#x27;a encore décidé.</li><li>La hausse compare deux semaines: une semaine de fermeture déplace la semaine d&#x27;avant, et la hausse avec elle. La règle ne se souvient pas de l&#x27;hiver précédent.</li><li>lumnik ne commande rien: la décision dit que les lignes ont monté; l&#x27;acheteur décide du stock.</li><li>Rejoué sur la stack self-host, lumnik main (periods n&#x27;est pas dans v1.19.0). Garages, commandes et quantités synthétiques; références génériques, sans marque.</li></ul></section>

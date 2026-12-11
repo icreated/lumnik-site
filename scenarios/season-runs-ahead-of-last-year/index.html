@@ -53,18 +53,18 @@ L002128;Bougies;BG-1090;C0069;SAISON;2025-02-25;5
 L002129;Bougies;BG-1100;C0123;SAISON;2025-02-25;1
 L002130;Bougies;BG-1110;C0165;PRESAISON;2025-02-25;2
 L002131;Courroies;CR-1290;C0174;SAISON;2025-02-25;5</pre><p class="source-more">… 31 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-commandes.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-commandes.yaml — the order lines the ERP exports every Monday evening: one row per line ordered, its family, its</span></span><span class="line"><span class="comment"># kind (`SAISON`, the shops&#x27; orders in the season; `PRESAISON`, the early-order campaign of December to February) and</span></span><span class="line"><span class="comment"># its date. Each export is the whole history (a snapshot); its file time is the coverage the run attests.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-saison-commandes-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [saison-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2342</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /exports/commandes.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_SAISON_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the ERP&#x27;s export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:ERP_FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">refresh</span>:</span><span class="line hl">    <span class="key">snapshot</span>: true</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-date: { column: commande_le, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span><span class="line">      - parse-number: { column: quantite, decimal-separator: <span class="str">&quot;.&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/20-ligne.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-ligne.yaml — one order line, matched on its number. `zone: Europe/Paris`: a year&#x27;s days are the business&#x27;s days.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioSaisonLigneA</span><span class="line"><span class="key">match</span>: [ligne]</span><span class="line"><span class="key">scopes</span>: [saison-a]</span><span class="line"><span class="key">zone</span>: Europe/Paris</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_saison_commandes_a</span><span class="line">    <span class="key">map</span>: { ligne: ligne, famille: famille, reference: reference, client: client, type: type, commande_le: commande_le, quantite: quantite }</span></code></pre><div class="file"><span class="filename">manifests/30-avance.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-avance.yaml — per family, the season&#x27;s order lines since 1 January against the same days of last year.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># `lignes` counts the season&#x27;s orders only: a POSITIVE filter, `type=SAISON` (exact). A `where` has no `!=` and no</span></span><span class="line"><span class="comment"># `in`, and `type~SAISON` would also keep PRESAISON (`~` is « contains »). `commandes` counts every line, the early-order</span></span><span class="line"><span class="comment"># campaign included: it is there to show what the campaign would make the year look like, nothing reads it to decide.</span></span><span class="line"><span class="comment"># A formula over counts alone has no unit: the gap is a rate, (current - previous) / previous * 100, in %.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_saison_avance_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: saison-a</span><span class="line">  <span class="key">title</span>: Saison à date contre l&#x27;an dernier, par famille</span><span class="line">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioSaisonLigneA</span><span class="line">  <span class="key">by</span>: [famille]</span><span class="line">  <span class="key">measures</span>:</span><span class="line hl">    <span class="key">lignes</span>: { count: rows, where: [type=SAISON] }</span><span class="line">    <span class="key">commandes</span>: { count: rows }</span><span class="line">  <span class="key">periods</span>:</span><span class="line">    <span class="key">annee</span>:</span><span class="line">      <span class="key">on</span>: commande_le</span><span class="line hl">      <span class="key">period</span>: year</span><span class="line hl">      <span class="key">compare</span>: to_date</span><span class="line">      <span class="key">measures</span>: [lignes, commandes]</span><span class="line">      <span class="key">formulas</span>:</span><span class="line hl">        <span class="key">avance</span>: { formula: <span class="str">&quot;round((lignes_current - lignes_previous) / lignes_previous * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span><span class="line">        <span class="key">avance_commandes</span>: { formula: <span class="str">&quot;round((commandes_current - commandes_previous) / commandes_previous * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/40-saison-en-avance.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-saison-en-avance.yaml — tell the buyer when a family ENTERS « 20 % ahead of last year to date, at least 50 season</span></span><span class="line"><span class="comment"># lines last year to date ».</span></span><span class="line"><span class="comment">#</span></span><span class="line hl"><span class="comment"># `roll: rearm`: on 1 January every family starts outside again, without a decision; the first result of the new year</span></span><span class="line"><span class="comment"># where the rule holds decides. A family ahead last spring is news again this spring. Below 50 lines last year to date</span></span><span class="line"><span class="comment"># (January, February), the rule is false: a few lines weigh too much.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: saison-en-avance-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: saison-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_saison_avance_a</span><span class="line">  <span class="key">when</span>:</span><span class="line hl">    - annee_avance&gt;=20</span><span class="line hl">    - annee_lignes_previous&gt;=50</span><span class="line hl">  <span class="key">roll</span>: rearm</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.saison-en-avance</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{famille} : {annee_avance} % d&#x27;avance sur l&#x27;an dernier à date — {annee_lignes_current} lignes de saison contre {annee_lignes_previous}&quot;</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-commandes.yaml</span>
-<span class="out">Applied connector &quot;scenario-saison-commandes-sb1211&quot; — 1 endpoint</span>
+<span class="out">Applied connector &quot;scenario-saison-commandes-sc1211&quot; — 1 endpoint</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: e5a8a859-d2d7-46c2-82f9-5222a375c7a9</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: a04d115e-267a-4dcd-9d7b-69a108e4568f</span>
 
 <span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-ligne.yaml</span>
-<span class="out">Applied entity &quot;ScenarioSaisonLigneSb1211&quot; → connector.&quot;v_scenariosaisonlignesb1211&quot;</span>
+<span class="out">Applied entity &quot;ScenarioSaisonLigneSc1211&quot; → connector.&quot;v_scenariosaisonlignesc1211&quot;</span>
 
 <span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-avance.yaml</span>
-<span class="out">Applied metric &quot;scenario_saison_avance_sb1211&quot; (definition version 1)</span>
+<span class="out">Applied metric &quot;scenario_saison_avance_sc1211&quot; (definition version 1)</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_saison_avance_sb1211</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_saison_avance_sc1211</span>
 <span class="out">Saison à date contre l&#x27;an dernier, par famille
 
 FAMILLE           LIGNES  COMMANDES  ANNEE_LIGNES_CURRENT  ANNEE_LIGNES_PREVIOUS  ANNEE_COMMANDES_CURRENT  ANNEE_COMMANDES_PREVIOUS  ANNEE_AVANCE  ANNEE_AVANCE_COMMANDES  ANNEE_CURRENT_START  ANNEE_CURRENT_END  ANNEE_PREVIOUS_START  ANNEE_PREVIOUS_END  ANNEE_DAYS  ANNEE_COVERAGE_AS_OF           _DISPUTED
@@ -80,19 +80,19 @@ Lames             419     497        26                    27                   
   commandes = count(rows), by famille
   annee = over commande_le, the year to date against the previous year to the same day (Europe/Paris)
   annee: current [2025-01-01, 2025-03-03), previous [2024-01-01, 2024-03-02), 61 complete days
-  data as of: 2025-03-03T18:00:00Z (oldest source)
-  computed 2026-12-10T23:36:20.061865Z
+  data as of: 2025-03-03T18:00:00Z (held by scenario-saison-commandes-sc1211/default)
+  computed 2026-12-11T17:02:58.070269Z
   coverage 2025-03-03T18:00:00Z</span>
 
 <span class="cmd"><span class="prompt">$</span> lm process apply -f 40-saison-en-avance.yaml</span>
-<span class="out">Applied process &quot;saison-en-avance-sb1211&quot; → metric scenario_saison_avance_sb1211, emits decision.saison-en-avance</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>export of Monday 3 March 2025</dt><dd>Completed · IN 2162 · OUT 2162</dd><dt>windows</dt><dd>current [2025-01-01, 2025-03-03) · previous [2024-01-01, 2024-03-02) · 61 complete days</dd><dt>Kits carburateur</dt><dd>60 season lines against 52 · +15.4 %</dd><dt>Bougies</dt><dd>41 season lines against 45 · -8.9 %</dd><dt>Courroies</dt><dd>27 season lines against 28 · -3.6 %</dd><dt>Lames</dt><dd>26 season lines against 27 · -3.7 %</dd><dt>decisions at the starting point</dt><dd>0</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 01-run.json, 01-metric.json, 03-metric-refused.txt, 03-metric-apply.txt, 03-metric.json, 05-inbox.json, 14-metric.json, 15-run.json, 15-metric.json, 18-metric.json, 19-metric.json, 21-metric.json, 27-metric.json, 29-metric.json, decision-03-kits.json, decision-19-kits.json, decision-21-lames.json, 91-inbox.json, 92-process-list.txt · transform v1</p></div>
+<span class="out">Applied process &quot;saison-en-avance-sc1211&quot; → metric scenario_saison_avance_sc1211, emits decision.saison-en-avance</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>export of Monday 3 March 2025</dt><dd>Completed · IN 2162 · OUT 2162</dd><dt>windows</dt><dd>current [2025-01-01, 2025-03-03) · previous [2024-01-01, 2024-03-02) · 61 complete days</dd><dt>Kits carburateur</dt><dd>60 season lines against 52 · +15.4 %</dd><dt>Bougies</dt><dd>41 season lines against 45 · -8.9 %</dd><dt>Courroies</dt><dd>27 season lines against 28 · -3.6 %</dd><dt>Lames</dt><dd>26 season lines against 27 · -3.7 %</dd><dt>decisions at the starting point</dt><dd>0</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 01-run.json, 01-metric.json, 03-metric-refused.txt, 03-metric-apply.txt, 03-metric.json, 05-inbox.json, 14-metric.json, 15-run.json, 15-metric.json, 18-metric.json, 19-metric.json, 21-metric.json, 27-metric.json, 29-metric.json, decision-03-kits.json, decision-19-kits.json, decision-21-lames.json, 91-inbox.json, 92-process-list.txt · transform v1</p></div>
   </div>
 </section>
 <section class="step" id="step-refuse" aria-labelledby="refuse-title" data-inactive>
   <aside class="explain">
     <div class="explain-intro">
       <h2 id="refuse-title">« Toutes les lignes sauf la présaison » est refusé; la saison est un filtre positif</h2>
-      <p>Cette étape n&#x27;apporte aucune donnée: elle applique la même métrique écrite avec type!=PRESAISON.</p><ul class="prose-list"><li>le hub la refuse à l&#x27;application: un where n&#x27;a pas de !=</li><li>type~SAISON garderait aussi PRESAISON: ~ veut dire « contient »</li><li>la métrique appliquée est celle avec type=SAISON, un filtre exact</li></ul>
+      <p>Cette étape n&#x27;apporte aucune donnée: elle applique la même métrique écrite avec type!=PRESAISON.</p><ul class="prose-list"><li>le hub la refuse à l&#x27;application, et le refus nomme l&#x27;opérateur: un where n&#x27;a pas de !=</li><li>type~SAISON garderait aussi PRESAISON: ~ veut dire « contient »</li><li>la métrique appliquée est celle avec type=SAISON, un filtre exact</li></ul>
     </div>
     <ol class="points"><li><span class="n">1</span><div><strong>Refusé, rien de créé</strong><p>Le refus tombe à l&#x27;application, avant tout chiffre: aucune métrique ne compte les mauvaises lignes.</p></div></li></ol>
     <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un filtre que le hub ne sait pas tenir est refusé à l&#x27;application, pas lu autrement.</p></div>
@@ -100,7 +100,7 @@ Lames             419     497        26                    27                   
   <div class="views">
     <div role="tablist" class="view-tabs" aria-label="Refus"><button type="button" role="tab" id="refuse-manifest-tab" data-view="manifest" aria-controls="refuse-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="refuse-commands-tab" data-view="commands" aria-controls="refuse-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="refuse-result-tab" data-view="result" aria-controls="refuse-result" aria-selected="false" tabindex="-1">Résultat</button></div>
     <div role="tabpanel" class="view-panel view-panel-manifest" id="refuse-manifest" aria-labelledby="refuse-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/31-refus-different.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 31-refus-different.yaml — the same metric written the obvious way, « every line but the pre-season »: refused. A</span></span><span class="line"><span class="comment"># `where` has no `!=`; the season&#x27;s lines are kept by a positive filter instead (30-avance.yaml: type=SAISON).</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_saison_avance_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: saison-a</span><span class="line">  <span class="key">title</span>: Saison à date contre l&#x27;an dernier, par famille</span><span class="line">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioSaisonLigneA</span><span class="line">  <span class="key">by</span>: [famille]</span><span class="line">  <span class="key">measures</span>:</span><span class="line hl">    <span class="key">lignes</span>: { count: rows, where: [type!=PRESAISON] }</span><span class="line">    <span class="key">commandes</span>: { count: rows }</span><span class="line">  <span class="key">periods</span>:</span><span class="line">    <span class="key">annee</span>:</span><span class="line">      <span class="key">on</span>: commande_le</span><span class="line">      <span class="key">period</span>: year</span><span class="line">      <span class="key">compare</span>: to_date</span><span class="line">      <span class="key">measures</span>: [lignes, commandes]</span><span class="line">      <span class="key">formulas</span>:</span><span class="line">        <span class="key">avance</span>: { formula: <span class="str">&quot;round((lignes_current - lignes_previous) / lignes_previous * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span><span class="line">        <span class="key">avance_commandes</span>: { formula: <span class="str">&quot;round((commandes_current - commandes_previous) / commandes_previous * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="refuse-commands" aria-labelledby="refuse-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm metric apply -f 31-refus-different.yaml</span>
-<span class="note">Error: API error 400: spec.measures.lignes.where[0]: ScenarioSaisonLigneSb1211 has no column &#x27;type!&#x27;</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="refuse-result" aria-labelledby="refuse-result-tab" tabindex="0" hidden><dl class="facts"><dt>type!=PRESAISON</dt><dd>Error: API error 400: spec.measures.lignes.where[0]: ScenarioSaisonLigneSb1211 has no column &#x27;type!&#x27;</dd><dt>type=SAISON</dt><dd>Applied metric &quot;scenario_saison_avance_sb1211&quot; (definition version 1)</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 01-run.json, 01-metric.json, 03-metric-refused.txt, 03-metric-apply.txt, 03-metric.json, 05-inbox.json, 14-metric.json, 15-run.json, 15-metric.json, 18-metric.json, 19-metric.json, 21-metric.json, 27-metric.json, 29-metric.json, decision-03-kits.json, decision-19-kits.json, decision-21-lames.json, 91-inbox.json, 92-process-list.txt · transform v1</p></div>
+<span class="note">Error: API error 400: spec.measures.lignes.where[0]: &#x27;!=&#x27; is not an operator — use col=value (exact), col~text (contains), or col&gt;value col&lt;value col&gt;=value col&lt;=value (ordered)</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="refuse-result" aria-labelledby="refuse-result-tab" tabindex="0" hidden><dl class="facts"><dt>type!=PRESAISON</dt><dd>Error: API error 400: spec.measures.lignes.where[0]: &#x27;!=&#x27; is not an operator — use col=value (exact), col~text (contains), or col&gt;value col&lt;value col&gt;=value col&lt;=value (ordered)</dd><dt>type=SAISON</dt><dd>Applied metric &quot;scenario_saison_avance_sc1211&quot; (definition version 1)</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 01-run.json, 01-metric.json, 03-metric-refused.txt, 03-metric-apply.txt, 03-metric.json, 05-inbox.json, 14-metric.json, 15-run.json, 15-metric.json, 18-metric.json, 19-metric.json, 21-metric.json, 27-metric.json, 29-metric.json, decision-03-kits.json, decision-19-kits.json, decision-21-lames.json, 91-inbox.json, 92-process-list.txt · transform v1</p></div>
   </div>
 </section>
 <section class="step" id="step-spring-2025" aria-labelledby="spring-2025-title" data-inactive>
@@ -133,58 +133,58 @@ L002225;Kits carburateur;KC-1400;C0077;SAISON;2025-03-11;20
 L002226;Kits carburateur;KC-1210;C0092;SAISON;2025-03-11;1
 L002227;Kits carburateur;KC-1180;C0091;SAISON;2025-03-11;10
 L002228;Kits carburateur;KC-1090;C0033;SAISON;2025-03-11;1
-L002229;Kits carburateur;KC-1070;C0173;SAISON;2025-03-11;10</pre><p class="source-more">… 44 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="spring-2025-commands" aria-labelledby="spring-2025-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: fb45bc77-2a19-42b7-bb02-e43f97cc2706</span>
+L002229;Kits carburateur;KC-1070;C0173;SAISON;2025-03-11;10</pre><p class="source-more">… 44 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="spring-2025-commands" aria-labelledby="spring-2025-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: 92d3e3f0-552b-4e5f-86fd-09626b855a0e</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: cb686ffb-dce9-4204-baff-5bb25ba16fb8</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: 825bb0fb-8939-46c4-84e7-ddb527b536b6</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox get 40680</span>
-<span class="out">DECISION   40680 · saison-en-avance-sb1211 · 2026-12-11 00:37 · open
+<span class="cmd"><span class="prompt">$</span> lm inbox get 42064</span>
+<span class="out">DECISION   42064 · saison-en-avance-sc1211 · 2026-12-11 18:03 · open
 MESSAGE    Kits carburateur : 22.2 % d&#x27;avance sur l&#x27;an dernier à date — 121 lignes de saison contre 99
-METRIC     Saison à date contre l&#x27;an dernier, par famille · result 377 · as of 2025-03-17 19:00
+METRIC     Saison à date contre l&#x27;an dernier, par famille · result 625 · as of 2025-03-17 19:00 (held by scenario-saison-commandes-sc1211/default)
 SUBJECT    famille Kits carburateur
 WHY        annee_avance &gt;= 20: 22.2 %  (formula(round(((annee_lignes_current - annee_lignes_previous) / annee_lignes_previous) * 100, 1)); annee_lignes_current = lignes over the current window; annee_lignes_previous = lignes over the previous window; lignes = count(rows) filter (type=SAISON); over: by famille; over commande_le, the year to date against the previous year to the same day (Europe/Paris); current [2025-01-01, 2025-03-17), previous [2024-01-01, 2024-03-16), 75 complete days, coverage 2025-03-17T18:00:00Z)
            annee_lignes_previous &gt;= 50: 99  (count(rows) filter (type=SAISON), by famille; over commande_le, the previous year to the same day (Europe/Paris): lignes over the previous window; current [2025-01-01, 2025-03-17), previous [2024-01-01, 2024-03-16), 75 complete days, coverage 2025-03-17T18:00:00Z)
 CITED      annee_lignes_current: 121  (count(rows) filter (type=SAISON), by famille; over commande_le, the year to date (Europe/Paris): lignes over the current window; current [2025-01-01, 2025-03-17), previous [2024-01-01, 2024-03-16), 75 complete days, coverage 2025-03-17T18:00:00Z)
-SINCE      not met at result 372
+SINCE      not met at result 624
 ENDS WHEN  annee_avance &lt; 20 or annee_lignes_previous &lt; 50
 DISPUTED   0</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: d5ef057b-73d1-4e27-8b6d-813435b05547</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: d6785315-e832-448c-8ff8-249669a5cf8b</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: d8ad8c83-ea7f-4bc3-a698-e30f303d7598</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: fe83842e-18a7-4cc6-8573-9f3dfa744c41</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: 5a4c829c-8b5f-4c95-b240-b6543c4b9cbf</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: c54bb103-5fdd-4bc9-9184-5d0a350594df</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: e6cb0ebf-8250-4a5a-a010-02da19e8af05</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: 310a38de-3fdd-427b-8aa8-0e88e5201fc2</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: 99718c3d-0b98-4144-afad-4109dc6c0287</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: 385f4bab-3325-4c58-a415-5913f2adcca9</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: 9a02ea88-5765-4bfd-a62f-80dc90169bd8</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: a205b6b7-81cf-4bd9-84c5-b13cbdeb72aa</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: 5b2ac93d-94c9-4959-847f-92195fffb73c</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: ee7e93d0-547b-44c4-880a-fa1908ef0827</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: 57c3ece7-83dc-4bfd-96f2-253916fd5d68</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: f7c8db40-5a5d-42e9-b337-dae53f22cd3e</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: 11de1b82-4dad-4ae6-a79f-1141877dcd27</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: 2b7cee62-e345-4203-90e9-89a1717c1490</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: d095b8d6-9ffd-47f7-ac6c-2d0f7f730be0</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: 8d4f244b-8a28-48ae-81fd-ee143581db2f</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: ac7c4664-40d1-412f-a64b-0687ab93201b</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: c0282cb8-4b37-48c1-be82-03e84f134bec</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_saison_avance_sb1211</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_saison_avance_sc1211</span>
 <span class="out">Saison à date contre l&#x27;an dernier, par famille
 
 FAMILLE           LIGNES  COMMANDES  ANNEE_LIGNES_CURRENT  ANNEE_LIGNES_PREVIOUS  ANNEE_COMMANDES_CURRENT  ANNEE_COMMANDES_PREVIOUS  ANNEE_AVANCE  ANNEE_AVANCE_COMMANDES  ANNEE_CURRENT_START  ANNEE_CURRENT_END  ANNEE_PREVIOUS_START  ANNEE_PREVIOUS_END  ANNEE_DAYS  ANNEE_COVERAGE_AS_OF           _DISPUTED
@@ -200,13 +200,13 @@ Lames             665     743        272                   281                  
   commandes = count(rows), by famille
   annee = over commande_le, the year to date against the previous year to the same day (Europe/Paris)
   annee: current [2025-01-01, 2025-06-02), previous [2024-01-01, 2024-06-01), 152 complete days
-  data as of: 2025-06-02T18:00:00Z (oldest source)
-  computed 2026-12-10T23:40:25.018753Z
+  data as of: 2025-06-02T18:00:00Z (held by scenario-saison-commandes-sc1211/default)
+  computed 2026-12-11T17:06:58.026826Z
   coverage 2025-06-02T18:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox --process saison-en-avance-sb1211</span>
+<span class="cmd"><span class="prompt">$</span> lm inbox --process saison-en-avance-sc1211</span>
 <span class="out">ID     WHEN  PROCESS                  MESSAGE                                                                                      ENTITY_KEY
-40680  3min  saison-en-avance-sb1211  Kits carburateur : 22.2 % d&#x27;avance sur l&#x27;an dernier à date — 121 lignes de saison contre 99  {&quot;famille&quot;:&quot;Kits carburateur&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="spring-2025-result" aria-labelledby="spring-2025-result-tab" tabindex="0" hidden><dl class="facts"><dt>decision</dt><dd>40680 · Kits carburateur : 22.2 % d&#x27;avance sur l&#x27;an dernier à date — 121 lignes de saison contre 99</dd><dt>read over</dt><dd>current [2025-01-01, 2025-03-17) · previous [2024-01-01, 2024-03-16) · 75 complete days · coverage 2025-03-17T18:00:00Z</dd><dt>Bougies</dt><dd>74 season lines against 81 · -8.6 %</dd><dt>Kits carburateur</dt><dd>417 season lines against 341 · +22.3 % · 2 June 2025, still inside: no new decision</dd><dt>decisions in spring 2025</dt><dd>1</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 01-run.json, 01-metric.json, 03-metric-refused.txt, 03-metric-apply.txt, 03-metric.json, 05-inbox.json, 14-metric.json, 15-run.json, 15-metric.json, 18-metric.json, 19-metric.json, 21-metric.json, 27-metric.json, 29-metric.json, decision-03-kits.json, decision-19-kits.json, decision-21-lames.json, 91-inbox.json, 92-process-list.txt · transform v1</p></div>
+42064  3min  saison-en-avance-sc1211  Kits carburateur : 22.2 % d&#x27;avance sur l&#x27;an dernier à date — 121 lignes de saison contre 99  {&quot;famille&quot;:&quot;Kits carburateur&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="spring-2025-result" aria-labelledby="spring-2025-result-tab" tabindex="0" hidden><dl class="facts"><dt>decision</dt><dd>42064 · Kits carburateur : 22.2 % d&#x27;avance sur l&#x27;an dernier à date — 121 lignes de saison contre 99</dd><dt>read over</dt><dd>current [2025-01-01, 2025-03-17) · previous [2024-01-01, 2024-03-16) · 75 complete days · coverage 2025-03-17T18:00:00Z</dd><dt>Bougies</dt><dd>74 season lines against 81 · -8.6 %</dd><dt>Kits carburateur</dt><dd>417 season lines against 341 · +22.3 % · 2 June 2025, still inside: no new decision</dd><dt>decisions in spring 2025</dt><dd>1</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 01-run.json, 01-metric.json, 03-metric-refused.txt, 03-metric-apply.txt, 03-metric.json, 05-inbox.json, 14-metric.json, 15-run.json, 15-metric.json, 18-metric.json, 19-metric.json, 21-metric.json, 27-metric.json, 29-metric.json, decision-03-kits.json, decision-19-kits.json, decision-21-lames.json, 91-inbox.json, 92-process-list.txt · transform v1</p></div>
   </div>
 </section>
 <section class="step" id="step-new-year" aria-labelledby="new-year-title" data-inactive>
@@ -239,10 +239,10 @@ L003825;Lames;LM-1390;C0043;SAISON;2025-12-30;1
 L003826;Bougies;BG-1220;C0100;SAISON;2025-12-31;20
 L003827;Bougies;BG-1220;C0157;PRESAISON;2025-12-31;20
 L003828;Bougies;BG-1080;C0092;PRESAISON;2025-12-31;2
-L003829;Bougies;BG-1150;C0110;PRESAISON;2025-12-31;2</pre><p class="source-more">… 19 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="new-year-commands" aria-labelledby="new-year-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: 48c6f5c1-e27e-4477-9116-a766abde671b</span>
+L003829;Bougies;BG-1150;C0110;PRESAISON;2025-12-31;2</pre><p class="source-more">… 19 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="new-year-commands" aria-labelledby="new-year-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: 8c05d590-0f30-42d1-8c32-bde5b08e29c6</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_saison_avance_sb1211</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_saison_avance_sc1211</span>
 <span class="out">Saison à date contre l&#x27;an dernier, par famille
 
 FAMILLE           LIGNES  COMMANDES  ANNEE_LIGNES_CURRENT  ANNEE_LIGNES_PREVIOUS  ANNEE_COMMANDES_CURRENT  ANNEE_COMMANDES_PREVIOUS  ANNEE_AVANCE  ANNEE_AVANCE_COMMANDES  ANNEE_CURRENT_START  ANNEE_CURRENT_END  ANNEE_PREVIOUS_START  ANNEE_PREVIOUS_END  ANNEE_DAYS  ANNEE_COVERAGE_AS_OF           _DISPUTED
@@ -258,13 +258,13 @@ Lames             787     880        1                     2                    
   commandes = count(rows), by famille
   annee = over commande_le, the year to date against the previous year to the same day (Europe/Paris)
   annee: current [2026-01-01, 2026-01-05), previous [2025-01-01, 2025-01-05), 4 complete days
-  data as of: 2026-01-05T18:00:00Z (oldest source)
-  computed 2026-12-10T23:40:45.018709Z
+  data as of: 2026-01-05T18:00:00Z (held by scenario-saison-commandes-sc1211/default)
+  computed 2026-12-11T17:07:13.026752Z
   coverage 2026-01-05T18:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox --process saison-en-avance-sb1211</span>
+<span class="cmd"><span class="prompt">$</span> lm inbox --process saison-en-avance-sc1211</span>
 <span class="out">ID     WHEN  PROCESS                  MESSAGE                                                                                      ENTITY_KEY
-40680  3min  saison-en-avance-sb1211  Kits carburateur : 22.2 % d&#x27;avance sur l&#x27;an dernier à date — 121 lignes de saison contre 99  {&quot;famille&quot;:&quot;Kits carburateur&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="new-year-result" aria-labelledby="new-year-result-tab" tabindex="0" hidden><dl class="facts"><dt>export of Monday 5 January 2026</dt><dd>Completed · IN 3848 · OUT 3848</dd><dt>windows</dt><dd>current [2026-01-01, 2026-01-05) · previous [2025-01-01, 2025-01-05) · 4 complete days</dd><dt>Kits carburateur</dt><dd>2 season lines against 2 · 0 %</dd><dt>Bougies</dt><dd>1 season lines against 2 · -50 %</dd><dt>Courroies</dt><dd>2 season lines against 2 · 0 %</dd><dt>Lames</dt><dd>1 season lines against 2 · -50 %</dd><dt>decisions</dt><dd>0</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 01-run.json, 01-metric.json, 03-metric-refused.txt, 03-metric-apply.txt, 03-metric.json, 05-inbox.json, 14-metric.json, 15-run.json, 15-metric.json, 18-metric.json, 19-metric.json, 21-metric.json, 27-metric.json, 29-metric.json, decision-03-kits.json, decision-19-kits.json, decision-21-lames.json, 91-inbox.json, 92-process-list.txt · transform v1</p></div>
+42064  3min  saison-en-avance-sc1211  Kits carburateur : 22.2 % d&#x27;avance sur l&#x27;an dernier à date — 121 lignes de saison contre 99  {&quot;famille&quot;:&quot;Kits carburateur&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="new-year-result" aria-labelledby="new-year-result-tab" tabindex="0" hidden><dl class="facts"><dt>export of Monday 5 January 2026</dt><dd>Completed · IN 3848 · OUT 3848</dd><dt>windows</dt><dd>current [2026-01-01, 2026-01-05) · previous [2025-01-01, 2025-01-05) · 4 complete days</dd><dt>Kits carburateur</dt><dd>2 season lines against 2 · 0 %</dd><dt>Bougies</dt><dd>1 season lines against 2 · -50 %</dd><dt>Courroies</dt><dd>2 season lines against 2 · 0 %</dd><dt>Lames</dt><dd>1 season lines against 2 · -50 %</dd><dt>decisions</dt><dd>0</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 01-run.json, 01-metric.json, 03-metric-refused.txt, 03-metric-apply.txt, 03-metric.json, 05-inbox.json, 14-metric.json, 15-run.json, 15-metric.json, 18-metric.json, 19-metric.json, 21-metric.json, 27-metric.json, 29-metric.json, decision-03-kits.json, decision-19-kits.json, decision-21-lames.json, 91-inbox.json, 92-process-list.txt · transform v1</p></div>
   </div>
 </section>
 <section class="step" id="step-spring-2026" aria-labelledby="spring-2026-title" data-inactive>
@@ -335,16 +335,16 @@ L005239;Kits carburateur;KC-1380;C0012;SAISON;2026-05-12;2
 L005240;Kits carburateur;KC-1090;C0164;SAISON;2026-05-12;10
 L005241;Bougies;BG-1170;C0093;SAISON;2026-05-12;5
 L005242;Bougies;BG-1190;C0107;SAISON;2026-05-12;20
-L005243;Bougies;BG-1080;C0079;SAISON;2026-05-12;5</pre><p class="source-more">… 52 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="spring-2026-commands" aria-labelledby="spring-2026-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: c6b664ad-5f54-4d08-afd8-374c664b51cf</span>
+L005243;Bougies;BG-1080;C0079;SAISON;2026-05-12;5</pre><p class="source-more">… 52 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="spring-2026-commands" aria-labelledby="spring-2026-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: 7832d6e6-1748-440e-8621-2cc84d75a1ad</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: 49ca9f23-dbd6-4553-b199-95f49f7e496e</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: c810a410-a925-4c6f-be30-9e25912b7dcc</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: 056874e2-261c-48eb-a71e-97a8fafe215f</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: 03e8dcfc-ead2-48e0-b3d1-45934526c5ef</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_saison_avance_sb1211</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_saison_avance_sc1211</span>
 <span class="out">Saison à date contre l&#x27;an dernier, par famille
 
 FAMILLE           LIGNES  COMMANDES  ANNEE_LIGNES_CURRENT  ANNEE_LIGNES_PREVIOUS  ANNEE_COMMANDES_CURRENT  ANNEE_COMMANDES_PREVIOUS  ANNEE_AVANCE  ANNEE_AVANCE_COMMANDES  ANNEE_CURRENT_START  ANNEE_CURRENT_END  ANNEE_PREVIOUS_START  ANNEE_PREVIOUS_END  ANNEE_DAYS  ANNEE_COVERAGE_AS_OF           _DISPUTED
@@ -360,30 +360,30 @@ Lames             828     945        42                    34                   
   commandes = count(rows), by famille
   annee = over commande_le, the year to date against the previous year to the same day (Europe/Paris)
   annee: current [2026-01-01, 2026-03-16), previous [2025-01-01, 2025-03-16), 74 complete days
-  data as of: 2026-03-16T18:00:00Z (oldest source)
-  computed 2026-12-10T23:41:35.019673Z
+  data as of: 2026-03-16T18:00:00Z (held by scenario-saison-commandes-sc1211/default)
+  computed 2026-12-11T17:08:08.026416Z
   coverage 2026-03-16T18:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox --process saison-en-avance-sb1211</span>
+<span class="cmd"><span class="prompt">$</span> lm inbox --process saison-en-avance-sc1211</span>
 <span class="out">ID     WHEN  PROCESS                  MESSAGE                                                                                      ENTITY_KEY
-40680  4min  saison-en-avance-sb1211  Kits carburateur : 22.2 % d&#x27;avance sur l&#x27;an dernier à date — 121 lignes de saison contre 99  {&quot;famille&quot;:&quot;Kits carburateur&quot;}</span>
+42064  4min  saison-en-avance-sc1211  Kits carburateur : 22.2 % d&#x27;avance sur l&#x27;an dernier à date — 121 lignes de saison contre 99  {&quot;famille&quot;:&quot;Kits carburateur&quot;}</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: 460f1266-1ffe-4a52-9cbc-de70f40a9c5f</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: dabda775-3927-4886-8557-49ddee34afd6</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox get 40887</span>
-<span class="out">DECISION   40887 · saison-en-avance-sb1211 · 2026-12-11 00:42 · open
+<span class="cmd"><span class="prompt">$</span> lm inbox get 42116</span>
+<span class="out">DECISION   42116 · saison-en-avance-sc1211 · 2026-12-11 18:08 · open
 MESSAGE    Kits carburateur : 34.8 % d&#x27;avance sur l&#x27;an dernier à date — 221 lignes de saison contre 164
-METRIC     Saison à date contre l&#x27;an dernier, par famille · result 431 · as of 2026-03-23 19:00
+METRIC     Saison à date contre l&#x27;an dernier, par famille · result 641 · as of 2026-03-23 19:00 (held by scenario-saison-commandes-sc1211/default)
 SUBJECT    famille Kits carburateur
 WHY        annee_avance &gt;= 20: 34.8 %  (formula(round(((annee_lignes_current - annee_lignes_previous) / annee_lignes_previous) * 100, 1)); annee_lignes_current = lignes over the current window; annee_lignes_previous = lignes over the previous window; lignes = count(rows) filter (type=SAISON); over: by famille; over commande_le, the year to date against the previous year to the same day (Europe/Paris); current [2026-01-01, 2026-03-23), previous [2025-01-01, 2025-03-23), 81 complete days, coverage 2026-03-23T18:00:00Z)
            annee_lignes_previous &gt;= 50: 164  (count(rows) filter (type=SAISON), by famille; over commande_le, the previous year to the same day (Europe/Paris): lignes over the previous window; current [2026-01-01, 2026-03-23), previous [2025-01-01, 2025-03-23), 81 complete days, coverage 2026-03-23T18:00:00Z)
 CITED      annee_lignes_current: 221  (count(rows) filter (type=SAISON), by famille; over commande_le, the year to date (Europe/Paris): lignes over the current window; current [2026-01-01, 2026-03-23), previous [2025-01-01, 2025-03-23), 81 complete days, coverage 2026-03-23T18:00:00Z)
-SINCE      not met at result 429
+SINCE      not met at result 640
 ENDS WHEN  annee_avance &lt; 20 or annee_lignes_previous &lt; 50
 DISPUTED   0</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_saison_avance_sb1211</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_saison_avance_sc1211</span>
 <span class="out">Saison à date contre l&#x27;an dernier, par famille
 
 FAMILLE           LIGNES  COMMANDES  ANNEE_LIGNES_CURRENT  ANNEE_LIGNES_PREVIOUS  ANNEE_COMMANDES_CURRENT  ANNEE_COMMANDES_PREVIOUS  ANNEE_AVANCE  ANNEE_AVANCE_COMMANDES  ANNEE_CURRENT_START  ANNEE_CURRENT_END  ANNEE_PREVIOUS_START  ANNEE_PREVIOUS_END  ANNEE_DAYS  ANNEE_COVERAGE_AS_OF           _DISPUTED
@@ -399,34 +399,34 @@ Lames             840     957        54                    40                   
   commandes = count(rows), by famille
   annee = over commande_le, the year to date against the previous year to the same day (Europe/Paris)
   annee: current [2026-01-01, 2026-03-23), previous [2025-01-01, 2025-03-23), 81 complete days
-  data as of: 2026-03-23T18:00:00Z (oldest source)
-  computed 2026-12-10T23:41:55.019320Z
+  data as of: 2026-03-23T18:00:00Z (held by scenario-saison-commandes-sc1211/default)
+  computed 2026-12-11T17:08:23.026730Z
   coverage 2026-03-23T18:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox --process saison-en-avance-sb1211</span>
+<span class="cmd"><span class="prompt">$</span> lm inbox --process saison-en-avance-sc1211</span>
 <span class="out">ID     WHEN      PROCESS                  MESSAGE                                                                                       ENTITY_KEY
-40887  just now  saison-en-avance-sb1211  Kits carburateur : 34.8 % d&#x27;avance sur l&#x27;an dernier à date — 221 lignes de saison contre 164  {&quot;famille&quot;:&quot;Kits carburateur&quot;}
-40680  5min      saison-en-avance-sb1211  Kits carburateur : 22.2 % d&#x27;avance sur l&#x27;an dernier à date — 121 lignes de saison contre 99   {&quot;famille&quot;:&quot;Kits carburateur&quot;}</span>
+42116  just now  saison-en-avance-sc1211  Kits carburateur : 34.8 % d&#x27;avance sur l&#x27;an dernier à date — 221 lignes de saison contre 164  {&quot;famille&quot;:&quot;Kits carburateur&quot;}
+42064  5min      saison-en-avance-sc1211  Kits carburateur : 22.2 % d&#x27;avance sur l&#x27;an dernier à date — 121 lignes de saison contre 99   {&quot;famille&quot;:&quot;Kits carburateur&quot;}</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: ee38abfc-d954-435e-8b52-b977e66a4360</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: 55ec55b2-1fba-4fae-900f-f5b1de9be93d</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: a018ec8b-28ad-4ccd-ab3c-92d508313192</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: fc6773f5-a656-4a75-ab80-916b00eb9dbe</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox get 40905</span>
-<span class="out">DECISION   40905 · saison-en-avance-sb1211 · 2026-12-11 00:42 · open
+<span class="cmd"><span class="prompt">$</span> lm inbox get 42123</span>
+<span class="out">DECISION   42123 · saison-en-avance-sc1211 · 2026-12-11 18:09 · open
 MESSAGE    Lames : 56.7 % d&#x27;avance sur l&#x27;an dernier à date — 94 lignes de saison contre 60
-METRIC     Saison à date contre l&#x27;an dernier, par famille · result 436 · as of 2026-04-06 20:00
+METRIC     Saison à date contre l&#x27;an dernier, par famille · result 643 · as of 2026-04-06 20:00 (held by scenario-saison-commandes-sc1211/default)
 SUBJECT    famille Lames
 WHY        annee_avance &gt;= 20: 56.7 %  (formula(round(((annee_lignes_current - annee_lignes_previous) / annee_lignes_previous) * 100, 1)); annee_lignes_current = lignes over the current window; annee_lignes_previous = lignes over the previous window; lignes = count(rows) filter (type=SAISON); over: by famille; over commande_le, the year to date against the previous year to the same day (Europe/Paris); current [2026-01-01, 2026-04-06), previous [2025-01-01, 2025-04-06), 95 complete days, coverage 2026-04-06T18:00:00Z)
            annee_lignes_previous &gt;= 50: 60  (count(rows) filter (type=SAISON), by famille; over commande_le, the previous year to the same day (Europe/Paris): lignes over the previous window; current [2026-01-01, 2026-04-06), previous [2025-01-01, 2025-04-06), 95 complete days, coverage 2026-04-06T18:00:00Z)
 CITED      annee_lignes_current: 94  (count(rows) filter (type=SAISON), by famille; over commande_le, the year to date (Europe/Paris): lignes over the current window; current [2026-01-01, 2026-04-06), previous [2025-01-01, 2025-04-06), 95 complete days, coverage 2026-04-06T18:00:00Z)
-SINCE      not met at result 433
+SINCE      not met at result 642
 ENDS WHEN  annee_avance &lt; 20 or annee_lignes_previous &lt; 50
 DISPUTED   0</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_saison_avance_sb1211</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_saison_avance_sc1211</span>
 <span class="out">Saison à date contre l&#x27;an dernier, par famille
 
 FAMILLE           LIGNES  COMMANDES  ANNEE_LIGNES_CURRENT  ANNEE_LIGNES_PREVIOUS  ANNEE_COMMANDES_CURRENT  ANNEE_COMMANDES_PREVIOUS  ANNEE_AVANCE  ANNEE_AVANCE_COMMANDES  ANNEE_CURRENT_START  ANNEE_CURRENT_END  ANNEE_PREVIOUS_START  ANNEE_PREVIOUS_END  ANNEE_DAYS  ANNEE_COVERAGE_AS_OF           _DISPUTED
@@ -442,35 +442,35 @@ Lames             880     997        94                    60                   
   commandes = count(rows), by famille
   annee = over commande_le, the year to date against the previous year to the same day (Europe/Paris)
   annee: current [2026-01-01, 2026-04-06), previous [2025-01-01, 2025-04-06), 95 complete days
-  data as of: 2026-04-06T18:00:00Z (oldest source)
-  computed 2026-12-10T23:42:35.099410Z
+  data as of: 2026-04-06T18:00:00Z (held by scenario-saison-commandes-sc1211/default)
+  computed 2026-12-11T17:09:08.026343Z
   coverage 2026-04-06T18:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox --process saison-en-avance-sb1211</span>
+<span class="cmd"><span class="prompt">$</span> lm inbox --process saison-en-avance-sc1211</span>
 <span class="out">ID     WHEN      PROCESS                  MESSAGE                                                                                       ENTITY_KEY
-40905  just now  saison-en-avance-sb1211  Lames : 56.7 % d&#x27;avance sur l&#x27;an dernier à date — 94 lignes de saison contre 60               {&quot;famille&quot;:&quot;Lames&quot;}
-40887  just now  saison-en-avance-sb1211  Kits carburateur : 34.8 % d&#x27;avance sur l&#x27;an dernier à date — 221 lignes de saison contre 164  {&quot;famille&quot;:&quot;Kits carburateur&quot;}
-40680  5min      saison-en-avance-sb1211  Kits carburateur : 22.2 % d&#x27;avance sur l&#x27;an dernier à date — 121 lignes de saison contre 99   {&quot;famille&quot;:&quot;Kits carburateur&quot;}</span>
+42123  just now  saison-en-avance-sc1211  Lames : 56.7 % d&#x27;avance sur l&#x27;an dernier à date — 94 lignes de saison contre 60               {&quot;famille&quot;:&quot;Lames&quot;}
+42116  just now  saison-en-avance-sc1211  Kits carburateur : 34.8 % d&#x27;avance sur l&#x27;an dernier à date — 221 lignes de saison contre 164  {&quot;famille&quot;:&quot;Kits carburateur&quot;}
+42064  5min      saison-en-avance-sc1211  Kits carburateur : 22.2 % d&#x27;avance sur l&#x27;an dernier à date — 121 lignes de saison contre 99   {&quot;famille&quot;:&quot;Kits carburateur&quot;}</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: 52a50986-d2de-4999-8271-03298cd03115</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: 272d80d6-fb64-4992-a106-e4fb9b045e7f</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: 09d193a0-d4e6-4e8d-a2d0-f05b8feb3767</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: 1ba53627-2d52-4ba7-97f7-b247d40ad7a9</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: 53173139-1cde-4577-8e7c-0fe1aa552ae5</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: d3ef564c-9e08-4c4b-854f-bc121281f455</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: 0ada3b5f-876f-4816-8a50-c5ba7568d201</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: 9977774a-44d3-4fb8-aa83-f72f613e8feb</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: 494fab46-abbc-4d45-ac25-1d00225b3724</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: e0ccc65c-8a25-4f27-80de-ae0553227542</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: 73bd2003-d163-42fb-81e7-8cdb0898d7c8</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: a28674b3-2913-4a74-ad8d-243d904a7fa4</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_saison_avance_sb1211</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_saison_avance_sc1211</span>
 <span class="out">Saison à date contre l&#x27;an dernier, par famille
 
 FAMILLE           LIGNES  COMMANDES  ANNEE_LIGNES_CURRENT  ANNEE_LIGNES_PREVIOUS  ANNEE_COMMANDES_CURRENT  ANNEE_COMMANDES_PREVIOUS  ANNEE_AVANCE  ANNEE_AVANCE_COMMANDES  ANNEE_CURRENT_START  ANNEE_CURRENT_END  ANNEE_PREVIOUS_START  ANNEE_PREVIOUS_END  ANNEE_DAYS  ANNEE_COVERAGE_AS_OF           _DISPUTED
@@ -486,23 +486,23 @@ Lames             1052    1169       266                   224                  
   commandes = count(rows), by famille
   annee = over commande_le, the year to date against the previous year to the same day (Europe/Paris)
   annee: current [2026-01-01, 2026-05-18), previous [2025-01-01, 2025-05-18), 137 complete days
-  data as of: 2026-05-18T18:00:00Z (oldest source)
-  computed 2026-12-10T23:44:30.124790Z
+  data as of: 2026-05-18T18:00:00Z (held by scenario-saison-commandes-sc1211/default)
+  computed 2026-12-11T17:10:58.026156Z
   coverage 2026-05-18T18:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox --process saison-en-avance-sb1211</span>
+<span class="cmd"><span class="prompt">$</span> lm inbox --process saison-en-avance-sc1211</span>
 <span class="out">ID     WHEN  PROCESS                  MESSAGE                                                                                       ENTITY_KEY
-40905  2min  saison-en-avance-sb1211  Lames : 56.7 % d&#x27;avance sur l&#x27;an dernier à date — 94 lignes de saison contre 60               {&quot;famille&quot;:&quot;Lames&quot;}
-40887  2min  saison-en-avance-sb1211  Kits carburateur : 34.8 % d&#x27;avance sur l&#x27;an dernier à date — 221 lignes de saison contre 164  {&quot;famille&quot;:&quot;Kits carburateur&quot;}
-40680  7min  saison-en-avance-sb1211  Kits carburateur : 22.2 % d&#x27;avance sur l&#x27;an dernier à date — 121 lignes de saison contre 99   {&quot;famille&quot;:&quot;Kits carburateur&quot;}</span>
+42123  1min  saison-en-avance-sc1211  Lames : 56.7 % d&#x27;avance sur l&#x27;an dernier à date — 94 lignes de saison contre 60               {&quot;famille&quot;:&quot;Lames&quot;}
+42116  2min  saison-en-avance-sc1211  Kits carburateur : 34.8 % d&#x27;avance sur l&#x27;an dernier à date — 221 lignes de saison contre 164  {&quot;famille&quot;:&quot;Kits carburateur&quot;}
+42064  7min  saison-en-avance-sc1211  Kits carburateur : 22.2 % d&#x27;avance sur l&#x27;an dernier à date — 121 lignes de saison contre 99   {&quot;famille&quot;:&quot;Kits carburateur&quot;}</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: 2d3c1be1-5457-4895-8728-d5ea61531ce9</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: eaf9540b-1e0d-4746-9234-2fd362793c7b</span>
 
-<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sb1211</span>
-<span class="out">run scheduled: c018e77e-9528-430b-9a39-112d420e7a4b</span>
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-saison-commandes-sc1211</span>
+<span class="out">run scheduled: 99b5d344-bdde-460d-a8a5-aaac070b49f2</span>
 
-<span class="cmd"><span class="prompt">$</span> lm metric get scenario_saison_avance_sb1211</span>
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_saison_avance_sc1211</span>
 <span class="out">Saison à date contre l&#x27;an dernier, par famille
 
 FAMILLE           LIGNES  COMMANDES  ANNEE_LIGNES_CURRENT  ANNEE_LIGNES_PREVIOUS  ANNEE_COMMANDES_CURRENT  ANNEE_COMMANDES_PREVIOUS  ANNEE_AVANCE  ANNEE_AVANCE_COMMANDES  ANNEE_CURRENT_START  ANNEE_CURRENT_END  ANNEE_PREVIOUS_START  ANNEE_PREVIOUS_END  ANNEE_DAYS  ANNEE_COVERAGE_AS_OF           _DISPUTED
@@ -518,15 +518,15 @@ Lames             1078    1195       292                   272                  
   commandes = count(rows), by famille
   annee = over commande_le, the year to date against the previous year to the same day (Europe/Paris)
   annee: current [2026-01-01, 2026-06-01), previous [2025-01-01, 2025-06-01), 151 complete days
-  data as of: 2026-06-01T18:00:00Z (oldest source)
-  computed 2026-12-10T23:45:10.021626Z
+  data as of: 2026-06-01T18:00:00Z (held by scenario-saison-commandes-sc1211/default)
+  computed 2026-12-11T17:11:33.026245Z
   coverage 2026-06-01T18:00:00Z</span>
 
-<span class="cmd"><span class="prompt">$</span> lm inbox --process saison-en-avance-sb1211</span>
+<span class="cmd"><span class="prompt">$</span> lm inbox --process saison-en-avance-sc1211</span>
 <span class="out">ID     WHEN  PROCESS                  MESSAGE                                                                                       ENTITY_KEY
-40905  2min  saison-en-avance-sb1211  Lames : 56.7 % d&#x27;avance sur l&#x27;an dernier à date — 94 lignes de saison contre 60               {&quot;famille&quot;:&quot;Lames&quot;}
-40887  3min  saison-en-avance-sb1211  Kits carburateur : 34.8 % d&#x27;avance sur l&#x27;an dernier à date — 221 lignes de saison contre 164  {&quot;famille&quot;:&quot;Kits carburateur&quot;}
-40680  8min  saison-en-avance-sb1211  Kits carburateur : 22.2 % d&#x27;avance sur l&#x27;an dernier à date — 121 lignes de saison contre 99   {&quot;famille&quot;:&quot;Kits carburateur&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="spring-2026-result" aria-labelledby="spring-2026-result-tab" tabindex="0" hidden><dl class="facts"><dt>Kits carburateur</dt><dd>137 season lines against 121 · +13.2 % · 16 March: below 20 %</dd><dt>decision</dt><dd>40887 · Kits carburateur : 34.8 % d&#x27;avance sur l&#x27;an dernier à date — 221 lignes de saison contre 164</dd><dt>read over</dt><dd>current [2026-01-01, 2026-03-23) · previous [2025-01-01, 2025-03-23) · 81 complete days · coverage 2026-03-23T18:00:00Z</dd><dt>Lames</dt><dd>54 season lines against 40 · +35 % · fewer than 50 lines last year: no decision</dd><dt>Bougies, every line</dt><dd>229 against 142 · +61.3 % (the early-order campaign) · season lines -4 %</dd><dt>decision</dt><dd>40905 · Lames : 56.7 % d&#x27;avance sur l&#x27;an dernier à date — 94 lignes de saison contre 60</dd><dt>read over</dt><dd>current [2026-01-01, 2026-04-06) · previous [2025-01-01, 2025-04-06) · 95 complete days · coverage 2026-04-06T18:00:00Z</dd><dt>Courroies</dt><dd>54 season lines against 65 · -16.9 % · behind: no decision</dd><dt>Lames</dt><dd>266 season lines against 224 · +18.8 % · 18 May: below 20 %, it leaves without a decision</dd><dt>Kits carburateur</dt><dd>512 season lines against 417 · +22.8 % · 1 June: still inside</dd><dt>Lames</dt><dd>292 season lines against 272 · +7.4 % · 1 June</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 01-run.json, 01-metric.json, 03-metric-refused.txt, 03-metric-apply.txt, 03-metric.json, 05-inbox.json, 14-metric.json, 15-run.json, 15-metric.json, 18-metric.json, 19-metric.json, 21-metric.json, 27-metric.json, 29-metric.json, decision-03-kits.json, decision-19-kits.json, decision-21-lames.json, 91-inbox.json, 92-process-list.txt · transform v1</p></div>
+42123  2min  saison-en-avance-sc1211  Lames : 56.7 % d&#x27;avance sur l&#x27;an dernier à date — 94 lignes de saison contre 60               {&quot;famille&quot;:&quot;Lames&quot;}
+42116  3min  saison-en-avance-sc1211  Kits carburateur : 34.8 % d&#x27;avance sur l&#x27;an dernier à date — 221 lignes de saison contre 164  {&quot;famille&quot;:&quot;Kits carburateur&quot;}
+42064  8min  saison-en-avance-sc1211  Kits carburateur : 22.2 % d&#x27;avance sur l&#x27;an dernier à date — 121 lignes de saison contre 99   {&quot;famille&quot;:&quot;Kits carburateur&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="spring-2026-result" aria-labelledby="spring-2026-result-tab" tabindex="0" hidden><dl class="facts"><dt>Kits carburateur</dt><dd>137 season lines against 121 · +13.2 % · 16 March: below 20 %</dd><dt>decision</dt><dd>42116 · Kits carburateur : 34.8 % d&#x27;avance sur l&#x27;an dernier à date — 221 lignes de saison contre 164</dd><dt>read over</dt><dd>current [2026-01-01, 2026-03-23) · previous [2025-01-01, 2025-03-23) · 81 complete days · coverage 2026-03-23T18:00:00Z</dd><dt>Lames</dt><dd>54 season lines against 40 · +35 % · fewer than 50 lines last year: no decision</dd><dt>Bougies, every line</dt><dd>229 against 142 · +61.3 % (the early-order campaign) · season lines -4 %</dd><dt>decision</dt><dd>42123 · Lames : 56.7 % d&#x27;avance sur l&#x27;an dernier à date — 94 lignes de saison contre 60</dd><dt>read over</dt><dd>current [2026-01-01, 2026-04-06) · previous [2025-01-01, 2025-04-06) · 95 complete days · coverage 2026-04-06T18:00:00Z</dd><dt>Courroies</dt><dd>54 season lines against 65 · -16.9 % · behind: no decision</dd><dt>Lames</dt><dd>266 season lines against 224 · +18.8 % · 18 May: below 20 %, it leaves without a decision</dd><dt>Kits carburateur</dt><dd>512 season lines against 417 · +22.8 % · 1 June: still inside</dd><dt>Lames</dt><dd>292 season lines against 272 · +7.4 % · 1 June</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 01-run.json, 01-metric.json, 03-metric-refused.txt, 03-metric-apply.txt, 03-metric.json, 05-inbox.json, 14-metric.json, 15-run.json, 15-metric.json, 18-metric.json, 19-metric.json, 21-metric.json, 27-metric.json, 29-metric.json, decision-03-kits.json, decision-19-kits.json, decision-21-lames.json, 91-inbox.json, 92-process-list.txt · transform v1</p></div>
   </div>
 </section>
 <section class="step" id="step-end" aria-labelledby="end-title" data-inactive>
@@ -540,15 +540,15 @@ Lames             1078    1195       292                   272                  
   </aside>
   <div class="views">
     <div role="tablist" class="view-tabs" aria-label="Deux printemps"><button type="button" role="tab" id="end-commands-tab" data-view="commands" aria-controls="end-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="end-result-tab" data-view="result" aria-controls="end-result" aria-selected="false" tabindex="-1">Résultat</button></div>
-    <div role="tabpanel" class="view-panel view-panel-commands" id="end-commands" aria-labelledby="end-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm inbox --process saison-en-avance-sb1211</span>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="end-commands" aria-labelledby="end-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm inbox --process saison-en-avance-sc1211</span>
 <span class="out">ID     WHEN  PROCESS                  MESSAGE                                                                                       ENTITY_KEY
-40905  2min  saison-en-avance-sb1211  Lames : 56.7 % d&#x27;avance sur l&#x27;an dernier à date — 94 lignes de saison contre 60               {&quot;famille&quot;:&quot;Lames&quot;}
-40887  3min  saison-en-avance-sb1211  Kits carburateur : 34.8 % d&#x27;avance sur l&#x27;an dernier à date — 221 lignes de saison contre 164  {&quot;famille&quot;:&quot;Kits carburateur&quot;}
-40680  8min  saison-en-avance-sb1211  Kits carburateur : 22.2 % d&#x27;avance sur l&#x27;an dernier à date — 121 lignes de saison contre 99   {&quot;famille&quot;:&quot;Kits carburateur&quot;}</span>
+42123  2min  saison-en-avance-sc1211  Lames : 56.7 % d&#x27;avance sur l&#x27;an dernier à date — 94 lignes de saison contre 60               {&quot;famille&quot;:&quot;Lames&quot;}
+42116  3min  saison-en-avance-sc1211  Kits carburateur : 34.8 % d&#x27;avance sur l&#x27;an dernier à date — 221 lignes de saison contre 164  {&quot;famille&quot;:&quot;Kits carburateur&quot;}
+42064  8min  saison-en-avance-sc1211  Kits carburateur : 22.2 % d&#x27;avance sur l&#x27;an dernier à date — 121 lignes de saison contre 99   {&quot;famille&quot;:&quot;Kits carburateur&quot;}</span>
 
 <span class="cmd"><span class="prompt">$</span> lm process list</span>
-<span class="out">NAME                                   ON                                            EMIT                                       ENABLED  STATE
-saison-en-avance-sb1211                metric scenario_saison_avance_sb1211          decision.saison-en-avance                  true     observing</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="end-result" aria-labelledby="end-result-tab" tabindex="0" hidden><dl class="facts"><dt>decisions</dt><dd>40680 Kits carburateur · 40887 Kits carburateur · 40905 Lames</dd><dt>process</dt><dd>saison-en-avance-sb1211 · observing</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 01-run.json, 01-metric.json, 03-metric-refused.txt, 03-metric-apply.txt, 03-metric.json, 05-inbox.json, 14-metric.json, 15-run.json, 15-metric.json, 18-metric.json, 19-metric.json, 21-metric.json, 27-metric.json, 29-metric.json, decision-03-kits.json, decision-19-kits.json, decision-21-lames.json, 91-inbox.json, 92-process-list.txt · transform v1</p></div>
+<span class="out">NAME                                   ON                                            EMIT                                           ENABLED  STATE
+saison-en-avance-sc1211                metric scenario_saison_avance_sc1211          decision.saison-en-avance                      true     observing</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="end-result" aria-labelledby="end-result-tab" tabindex="0" hidden><dl class="facts"><dt>decisions</dt><dd>42064 Kits carburateur · 42116 Kits carburateur · 42123 Lames</dd><dt>process</dt><dd>saison-en-avance-sc1211 · observing</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 01-run.json, 01-metric.json, 03-metric-refused.txt, 03-metric-apply.txt, 03-metric.json, 05-inbox.json, 14-metric.json, 15-run.json, 15-metric.json, 18-metric.json, 19-metric.json, 21-metric.json, 27-metric.json, 29-metric.json, decision-03-kits.json, decision-19-kits.json, decision-21-lames.json, 91-inbox.json, 92-process-list.txt · transform v1</p></div>
   </div>
 </section>
   <section class="limits"><h2>Limites</h2><ul><li>L&#x27;avance à date est un constat, pas une saison plus grosse: les lames avaient 56,7% d&#x27;avance en avril, 7,4% en juin. lumnik ne prédit pas la taille d&#x27;une saison et ne propose aucune commande.</li><li>to_date compare les jours depuis le 1er janvier au même nombre de jours de l&#x27;an dernier. Juste pour un printemps qui suit le calendrier; pour une vague qui suit Pâques, il comparerait les mauvais jours. lumnik n&#x27;a pas de période ancrée sur une date mobile.</li><li>Le même nombre de jours, pas les mêmes dates: 2024 avait un 29 février, donc le 3 mars 2025 la fenêtre de l&#x27;an dernier s&#x27;arrête au 1er mars 2024.</li><li>La présaison est écartée par le type que l&#x27;export écrit (type=SAISON). Un where n&#x27;a ni != ni in; lumnik ne juge pas une ligne mal typée.</li><li>Une baisse ne dit rien: une famille qui perd son avance, ou qui est en retard, ne décide rien dans ce process.</li><li>lumnik ne commande rien: la décision dit qu&#x27;une famille est en avance sur l&#x27;an dernier à date; un acheteur décide quoi commander.</li><li>Rejoué sur la stack self-host, image du hub lumnik main du 2026-12-10, lm de main. Grossiste, clients, références et commandes synthétiques.</li></ul></section>
