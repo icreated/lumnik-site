@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Achats legacy: un fournisseur cesse de tenir ses promesses quand la saison démarre, et l&#x27;ERP ne le montre qu&#x27;à la réception — lumnik</title>
+<meta name="description" content="Recevoir une décision la semaine où un fournisseur passe au-dessus de 30% de lignes en retard de plus de 7 jours sur quatre semaines, lignes encore en route comprises, et aucune tant qu&#x27;il y reste. Un distributeur de pièces de piscine achète à trois grossistes. Chaque lundi, l&#x27;ERP exporte toutes ses lignes d&#x27;achat: commandée le, promise le, reçue le. La réception arrive en retard, c&#x27;est le problème: l&#x27;attendre cache la saison. Une métrique stockée: par fournisseur, sur les quatre dernières semaines complètes de promesses, les lignes dues, celles à plus de 7 jours de retard, leur part. Une ligne passée sa promesse et pas encore reçue compte, jusqu&#x27;au jour que la source atteste. Un Process décide quand un fournisseur entre au-dessus de 30%, au moins 10 lignes dues. Un Export envoie le tableau des fournisseurs à l&#x27;acheteur à chaque résultat. 23 lundis, du 2 mars au 3 août: Quintessa Aqua entre le 23 mars et sort le 25 mai; Brasilis Pièces entre le 20 juillet; Tamarel Négoce jamais.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/supplier-breaks-promises-in-the-rush/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/supplier-breaks-promises-in-the-rush/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>Achats legacy: un fournisseur cesse de tenir ses promesses quand la saison démarre, et l&#x27;ERP ne le montre qu&#x27;à la réception</h1>
+    <p class="goal"><strong>Objectif</strong> Recevoir une décision la semaine où un fournisseur passe au-dessus de 30% de lignes en retard de plus de 7 jours sur quatre semaines, lignes encore en route comprises, et aucune tant qu&#x27;il y reste.</p>
+    <p class="lede">Un distributeur de pièces de piscine achète à trois grossistes. Chaque lundi, l&#x27;ERP exporte toutes ses lignes d&#x27;achat: commandée le, promise le, reçue le. La réception arrive en retard, c&#x27;est le problème: l&#x27;attendre cache la saison.</p><ul class="lede-list"><li>une métrique stockée: par fournisseur, sur les quatre dernières semaines complètes de promesses, les lignes dues, celles à plus de 7 jours de retard, leur part</li><li>une ligne passée sa promesse et pas encore reçue compte, jusqu&#x27;au jour que la source atteste</li><li>un Process décide quand un fournisseur entre au-dessus de 30%, au moins 10 lignes dues</li><li>un Export envoie le tableau des fournisseurs à l&#x27;acheteur à chaque résultat</li><li>23 lundis, du 2 mars au 3 août: Quintessa Aqua entre le 23 mars et sort le 25 mai; Brasilis Pièces entre le 20 juillet; Tamarel Négoce jamais</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Achats</li><li class="tag">Approvisionnement</li><li class="tag">Distribution de pièces de piscine</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Metric</li><li class="tag kind">Process</li><li class="tag kind">Export</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-declare" data-step="declare" aria-current="step"><span class="num">1 · Déclarer</span><span class="sub">Lundi 2 mars, le point de départ</span></a><a href="#step-rush" data-step="rush"><span class="num">2 · Entrer</span><span class="sub">Lundis 9, 16 et 23 mars</span></a><a href="#step-inside" data-step="inside"><span class="num">3 · Rester</span><span class="sub">Du 30 mars au 18 mai</span></a><a href="#step-leave" data-step="leave"><span class="num">4 · Sortir</span><span class="sub">Lundi 25 mai</span></a><a href="#step-july" data-step="july"><span class="num">5 · Juillet</span><span class="sub">Du 1er juin au 20 juillet</span></a><a href="#step-year" data-step="year"><span class="num">6 · L&#x27;année</span><span class="sub">Lundis 27 juillet et 3 août</span></a><a href="#step-again" data-step="again"><span class="num">7 · Rejouer</span><span class="sub">Les mêmes chiffres</span></a></nav>
+  <section class="step" id="step-declare" aria-labelledby="declare-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="declare-title">Trois saisons de lignes d&#x27;achat, une métrique sur quatre semaines, une politique: le point de départ ne décide rien</h2>
+      <p>Le premier lundi, l&#x27;ERP dépose achats.csv sur son serveur SFTP: 8 003 lignes commandées du 1er février 2023 au 27 février 2026.</p><ul class="prose-list"><li>snapshot: true: chaque fichier est l&#x27;état entier; recu_le reste vide tant que la ligne est en route</li><li>durations: delai_promis de la commande à la promesse; retard de la promesse à la réception, une ligne ouverte comptée jusqu&#x27;à la couverture de la source</li><li>lignes: les promesses plausibles, 1 à 30 jours après la commande</li><li>periods: les quatre dernières semaines complètes de promesses</li><li>when: taux_retard au-dessus de 30, au moins 10 lignes dues; roll: continue</li><li>l&#x27;Export envoie un premier tableau, 3 lignes</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Jamais contre l&#x27;horloge</strong><p>La date du serveur n&#x27;est jamais lue: le même fichier à la même couverture donne le même résultat. Ici, la couverture est le lundi à 07:00 UTC.</p></div></li><li><span class="n">2</span><div><strong>Ce que le taux lit</strong><p>Le 2 mars, Tamarel Négoce: 23 lignes dues sur 69 promises dans la fenêtre, 33,3% lues; les autres n&#x27;ont pas de promesse plausible.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>La question de l&#x27;acheteur se déclare: des durées entre deux dates, une fenêtre de quatre semaines, une politique d&#x27;entrée, un envoi.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-source-tab" data-view="source" aria-controls="declare-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="declare-source" aria-labelledby="declare-source-tab" tabindex="0"><figure class="source"><figcaption>achats-1.csv</figcaption><pre class="code">ligne;fournisseur;marque;reference;quantite;commande_le;promis_le;recu_le
+A-00001;Tamarel Négoce;POLARIS;D-20;6;2023-02-01;2023-04-06;2023-02-04 16:00
+A-00002;Tamarel Négoce;HAYWARD;PRX20007;1;2023-02-01;2023-02-01;2023-02-18 15:00
+A-00003;Tamarel Négoce;POLARIS;9-100-3105;10;2023-02-01;2023-02-14;2023-02-19 13:00
+B-00001;Quintessa Aqua;PENTAIR;302310;6;2023-02-01;2023-06-11;2023-02-20 14:00
+B-00002;Quintessa Aqua;POLARIS;G-52;10;2023-02-01;2023-02-01;2023-02-09 15:00
+B-00003;Quintessa Aqua;HAYWARD;SKX16000C;2;2023-02-01;2023-02-01;2023-02-13 09:00
+C-00001;Brasilis Pièces;ASTRAL;ASTRAL5200;1;2023-02-01;2023-05-23;2023-02-19 13:00
+C-00002;Brasilis Pièces;HAYWARD;ORNX15013;4;2023-02-01;2023-02-01;2023-02-14 08:00
+C-00003;Brasilis Pièces;PENTAIR;U9-229;2;2023-02-01;2023-02-15;2023-02-20 13:00
+A-00004;Tamarel Négoce;PENTAIR;G-15-4689;6;2023-02-02;2023-02-15;2023-02-18 11:00
+A-00005;Tamarel Négoce;PENTAIR;G-15-4493;1;2023-02-02;2023-02-02;2023-02-08 13:00
+A-00006;Tamarel Négoce;HAYWARD;ORNX15013;10;2023-02-02;2023-02-06;2023-02-08 14:00
+B-00004;Quintessa Aqua;POLARIS;G-52;2;2023-02-02;2023-02-02;2023-02-21 16:00
+B-00005;Quintessa Aqua;HAYWARD;PRX20008;10;2023-02-02;2023-02-02;2023-02-20 08:00
+B-00006;Quintessa Aqua;PENTAIR;G-15-4687;1;2023-02-02;2023-02-08;2023-02-09 08:00
+C-00004;Brasilis Pièces;ASTRAL;TRAIAST006;2;2023-02-02;2023-05-20;2023-02-08 12:00
+C-00005;Brasilis Pièces;HAYWARD;SPX1408C;2;2023-02-02;2023-02-11;2023-02-12 08:00
+C-00006;Brasilis Pièces;HAYWARD;PRX20007;10;2023-02-02;2023-02-02;2023-02-22 08:00
+C-00007;Brasilis Pièces;PENTAIR;R152501W;2;2023-02-02;2023-02-19;2023-02-19 09:00</pre><p class="source-more">… 7984 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-achats.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-achats.yaml — the purchase lines the ERP exports every Monday: one row per line ordered, `recu_le` empty while the</span></span><span class="line"><span class="comment"># line is still on the way. Each export is the whole state (a snapshot); its file time is the coverage the run attests.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-promesses-achats-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [promesses-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2297</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /exports/achats.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_PROMESSES_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the ERP&#x27;s export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:ERP_FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">refresh</span>:</span><span class="line hl">    <span class="key">snapshot</span>: true</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-date: { column: commande_le, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span><span class="line">      - parse-date: { column: promis_le, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span><span class="line">      - parse-date: { column: recu_le, formats: [<span class="str">&quot;yyyy-MM-dd HH:mm&quot;</span>], zone: UTC }</span></code></pre><div class="file"><span class="filename">manifests/20-ligne.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-ligne.yaml — one purchase line, matched on its number. `zone: Europe/Paris`: a reception time is read as its day</span></span><span class="line"><span class="comment"># in Paris, the business&#x27;s day.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioPromesseLigneA</span><span class="line"><span class="key">match</span>: [ligne]</span><span class="line"><span class="key">scopes</span>: [promesses-a]</span><span class="line"><span class="key">zone</span>: Europe/Paris</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_promesses_achats_a</span><span class="line">    <span class="key">map</span>: { ligne: ligne, fournisseur: fournisseur, marque: marque, reference: reference, quantite: quantite, commande_le: commande_le, promis_le: promis_le, recu_le: recu_le }</span></code></pre><div class="file"><span class="filename">manifests/30-promesses.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-promesses.yaml — per supplier, over the last four complete weeks of promise dates, the share of lines more than</span></span><span class="line"><span class="comment"># 7 days later than the supplier said.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># A promise is plausible when it falls 1 to 30 days after the order (`delai_promis`); about 70 % of the dates the ERP</span></span><span class="line"><span class="comment"># holds are not promises (the order date, or a date months away), so the rate reads the plausible ones and says, beside</span></span><span class="line"><span class="comment"># it, how many lines it does not read. `retard` counts a line still open to the day the sources attest (`open:</span></span><span class="line"><span class="comment"># coverage`, which needs `materialize: true`): a line past its promise and not received is late. A formula</span></span><span class="line"><span class="comment"># over counts alone is refused (no unit), so the share is a rate: lignes / toutes * 100, in %.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_promesses_4s_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: promesses-a</span><span class="line">  <span class="key">title</span>: Promesses fournisseurs, 4 dernières semaines complètes</span><span class="line">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioPromesseLigneA</span><span class="line">  <span class="key">by</span>: [fournisseur]</span><span class="line">  <span class="key">durations</span>:</span><span class="line hl">    <span class="key">delai_promis</span>: { from: commande_le, to: promis_le, open: empty }</span><span class="line hl">    <span class="key">retard</span>: { from: promis_le, to: recu_le, open: coverage }</span><span class="line">  <span class="key">measures</span>:</span><span class="line hl">    <span class="key">lignes</span>: { count: retard, where: [delai_promis&gt;=1, delai_promis&lt;=30] }</span><span class="line hl">    <span class="key">en_retard</span>: { count: rows, where: [delai_promis&gt;=1, delai_promis&lt;=30, retard&gt;7] }</span><span class="line">    <span class="key">toutes</span>: { count: rows }</span><span class="line">  <span class="key">periods</span>:</span><span class="line">    <span class="key">sem4</span>:</span><span class="line">      <span class="key">on</span>: promis_le</span><span class="line hl">      <span class="key">period</span>: week</span><span class="line hl">      <span class="key">compare</span>: complete</span><span class="line hl">      <span class="key">span</span>: 4</span><span class="line">      <span class="key">measures</span>: [lignes, en_retard, toutes]</span><span class="line">      <span class="key">formulas</span>:</span><span class="line">        <span class="key">taux_retard</span>: { formula: <span class="str">&quot;round(en_retard_current / lignes_current * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span><span class="line">        <span class="key">part_lue</span>: { formula: <span class="str">&quot;round(lignes_current / toutes_current * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/31-annee.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 31-annee.yaml — each supplier&#x27;s year: per promise month, the plausible lines, the late ones and their share.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># Same entity, same durations, open lines counted to the coverage. Month by month, the seasons are visible: one supplier</span></span><span class="line"><span class="comment"># in March to May, another in July, the third never.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_promesses_mois_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: promesses-a</span><span class="line">  <span class="key">title</span>: Promesses fournisseurs, mois par mois</span><span class="line">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioPromesseLigneA</span><span class="line">  <span class="key">by</span>:</span><span class="line">    - fournisseur</span><span class="line">    <span class="dash">-</span> <span class="key">month</span>: promis_le</span><span class="line">  <span class="key">durations</span>:</span><span class="line hl">    <span class="key">delai_promis</span>: { from: commande_le, to: promis_le, open: empty }</span><span class="line hl">    <span class="key">retard</span>: { from: promis_le, to: recu_le, open: coverage }</span><span class="line">  <span class="key">measures</span>:</span><span class="line hl">    <span class="key">lignes</span>: { count: retard, where: [delai_promis&gt;=1, delai_promis&lt;=30] }</span><span class="line hl">    <span class="key">en_retard</span>: { count: rows, where: [delai_promis&gt;=1, delai_promis&lt;=30, retard&gt;7] }</span><span class="line">    <span class="key">taux_retard</span>: { formula: <span class="str">&quot;round(en_retard / lignes * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/40-promesses-tenues.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-promesses-tenues.yaml — tell the buyer when a supplier ENTERS « more than 30 % of its due lines late, at least 10</span></span><span class="line"><span class="comment"># lines due », over the last four complete weeks.</span></span><span class="line"><span class="comment">#</span></span><span class="line hl"><span class="comment"># `roll: continue`: a new week is a new period every Monday, and a supplier already inside stays inside without deciding</span></span><span class="line"><span class="comment"># again; it decides once when it enters, and starts again after it has left. (`rearm` would decide again every week.)</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: promesses-fournisseur-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: promesses-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_promesses_4s_a</span><span class="line">  <span class="key">when</span>:</span><span class="line hl">    - sem4_taux_retard&gt;30</span><span class="line hl">    - sem4_lignes_current&gt;=10</span><span class="line hl">  <span class="key">roll</span>: continue</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.promesses-fournisseur</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{fournisseur} : {sem4_taux_retard} % des lignes dues à plus de 7 jours de retard sur 4 semaines ({sem4_en_retard_current} sur {sem4_lignes_current})&quot;</span></span></code></pre><div class="file"><span class="filename">manifests/50-export.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 50-export.yaml — the suppliers&#x27; table of the four weeks, sent to the buyer&#x27;s folder each time the metric is published.</span></span><span class="line"><span class="comment"># The same bytes are not sent twice: such a run ends Unchanged.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Export</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: promesses-fournisseurs-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: promesses-a</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">metric</span>: scenario_promesses_4s_a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_promesses_4s_a</span><span class="line">  <span class="key">columns</span>: [fournisseur, sem4_lignes_current, sem4_en_retard_current, sem4_taux_retard, sem4_toutes_current, sem4_part_lue]</span><span class="line">  <span class="key">order</span>: [fournisseur]</span><span class="line">  <span class="key">format</span>: { kind: csv }</span><span class="line hl">  <span class="key">mode</span>: snapshot</span><span class="line">  <span class="key">destination</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2297</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /exports/out/promesses-${generation}.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_PROMESSES_A_SFTP</span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:ERP_FINGERPRINT_READ_AT_REPLAY&quot;</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-achats.yaml</span>
+<span class="out">Applied connector &quot;scenario-promesses-achats-rc1211&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-promesses-achats-rc1211</span>
+<span class="out">run scheduled: 948caf67-bcbd-415d-89cc-4c8e4508dff7</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-ligne.yaml</span>
+<span class="out">Applied entity &quot;ScenarioPromesseLigneRc1211&quot; → connector.&quot;v_scenariopromesselignerc1211&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-promesses.yaml</span>
+<span class="out">Applied metric &quot;scenario_promesses_4s_rc1211&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 31-annee.yaml</span>
+<span class="out">Applied metric &quot;scenario_promesses_mois_rc1211&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_promesses_4s_rc1211</span>
+<span class="out">Promesses fournisseurs, 4 dernières semaines complètes
+
+FOURNISSEUR      LIGNES  EN_RETARD  TOUTES  SEM4_LIGNES_CURRENT  SEM4_LIGNES_PREVIOUS  SEM4_EN_RETARD_CURRENT  SEM4_EN_RETARD_PREVIOUS  SEM4_TOUTES_CURRENT  SEM4_TOUTES_PREVIOUS  SEM4_TAUX_RETARD  SEM4_PART_LUE  SEM4_CURRENT_START  SEM4_CURRENT_END  SEM4_PREVIOUS_START  SEM4_PREVIOUS_END  SEM4_DAYS  SEM4_COVERAGE_AS_OF            _DISPUTED
+Brasilis Pièces  826     75         2661    19                   22                    2                       0                        64                   65                    10.5              29.7           2026-02-02          2026-03-02        2026-01-05           2026-02-02         28         2026-03-02T07:00:00.000+00:00  0
+Quintessa Aqua   770     101        2664    15                   17                    0                       0                        57                   64                    0.0               26.3           2026-02-02          2026-03-02        2026-01-05           2026-02-02         28         2026-03-02T07:00:00.000+00:00  0
+Tamarel Négoce   786     27         2678    23                   16                    1                       0                        69                   60                    4.3               33.3           2026-02-02          2026-03-02        2026-01-05           2026-02-02         28         2026-03-02T07:00:00.000+00:00  0
+
+  sem4_taux_retard: %
+  sem4_part_lue: %
+  sem4_days: days
+  lignes = count(retard) filter (delai_promis&gt;=1 and delai_promis&lt;=30), by fournisseur; delai_promis = days from commande_le to promis_le (Europe/Paris), an open line left empty; retard = days from promis_le to recu_le (Europe/Paris), an open line counted to the sources&#x27; coverage
+  en_retard = count(rows) filter (delai_promis&gt;=1 and delai_promis&lt;=30 and retard&gt;7), by fournisseur; delai_promis = days from commande_le to promis_le (Europe/Paris), an open line left empty; retard = days from promis_le to recu_le (Europe/Paris), an open line counted to the sources&#x27; coverage
+  toutes = count(rows), by fournisseur
+  delai_promis = days from commande_le to promis_le (Europe/Paris), an open line left empty
+  retard = days from promis_le to recu_le (Europe/Paris), an open line counted to the sources&#x27; coverage
+  sem4 = over promis_le, the last 4 complete weeks against the 4 complete weeks before (Europe/Paris)
+  sem4: current [2026-02-02, 2026-03-02), previous [2026-01-05, 2026-02-02), 28 complete days
+  data as of: 2026-03-02T07:00:00Z (oldest source)
+  computed 2026-12-11T00:10:25.085770Z
+  coverage 2026-03-02T07:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 40-promesses-tenues.yaml</span>
+<span class="out">Applied process &quot;promesses-fournisseur-rc1211&quot; → metric scenario_promesses_4s_rc1211, emits decision.promesses-fournisseur</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export apply -f 50-export.yaml</span>
+<span class="out">Applied export &quot;promesses-fournisseurs-rc1211&quot; → metric scenario_promesses_4s_rc1211, scope promesses-rc1211</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run promesses-fournisseurs-rc1211 --wait</span>
+<span class="out">Run           e3e9726a-9441-4468-bb26-3b2ab3bc2898
+Export        promesses-fournisseurs-rc1211
+Metric        scenario_promesses_4s_rc1211
+Scope         promesses-rc1211
+Destination   sftp
+Status        Completed
+Trigger       metric
+Attempt       1
+Started       2026-12-11 01:10:40
+Ended         2026-12-11 01:10:41
+Rows          3
+Bytes         258
+SHA-256       541ceb1dcc305b22b4cabac2bd6e92dbe1b46902d675572408567f0f9919936e
+Location      /exports/out/promesses-568.csv
+Generation    568</span>
+<span class="note">• delivery 4db8593c accepted — waiting for the run that takes it</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>purchase lines, week 1</dt><dd>Completed · IN 8003 · OUT 8003 · covered to 2026-03-02T07:00:00Z</dd><dt>week 1, promises</dt><dd>2026-02-02 to 2026-03-02 (excluded), four complete weeks</dd><dt>Brasilis Pièces</dt><dd>10.5 % late · 2 of 19 lines due · 64 lines in the window, 29.7 % read</dd><dt>Quintessa Aqua</dt><dd>0.0 % late · 0 of 15 lines due · 57 lines in the window, 26.3 % read</dd><dt>Tamarel Négoce</dt><dd>4.3 % late · 1 of 23 lines due · 69 lines in the window, 33.3 % read</dd><dt>process</dt><dd>Applied process &quot;promesses-fournisseur-rc1211&quot; → metric scenario_promesses_4s_rc1211, emits decision.promesses-fournisseur</dd><dt>export, first run</dt><dd>Completed · 3 rows · /exports/out/promesses-568.csv</dd><dt>decisions at the starting point</dt><dd>0</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 04-process-apply.txt, 06-export-first.txt, 07-inbox.json, 10-run.json, 19-metric.json, w2-run.json, w3-run.json, w4-run.json, w5-run.json, w6-run.json, w7-run.json, w8-run.json, w9-run.json, w10-run.json, w11-run.json, w12-run.json, w13-run.json, w14-run.json, w15-run.json, w16-run.json, w17-run.json, w18-run.json, w19-run.json, w20-run.json, w21-run.json, w22-run.json, w23-run.json, w2-metric.json, w3-metric.json, w4-metric.json, w5-metric.json, w6-metric.json, w7-metric.json, w8-metric.json, w9-metric.json, w10-metric.json, w11-metric.json, w12-metric.json, w13-metric.json, w14-metric.json, w15-metric.json, w16-metric.json, w17-metric.json, w18-metric.json, w19-metric.json, w20-metric.json, w21-metric.json, w22-metric.json, w23-metric.json, w4-inbox.txt, w13-inbox.txt, w21-inbox.txt, decision-w4-B.json, decision-w21-C.json, 91-inbox.json, 92-months.json, 93-export-runs-before.txt, 94-metric-reapply.txt, 95-export-runs-after.txt, 96-export-status.txt · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-rush" aria-labelledby="rush-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="rush-title">Le 23 mars, Quintessa Aqua entre: 33,3% de lignes en retard, dont trois pas encore reçues</h2>
+      <p>Trois lundis, trois fichiers: les commandes de la semaine et les réceptions arrivées depuis. Les promesses de Quintessa Aqua pour après le 9 mars glissent.</p><ul class="prose-list"><li>9 et 16 mars: 0% pour Quintessa Aqua, rien</li><li>23 mars: 4 lignes dues sur 12 à plus de 7 jours de retard, 33,3%: une décision</li><li>trois de ces quatre lignes ne sont pas reçues: B-02640, B-02650, B-02655, en retard jusqu&#x27;au 23 mars</li><li>lue sur les seules lignes reçues, Quintessa Aqua serait à 14,3%, 1 sur 7, et ne dirait rien</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une ligne ouverte compte</strong><p>B-02640, promise pour le 9 mars, n&#x27;est pas reçue le 23: 14 jours de retard au jour que la source atteste.</p></div></li><li><span class="n">2</span><div><strong>La décision dit jusqu&#x27;où</strong><p>lm inbox get montre « covered to 2026-03-23 08:00 »: la décision vaut pour ce que les fichiers disaient ce lundi-là.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une ligne encore en route compte: le retard se voit la semaine où il commence, pas le jour où la marchandise arrive.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Entrer"><button type="button" role="tab" id="rush-source-tab" data-view="source" aria-controls="rush-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="rush-commands-tab" data-view="commands" aria-controls="rush-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="rush-result-tab" data-view="result" aria-controls="rush-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="rush-source" aria-labelledby="rush-source-tab" tabindex="0"><figure class="source"><figcaption>quintessa-aqua-lignes-dues-semaine-4.csv</figcaption><pre class="code">ligne;fournisseur;marque;reference;quantite;commande_le;promis_le;recu_le
+B-02628;Quintessa Aqua;PENTAIR;G-15-4493;2;2026-02-13;2026-02-27;2026-02-27 09:00
+B-02633;Quintessa Aqua;HAYWARD;SKX9411HD;10;2026-02-16;2026-03-06;2026-03-11 11:00
+B-02640;Quintessa Aqua;PENTAIR;G-15-4493;1;2026-02-18;2026-03-09;
+B-02644;Quintessa Aqua;HAYWARD;SKX16000C;4;2026-02-19;2026-02-26;2026-02-24 08:00
+B-02649;Quintessa Aqua;HAYWARD;ORNX15013;10;2026-02-23;2026-03-10;2026-03-22 14:00
+B-02650;Quintessa Aqua;HAYWARD;ORNX15008;4;2026-02-23;2026-03-12;
+B-02653;Quintessa Aqua;PENTAIR;R39300600;1;2026-02-24;2026-02-28;2026-03-04 14:00
+B-02654;Quintessa Aqua;POLARIS;C-55;6;2026-02-24;2026-03-17;
+B-02655;Quintessa Aqua;POLARIS;K-13;1;2026-02-24;2026-03-10;
+B-02656;Quintessa Aqua;HAYWARD;PRX20007;4;2026-02-25;2026-03-07;2026-03-10 12:00
+B-02662;Quintessa Aqua;HAYWARD;PDFX9958;2;2026-02-27;2026-03-06;2026-03-08 09:00
+B-02698;Quintessa Aqua;ASTRAL;ASTRAL1274;6;2026-03-16;2026-03-22;</pre></figure><figure class="source"><figcaption>achats-2-a-4-nouvelles-lignes.csv</figcaption><pre class="code">ligne;fournisseur;marque;reference;quantite;commande_le;promis_le;recu_le
+C-02575;Brasilis Pièces;HAYWARD;PRDX240;6;2026-01-22;2026-02-07;2026-03-04 13:00
+C-02599;Brasilis Pièces;ASTRAL;TRAIAST006;6;2026-02-02;2026-02-17;2026-03-11 12:00
+A-02636;Tamarel Négoce;HAYWARD;ORNX15008;6;2026-02-10;2026-03-02;2026-03-05 16:00
+A-02637;Tamarel Négoce;PENTAIR;302310;10;2026-02-10;2026-03-01;2026-03-05 14:00
+B-02620;Quintessa Aqua;POLARIS;K-13;2;2026-02-10;2026-04-18;2026-03-02 12:00
+B-02622;Quintessa Aqua;POLARIS;C-6;10;2026-02-11;2026-04-01;2026-03-02 13:00
+C-02625;Brasilis Pièces;HAYWARD;PRX20008;1;2026-02-12;2026-07-06;2026-03-02 14:00
+C-02626;Brasilis Pièces;HAYWARD;PRDX240;4;2026-02-12;2026-05-24;2026-03-04 12:00
+B-02629;Quintessa Aqua;POLARIS;C-6;10;2026-02-13;2026-06-15;2026-03-04 13:00
+B-02631;Quintessa Aqua;PENTAIR;U9-229;2;2026-02-13;2026-04-30;2026-03-05 11:00
+A-02647;Tamarel Négoce;PENTAIR;G-15-4689;1;2026-02-16;2026-02-16;2026-03-02 09:00
+A-02648;Tamarel Négoce;POLARIS;C-55;6;2026-02-16;2026-02-16;2026-03-06 10:00
+B-02633;Quintessa Aqua;HAYWARD;SKX9411HD;10;2026-02-16;2026-03-06;2026-03-11 11:00
+B-02634;Quintessa Aqua;HAYWARD;ORNX15008;2;2026-02-16;2026-04-30;2026-03-02 10:00
+B-02635;Quintessa Aqua;POLARIS;9-100-9001;2;2026-02-16;2026-04-30;2026-03-05 11:00
+C-02632;Brasilis Pièces;PENTAIR;R39303500;10;2026-02-16;2026-02-16;2026-03-02 09:00
+C-02634;Brasilis Pièces;PENTAIR;G-15-4689;1;2026-02-16;2026-02-16;2026-03-08 08:00
+C-02635;Brasilis Pièces;POLARIS;K-13;10;2026-02-17;2026-02-17;2026-03-05 16:00
+C-02637;Brasilis Pièces;HAYWARD;PRX9513;6;2026-02-17;2026-05-21;2026-03-08 16:00</pre><p class="source-more">… 203 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="rush-commands" aria-labelledby="rush-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-promesses-achats-rc1211</span>
+<span class="out">run scheduled: 50ee3efc-f30a-43c6-8774-a5d0131711b2</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-promesses-achats-rc1211</span>
+<span class="out">run scheduled: 5ec037e9-174b-455d-aa65-acc5b8567701</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-promesses-achats-rc1211</span>
+<span class="out">run scheduled: 0ba92f11-f3f5-4868-a63b-45309514b135</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 41674</span>
+<span class="out">DECISION   41674 · promesses-fournisseur-rc1211 · 2026-12-11 01:11 · open
+MESSAGE    Quintessa Aqua : 33.3 % des lignes dues à plus de 7 jours de retard sur 4 semaines (4 sur 12)
+METRIC     Promesses fournisseurs, 4 dernières semaines complètes · result 574 · as of 2026-03-23 08:00, covered to 2026-03-23 08:00
+SUBJECT    fournisseur Quintessa Aqua
+WHY        sem4_taux_retard &gt; 30: 33.3 %  (formula(round((sem4_en_retard_current / sem4_lignes_current) * 100, 1)); sem4_en_retard_current = en_retard over the current window; sem4_lignes_current = lignes over the current window; en_retard = count(rows) filter (delai_promis&gt;=1 and delai_promis&lt;=30 and retard&gt;7); lignes = count(retard) filter (delai_promis&gt;=1 and delai_promis&lt;=30); over: by fournisseur; delai_promis = days from commande_le to promis_le (Europe/Paris), an open line left empty; retard = days from promis_le to recu_le (Europe/Paris), an open line counted to the sources&#x27; coverage; over promis_le, the last 4 complete weeks against the 4 complete weeks before (Europe/Paris); current [2026-02-23, 2026-03-23), previous [2026-01-26, 2026-02-23), 28 complete days, coverage 2026-03-23T07:00:00Z)
+           sem4_lignes_current &gt;= 10: 12  (count(retard) filter (delai_promis&gt;=1 and delai_promis&lt;=30), by fournisseur; delai_promis = days from commande_le to promis_le (Europe/Paris), an open line left empty; retard = days from promis_le to recu_le (Europe/Paris), an open line counted to the sources&#x27; coverage; over promis_le, the last 4 complete weeks (Europe/Paris): lignes over the current window; current [2026-02-23, 2026-03-23), previous [2026-01-26, 2026-02-23), 28 complete days, coverage 2026-03-23T07:00:00Z)
+CITED      sem4_en_retard_current: 4  (count(rows) filter (delai_promis&gt;=1 and delai_promis&lt;=30 and retard&gt;7), by fournisseur; delai_promis = days from commande_le to promis_le (Europe/Paris), an open line left empty; retard = days from promis_le to recu_le (Europe/Paris), an open line counted to the sources&#x27; coverage; over promis_le, the last 4 complete weeks (Europe/Paris): en_retard over the current window; current [2026-02-23, 2026-03-23), previous [2026-01-26, 2026-02-23), 28 complete days, coverage 2026-03-23T07:00:00Z)
+SINCE      not met at result 572
+ENDS WHEN  sem4_taux_retard &lt;= 30 or sem4_lignes_current &lt; 10
+DISPUTED   0</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_promesses_4s_rc1211</span>
+<span class="out">Promesses fournisseurs, 4 dernières semaines complètes
+
+FOURNISSEUR      LIGNES  EN_RETARD  TOUTES  SEM4_LIGNES_CURRENT  SEM4_LIGNES_PREVIOUS  SEM4_EN_RETARD_CURRENT  SEM4_EN_RETARD_PREVIOUS  SEM4_TOUTES_CURRENT  SEM4_TOUTES_PREVIOUS  SEM4_TAUX_RETARD  SEM4_PART_LUE  SEM4_CURRENT_START  SEM4_CURRENT_END  SEM4_PREVIOUS_START  SEM4_PREVIOUS_END  SEM4_DAYS  SEM4_COVERAGE_AS_OF            _DISPUTED
+Brasilis Pièces  843     77         2712    19                   18                    2                       2                        61                   61                    10.5              31.1           2026-02-23          2026-03-23        2026-01-26           2026-02-23         28         2026-03-23T07:00:00.000+00:00  0
+Quintessa Aqua   779     105        2710    12                   15                    4                       0                        62                   55                    33.3              19.4           2026-02-23          2026-03-23        2026-01-26           2026-02-23         28         2026-03-23T07:00:00.000+00:00  0
+Tamarel Négoce   801     27         2727    16                   24                    0                       1                        61                   69                    0.0               26.2           2026-02-23          2026-03-23        2026-01-26           2026-02-23         28         2026-03-23T07:00:00.000+00:00  0
+
+  sem4_taux_retard: %
+  sem4_part_lue: %
+  sem4_days: days
+  lignes = count(retard) filter (delai_promis&gt;=1 and delai_promis&lt;=30), by fournisseur; delai_promis = days from commande_le to promis_le (Europe/Paris), an open line left empty; retard = days from promis_le to recu_le (Europe/Paris), an open line counted to the sources&#x27; coverage
+  en_retard = count(rows) filter (delai_promis&gt;=1 and delai_promis&lt;=30 and retard&gt;7), by fournisseur; delai_promis = days from commande_le to promis_le (Europe/Paris), an open line left empty; retard = days from promis_le to recu_le (Europe/Paris), an open line counted to the sources&#x27; coverage
+  toutes = count(rows), by fournisseur
+  delai_promis = days from commande_le to promis_le (Europe/Paris), an open line left empty
+  retard = days from promis_le to recu_le (Europe/Paris), an open line counted to the sources&#x27; coverage
+  sem4 = over promis_le, the last 4 complete weeks against the 4 complete weeks before (Europe/Paris)
+  sem4: current [2026-02-23, 2026-03-23), previous [2026-01-26, 2026-02-23), 28 complete days
+  data as of: 2026-03-23T07:00:00Z (oldest source)
+  computed 2026-12-11T00:11:45.033858Z
+  coverage 2026-03-23T07:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process promesses-fournisseur-rc1211</span>
+<span class="out">ID     WHEN      PROCESS                       MESSAGE                                                                                        ENTITY_KEY
+41674  just now  promesses-fournisseur-rc1211  Quintessa Aqua : 33.3 % des lignes dues à plus de 7 jours de retard sur 4 semaines (4 sur 12)  {&quot;fournisseur&quot;:&quot;Quintessa Aqua&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="rush-result" aria-labelledby="rush-result-tab" tabindex="0" hidden><dl class="facts"><dt>purchase lines, weeks 2 to 4</dt><dd>3 runs Completed · IN = OUT, 8052 to 8149 lines</dd><dt>Quintessa Aqua, week by week</dt><dd>w1 0.0 % · w2 0.0 % · w3 0.0 % · w4 33.3 %</dd><dt>week 4, promises</dt><dd>2026-02-23 to 2026-03-23 (excluded), four complete weeks</dd><dt>Brasilis Pièces</dt><dd>10.5 % late · 2 of 19 lines due · 61 lines in the window, 31.1 % read</dd><dt>Quintessa Aqua</dt><dd>33.3 % late · 4 of 12 lines due · 62 lines in the window, 19.4 % read</dd><dt>Tamarel Négoce</dt><dd>0.0 % late · 0 of 16 lines due · 61 lines in the window, 26.2 % read</dd><dt>decision</dt><dd>41674 · Quintessa Aqua : 33.3 % des lignes dues à plus de 7 jours de retard sur 4 semaines (4 sur 12)</dd><dt>it read</dt><dd>Promesses fournisseurs, 4 dernières semaines complètes · result 574 · definition 1 · covered to 2026-03-23T07:00:00Z</dd><dt>late and still open</dt><dd>3: B-02640, B-02650, B-02655</dd><dt>on the received lines only (oracle)</dt><dd>14.3 % of 7</dd><dt>decisions on weeks 2 to 4</dt><dd>1</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 04-process-apply.txt, 06-export-first.txt, 07-inbox.json, 10-run.json, 19-metric.json, w2-run.json, w3-run.json, w4-run.json, w5-run.json, w6-run.json, w7-run.json, w8-run.json, w9-run.json, w10-run.json, w11-run.json, w12-run.json, w13-run.json, w14-run.json, w15-run.json, w16-run.json, w17-run.json, w18-run.json, w19-run.json, w20-run.json, w21-run.json, w22-run.json, w23-run.json, w2-metric.json, w3-metric.json, w4-metric.json, w5-metric.json, w6-metric.json, w7-metric.json, w8-metric.json, w9-metric.json, w10-metric.json, w11-metric.json, w12-metric.json, w13-metric.json, w14-metric.json, w15-metric.json, w16-metric.json, w17-metric.json, w18-metric.json, w19-metric.json, w20-metric.json, w21-metric.json, w22-metric.json, w23-metric.json, w4-inbox.txt, w13-inbox.txt, w21-inbox.txt, decision-w4-B.json, decision-w21-C.json, 91-inbox.json, 92-months.json, 93-export-runs-before.txt, 94-metric-reapply.txt, 95-export-runs-after.txt, 96-export-status.txt · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-inside" aria-labelledby="inside-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="inside-title">Huit lundis au-dessus de 30%, jusqu&#x27;à 70,6%: aucune nouvelle décision</h2>
+      <p>Chaque lundi apporte ses commandes et ses réceptions; Quintessa Aqua reste au-dessus de 30%.</p><ul class="prose-list"><li>40,0%, 66,7%, 70,6%, 63,2%, 58,8%, 56,3%, 61,1%, puis 33,3% le 18 mai</li><li>roll: continue: chaque lundi ouvre une nouvelle fenêtre, et un fournisseur déjà dedans y reste sans décider</li><li>B-02640 et B-02650 arrivent le 28 mars, 19 et 16 jours après leur promesse</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une décision par entrée</strong><p>roll: rearm déciderait de nouveau chaque lundi; continue décide une fois, à l&#x27;entrée.</p></div></li><li><span class="n">2</span><div><strong>Le tableau part quand même</strong><p>L&#x27;Export envoie le tableau des fournisseurs à chaque résultat: l&#x27;acheteur voit les taux de la semaine sans nouvelle décision.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une politique déjà remplie ne répète rien: l&#x27;acheteur reçoit une décision, pas une alerte par lundi.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Rester"><button type="button" role="tab" id="inside-source-tab" data-view="source" aria-controls="inside-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="inside-commands-tab" data-view="commands" aria-controls="inside-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="inside-result-tab" data-view="result" aria-controls="inside-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="inside-source" aria-labelledby="inside-source-tab" tabindex="0"><figure class="source"><figcaption>achats-5-a-12-nouvelles-lignes.csv</figcaption><pre class="code">ligne;fournisseur;marque;reference;quantite;commande_le;promis_le;recu_le
+B-02640;Quintessa Aqua;PENTAIR;G-15-4493;1;2026-02-18;2026-03-09;2026-03-28 15:00
+B-02650;Quintessa Aqua;HAYWARD;ORNX15008;4;2026-02-23;2026-03-12;2026-03-28 13:00
+B-02654;Quintessa Aqua;POLARIS;C-55;6;2026-02-24;2026-03-17;2026-04-13 16:00
+B-02655;Quintessa Aqua;POLARIS;K-13;1;2026-02-24;2026-03-10;2026-04-07 08:00
+C-02663;Brasilis Pièces;POLARIS;G-52;1;2026-03-02;2026-03-22;2026-03-24 13:00
+A-02683;Tamarel Négoce;POLARIS;6-500-00;2;2026-03-03;2026-05-29;2026-03-23 11:00
+C-02665;Brasilis Pièces;POLARIS;C-55;10;2026-03-03;2026-03-20;2026-03-23 15:00
+C-02666;Brasilis Pièces;POLARIS;C-55;1;2026-03-03;2026-03-21;2026-04-12 13:00
+C-02668;Brasilis Pièces;POLARIS;C-60;2;2026-03-03;2026-03-12;2026-04-09 11:00
+C-02669;Brasilis Pièces;ASTRAL;ASTRAL5200;6;2026-03-04;2026-03-20;2026-03-23 13:00
+A-02689;Tamarel Négoce;PENTAIR;G-15-4687;1;2026-03-05;2026-03-26;2026-03-30 15:00
+C-02673;Brasilis Pièces;PENTAIR;G-15-4687;1;2026-03-05;2026-03-25;2026-03-30 09:00
+C-02674;Brasilis Pièces;POLARIS;9-100-3105;10;2026-03-05;2026-03-05;2026-03-24 09:00
+A-02692;Tamarel Négoce;HAYWARD;PRX20007;4;2026-03-06;2026-07-28;2026-03-25 12:00
+A-02693;Tamarel Négoce;PENTAIR;R39300600;10;2026-03-06;2026-03-25;2026-03-24 09:00
+B-02678;Quintessa Aqua;ASTRAL;ASTRAL1274;1;2026-03-06;2026-03-27;2026-04-24 16:00
+A-02695;Tamarel Négoce;PENTAIR;R39303500;6;2026-03-09;2026-03-30;2026-03-30 10:00
+B-02682;Quintessa Aqua;PENTAIR;R152501W;4;2026-03-09;2026-07-05;2026-03-25 12:00
+C-02681;Brasilis Pièces;POLARIS;C-10;1;2026-03-09;2026-03-09;2026-03-29 12:00</pre><p class="source-more">… 468 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="inside-commands" aria-labelledby="inside-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-promesses-achats-rc1211</span>
+<span class="out">run scheduled: fa9dd04f-3035-4488-8007-55c94be7f929</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-promesses-achats-rc1211</span>
+<span class="out">run scheduled: 2837074a-7fcf-48c2-a568-3b1efc6be68a</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-promesses-achats-rc1211</span>
+<span class="out">run scheduled: 6001c71f-236d-4517-ac12-d48ea4f85685</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-promesses-achats-rc1211</span>
+<span class="out">run scheduled: 246ba2d5-0118-4c58-92c5-aa741fa5a806</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-promesses-achats-rc1211</span>
+<span class="out">run scheduled: 96ebe841-d9d2-4bb0-bdd2-9c2a10a5d03b</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-promesses-achats-rc1211</span>
+<span class="out">run scheduled: 20f99087-c213-4fe1-ac0c-265e9e8ef0fd</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-promesses-achats-rc1211</span>
+<span class="out">run scheduled: a634736c-75b9-4b53-997e-164d30dc30c3</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-promesses-achats-rc1211</span>
+<span class="out">run scheduled: c3275edd-724f-4199-adb6-0e00af701129</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="inside-result" aria-labelledby="inside-result-tab" tabindex="0" hidden><dl class="facts"><dt>purchase lines, weeks 5 to 12</dt><dd>8 runs Completed · IN = OUT, 8199 to 8548 lines</dd><dt>Quintessa Aqua, week by week</dt><dd>w5 40.0 % · w6 66.7 % · w7 70.6 % · w8 63.2 % · w9 58.8 % · w10 56.3 % · w11 61.1 % · w12 33.3 %</dd><dt>decisions on weeks 5 to 12</dt><dd>0: Quintessa Aqua is already inside</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 04-process-apply.txt, 06-export-first.txt, 07-inbox.json, 10-run.json, 19-metric.json, w2-run.json, w3-run.json, w4-run.json, w5-run.json, w6-run.json, w7-run.json, w8-run.json, w9-run.json, w10-run.json, w11-run.json, w12-run.json, w13-run.json, w14-run.json, w15-run.json, w16-run.json, w17-run.json, w18-run.json, w19-run.json, w20-run.json, w21-run.json, w22-run.json, w23-run.json, w2-metric.json, w3-metric.json, w4-metric.json, w5-metric.json, w6-metric.json, w7-metric.json, w8-metric.json, w9-metric.json, w10-metric.json, w11-metric.json, w12-metric.json, w13-metric.json, w14-metric.json, w15-metric.json, w16-metric.json, w17-metric.json, w18-metric.json, w19-metric.json, w20-metric.json, w21-metric.json, w22-metric.json, w23-metric.json, w4-inbox.txt, w13-inbox.txt, w21-inbox.txt, decision-w4-B.json, decision-w21-C.json, 91-inbox.json, 92-months.json, 93-export-runs-before.txt, 94-metric-reapply.txt, 95-export-runs-after.txt, 96-export-status.txt · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-leave" aria-labelledby="leave-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="leave-title">Les promesses en retard quittent la fenêtre: Quintessa Aqua à 26,3%, elle sort sans décision</h2>
+      <p>Le 25 mai, la fenêtre couvre les promesses du 27 avril au 24 mai.</p><ul class="prose-list"><li>Quintessa Aqua: 5 lignes dues sur 19 en retard, 26,3%: sous les 30%, elle sort</li><li>une sortie ne décide rien; la décision du 23 mars reste dans la boîte</li><li>une prochaine entrée décidera de nouveau</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Sortir réarme</strong><p>Quintessa Aqua est vue hors de la politique: si elle y revient, une nouvelle décision.</p></div></li><li><span class="n">2</span><div><strong>Toujours des lignes ouvertes</strong><p>B-02756 et B-02841, pas encore reçues, comptent encore en retard.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>La politique se lit chaque lundi sur quatre semaines: les retards anciens en sortent d&#x27;eux-mêmes.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Sortir"><button type="button" role="tab" id="leave-source-tab" data-view="source" aria-controls="leave-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="leave-commands-tab" data-view="commands" aria-controls="leave-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="leave-result-tab" data-view="result" aria-controls="leave-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="leave-source" aria-labelledby="leave-source-tab" tabindex="0"><figure class="source"><figcaption>quintessa-aqua-lignes-dues-semaine-13.csv</figcaption><pre class="code">ligne;fournisseur;marque;reference;quantite;commande_le;promis_le;recu_le
+B-02754;Quintessa Aqua;HAYWARD;ORNX15008;1;2026-04-09;2026-04-30;2026-04-30 12:00
+B-02756;Quintessa Aqua;PENTAIR;R152501W;6;2026-04-10;2026-04-29;
+B-02757;Quintessa Aqua;PENTAIR;R39303500;1;2026-04-10;2026-04-27;2026-05-21 14:00
+B-02765;Quintessa Aqua;POLARIS;9-100-9001;1;2026-04-14;2026-05-02;2026-05-18 10:00
+B-02775;Quintessa Aqua;PENTAIR;U9-229;1;2026-04-17;2026-04-28;2026-05-14 12:00
+B-02781;Quintessa Aqua;PENTAIR;R354545SP;10;2026-04-20;2026-05-11;2026-05-14 15:00
+B-02782;Quintessa Aqua;PENTAIR;G-15-4493;4;2026-04-20;2026-05-06;2026-05-07 09:00
+B-02786;Quintessa Aqua;POLARIS;C-6;1;2026-04-21;2026-05-10;2026-05-11 11:00
+B-02789;Quintessa Aqua;HAYWARD;PDFX9958;1;2026-04-22;2026-05-05;2026-05-09 11:00
+B-02794;Quintessa Aqua;HAYWARD;ORNX15008;1;2026-04-24;2026-05-13;2026-05-17 14:00
+B-02796;Quintessa Aqua;ASTRAL;ASTRAL5200;4;2026-04-27;2026-05-17;2026-05-17 16:00
+B-02800;Quintessa Aqua;POLARIS;D-20;10;2026-04-28;2026-05-14;2026-05-14 13:00
+B-02803;Quintessa Aqua;HAYWARD;ORNX15008;10;2026-04-29;2026-05-09;2026-05-14 08:00
+B-02812;Quintessa Aqua;POLARIS;K-13;1;2026-05-01;2026-05-11;2026-05-11 11:00
+B-02813;Quintessa Aqua;ASTRAL;ASTRAL5200;6;2026-05-01;2026-05-09;2026-05-10 14:00
+B-02817;Quintessa Aqua;PENTAIR;G-15-4493;1;2026-05-05;2026-05-12;2026-05-13 15:00
+B-02818;Quintessa Aqua;PENTAIR;17304-0100;2;2026-05-05;2026-05-21;2026-05-22 08:00
+B-02831;Quintessa Aqua;HAYWARD;PDFX9958;1;2026-05-11;2026-05-18;2026-05-17 14:00
+B-02841;Quintessa Aqua;POLARIS;9-100-3105;10;2026-05-14;2026-05-17;</pre></figure><figure class="source"><figcaption>achats-13-nouvelles-lignes.csv</figcaption><pre class="code">ligne;fournisseur;marque;reference;quantite;commande_le;promis_le;recu_le
+B-02757;Quintessa Aqua;PENTAIR;R39303500;1;2026-04-10;2026-04-27;2026-05-21 14:00
+B-02765;Quintessa Aqua;POLARIS;9-100-9001;1;2026-04-14;2026-05-02;2026-05-18 10:00
+C-02802;Brasilis Pièces;ASTRAL;TRAIAST006;1;2026-04-29;2026-04-29;2026-05-18 11:00
+B-02807;Quintessa Aqua;POLARIS;G-52;1;2026-04-30;2026-06-18;2026-05-20 08:00
+B-02809;Quintessa Aqua;POLARIS;C-60;4;2026-04-30;2026-04-30;2026-05-20 10:00
+C-02806;Brasilis Pièces;PENTAIR;17304-0100;1;2026-04-30;2026-05-16;2026-05-19 14:00
+B-02810;Quintessa Aqua;HAYWARD;PRX9513;2;2026-05-01;2026-05-01;2026-05-19 11:00
+C-02809;Brasilis Pièces;HAYWARD;PDFX9958;10;2026-05-01;2026-07-17;2026-05-21 16:00
+A-02826;Tamarel Négoce;POLARIS;C-6;2;2026-05-04;2026-07-22;2026-05-19 12:00
+A-02828;Tamarel Négoce;HAYWARD;ORNX15008;1;2026-05-04;2026-08-11;2026-05-19 14:00
+A-02829;Tamarel Négoce;HAYWARD;PDFX9958;1;2026-05-04;2026-05-20;2026-05-20 13:00
+B-02815;Quintessa Aqua;PENTAIR;R354545SP;1;2026-05-04;2026-09-06;2026-05-18 14:00
+A-02830;Tamarel Négoce;PENTAIR;G-15-4689;1;2026-05-05;2026-07-09;2026-05-24 12:00
+A-02833;Tamarel Négoce;HAYWARD;ORNX15008;1;2026-05-05;2026-05-16;2026-05-18 10:00
+B-02818;Quintessa Aqua;PENTAIR;17304-0100;2;2026-05-05;2026-05-21;2026-05-22 08:00
+B-02819;Quintessa Aqua;PENTAIR;U9-229;1;2026-05-05;2026-05-05;2026-05-18 09:00
+A-02835;Tamarel Négoce;HAYWARD;SKX16000C;2;2026-05-06;2026-05-20;2026-05-20 16:00
+A-02836;Tamarel Négoce;PENTAIR;G-15-4493;6;2026-05-06;2026-05-21;2026-05-22 16:00
+B-02821;Quintessa Aqua;PENTAIR;G-15-4687;4;2026-05-06;2026-05-06;2026-05-19 09:00</pre><p class="source-more">… 69 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="leave-commands" aria-labelledby="leave-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-promesses-achats-rc1211</span>
+<span class="out">run scheduled: 0710b1ab-b766-4f81-80fe-8b9768e0c80f</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_promesses_4s_rc1211</span>
+<span class="out">Promesses fournisseurs, 4 dernières semaines complètes
+
+FOURNISSEUR      LIGNES  EN_RETARD  TOUTES  SEM4_LIGNES_CURRENT  SEM4_LIGNES_PREVIOUS  SEM4_EN_RETARD_CURRENT  SEM4_EN_RETARD_PREVIOUS  SEM4_TOUTES_CURRENT  SEM4_TOUTES_PREVIOUS  SEM4_TAUX_RETARD  SEM4_PART_LUE  SEM4_CURRENT_START  SEM4_CURRENT_END  SEM4_PREVIOUS_START  SEM4_PREVIOUS_END  SEM4_DAYS  SEM4_COVERAGE_AS_OF            _DISPUTED
+Brasilis Pièces  889     78         2859    24                   20                    0                       0                        73                   59                    0.0               32.9           2026-04-27          2026-05-25        2026-03-30           2026-04-27         28         2026-05-25T07:00:00.000+00:00  0
+Quintessa Aqua   820     131        2860    19                   17                    5                       13                       72                   66                    26.3              26.4           2026-04-27          2026-05-25        2026-03-30           2026-04-27         28         2026-05-25T07:00:00.000+00:00  0
+Tamarel Négoce   855     29         2876    20                   31                    0                       2                        57                   75                    0.0               35.1           2026-04-27          2026-05-25        2026-03-30           2026-04-27         28         2026-05-25T07:00:00.000+00:00  0
+
+  sem4_taux_retard: %
+  sem4_part_lue: %
+  sem4_days: days
+  lignes = count(retard) filter (delai_promis&gt;=1 and delai_promis&lt;=30), by fournisseur; delai_promis = days from commande_le to promis_le (Europe/Paris), an open line left empty; retard = days from promis_le to recu_le (Europe/Paris), an open line counted to the sources&#x27; coverage
+  en_retard = count(rows) filter (delai_promis&gt;=1 and delai_promis&lt;=30 and retard&gt;7), by fournisseur; delai_promis = days from commande_le to promis_le (Europe/Paris), an open line left empty; retard = days from promis_le to recu_le (Europe/Paris), an open line counted to the sources&#x27; coverage
+  toutes = count(rows), by fournisseur
+  delai_promis = days from commande_le to promis_le (Europe/Paris), an open line left empty
+  retard = days from promis_le to recu_le (Europe/Paris), an open line counted to the sources&#x27; coverage
+  sem4 = over promis_le, the last 4 complete weeks against the 4 complete weeks before (Europe/Paris)
+  sem4: current [2026-04-27, 2026-05-25), previous [2026-03-30, 2026-04-27), 28 complete days
+  data as of: 2026-05-25T07:00:00Z (oldest source)
+  computed 2026-12-11T00:14:35.035237Z
+  coverage 2026-05-25T07:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process promesses-fournisseur-rc1211</span>
+<span class="out">ID     WHEN  PROCESS                       MESSAGE                                                                                        ENTITY_KEY
+41674  2min  promesses-fournisseur-rc1211  Quintessa Aqua : 33.3 % des lignes dues à plus de 7 jours de retard sur 4 semaines (4 sur 12)  {&quot;fournisseur&quot;:&quot;Quintessa Aqua&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="leave-result" aria-labelledby="leave-result-tab" tabindex="0" hidden><dl class="facts"><dt>purchase lines, week 13</dt><dd>Completed · IN 8595 · OUT 8595 · covered to 2026-05-25T07:00:00Z</dd><dt>week 13, promises</dt><dd>2026-04-27 to 2026-05-25 (excluded), four complete weeks</dd><dt>Brasilis Pièces</dt><dd>0.0 % late · 0 of 24 lines due · 73 lines in the window, 32.9 % read</dd><dt>Quintessa Aqua</dt><dd>26.3 % late · 5 of 19 lines due · 72 lines in the window, 26.4 % read</dd><dt>Tamarel Négoce</dt><dd>0.0 % late · 0 of 20 lines due · 57 lines in the window, 35.1 % read</dd><dt>Quintessa Aqua</dt><dd>26.3 %: under 30 %, it leaves · no decision</dd><dt>late and still open</dt><dd>2: B-02756, B-02841</dd><dt>decisions in the inbox</dt><dd>1: 41674, week 4&#x27;s</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 04-process-apply.txt, 06-export-first.txt, 07-inbox.json, 10-run.json, 19-metric.json, w2-run.json, w3-run.json, w4-run.json, w5-run.json, w6-run.json, w7-run.json, w8-run.json, w9-run.json, w10-run.json, w11-run.json, w12-run.json, w13-run.json, w14-run.json, w15-run.json, w16-run.json, w17-run.json, w18-run.json, w19-run.json, w20-run.json, w21-run.json, w22-run.json, w23-run.json, w2-metric.json, w3-metric.json, w4-metric.json, w5-metric.json, w6-metric.json, w7-metric.json, w8-metric.json, w9-metric.json, w10-metric.json, w11-metric.json, w12-metric.json, w13-metric.json, w14-metric.json, w15-metric.json, w16-metric.json, w17-metric.json, w18-metric.json, w19-metric.json, w20-metric.json, w21-metric.json, w22-metric.json, w23-metric.json, w4-inbox.txt, w13-inbox.txt, w21-inbox.txt, decision-w4-B.json, decision-w21-C.json, 91-inbox.json, 92-months.json, 93-export-runs-before.txt, 94-metric-reapply.txt, 95-export-runs-after.txt, 96-export-status.txt · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-july" aria-labelledby="july-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="july-title">Le 20 juillet, Brasilis Pièces entre: 13 lignes sur 31 en retard, dont 10 pas encore reçues</h2>
+      <p>Brasilis Pièces tient ses promesses au printemps et les casse en juillet.</p><ul class="prose-list"><li>de 0% à 11,1% en juin, puis 10,3% et 5,9% les 6 et 13 juillet</li><li>20 juillet: 13 lignes dues sur 31 à plus de 7 jours de retard, 41,9%: une décision</li><li>10 de ces 13 lignes ne sont pas reçues</li><li>lue sur les seules lignes reçues: 18,8% sur 16, sous la politique</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Le même motif, un autre mois</strong><p>La même politique, sans réglage: Quintessa Aqua en mars, Brasilis Pièces en juillet.</p></div></li><li><span class="n">2</span><div><strong>Chaque décision citée</strong><p>Elle nomme le résultat lu, 608, définition 1, et sa couverture: le 20 juillet, 07:00 UTC.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une seule politique repère chaque fournisseur à sa propre saison.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Juillet"><button type="button" role="tab" id="july-source-tab" data-view="source" aria-controls="july-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="july-commands-tab" data-view="commands" aria-controls="july-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="july-result-tab" data-view="result" aria-controls="july-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="july-source" aria-labelledby="july-source-tab" tabindex="0"><figure class="source"><figcaption>brasilis-pieces-lignes-dues-semaine-21.csv</figcaption><pre class="code">ligne;fournisseur;marque;reference;quantite;commande_le;promis_le;recu_le
+C-02895;Brasilis Pièces;HAYWARD;ORNX15013;6;2026-06-08;2026-06-23;2026-06-28 14:00
+C-02900;Brasilis Pièces;PENTAIR;G-15-4493;4;2026-06-10;2026-06-27;2026-06-30 16:00
+C-02904;Brasilis Pièces;PENTAIR;17304-0100;1;2026-06-11;2026-06-22;2026-06-20 14:00
+C-02913;Brasilis Pièces;HAYWARD;PDFX9958;10;2026-06-16;2026-07-04;2026-07-08 15:00
+C-02914;Brasilis Pièces;POLARIS;C-60;6;2026-06-16;2026-06-30;2026-06-29 09:00
+C-02916;Brasilis Pièces;POLARIS;K-13;6;2026-06-17;2026-07-06;2026-07-07 12:00
+C-02919;Brasilis Pièces;HAYWARD;ORNX15008;10;2026-06-18;2026-06-26;2026-07-01 09:00
+C-02921;Brasilis Pièces;HAYWARD;PRX20007;2;2026-06-19;2026-06-30;2026-06-28 11:00
+C-02922;Brasilis Pièces;HAYWARD;SKX9411HD;1;2026-06-19;2026-06-27;2026-06-26 10:00
+C-02923;Brasilis Pièces;PENTAIR;R152501W;1;2026-06-19;2026-07-07;
+C-02926;Brasilis Pièces;PENTAIR;R39300600;1;2026-06-22;2026-06-28;2026-07-01 16:00
+C-02927;Brasilis Pièces;HAYWARD;PDFX9958;1;2026-06-22;2026-07-11;
+C-02930;Brasilis Pièces;PENTAIR;G-15-4493;1;2026-06-23;2026-06-29;2026-07-15 09:00
+C-02931;Brasilis Pièces;POLARIS;9-100-9001;4;2026-06-24;2026-07-11;
+C-02932;Brasilis Pièces;PENTAIR;U9-229;1;2026-06-24;2026-07-09;2026-07-19 15:00
+C-02933;Brasilis Pièces;PENTAIR;17304-0100;10;2026-06-24;2026-07-03;2026-07-05 10:00
+C-02934;Brasilis Pièces;POLARIS;C-60;4;2026-06-25;2026-07-11;
+C-02935;Brasilis Pièces;HAYWARD;SPX1408C;6;2026-06-25;2026-07-01;2026-07-01 11:00
+C-02940;Brasilis Pièces;PENTAIR;G-15-4687;4;2026-06-29;2026-07-16;</pre><p class="source-more">… 12 lignes de plus</p></figure><figure class="source"><figcaption>achats-14-a-21-nouvelles-lignes.csv</figcaption><pre class="code">ligne;fournisseur;marque;reference;quantite;commande_le;promis_le;recu_le
+B-02756;Quintessa Aqua;PENTAIR;R152501W;6;2026-04-10;2026-04-29;2026-05-27 13:00
+C-02814;Brasilis Pièces;POLARIS;6-500-00;1;2026-05-05;2026-05-26;2026-05-27 14:00
+B-02829;Quintessa Aqua;POLARIS;C-55;4;2026-05-08;2026-05-08;2026-05-27 12:00
+A-02845;Tamarel Négoce;ASTRAL;TRAIAST006;1;2026-05-11;2026-06-01;2026-06-06 11:00
+A-02846;Tamarel Négoce;ASTRAL;TRAIAST006;4;2026-05-11;2026-10-03;2026-05-30 08:00
+C-02827;Brasilis Pièces;POLARIS;G-52;1;2026-05-11;2026-08-04;2026-05-26 09:00
+C-02829;Brasilis Pièces;ASTRAL;TRAUAST302;1;2026-05-11;2026-05-27;2026-05-30 16:00
+A-02848;Tamarel Négoce;HAYWARD;ORNX15013;4;2026-05-12;2026-05-31;2026-05-31 11:00
+A-02849;Tamarel Négoce;POLARIS;D-20;6;2026-05-12;2026-05-12;2026-05-30 15:00
+A-02850;Tamarel Négoce;POLARIS;9-100-3105;2;2026-05-12;2026-07-23;2026-05-29 16:00
+B-02835;Quintessa Aqua;PENTAIR;R39300600;6;2026-05-12;2026-07-12;2026-05-29 10:00
+C-02831;Brasilis Pièces;PENTAIR;U9-229;1;2026-05-12;2026-05-12;2026-05-30 14:00
+C-02832;Brasilis Pièces;POLARIS;C-10;2;2026-05-12;2026-05-12;2026-05-30 16:00
+C-02833;Brasilis Pièces;HAYWARD;PRX9513;6;2026-05-12;2026-05-12;2026-05-28 11:00
+A-02851;Tamarel Négoce;ASTRAL;TRAUAST302;1;2026-05-13;2026-05-28;2026-05-29 13:00
+A-02852;Tamarel Négoce;POLARIS;C-60;2;2026-05-13;2026-08-06;2026-06-01 08:00
+A-02853;Tamarel Négoce;POLARIS;9-100-9001;6;2026-05-13;2026-05-29;2026-06-17 08:00
+A-02854;Tamarel Négoce;HAYWARD;PRDX240;10;2026-05-13;2026-05-20;2026-06-13 08:00
+B-02838;Quintessa Aqua;POLARIS;K-13;4;2026-05-13;2026-06-30;2026-05-26 10:00</pre><p class="source-more">… 463 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="july-commands" aria-labelledby="july-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-promesses-achats-rc1211</span>
+<span class="out">run scheduled: 2e319e6b-e14d-409d-b2f8-4ae061adb659</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-promesses-achats-rc1211</span>
+<span class="out">run scheduled: ab551e32-63e4-43bc-86e8-d98fe9be2fc2</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-promesses-achats-rc1211</span>
+<span class="out">run scheduled: 9e116af1-21d4-4236-a62a-58a81ae32828</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-promesses-achats-rc1211</span>
+<span class="out">run scheduled: 344dd73c-a97e-4103-af24-fe3f01e6cf66</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-promesses-achats-rc1211</span>
+<span class="out">run scheduled: 653c3b38-7aef-42c9-8013-343bcc1ada28</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-promesses-achats-rc1211</span>
+<span class="out">run scheduled: c8737f2f-f52d-4a68-bbe1-a5b08e31306a</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-promesses-achats-rc1211</span>
+<span class="out">run scheduled: f4ab0c5d-b343-493e-a8a3-64312ccbc0f2</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-promesses-achats-rc1211</span>
+<span class="out">run scheduled: bacf592b-e317-4de9-b920-9998e64d686f</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 41744</span>
+<span class="out">DECISION   41744 · promesses-fournisseur-rc1211 · 2026-12-11 01:17 · open
+MESSAGE    Brasilis Pièces : 41.9 % des lignes dues à plus de 7 jours de retard sur 4 semaines (13 sur 31)
+METRIC     Promesses fournisseurs, 4 dernières semaines complètes · result 608 · as of 2026-07-20 09:00, covered to 2026-07-20 09:00
+SUBJECT    fournisseur Brasilis Pièces
+WHY        sem4_taux_retard &gt; 30: 41.9 %  (formula(round((sem4_en_retard_current / sem4_lignes_current) * 100, 1)); sem4_en_retard_current = en_retard over the current window; sem4_lignes_current = lignes over the current window; en_retard = count(rows) filter (delai_promis&gt;=1 and delai_promis&lt;=30 and retard&gt;7); lignes = count(retard) filter (delai_promis&gt;=1 and delai_promis&lt;=30); over: by fournisseur; delai_promis = days from commande_le to promis_le (Europe/Paris), an open line left empty; retard = days from promis_le to recu_le (Europe/Paris), an open line counted to the sources&#x27; coverage; over promis_le, the last 4 complete weeks against the 4 complete weeks before (Europe/Paris); current [2026-06-22, 2026-07-20), previous [2026-05-25, 2026-06-22), 28 complete days, coverage 2026-07-20T07:00:00Z)
+           sem4_lignes_current &gt;= 10: 31  (count(retard) filter (delai_promis&gt;=1 and delai_promis&lt;=30), by fournisseur; delai_promis = days from commande_le to promis_le (Europe/Paris), an open line left empty; retard = days from promis_le to recu_le (Europe/Paris), an open line counted to the sources&#x27; coverage; over promis_le, the last 4 complete weeks (Europe/Paris): lignes over the current window; current [2026-06-22, 2026-07-20), previous [2026-05-25, 2026-06-22), 28 complete days, coverage 2026-07-20T07:00:00Z)
+CITED      sem4_en_retard_current: 13  (count(rows) filter (delai_promis&gt;=1 and delai_promis&lt;=30 and retard&gt;7), by fournisseur; delai_promis = days from commande_le to promis_le (Europe/Paris), an open line left empty; retard = days from promis_le to recu_le (Europe/Paris), an open line counted to the sources&#x27; coverage; over promis_le, the last 4 complete weeks (Europe/Paris): en_retard over the current window; current [2026-06-22, 2026-07-20), previous [2026-05-25, 2026-06-22), 28 complete days, coverage 2026-07-20T07:00:00Z)
+SINCE      not met at result 606
+ENDS WHEN  sem4_taux_retard &lt;= 30 or sem4_lignes_current &lt; 10
+DISPUTED   0</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_promesses_4s_rc1211</span>
+<span class="out">Promesses fournisseurs, 4 dernières semaines complètes
+
+FOURNISSEUR      LIGNES  EN_RETARD  TOUTES  SEM4_LIGNES_CURRENT  SEM4_LIGNES_PREVIOUS  SEM4_EN_RETARD_CURRENT  SEM4_EN_RETARD_PREVIOUS  SEM4_TOUTES_CURRENT  SEM4_TOUTES_PREVIOUS  SEM4_TAUX_RETARD  SEM4_PART_LUE  SEM4_CURRENT_START  SEM4_CURRENT_END  SEM4_PREVIOUS_START  SEM4_PREVIOUS_END  SEM4_DAYS  SEM4_COVERAGE_AS_OF            _DISPUTED
+Brasilis Pièces  940     94         2987    31                   24                    13                      3                        83                   65                    41.9              37.3           2026-06-22          2026-07-20        2026-05-25           2026-06-22         28         2026-07-20T07:00:00.000+00:00  0
+Quintessa Aqua   863     132        2994    20                   24                    0                       1                        70                   74                    0.0               28.6           2026-06-22          2026-07-20        2026-05-25           2026-06-22         28         2026-07-20T07:00:00.000+00:00  0
+Tamarel Négoce   896     33         3018    25                   20                    1                       2                        76                   66                    4.0               32.9           2026-06-22          2026-07-20        2026-05-25           2026-06-22         28         2026-07-20T07:00:00.000+00:00  0
+
+  sem4_taux_retard: %
+  sem4_part_lue: %
+  sem4_days: days
+  lignes = count(retard) filter (delai_promis&gt;=1 and delai_promis&lt;=30), by fournisseur; delai_promis = days from commande_le to promis_le (Europe/Paris), an open line left empty; retard = days from promis_le to recu_le (Europe/Paris), an open line counted to the sources&#x27; coverage
+  en_retard = count(rows) filter (delai_promis&gt;=1 and delai_promis&lt;=30 and retard&gt;7), by fournisseur; delai_promis = days from commande_le to promis_le (Europe/Paris), an open line left empty; retard = days from promis_le to recu_le (Europe/Paris), an open line counted to the sources&#x27; coverage
+  toutes = count(rows), by fournisseur
+  delai_promis = days from commande_le to promis_le (Europe/Paris), an open line left empty
+  retard = days from promis_le to recu_le (Europe/Paris), an open line counted to the sources&#x27; coverage
+  sem4 = over promis_le, the last 4 complete weeks against the 4 complete weeks before (Europe/Paris)
+  sem4: current [2026-06-22, 2026-07-20), previous [2026-05-25, 2026-06-22), 28 complete days
+  data as of: 2026-07-20T07:00:00Z (oldest source)
+  computed 2026-12-11T00:17:00.039492Z
+  coverage 2026-07-20T07:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process promesses-fournisseur-rc1211</span>
+<span class="out">ID     WHEN      PROCESS                       MESSAGE                                                                                          ENTITY_KEY
+41744  just now  promesses-fournisseur-rc1211  Brasilis Pièces : 41.9 % des lignes dues à plus de 7 jours de retard sur 4 semaines (13 sur 31)  {&quot;fournisseur&quot;:&quot;Brasilis Pièces&quot;}
+41674  5min      promesses-fournisseur-rc1211  Quintessa Aqua : 33.3 % des lignes dues à plus de 7 jours de retard sur 4 semaines (4 sur 12)    {&quot;fournisseur&quot;:&quot;Quintessa Aqua&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="july-result" aria-labelledby="july-result-tab" tabindex="0" hidden><dl class="facts"><dt>purchase lines, weeks 14 to 21</dt><dd>8 runs Completed · IN = OUT, 8643 to 8999 lines</dd><dt>Brasilis Pièces, week by week</dt><dd>w14 0.0 % · w15 0.0 % · w16 0.0 % · w17 8.3 % · w18 11.1 % · w19 10.3 % · w20 5.9 % · w21 41.9 %</dd><dt>week 21, promises</dt><dd>2026-06-22 to 2026-07-20 (excluded), four complete weeks</dd><dt>Brasilis Pièces</dt><dd>41.9 % late · 13 of 31 lines due · 83 lines in the window, 37.3 % read</dd><dt>Quintessa Aqua</dt><dd>0.0 % late · 0 of 20 lines due · 70 lines in the window, 28.6 % read</dd><dt>Tamarel Négoce</dt><dd>4.0 % late · 1 of 25 lines due · 76 lines in the window, 32.9 % read</dd><dt>decision</dt><dd>41744 · Brasilis Pièces : 41.9 % des lignes dues à plus de 7 jours de retard sur 4 semaines (13 sur 31)</dd><dt>it read</dt><dd>Promesses fournisseurs, 4 dernières semaines complètes · result 608 · definition 1 · covered to 2026-07-20T07:00:00Z</dd><dt>late and still open</dt><dd>10: C-02923, C-02927, C-02931, C-02934, C-02945, C-02949, C-02951, C-02952, C-02955, C-02964</dd><dt>on the received lines only (oracle)</dt><dd>18.8 % of 16</dd><dt>decisions on weeks 14 to 21</dt><dd>1</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 04-process-apply.txt, 06-export-first.txt, 07-inbox.json, 10-run.json, 19-metric.json, w2-run.json, w3-run.json, w4-run.json, w5-run.json, w6-run.json, w7-run.json, w8-run.json, w9-run.json, w10-run.json, w11-run.json, w12-run.json, w13-run.json, w14-run.json, w15-run.json, w16-run.json, w17-run.json, w18-run.json, w19-run.json, w20-run.json, w21-run.json, w22-run.json, w23-run.json, w2-metric.json, w3-metric.json, w4-metric.json, w5-metric.json, w6-metric.json, w7-metric.json, w8-metric.json, w9-metric.json, w10-metric.json, w11-metric.json, w12-metric.json, w13-metric.json, w14-metric.json, w15-metric.json, w16-metric.json, w17-metric.json, w18-metric.json, w19-metric.json, w20-metric.json, w21-metric.json, w22-metric.json, w23-metric.json, w4-inbox.txt, w13-inbox.txt, w21-inbox.txt, decision-w4-B.json, decision-w21-C.json, 91-inbox.json, 92-months.json, 93-export-runs-before.txt, 94-metric-reapply.txt, 95-export-runs-after.txt, 96-export-status.txt · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-year" aria-labelledby="year-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="year-title">Brasilis Pièces à 71,4%, sans nouvelle décision; mois par mois, la saison de chaque fournisseur</h2>
+      <p>Deux derniers lundis. Le rejeu ne garde pas leurs fichiers: cette étape n&#x27;a pas d&#x27;onglet Données.</p><ul class="prose-list"><li>Brasilis Pièces à 71,4% le 3 août: déjà dedans, rien</li><li>Tamarel Négoce n&#x27;a jamais dépassé 11,8% en 23 lundis</li><li>la seconde métrique, par fournisseur et mois de promesse: Quintessa Aqua au-dessus de 30% en mars et avril de chaque année, Brasilis Pièces en juillet, Tamarel Négoce jamais</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Le passé, pas une prévision</strong><p>Le motif se répète dans les données; lumnik le montre, il ne dit pas que Quintessa Aqua sera en retard en mars prochain.</p></div></li><li><span class="n">2</span><div><strong>Un fichier par résultat</strong><p>lm export runs: chaque résultat publié a été envoyé, Completed, 3 lignes, un fichier nommé par son résultat.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>La même mesure, mois par mois, montre la saison de chaque fournisseur d&#x27;un coup d&#x27;œil.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="L&#x27;année"><button type="button" role="tab" id="year-commands-tab" data-view="commands" aria-controls="year-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="year-result-tab" data-view="result" aria-controls="year-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="year-commands" aria-labelledby="year-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-promesses-achats-rc1211</span>
+<span class="out">run scheduled: c271068c-f0bd-4a4a-80e8-a05aaa287c1b</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-promesses-achats-rc1211</span>
+<span class="out">run scheduled: c3329aa4-0459-4270-8801-18ba5df402e2</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_promesses_mois_rc1211</span>
+<span class="out">Promesses fournisseurs, mois par mois
+
+FOURNISSEUR      MONTH       LIGNES  EN_RETARD  TAUX_RETARD  _DISPUTED
+Brasilis Pièces  2023-02-01  11      0          0.0          0
+Brasilis Pièces  2023-03-01  21      1          4.8          0
+Brasilis Pièces  2023-04-01  20      2          10.0         0
+Brasilis Pièces  2023-05-01  15      0          0.0          0
+Brasilis Pièces  2023-06-01  27      0          0.0          0
+Brasilis Pièces  2023-07-01  24      17         70.8         0
+Brasilis Pièces  2023-08-01  24      0          0.0          0
+Brasilis Pièces  2023-09-01  19      0          0.0          0
+Brasilis Pièces  2023-10-01  25      1          4.0          0
+Brasilis Pièces  2023-11-01  19      0          0.0          0
+Brasilis Pièces  2023-12-01  29      3          10.3         0
+Brasilis Pièces  2024-01-01  16      0          0.0          0
+Brasilis Pièces  2024-02-01  25      1          4.0          0
+Brasilis Pièces  2024-03-01  28      1          3.6          0
+Brasilis Pièces  2024-04-01  14      0          0.0          0
+Brasilis Pièces  2024-05-01  19      1          5.3          0
+Brasilis Pièces  2024-06-01  20      0          0.0          0
+Brasilis Pièces  2024-07-01  30      17         56.7         0
+Brasilis Pièces  2024-08-01  22      0          0.0          0
+Brasilis Pièces  2024-09-01  23      0          0.0          0
+Brasilis Pièces  2024-10-01  30      2          6.7          0
+Brasilis Pièces  2024-11-01  25      1          4.0          0
+Brasilis Pièces  2024-12-01  23      0          0.0          0
+Brasilis Pièces  2025-01-01  18      0          0.0          0
+Brasilis Pièces  2025-02-01  23      0          0.0          0
+Brasilis Pièces  2025-03-01  18      0          0.0          0
+Brasilis Pièces  2025-04-01  22      2          9.1          0
+Brasilis Pièces  2025-05-01  27      0          0.0          0
+Brasilis Pièces  2025-06-01  17      2          11.8         0
+Brasilis Pièces  2025-07-01  27      17         63.0         0
+Brasilis Pièces  2025-08-01  23      0          0.0          0
+Brasilis Pièces  2025-09-01  17      1          5.9          0
+Brasilis Pièces  2025-10-01  23      0          0.0          0
+Brasilis Pièces  2025-11-01  27      1          3.7          0
+Brasilis Pièces  2025-12-01  25      3          12.0         0
+Brasilis Pièces  2026-01-01  24      0          0.0          0
+Brasilis Pièces  2026-02-01  20      2          10.0         0
+Brasilis Pièces  2026-03-01  20      3          15.0         0
+Brasilis Pièces  2026-04-01  22      0          0.0          0
+Brasilis Pièces  2026-05-01  24      0          0.0          0
+Brasilis Pièces  2026-06-01  30      4          13.3         0
+Brasilis Pièces  2026-07-01  24      15         62.5         0
+Brasilis Pièces  2026-08-01  8       0          0.0          0
+Brasilis Pièces  2026-09-01  0       0                       0
+Brasilis Pièces  2026-10-01  0       0                       0
+Brasilis Pièces  2026-11-01  0       0                       0
+Brasilis Pièces  2026-12-01  0       0                       0
+Quintessa Aqua   2023-02-01  11      0          0.0          0
+Quintessa Aqua   2023-03-01  23      14         60.9         0
+Quintessa Aqua   2023-04-01  18      10         55.6         0
+Quintessa Aqua   2023-05-01  23      1          4.3          0
+Quintessa Aqua   2023-06-01  15      0          0.0          0
+Quintessa Aqua   2023-07-01  18      0          0.0          0
+Quintessa Aqua   2023-08-01  14      1          7.1          0
+Quintessa Aqua   2023-09-01  23      0          0.0          0
+Quintessa Aqua   2023-10-01  23      0          0.0          0
+Quintessa Aqua   2023-11-01  25      1          4.0          0
+Quintessa Aqua   2023-12-01  26      1          3.8          0
+Quintessa Aqua   2024-01-01  27      1          3.7          0
+Quintessa Aqua   2024-02-01  18      0          0.0          0
+Quintessa Aqua   2024-03-01  21      10         47.6         0
+Quintessa Aqua   2024-04-01  24      20         83.3         0
+Quintessa Aqua   2024-05-01  21      3          14.3         0
+Quintessa Aqua   2024-06-01  15      2          13.3         0
+Quintessa Aqua   2024-07-01  19      0          0.0          0
+Quintessa Aqua   2024-08-01  24      1          4.2          0
+Quintessa Aqua   2024-09-01  16      0          0.0          0
+Quintessa Aqua   2024-10-01  22      0          0.0          0
+Quintessa Aqua   2024-11-01  20      1          5.0          0
+Quintessa Aqua   2024-12-01  21      2          9.5          0
+Quintessa Aqua   2025-01-01  19      0          0.0          0
+Quintessa Aqua   2025-02-01  27      1          3.7          0
+Quintessa Aqua   2025-03-01  24      14         58.3         0
+Quintessa Aqua   2025-04-01  24      16         66.7         0
+Quintessa Aqua   2025-05-01  22      1          4.5          0
+Quintessa Aqua   2025-06-01  19      0          0.0          0
+Quintessa Aqua   2025-07-01  24      0          0.0          0
+Quintessa Aqua   2025-08-01  24      0          0.0          0
+Quintessa Aqua   2025-09-01  18      0          0.0          0
+Quintessa Aqua   2025-10-01  14      0          0.0          0
+Quintessa Aqua   2025-11-01  21      1          4.8          0
+Quintessa Aqua   2025-12-01  26      0          0.0          0
+Quintessa Aqua   2026-01-01  18      0          0.0          0
+Quintessa Aqua   2026-02-01  15      0          0.0          0
+Quintessa Aqua   2026-03-01  17      13         76.5         0
+Quintessa Aqua   2026-04-01  19      15         78.9         0
+Quintessa Aqua   2026-05-01  19      2          10.5         0
+Quintessa Aqua   2026-06-01  25      1          4.0          0
+Quintessa Aqua   2026-07-01  25      1          4.0          0
+Quintessa Aqua   2026-08-01  5       0          0.0          0
+Quintessa Aqua   2026-09-01  0       0                       0
+Quintessa Aqua   2026-10-01  0       0                       0
+Quintessa Aqua   2026-11-01  0       0                       0
+Quintessa Aqua   2026-12-01  0       0                       0
+Tamarel Négoce   2023-02-01  10      1          10.0         0
+Tamarel Négoce   2023-03-01  25      0          0.0          0
+Tamarel Négoce   2023-04-01  28      0          0.0          0
+Tamarel Négoce   2023-05-01  20      0          0.0          0
+Tamarel Négoce   2023-06-01  22      2          9.1          0
+Tamarel Négoce   2023-07-01  20      1          5.0          0
+Tamarel Négoce   2023-08-01  18      0          0.0          0
+Tamarel Négoce   2023-09-01  23      0          0.0          0
+Tamarel Négoce   2023-10-01  22      1          4.5          0
+Tamarel Négoce   2023-11-01  16      1          6.3          0
+Tamarel Négoce   2023-12-01  19      0          0.0          0
+Tamarel Négoce   2024-01-01  24      0          0.0          0
+Tamarel Négoce   2024-02-01  13      1          7.7          0
+Tamarel Négoce   2024-03-01  20      0          0.0          0
+Tamarel Négoce   2024-04-01  27      2          7.4          0
+Tamarel Négoce   2024-05-01  23      1          4.3          0
+Tamarel Négoce   2024-06-01  22      1          4.5          0
+Tamarel Négoce   2024-07-01  20      0          0.0          0
+Tamarel Négoce   2024-08-01  18      1          5.6          0
+Tamarel Négoce   2024-09-01  26      2          7.7          0
+Tamarel Négoce   2024-10-01  20      1          5.0          0
+Tamarel Négoce   2024-11-01  24      1          4.2          0
+Tamarel Négoce   2024-12-01  23      2          8.7          0
+Tamarel Négoce   2025-01-01  19      0          0.0          0
+Tamarel Négoce   2025-02-01  15      0          0.0          0
+Tamarel Négoce   2025-03-01  25      0          0.0          0
+Tamarel Négoce   2025-04-01  19      1          5.3          0
+Tamarel Négoce   2025-05-01  17      1          5.9          0
+Tamarel Négoce   2025-06-01  24      0          0.0          0
+Tamarel Négoce   2025-07-01  23      3          13.0         0
+Tamarel Négoce   2025-08-01  21      0          0.0          0
+Tamarel Négoce   2025-09-01  20      0          0.0          0
+Tamarel Négoce   2025-10-01  27      2          7.4          0
+Tamarel Négoce   2025-11-01  24      1          4.2          0
+Tamarel Négoce   2025-12-01  19      0          0.0          0
+Tamarel Négoce   2026-01-01  19      0          0.0          0
+Tamarel Négoce   2026-02-01  23      1          4.3          0
+Tamarel Négoce   2026-03-01  22      0          0.0          0
+Tamarel Négoce   2026-04-01  28      2          7.1          0
+Tamarel Négoce   2026-05-01  25      2          8.0          0
+Tamarel Négoce   2026-06-01  21      2          9.5          0
+Tamarel Négoce   2026-07-01  21      0          0.0          0
+Tamarel Négoce   2026-08-01  6       0          0.0          0
+Tamarel Négoce   2026-09-01  0       0                       0
+Tamarel Négoce   2026-10-01  0       0                       0
+Tamarel Négoce   2026-11-01  0       0                       0
+Tamarel Négoce   2026-12-01  0       0                       0
+
+  taux_retard: %
+  lignes = count(retard) filter (delai_promis&gt;=1 and delai_promis&lt;=30), by fournisseur, by month of promis_le, Europe/Paris; delai_promis = days from commande_le to promis_le (Europe/Paris), an open line left empty; retard = days from promis_le to recu_le (Europe/Paris), an open line counted to the sources&#x27; coverage
+  en_retard = count(rows) filter (delai_promis&gt;=1 and delai_promis&lt;=30 and retard&gt;7), by fournisseur, by month of promis_le, Europe/Paris; delai_promis = days from commande_le to promis_le (Europe/Paris), an open line left empty; retard = days from promis_le to recu_le (Europe/Paris), an open line counted to the sources&#x27; coverage
+  taux_retard = formula(round((en_retard / lignes) * 100, 1)), by fournisseur, by month of promis_le, Europe/Paris; delai_promis = days from commande_le to promis_le (Europe/Paris), an open line left empty; retard = days from promis_le to recu_le (Europe/Paris), an open line counted to the sources&#x27; coverage
+  delai_promis = days from commande_le to promis_le (Europe/Paris), an open line left empty
+  retard = days from promis_le to recu_le (Europe/Paris), an open line counted to the sources&#x27; coverage
+  data as of: 2026-08-03T07:00:00Z (oldest source)
+  computed 2026-12-11T00:17:45.221338Z
+  coverage 2026-08-03T07:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs promesses-fournisseurs-rc1211</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+fbbe49ba  Completed  metric   #613      1        3     259    2026-12-11 01:17  2026-12-11 01:17  
+a9179af8  Completed  metric   #610      1        3     259    2026-12-11 01:17  2026-12-11 01:17  
+e84e5435  Completed  metric   #608      1        3     259    2026-12-11 01:17  2026-12-11 01:17  
+bf053f54  Completed  metric   #606      1        3     257    2026-12-11 01:16  2026-12-11 01:16  
+53327c6a  Completed  metric   #604      1        3     259    2026-12-11 01:16  2026-12-11 01:16  
+f4784de6  Completed  metric   #602      1        3     258    2026-12-11 01:16  2026-12-11 01:16  
+49816035  Completed  metric   #600      1        3     257    2026-12-11 01:15  2026-12-11 01:15  
+7666fcde  Completed  metric   #598      1        3     257    2026-12-11 01:15  2026-12-11 01:15  
+da0c341e  Completed  metric   #596      1        3     257    2026-12-11 01:15  2026-12-11 01:15  
+09ec71fc  Completed  metric   #594      1        3     257    2026-12-11 01:14  2026-12-11 01:14  
+75ed1bba  Completed  metric   #592      1        3     258    2026-12-11 01:14  2026-12-11 01:14  
+fc1a0068  Completed  metric   #590      1        3     258    2026-12-11 01:14  2026-12-11 01:14  
+126e14f1  Completed  metric   #588      1        3     259    2026-12-11 01:14  2026-12-11 01:14  
+04e4f5cb  Completed  metric   #586      1        3     258    2026-12-11 01:13  2026-12-11 01:13  
+24a0d221  Completed  metric   #584      1        3     259    2026-12-11 01:13  2026-12-11 01:13  
+9e4b0f14  Completed  metric   #582      1        3     259    2026-12-11 01:13  2026-12-11 01:13  
+d2d6429e  Completed  metric   #580      1        3     259    2026-12-11 01:12  2026-12-11 01:12  
+7c474fee  Completed  metric   #578      1        3     260    2026-12-11 01:12  2026-12-11 01:12  
+6832aae6  Completed  metric   #576      1        3     259    2026-12-11 01:12  2026-12-11 01:12  
+bd96624b  Completed  metric   #574      1        3     259    2026-12-11 01:11  2026-12-11 01:11  </span>
+<span class="note">note: result hit the limit of 20 — there may be more</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="year-result" aria-labelledby="year-result-tab" tabindex="0" hidden><dl class="facts"><dt>purchase lines, weeks 22 to 23</dt><dd>2 runs Completed · IN = OUT, 9048 to 9098 lines</dd><dt>week 23, promises</dt><dd>2026-07-06 to 2026-08-03 (excluded), four complete weeks</dd><dt>Brasilis Pièces</dt><dd>71.4 % late · 15 of 21 lines due · 77 lines in the window, 27.3 % read</dd><dt>Quintessa Aqua</dt><dd>4.5 % late · 1 of 22 lines due · 73 lines in the window, 30.1 % read</dd><dt>Tamarel Négoce</dt><dd>0.0 % late · 0 of 19 lines due · 76 lines in the window, 25.0 % read</dd><dt>Tamarel Négoce, highest over the 23 weeks</dt><dd>11.8 %</dd><dt>Brasilis Pièces, months above 30 %</dt><dd>2023-07 70.8 % · 2024-07 56.7 % · 2025-07 63.0 % · 2026-07 62.5 %</dd><dt>Quintessa Aqua, months above 30 %</dt><dd>2023-03 60.9 % · 2023-04 55.6 % · 2024-03 47.6 % · 2024-04 83.3 % · 2025-03 58.3 % · 2025-04 66.7 % · 2026-03 76.5 % · 2026-04 78.9 %</dd><dt>Tamarel Négoce, months above 30 %</dt><dd>none</dd><dt>export runs</dt><dd>the listing shows the last 20: Completed, 3 rows each, one file per result</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 04-process-apply.txt, 06-export-first.txt, 07-inbox.json, 10-run.json, 19-metric.json, w2-run.json, w3-run.json, w4-run.json, w5-run.json, w6-run.json, w7-run.json, w8-run.json, w9-run.json, w10-run.json, w11-run.json, w12-run.json, w13-run.json, w14-run.json, w15-run.json, w16-run.json, w17-run.json, w18-run.json, w19-run.json, w20-run.json, w21-run.json, w22-run.json, w23-run.json, w2-metric.json, w3-metric.json, w4-metric.json, w5-metric.json, w6-metric.json, w7-metric.json, w8-metric.json, w9-metric.json, w10-metric.json, w11-metric.json, w12-metric.json, w13-metric.json, w14-metric.json, w15-metric.json, w16-metric.json, w17-metric.json, w18-metric.json, w19-metric.json, w20-metric.json, w21-metric.json, w22-metric.json, w23-metric.json, w4-inbox.txt, w13-inbox.txt, w21-inbox.txt, decision-w4-B.json, decision-w21-C.json, 91-inbox.json, 92-months.json, 93-export-runs-before.txt, 94-metric-reapply.txt, 95-export-runs-after.txt, 96-export-status.txt · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-again" aria-labelledby="again-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="again-title">La métrique appliquée de nouveau publie les mêmes chiffres: l&#x27;Export ne renvoie pas le même fichier</h2>
+      <p>Aucun fichier nouveau: la métrique est appliquée de nouveau, définition 2, et republie le tableau du 3 août.</p><ul class="prose-list"><li>l&#x27;Export rend le fichier et trouve les octets du dernier envoyé, promesses-613.csv</li><li>Unchanged: rien n&#x27;est envoyé</li><li>toujours deux décisions</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Mêmes octets, pas d&#x27;envoi</strong><p>L&#x27;acheteur ne reçoit pas deux fois le même tableau.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un envoi suit les chiffres, pas les publications.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Rejouer"><button type="button" role="tab" id="again-manifest-tab" data-view="manifest" aria-controls="again-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="again-commands-tab" data-view="commands" aria-controls="again-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="again-result-tab" data-view="result" aria-controls="again-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-manifest" id="again-manifest" aria-labelledby="again-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/30-promesses.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-promesses.yaml — per supplier, over the last four complete weeks of promise dates, the share of lines more than</span></span><span class="line"><span class="comment"># 7 days later than the supplier said.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># A promise is plausible when it falls 1 to 30 days after the order (`delai_promis`); about 70 % of the dates the ERP</span></span><span class="line"><span class="comment"># holds are not promises (the order date, or a date months away), so the rate reads the plausible ones and says, beside</span></span><span class="line"><span class="comment"># it, how many lines it does not read. `retard` counts a line still open to the day the sources attest (`open:</span></span><span class="line"><span class="comment"># coverage`, which needs `materialize: true`): a line past its promise and not received is late. A formula</span></span><span class="line"><span class="comment"># over counts alone is refused (no unit), so the share is a rate: lignes / toutes * 100, in %.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_promesses_4s_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: promesses-a</span><span class="line">  <span class="key">title</span>: Promesses fournisseurs, 4 dernières semaines complètes</span><span class="line">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioPromesseLigneA</span><span class="line">  <span class="key">by</span>: [fournisseur]</span><span class="line">  <span class="key">durations</span>:</span><span class="line">    <span class="key">delai_promis</span>: { from: commande_le, to: promis_le, open: empty }</span><span class="line">    <span class="key">retard</span>: { from: promis_le, to: recu_le, open: coverage }</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">lignes</span>: { count: retard, where: [delai_promis&gt;=1, delai_promis&lt;=30] }</span><span class="line">    <span class="key">en_retard</span>: { count: rows, where: [delai_promis&gt;=1, delai_promis&lt;=30, retard&gt;7] }</span><span class="line">    <span class="key">toutes</span>: { count: rows }</span><span class="line">  <span class="key">periods</span>:</span><span class="line">    <span class="key">sem4</span>:</span><span class="line">      <span class="key">on</span>: promis_le</span><span class="line">      <span class="key">period</span>: week</span><span class="line">      <span class="key">compare</span>: complete</span><span class="line">      <span class="key">span</span>: 4</span><span class="line">      <span class="key">measures</span>: [lignes, en_retard, toutes]</span><span class="line">      <span class="key">formulas</span>:</span><span class="line">        <span class="key">taux_retard</span>: { formula: <span class="str">&quot;round(en_retard_current / lignes_current * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span><span class="line">        <span class="key">part_lue</span>: { formula: <span class="str">&quot;round(lignes_current / toutes_current * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="again-commands" aria-labelledby="again-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-promesses.yaml</span>
+<span class="out">Applied metric &quot;scenario_promesses_4s_rc1211&quot; (definition version 2)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs promesses-fournisseurs-rc1211</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+d30dfa14  Unchanged  metric   #615      1        3     259    2026-12-11 01:18  2026-12-11 01:18  same bytes as /exports/out/promesses-613.csv
+fbbe49ba  Completed  metric   #613      1        3     259    2026-12-11 01:17  2026-12-11 01:17  
+a9179af8  Completed  metric   #610      1        3     259    2026-12-11 01:17  2026-12-11 01:17  
+e84e5435  Completed  metric   #608      1        3     259    2026-12-11 01:17  2026-12-11 01:17  
+bf053f54  Completed  metric   #606      1        3     257    2026-12-11 01:16  2026-12-11 01:16  
+53327c6a  Completed  metric   #604      1        3     259    2026-12-11 01:16  2026-12-11 01:16  
+f4784de6  Completed  metric   #602      1        3     258    2026-12-11 01:16  2026-12-11 01:16  
+49816035  Completed  metric   #600      1        3     257    2026-12-11 01:15  2026-12-11 01:15  
+7666fcde  Completed  metric   #598      1        3     257    2026-12-11 01:15  2026-12-11 01:15  
+da0c341e  Completed  metric   #596      1        3     257    2026-12-11 01:15  2026-12-11 01:15  
+09ec71fc  Completed  metric   #594      1        3     257    2026-12-11 01:14  2026-12-11 01:14  
+75ed1bba  Completed  metric   #592      1        3     258    2026-12-11 01:14  2026-12-11 01:14  
+fc1a0068  Completed  metric   #590      1        3     258    2026-12-11 01:14  2026-12-11 01:14  
+126e14f1  Completed  metric   #588      1        3     259    2026-12-11 01:14  2026-12-11 01:14  
+04e4f5cb  Completed  metric   #586      1        3     258    2026-12-11 01:13  2026-12-11 01:13  
+24a0d221  Completed  metric   #584      1        3     259    2026-12-11 01:13  2026-12-11 01:13  
+9e4b0f14  Completed  metric   #582      1        3     259    2026-12-11 01:13  2026-12-11 01:13  
+d2d6429e  Completed  metric   #580      1        3     259    2026-12-11 01:12  2026-12-11 01:12  
+7c474fee  Completed  metric   #578      1        3     260    2026-12-11 01:12  2026-12-11 01:12  
+6832aae6  Completed  metric   #576      1        3     259    2026-12-11 01:12  2026-12-11 01:12  </span>
+<span class="note">note: result hit the limit of 20 — there may be more</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export status promesses-fournisseurs-rc1211</span>
+<span class="out">Run           d30dfa14-76a5-4ad0-ac9e-061578c0b4a1
+Export        promesses-fournisseurs-rc1211
+Metric        scenario_promesses_4s_rc1211
+Scope         promesses-rc1211
+Destination   sftp
+Status        Unchanged
+Trigger       metric
+Attempt       1
+Started       2026-12-11 01:18:05
+Ended         2026-12-11 01:18:05
+Rows          3
+Bytes         259
+SHA-256       ffdcf9721bf89f447c1e4a78151ef260bad03b8c0c50d917131a2402fcffb4ff
+Generation    615
+Same as       /exports/out/promesses-613.csv</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process promesses-fournisseur-rc1211</span>
+<span class="out">ID     WHEN  PROCESS                       MESSAGE                                                                                          ENTITY_KEY
+41744  1min  promesses-fournisseur-rc1211  Brasilis Pièces : 41.9 % des lignes dues à plus de 7 jours de retard sur 4 semaines (13 sur 31)  {&quot;fournisseur&quot;:&quot;Brasilis Pièces&quot;}
+41674  6min  promesses-fournisseur-rc1211  Quintessa Aqua : 33.3 % des lignes dues à plus de 7 jours de retard sur 4 semaines (4 sur 12)    {&quot;fournisseur&quot;:&quot;Quintessa Aqua&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="again-result" aria-labelledby="again-result-tab" tabindex="0" hidden><dl class="facts"><dt>metric applied again</dt><dd>Applied metric &quot;scenario_promesses_4s_rc1211&quot; (definition version 2)</dd><dt>export</dt><dd>Unchanged · 3 rows · 259 bytes · same as /exports/out/promesses-613.csv</dd><dt>decisions</dt><dd>2: 41674 Quintessa Aqua · 41744 Brasilis Pièces</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 04-process-apply.txt, 06-export-first.txt, 07-inbox.json, 10-run.json, 19-metric.json, w2-run.json, w3-run.json, w4-run.json, w5-run.json, w6-run.json, w7-run.json, w8-run.json, w9-run.json, w10-run.json, w11-run.json, w12-run.json, w13-run.json, w14-run.json, w15-run.json, w16-run.json, w17-run.json, w18-run.json, w19-run.json, w20-run.json, w21-run.json, w22-run.json, w23-run.json, w2-metric.json, w3-metric.json, w4-metric.json, w5-metric.json, w6-metric.json, w7-metric.json, w8-metric.json, w9-metric.json, w10-metric.json, w11-metric.json, w12-metric.json, w13-metric.json, w14-metric.json, w15-metric.json, w16-metric.json, w17-metric.json, w18-metric.json, w19-metric.json, w20-metric.json, w21-metric.json, w22-metric.json, w23-metric.json, w4-inbox.txt, w13-inbox.txt, w21-inbox.txt, decision-w4-B.json, decision-w21-C.json, 91-inbox.json, 92-months.json, 93-export-runs-before.txt, 94-metric-reapply.txt, 95-export-runs-after.txt, 96-export-status.txt · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>Le taux ne lit que les promesses plausibles, 1 à 30 jours après la commande: environ 70% des dates promises d&#x27;un ERP n&#x27;en sont pas (la date de commande, une date à des mois). La métrique compte à côté les lignes de la fenêtre et la part que le taux lit: 19,4% pour Quintessa Aqua le 23 mars, 12 sur 62.</li><li>« En retard » veut dire plus tard que ce que le fournisseur a dit, pas plus tard que ce dont nous avions besoin.</li><li>La page montre le passé; elle ne dit jamais que Quintessa Aqua sera en retard en mars prochain. Le motif se répète dans les données et lumnik le montre; il ne le prédit pas, ne planifie aucun achat, ne change aucune commande.</li><li>lumnik ne sait pas pourquoi un fournisseur est en retard et ne classe pas les fournisseurs au mérite. Une ligne dont la promesse manque ou est absurde n&#x27;est pas lue: elle est comptée à part. Une ligne reçue longtemps après quitte les quatre semaines sans rien dire.</li><li>Une décision par entrée: un fournisseur qui sort ne décide rien; il décidera de nouveau s&#x27;il revient.</li><li>Rejoué sur la stack self-host, lumnik main redéployé le 2026-12-10 (les durées entre deux dates, après v1.19.0), instance rc1211. Fournisseurs inventés; les marques et références des pièces sont réelles, les commandes, quantités et dates synthétiques.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>

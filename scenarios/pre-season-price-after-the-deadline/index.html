@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commandes legacy: le tarif de présaison accordé après la date limite, sans décision — lumnik</title>
+<meta name="description" content="Recevoir une décision quand une ligne de commande porte le tarif de présaison après la date limite de sa campagne, et aucune pour les lignes passées à temps. Un négoce de pièces de piscine accorde son tarif de présaison aux commandes passées avant la date limite. Après, le tarif reste parfois sur la ligne: une marge donnée sans que la décision soit prise. Deux exports SFTP: les lignes de commande de la saison, et les campagnes, une ligne par saison. L&#x27;Entity joint à chaque ligne la campagne de sa saison. Un Process compare deux colonnes de la ligne: le tarif, et la date de commande avec la date limite. En cinq lundis: la dernière semaine se tait, deux lignes après la date limite décident, une ligne corrigée sort en silence puis revient.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/pre-season-price-after-the-deadline/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/pre-season-price-after-the-deadline/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>Commandes legacy: le tarif de présaison accordé après la date limite, sans décision</h1>
+    <p class="goal"><strong>Objectif</strong> Recevoir une décision quand une ligne de commande porte le tarif de présaison après la date limite de sa campagne, et aucune pour les lignes passées à temps.</p>
+    <p class="lede">Un négoce de pièces de piscine accorde son tarif de présaison aux commandes passées avant la date limite. Après, le tarif reste parfois sur la ligne: une marge donnée sans que la décision soit prise.</p><ul class="lede-list"><li>deux exports SFTP: les lignes de commande de la saison, et les campagnes, une ligne par saison</li><li>l&#x27;Entity joint à chaque ligne la campagne de sa saison</li><li>un Process compare deux colonnes de la ligne: le tarif, et la date de commande avec la date limite</li><li>en cinq lundis: la dernière semaine se tait, deux lignes après la date limite décident, une ligne corrigée sort en silence puis revient</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Administration des ventes</li><li class="tag">Négoce B2B saisonnier</li><li class="tag">Pièces de piscine</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Process</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-declare" data-step="declare" aria-current="step"><span class="num">1 · Déclarer</span><span class="sub">Lundi 23 février</span></a><a href="#step-last-week" data-step="last-week"><span class="num">2 · Dernière semaine</span><span class="sub">Lundi 2 mars</span></a><a href="#step-after" data-step="after"><span class="num">3 · Après</span><span class="sub">Lundi 9 mars</span></a><a href="#step-corrected" data-step="corrected"><span class="num">4 · Corrigée</span><span class="sub">Lundi 16 mars</span></a><a href="#step-again" data-step="again"><span class="num">5 · Retour</span><span class="sub">Lundi 23 mars</span></a></nav>
+  <section class="step" id="step-declare" aria-labelledby="declare-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="declare-title">La campagne est une table: chaque ligne de commande reçoit la date limite de sa saison</h2>
+      <p>Chaque lundi, l&#x27;ERP écrase deux fichiers sur son serveur SFTP: les lignes de commande de la saison, et les campagnes, une ligne par saison.</p><ul class="prose-list"><li>snapshot: true: chaque fichier est l&#x27;état entier</li><li>joins: la campagne jointe sur saison, pas sur tarif</li><li>when: deux colonnes de la même ligne, tarif={tarif_campagne} et date_commande&gt;{date_limite}</li><li>appliqué, le Process prend l&#x27;existant pour point de départ: 28 lignes, toutes avant la date limite, aucune décision</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>La campagne est une donnée</strong><p>La campagne suivante sera une ligne de plus dans campagnes.csv, pas un nouveau Process.</p></div></li><li><span class="n">2</span><div><strong>Jointe sur la saison</strong><p>Une ligne repassée au tarif général garde sa date limite: sa condition devient fausse, pas vide.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une règle commerciale se déclare: une table de campagnes, une jointure, un Process de deux conditions.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-source-tab" data-view="source" aria-controls="declare-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="declare-source" aria-labelledby="declare-source-tab" tabindex="0"><figure class="source"><figcaption>campagnes.csv</figcaption><pre class="code">saison;tarif;date_limite
+2025;PRESAISON-2025;2025-02-28
+2026;PRESAISON-2026;2026-02-28</pre></figure><figure class="source"><figcaption>commandes-1.csv</figcaption><pre class="code">ligne;commande;client;date_commande;saison;tarif;marque;reference;designation;quantite;prix_unitaire;modifie_le
+CV26-0012-03;CV26-0012;CLI-0108;2026-02-21;2026;PRESAISON-2026;PENTAIR;17304-0100;Garniture mécanique, pompe 5P2R (Sta-Rite);8;81.05;2026-02-21
+CV26-0012-02;CV26-0012;CLI-0108;2026-02-21;2026;PRESAISON-2026;POLARIS;6-500-00;Raccord mural universel fileté (Polaris);3;107.13;2026-02-21
+CV26-0012-01;CV26-0012;CLI-0108;2026-02-21;2026;PRESAISON-2026;PENTAIR;G-15-4687;Adaptateur de té de purge, filtre à sable Triton;6;89.53;2026-02-21
+CV26-0011-03;CV26-0011;CLI-0113;2026-02-19;2026;PRESAISON-2026;HAYWARD;SPX1408C;Joint de bride de prise balai SP1408;12;22.11;2026-02-19
+CV26-0011-02;CV26-0011;CLI-0113;2026-02-19;2026;PRESAISON-2026;POLARIS;C-10;Pneu blanc souple, Polaris 180/280/380;2;101.53;2026-02-19
+CV26-0011-01;CV26-0011;CLI-0113;2026-02-19;2026;PRESAISON-2026;HAYWARD;ORNX15013;Joints de bride BOR 3312/15/31/29 (×2);1;116.59;2026-02-19
+CV26-0010-03;CV26-0010;CLI-0105;2026-02-17;2026;PRESAISON-2026;POLARIS;9-100-3105;Brosse de queue en mousse, Polaris 180/280/380;11;37.97;2026-02-17
+CV26-0010-02;CV26-0010;CLI-0105;2026-02-17;2026;PRESAISON-2026;HAYWARD;PRX20008;Joints de bride de projecteur 300 W (×2);6;90.90;2026-02-17
+CV26-0010-01;CV26-0010;CLI-0105;2026-02-17;2026;PRESAISON-2026;POLARIS;G-52;Vanne de recul, Polaris 180 à 480;5;3.86;2026-02-17
+CV26-0009-03;CV26-0009;CLI-0112;2026-02-12;2026;GENERAL-2026;PENTAIR;302310;Panier de préfiltre de pompe, multi-modèles (Sta-Rite);8;106.63;2026-02-12
+CV26-0009-02;CV26-0009;CLI-0112;2026-02-12;2026;GENERAL-2026;PENTAIR;G-15-4687;Adaptateur de té de purge, filtre à sable Triton;2;105.33;2026-02-12
+CV26-0009-01;CV26-0009;CLI-0112;2026-02-12;2026;GENERAL-2026;ASTRAL;TRAIAST006;Électrode sel 40 m³, 9 plaques;2;65.89;2026-02-12
+CV26-0008-01;CV26-0008;CLI-0113;2026-02-10;2026;PRESAISON-2026;POLARIS;C-6;Grande roue blanche, Polaris 180/280;6;12.40;2026-02-10
+CV26-0007-03;CV26-0007;CLI-0103;2026-02-05;2026;PRESAISON-2026;ASTRAL;ASTRAL1274;Pompe péristaltique 2,2 l/h;6;130.54;2026-02-05
+CV26-0007-02;CV26-0007;CLI-0103;2026-02-05;2026;PRESAISON-2026;POLARIS;G-52;Vanne de recul, Polaris 180 à 480;7;3.86;2026-02-05
+CV26-0007-01;CV26-0007;CLI-0103;2026-02-05;2026;PRESAISON-2026;PENTAIR;U9-229;Joint de couvercle de préfiltre, pompe 5P2R (Sta-Rite);4;22.19;2026-02-05
+CV26-0006-01;CV26-0006;CLI-0112;2026-02-02;2026;PRESAISON-2026;HAYWARD;PRX20007;Joint torique d&#x27;ampoule de projecteur 300 W;6;88.46;2026-02-02
+CV26-0005-03;CV26-0005;CLI-0105;2026-01-28;2026;PRESAISON-2026;ASTRAL;ASTRAL1274;Pompe péristaltique 2,2 l/h;1;130.54;2026-01-28
+CV26-0005-02;CV26-0005;CLI-0105;2026-01-28;2026;PRESAISON-2026;HAYWARD;PRDX240;Enjoliveur de projecteur 300 W;4;26.36;2026-01-28</pre><p class="source-more">… 9 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-commandes.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-commandes.yaml — the season&#x27;s order lines, which the ERP exports every Monday: one row per line, with its price</span></span><span class="line"><span class="comment"># list (`tarif`) and its season. Each export is the whole state (a snapshot): a line repriced since the last one is read</span></span><span class="line"><span class="comment"># with its new price list.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-presaison-commandes-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [presaison-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2316</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /exports/commandes.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_PRESAISON_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the ERP&#x27;s export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:ERP_FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">refresh</span>:</span><span class="line hl">    <span class="key">snapshot</span>: true</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-date: { column: date_commande, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/11-campagnes.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 11-campagnes.yaml — the pre-season campaigns, one row per season: its price list and its order deadline. The</span></span><span class="line"><span class="comment"># campaign is data: next year&#x27;s is one more row, not a new rule.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-presaison-campagnes-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [presaison-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2316</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /exports/campagnes.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_PRESAISON_A_SFTP</span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:ERP_FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">refresh</span>:</span><span class="line hl">    <span class="key">snapshot</span>: true</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-date: { column: date_limite, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/20-ligne.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-ligne.yaml — one order line, matched on its number, with its season&#x27;s campaign joined in.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># The join is on the season, not on the price list: a line repriced to the general list keeps its campaign&#x27;s deadline,</span></span><span class="line"><span class="comment"># so its condition turns false. Joined on the price list, the deadline would go empty, and an empty value keeps a line</span></span><span class="line"><span class="comment"># where it was: a repriced line would stay inside.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioPresaisonLigneA</span><span class="line"><span class="key">match</span>: [ligne]</span><span class="line"><span class="key">scopes</span>: [presaison-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_presaison_commandes_a</span><span class="line">    <span class="key">map</span>: { ligne: ligne, commande: commande, client: client, date_commande: date_commande, saison: saison,</span><span class="line">           <span class="key">tarif</span>: tarif, marque: marque, reference: reference, quantite: quantite, prix_unitaire: prix_unitaire }</span><span class="line"><span class="key">joins</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_presaison_campagnes_a</span><span class="line hl">    <span class="key">from</span>: saison</span><span class="line">    <span class="key">to</span>: saison</span><span class="line">    <span class="key">map</span>: { tarif: tarif_campagne, date_limite: date_limite }</span></code></pre><div class="file"><span class="filename">manifests/30-presaison-hors-delai.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-presaison-hors-delai.yaml — tell the sales administration when an order line ENTERS « priced at its season&#x27;s</span></span><span class="line"><span class="comment"># campaign price list, ordered after the campaign&#x27;s deadline ». Two columns of the same row, compared.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># A line inside stays silent; a line repriced to the general list leaves, silently; if it is keyed at the campaign&#x27;s</span></span><span class="line"><span class="comment"># price again, it decides again.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: presaison-hors-delai-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: presaison-a</span><span class="line">  <span class="key">on</span>: { event: data.row.changed, table: connector.v_scenariopresaisonlignea }</span><span class="line">  <span class="key">when</span>:</span><span class="line hl">    - <span class="str">&quot;tarif={tarif_campagne}&quot;</span>            <span class="comment"># the line carries its season&#x27;s campaign price list</span></span><span class="line hl">    - <span class="str">&quot;date_commande&gt;{date_limite}&quot;</span>       <span class="comment"># ordered after the campaign&#x27;s deadline</span></span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.presaison-hors-delai</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;Ligne {ligne}, commande {commande}, client {client} — tarif {tarif} le {date_commande}, après la date limite du {date_limite}&quot;</span></span><span class="line hl">    <span class="key">key</span>: ligne</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-commandes.yaml</span>
+<span class="out">Applied connector &quot;scenario-presaison-commandes-ps1211b&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f 11-campagnes.yaml</span>
+<span class="out">Applied connector &quot;scenario-presaison-campagnes-ps1211b&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-presaison-campagnes-ps1211b</span>
+<span class="out">run scheduled: 29ea3759-8a4b-499e-94a3-162c0dfc5560</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 29ea3759-8a4b-499e-94a3-162c0dfc5560</span>
+<span class="out">ID        CONNECTOR                             ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+29ea3759  scenario-presaison-campagnes-ps1211b  default   Completed  2   2    0        0             2026-12-11 00:56  2026-12-11 00:56  2026-02-23 08:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-presaison-commandes-ps1211b</span>
+<span class="out">run scheduled: a307b990-1265-47f1-9cd9-186c3a0f22ae</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get a307b990-1265-47f1-9cd9-186c3a0f22ae</span>
+<span class="out">ID        CONNECTOR                             ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+a307b990  scenario-presaison-commandes-ps1211b  default   Completed  28  28   0        0             2026-12-11 00:56  2026-12-11 00:56  2026-02-23 08:00  no</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-ligne.yaml</span>
+<span class="out">Applied entity &quot;ScenarioPresaisonLignePs1211b&quot; → connector.&quot;v_scenariopresaisonligneps1211b&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioPresaisonLignePs1211b --filter ligne=CV26-0001-01</span>
+<span class="out">LIGNE         COMMANDE   CLIENT    DATE_COMMANDE  SAISON  TARIF           MARQUE   REFERENCE  QUANTITE  PRIX_UNITAIRE  TARIF_CAMPAGNE  DATE_LIMITE  _CONFLICTS
+CV26-0001-01  CV26-0001  CLI-0111  2026-01-12     2026    PRESAISON-2026  PENTAIR  G-15-4493  12        29.69          PRESAISON-2026  2026-02-28   {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 30-presaison-hors-delai.yaml</span>
+<span class="out">Applied process &quot;presaison-hors-delai-ps1211b&quot; → table connector.v_scenariopresaisonligneps1211b, emits decision.presaison-hors-delai</span>
+<span class="note">warning: managed index on connector.t_scenario_presaison_commandes_ps1211b is pending; Entity Process reads may be slower until it is ready</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>campaigns</dt><dd>Completed · IN 2 · OUT 2</dd><dt>order lines, 23 February</dt><dd>Completed · IN 28 · OUT 28</dd><dt>CV26-0001-01, joined</dt><dd>PRESAISON-2026 · 29.69 EUR · ordered 2026-01-12 · campaign PRESAISON-2026, deadline 2026-02-28</dd><dt>process</dt><dd>Applied process &quot;presaison-hors-delai-ps1211b&quot; → table connector.v_scenariopresaisonligneps1211b, emits decision.presaison-hors-delai</dd><dt>decisions at the starting point</dt><dd>0</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 03-process-apply.txt, 10-run-campagnes.json, 11-run.json, 15-ligne.json, 17-inbox.json, 21-run.json, 25-deadline-day.json, 27-inbox.json, 31-run.json, 37-inbox.json, decision-3-CV26-0021-01.json, decision-3-CV26-0025-01.json, 41-run.json, 45-repriced.json, 47-inbox.json, 49-inbox.txt, 51-run.json, 55-repriced.json, 57-inbox.json, decision-5-CV26-0021-01.json, 59-inbox.txt, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-last-week" aria-labelledby="last-week-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="last-week-title">La dernière semaine de la campagne: 15 lignes au tarif de présaison, aucune décision</h2>
+      <p>L&#x27;export apporte la ruée de la dernière semaine: 8 commandes, toutes au tarif PRESAISON-2026.</p><ul class="prose-list"><li>3 lignes commandées le 28 février, le jour de la date limite: le 28 n&#x27;est pas après le 28</li><li>aucune décision: la condition est fausse; le Process était déjà appliqué, ces lignes sont jugées</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Le jour limite compte</strong><p>date_commande&gt;{date_limite} est strict: une commande du 28 février est dans les délais.</p></div></li><li><span class="n">2</span><div><strong>Un silence jugé</strong><p>Ces lignes arrivent après l&#x27;application du Process: elles sont lues et jugées, pas prises pour point de départ.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une campagne tenue ne fait aucun bruit, même le dernier jour.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Dernière semaine"><button type="button" role="tab" id="last-week-source-tab" data-view="source" aria-controls="last-week-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="last-week-commands-tab" data-view="commands" aria-controls="last-week-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="last-week-result-tab" data-view="result" aria-controls="last-week-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="last-week-source" aria-labelledby="last-week-source-tab" tabindex="0"><figure class="source"><figcaption>commandes-2.csv</figcaption><pre class="code">ligne;commande;client;date_commande;saison;tarif;marque;reference;designation;quantite;prix_unitaire;modifie_le
+CV26-0020-01;CV26-0020;CLI-0109;2026-02-28;2026;PRESAISON-2026;PENTAIR;U9-229;Joint de couvercle de préfiltre, pompe 5P2R (Sta-Rite);7;22.19;2026-02-28
+CV26-0019-02;CV26-0019;CLI-0109;2026-02-28;2026;PRESAISON-2026;PENTAIR;R152501W;Joint de couvercle 205×5, filtre à sable Triton NM;6;67.71;2026-02-28
+CV26-0019-01;CV26-0019;CLI-0109;2026-02-28;2026;PRESAISON-2026;PENTAIR;302310;Panier de préfiltre de pompe, multi-modèles (Sta-Rite);10;90.64;2026-02-28
+CV26-0018-01;CV26-0018;CLI-0103;2026-02-27;2026;PRESAISON-2026;HAYWARD;ORNX15013;Joints de bride BOR 3312/15/31/29 (×2);11;116.59;2026-02-27
+CV26-0017-02;CV26-0017;CLI-0112;2026-02-26;2026;PRESAISON-2026;PENTAIR;R39006000;Joint de corps de pompe Ultraflow / 5P2R;9;79.10;2026-02-26
+CV26-0017-01;CV26-0017;CLI-0112;2026-02-26;2026;PRESAISON-2026;HAYWARD;PRX9513;Bride de projecteur 300 W;9;80.33;2026-02-26
+CV26-0016-03;CV26-0016;CLI-0108;2026-02-26;2026;PRESAISON-2026;POLARIS;6-500-00;Raccord mural universel fileté (Polaris);9;107.13;2026-02-26
+CV26-0016-02;CV26-0016;CLI-0108;2026-02-26;2026;PRESAISON-2026;HAYWARD;SKX16000C;Panier de skimmer avec anse;7;71.47;2026-02-26
+CV26-0016-01;CV26-0016;CLI-0108;2026-02-26;2026;PRESAISON-2026;HAYWARD;ORNX15013;Joints de bride BOR 3312/15/31/29 (×2);4;116.59;2026-02-26
+CV26-0015-02;CV26-0015;CLI-0114;2026-02-25;2026;PRESAISON-2026;HAYWARD;SKX16000C;Panier de skimmer avec anse;9;71.47;2026-02-25
+CV26-0015-01;CV26-0015;CLI-0114;2026-02-25;2026;PRESAISON-2026;PENTAIR;302310;Panier de préfiltre de pompe, multi-modèles (Sta-Rite);7;90.64;2026-02-25
+CV26-0014-01;CV26-0014;CLI-0104;2026-02-24;2026;PRESAISON-2026;PENTAIR;G-15-4493;Joint de couvercle 147×4, filtre à sable Triton AM;9;29.69;2026-02-24
+CV26-0013-03;CV26-0013;CLI-0103;2026-02-23;2026;PRESAISON-2026;PENTAIR;R152501W;Joint de couvercle 205×5, filtre à sable Triton NM;2;67.71;2026-02-23
+CV26-0013-02;CV26-0013;CLI-0103;2026-02-23;2026;PRESAISON-2026;POLARIS;D-20;Émerillon tournant, Polaris 180/280/380;4;95.49;2026-02-23
+CV26-0013-01;CV26-0013;CLI-0103;2026-02-23;2026;PRESAISON-2026;HAYWARD;PRX20007;Joint torique d&#x27;ampoule de projecteur 300 W;1;88.46;2026-02-23
+CV26-0012-03;CV26-0012;CLI-0108;2026-02-21;2026;PRESAISON-2026;PENTAIR;17304-0100;Garniture mécanique, pompe 5P2R (Sta-Rite);8;81.05;2026-02-21
+CV26-0012-02;CV26-0012;CLI-0108;2026-02-21;2026;PRESAISON-2026;POLARIS;6-500-00;Raccord mural universel fileté (Polaris);3;107.13;2026-02-21
+CV26-0012-01;CV26-0012;CLI-0108;2026-02-21;2026;PRESAISON-2026;PENTAIR;G-15-4687;Adaptateur de té de purge, filtre à sable Triton;6;89.53;2026-02-21
+CV26-0011-03;CV26-0011;CLI-0113;2026-02-19;2026;PRESAISON-2026;HAYWARD;SPX1408C;Joint de bride de prise balai SP1408;12;22.11;2026-02-19</pre><p class="source-more">… 24 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="last-week-commands" aria-labelledby="last-week-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-presaison-commandes-ps1211b</span>
+<span class="out">run scheduled: 59ec42cc-eed4-4c84-a2bf-8bc5b27a32f5</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 59ec42cc-eed4-4c84-a2bf-8bc5b27a32f5</span>
+<span class="out">ID        CONNECTOR                             ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+59ec42cc  scenario-presaison-commandes-ps1211b  default   Completed  43  43   0        0             2026-12-11 00:56  2026-12-11 00:56  2026-03-02 08:00  no</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioPresaisonLignePs1211b --filter date_commande=2026-02-28</span>
+<span class="out">LIGNE         COMMANDE   CLIENT    DATE_COMMANDE  SAISON  TARIF           MARQUE   REFERENCE  QUANTITE  PRIX_UNITAIRE  TARIF_CAMPAGNE  DATE_LIMITE  _CONFLICTS
+CV26-0019-01  CV26-0019  CLI-0109  2026-02-28     2026    PRESAISON-2026  PENTAIR  302310     10        90.64          PRESAISON-2026  2026-02-28   {}
+CV26-0019-02  CV26-0019  CLI-0109  2026-02-28     2026    PRESAISON-2026  PENTAIR  R152501W   6         67.71          PRESAISON-2026  2026-02-28   {}
+CV26-0020-01  CV26-0020  CLI-0109  2026-02-28     2026    PRESAISON-2026  PENTAIR  U9-229     7         22.19          PRESAISON-2026  2026-02-28   {}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="last-week-result" aria-labelledby="last-week-result-tab" tabindex="0" hidden><dl class="facts"><dt>order lines, 2 March</dt><dd>Completed · IN 43 · OUT 43</dd><dt>the campaign&#x27;s last week</dt><dd>15 new lines, 8 orders, at PRESAISON-2026</dd><dt>CV26-0019-01</dt><dd>PRESAISON-2026 · ordered 2026-02-28 · deadline 2026-02-28</dd><dt>CV26-0019-02</dt><dd>PRESAISON-2026 · ordered 2026-02-28 · deadline 2026-02-28</dd><dt>CV26-0020-01</dt><dd>PRESAISON-2026 · ordered 2026-02-28 · deadline 2026-02-28</dd><dt>decisions this week</dt><dd>0</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 03-process-apply.txt, 10-run-campagnes.json, 11-run.json, 15-ligne.json, 17-inbox.json, 21-run.json, 25-deadline-day.json, 27-inbox.json, 31-run.json, 37-inbox.json, decision-3-CV26-0021-01.json, decision-3-CV26-0025-01.json, 41-run.json, 45-repriced.json, 47-inbox.json, 49-inbox.txt, 51-run.json, 55-repriced.json, 57-inbox.json, decision-5-CV26-0021-01.json, 59-inbox.txt, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-after" aria-labelledby="after-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="after-title">La semaine d&#x27;après: deux lignes encore au tarif de présaison, deux décisions</h2>
+      <p>14 lignes nouvelles: 12 au tarif GENERAL-2026, deux commandes d&#x27;une ligne encore à PRESAISON-2026.</p><ul class="prose-list"><li>CV26-0021-01, commandée le 2 mars par CLI-0108: une décision</li><li>CV26-0025-01, commandée le 5 mars par CLI-0113: une décision</li><li>le message ne cite que des valeurs stockées: ligne, commande, client, tarif, date de commande, date limite</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>La liste, c&#x27;est l&#x27;inbox</strong><p>L&#x27;administration des ventes lit les décisions dans lm inbox et dans l&#x27;onglet Décisions de l&#x27;app.</p></div></li><li><span class="n">2</span><div><strong>Une ligne, une décision</strong><p>key: ligne: la décision porte le numéro de ligne que l&#x27;ERP connaît.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une ligne qui entre dans la règle décide une fois, dans ses propres valeurs.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Après"><button type="button" role="tab" id="after-source-tab" data-view="source" aria-controls="after-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="after-commands-tab" data-view="commands" aria-controls="after-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="after-result-tab" data-view="result" aria-controls="after-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="after-source" aria-labelledby="after-source-tab" tabindex="0"><figure class="source"><figcaption>commandes-3.csv</figcaption><pre class="code">ligne;commande;client;date_commande;saison;tarif;marque;reference;designation;quantite;prix_unitaire;modifie_le
+CV26-0027-02;CV26-0027;CLI-0109;2026-03-07;2026;GENERAL-2026;PENTAIR;R152501W;Joint de couvercle 205×5, filtre à sable Triton NM;6;79.66;2026-03-07
+CV26-0027-01;CV26-0027;CLI-0109;2026-03-07;2026;GENERAL-2026;HAYWARD;ORNX15013;Joints de bride BOR 3312/15/31/29 (×2);12;137.17;2026-03-07
+CV26-0026-01;CV26-0026;CLI-0111;2026-03-06;2026;GENERAL-2026;PENTAIR;G-15-4689;Té de purge d&#x27;air, filtre à sable Triton;9;10.49;2026-03-06
+CV26-0025-01;CV26-0025;CLI-0113;2026-03-05;2026;PRESAISON-2026;PENTAIR;R354545SP;Garniture mécanique de pompe Challenger, Superflo, Ultraflow;3;50.60;2026-03-05
+CV26-0024-03;CV26-0024;CLI-0107;2026-03-04;2026;GENERAL-2026;HAYWARD;ORNX15013;Joints de bride BOR 3312/15/31/29 (×2);8;137.17;2026-03-04
+CV26-0024-02;CV26-0024;CLI-0107;2026-03-04;2026;GENERAL-2026;ASTRAL;ASTRAL5200;Recharge gel, sonde ampérométrique Star Luxe;11;61.17;2026-03-04
+CV26-0024-01;CV26-0024;CLI-0107;2026-03-04;2026;GENERAL-2026;PENTAIR;R354545SP;Garniture mécanique de pompe Challenger, Superflo, Ultraflow;10;59.53;2026-03-04
+CV26-0023-03;CV26-0023;CLI-0107;2026-03-03;2026;GENERAL-2026;POLARIS;C-60;Roulement à billes de roue, Polaris 180/280;8;105.14;2026-03-03
+CV26-0023-02;CV26-0023;CLI-0107;2026-03-03;2026;GENERAL-2026;HAYWARD;PRX9513;Bride de projecteur 300 W;12;94.51;2026-03-03
+CV26-0023-01;CV26-0023;CLI-0107;2026-03-03;2026;GENERAL-2026;HAYWARD;SPX1408C;Joint de bride de prise balai SP1408;7;26.01;2026-03-03
+CV26-0022-03;CV26-0022;CLI-0106;2026-03-02;2026;GENERAL-2026;ASTRAL;ASTRAL1274;Pompe péristaltique 2,2 l/h;12;153.58;2026-03-02
+CV26-0022-02;CV26-0022;CLI-0106;2026-03-02;2026;GENERAL-2026;POLARIS;C-6;Grande roue blanche, Polaris 180/280;1;14.59;2026-03-02
+CV26-0022-01;CV26-0022;CLI-0106;2026-03-02;2026;GENERAL-2026;HAYWARD;PDFX9958;Grille de bonde de fond NM;9;99.40;2026-03-02
+CV26-0021-01;CV26-0021;CLI-0108;2026-03-02;2026;PRESAISON-2026;PENTAIR;U9-229;Joint de couvercle de préfiltre, pompe 5P2R (Sta-Rite);5;22.19;2026-03-02
+CV26-0020-01;CV26-0020;CLI-0109;2026-02-28;2026;PRESAISON-2026;PENTAIR;U9-229;Joint de couvercle de préfiltre, pompe 5P2R (Sta-Rite);7;22.19;2026-02-28
+CV26-0019-02;CV26-0019;CLI-0109;2026-02-28;2026;PRESAISON-2026;PENTAIR;R152501W;Joint de couvercle 205×5, filtre à sable Triton NM;6;67.71;2026-02-28
+CV26-0019-01;CV26-0019;CLI-0109;2026-02-28;2026;PRESAISON-2026;PENTAIR;302310;Panier de préfiltre de pompe, multi-modèles (Sta-Rite);10;90.64;2026-02-28
+CV26-0018-01;CV26-0018;CLI-0103;2026-02-27;2026;PRESAISON-2026;HAYWARD;ORNX15013;Joints de bride BOR 3312/15/31/29 (×2);11;116.59;2026-02-27
+CV26-0017-02;CV26-0017;CLI-0112;2026-02-26;2026;PRESAISON-2026;PENTAIR;R39006000;Joint de corps de pompe Ultraflow / 5P2R;9;79.10;2026-02-26</pre><p class="source-more">… 38 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="after-commands" aria-labelledby="after-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-presaison-commandes-ps1211b</span>
+<span class="out">run scheduled: fd75ef1c-254d-4bba-a90a-f7421e1716c5</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get fd75ef1c-254d-4bba-a90a-f7421e1716c5</span>
+<span class="out">ID        CONNECTOR                             ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+fd75ef1c  scenario-presaison-commandes-ps1211b  default   Completed  57  57   0        0             2026-12-11 00:57  2026-12-11 00:57  2026-03-09 08:00  no</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process presaison-hors-delai-ps1211b</span>
+<span class="out">ID     WHEN      PROCESS                       MESSAGE                                                                                                                           ENTITY_KEY
+41376  just now  presaison-hors-delai-ps1211b  Ligne CV26-0025-01, commande CV26-0025, client CLI-0113 — tarif PRESAISON-2026 le 2026-03-05, après la date limite du 2026-02-28  CV26-0025-01
+41375  just now  presaison-hors-delai-ps1211b  Ligne CV26-0021-01, commande CV26-0021, client CLI-0108 — tarif PRESAISON-2026 le 2026-03-02, après la date limite du 2026-02-28  CV26-0021-01</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 41375</span>
+<span class="out">DECISION   41375 · presaison-hors-delai-ps1211b · 2026-12-11 00:57 · open
+MESSAGE    Ligne CV26-0021-01, commande CV26-0021, client CLI-0108 — tarif PRESAISON-2026 le 2026-03-02, après la date limite du 2026-02-28
+KEY        CV26-0021-01</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 41376</span>
+<span class="out">DECISION   41376 · presaison-hors-delai-ps1211b · 2026-12-11 00:57 · open
+MESSAGE    Ligne CV26-0025-01, commande CV26-0025, client CLI-0113 — tarif PRESAISON-2026 le 2026-03-05, après la date limite du 2026-02-28
+KEY        CV26-0025-01</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="after-result" aria-labelledby="after-result-tab" tabindex="0" hidden><dl class="facts"><dt>order lines, 9 March</dt><dd>Completed · IN 57 · OUT 57</dd><dt>decision</dt><dd>41375 · CV26-0021-01 · Ligne CV26-0021-01, commande CV26-0021, client CLI-0108 — tarif PRESAISON-2026 le 2026-03-02, après la date limite du 2026-02-28</dd><dt>decision</dt><dd>41376 · CV26-0025-01 · Ligne CV26-0025-01, commande CV26-0025, client CLI-0113 — tarif PRESAISON-2026 le 2026-03-05, après la date limite du 2026-02-28</dd><dt>decisions this week</dt><dd>2</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 03-process-apply.txt, 10-run-campagnes.json, 11-run.json, 15-ligne.json, 17-inbox.json, 21-run.json, 25-deadline-day.json, 27-inbox.json, 31-run.json, 37-inbox.json, decision-3-CV26-0021-01.json, decision-3-CV26-0025-01.json, 41-run.json, 45-repriced.json, 47-inbox.json, 49-inbox.txt, 51-run.json, 55-repriced.json, 57-inbox.json, decision-5-CV26-0021-01.json, 59-inbox.txt, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-corrected" aria-labelledby="corrected-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="corrected-title">CV26-0021-01 repassée au tarif général: elle sort de la règle, sans décision</h2>
+      <p>L&#x27;administration des ventes a corrigé la ligne le 12 mars: GENERAL-2026, 26,11 € au lieu de 22,19 €. L&#x27;export la place en tête: il trie par modifie_le.</p><ul class="prose-list"><li>jointe sur la saison, elle garde sa date limite, 2026-02-28: la condition est fausse, la ligne sort</li><li>aucune décision; la décision du 9 mars sur cette ligne est acquittée: lm inbox ack</li><li>CV26-0025-01, toujours au tarif de présaison, reste dedans: rien de nouveau, sa décision reste ouverte</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Faux n&#x27;est pas vide</strong><p>Jointe sur le tarif, la date limite deviendrait vide; une valeur vide garde la ligne où elle était: elle resterait dedans.</p></div></li><li><span class="n">2</span><div><strong>Une décision dit ce qui est devenu vrai</strong><p>Elle n&#x27;est pas retirée quand la ligne sort; une personne l&#x27;acquitte.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une ligne corrigée sort de la règle en silence.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Corrigée"><button type="button" role="tab" id="corrected-source-tab" data-view="source" aria-controls="corrected-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="corrected-commands-tab" data-view="commands" aria-controls="corrected-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="corrected-result-tab" data-view="result" aria-controls="corrected-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="corrected-source" aria-labelledby="corrected-source-tab" tabindex="0"><figure class="source"><figcaption>commandes-4.csv</figcaption><pre class="code">ligne;commande;client;date_commande;saison;tarif;marque;reference;designation;quantite;prix_unitaire;modifie_le
+CV26-0032-01;CV26-0032;CLI-0107;2026-03-13;2026;GENERAL-2026;ASTRAL;ASTRAL1274;Pompe péristaltique 2,2 l/h;11;153.58;2026-03-13
+CV26-0031-01;CV26-0031;CLI-0108;2026-03-12;2026;GENERAL-2026;HAYWARD;ORNX15008;Bride BOR 3312/15/31/29;4;40.32;2026-03-12
+CV26-0021-01;CV26-0021;CLI-0108;2026-03-02;2026;GENERAL-2026;PENTAIR;U9-229;Joint de couvercle de préfiltre, pompe 5P2R (Sta-Rite);5;26.11;2026-03-12
+CV26-0030-01;CV26-0030;CLI-0113;2026-03-11;2026;GENERAL-2026;POLARIS;D-20;Émerillon tournant, Polaris 180/280/380;8;112.34;2026-03-11
+CV26-0029-02;CV26-0029;CLI-0103;2026-03-10;2026;GENERAL-2026;POLARIS;6-500-00;Raccord mural universel fileté (Polaris);12;126.03;2026-03-10
+CV26-0029-01;CV26-0029;CLI-0103;2026-03-10;2026;GENERAL-2026;POLARIS;D-20;Émerillon tournant, Polaris 180/280/380;3;112.34;2026-03-10
+CV26-0028-02;CV26-0028;CLI-0104;2026-03-09;2026;GENERAL-2026;HAYWARD;SKX9411HD;Couvercle de skimmer;7;95.78;2026-03-09
+CV26-0028-01;CV26-0028;CLI-0104;2026-03-09;2026;GENERAL-2026;PENTAIR;G-15-4687;Adaptateur de té de purge, filtre à sable Triton;4;105.33;2026-03-09
+CV26-0027-02;CV26-0027;CLI-0109;2026-03-07;2026;GENERAL-2026;PENTAIR;R152501W;Joint de couvercle 205×5, filtre à sable Triton NM;6;79.66;2026-03-07
+CV26-0027-01;CV26-0027;CLI-0109;2026-03-07;2026;GENERAL-2026;HAYWARD;ORNX15013;Joints de bride BOR 3312/15/31/29 (×2);12;137.17;2026-03-07
+CV26-0026-01;CV26-0026;CLI-0111;2026-03-06;2026;GENERAL-2026;PENTAIR;G-15-4689;Té de purge d&#x27;air, filtre à sable Triton;9;10.49;2026-03-06
+CV26-0025-01;CV26-0025;CLI-0113;2026-03-05;2026;PRESAISON-2026;PENTAIR;R354545SP;Garniture mécanique de pompe Challenger, Superflo, Ultraflow;3;50.60;2026-03-05
+CV26-0024-03;CV26-0024;CLI-0107;2026-03-04;2026;GENERAL-2026;HAYWARD;ORNX15013;Joints de bride BOR 3312/15/31/29 (×2);8;137.17;2026-03-04
+CV26-0024-02;CV26-0024;CLI-0107;2026-03-04;2026;GENERAL-2026;ASTRAL;ASTRAL5200;Recharge gel, sonde ampérométrique Star Luxe;11;61.17;2026-03-04
+CV26-0024-01;CV26-0024;CLI-0107;2026-03-04;2026;GENERAL-2026;PENTAIR;R354545SP;Garniture mécanique de pompe Challenger, Superflo, Ultraflow;10;59.53;2026-03-04
+CV26-0023-03;CV26-0023;CLI-0107;2026-03-03;2026;GENERAL-2026;POLARIS;C-60;Roulement à billes de roue, Polaris 180/280;8;105.14;2026-03-03
+CV26-0023-02;CV26-0023;CLI-0107;2026-03-03;2026;GENERAL-2026;HAYWARD;PRX9513;Bride de projecteur 300 W;12;94.51;2026-03-03
+CV26-0023-01;CV26-0023;CLI-0107;2026-03-03;2026;GENERAL-2026;HAYWARD;SPX1408C;Joint de bride de prise balai SP1408;7;26.01;2026-03-03
+CV26-0022-03;CV26-0022;CLI-0106;2026-03-02;2026;GENERAL-2026;ASTRAL;ASTRAL1274;Pompe péristaltique 2,2 l/h;12;153.58;2026-03-02</pre><p class="source-more">… 45 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="corrected-commands" aria-labelledby="corrected-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-presaison-commandes-ps1211b</span>
+<span class="out">run scheduled: 3188f81b-9d14-4987-9ebf-3900643ad94e</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 3188f81b-9d14-4987-9ebf-3900643ad94e</span>
+<span class="out">ID        CONNECTOR                             ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+3188f81b  scenario-presaison-commandes-ps1211b  default   Completed  64  64   0        0             2026-12-11 00:57  2026-12-11 00:57  2026-03-16 08:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioPresaisonLignePs1211b --filter ligne=CV26-0021-01</span>
+<span class="out">LIGNE         COMMANDE   CLIENT    DATE_COMMANDE  SAISON  TARIF         MARQUE   REFERENCE  QUANTITE  PRIX_UNITAIRE  TARIF_CAMPAGNE  DATE_LIMITE  _CONFLICTS
+CV26-0021-01  CV26-0021  CLI-0108  2026-03-02     2026    GENERAL-2026  PENTAIR  U9-229     5         26.11          PRESAISON-2026  2026-02-28   {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox ack 41375</span>
+<span class="out">acked.</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process presaison-hors-delai-ps1211b</span>
+<span class="out">ID     WHEN      PROCESS                       MESSAGE                                                                                                                           ENTITY_KEY
+41376  just now  presaison-hors-delai-ps1211b  Ligne CV26-0025-01, commande CV26-0025, client CLI-0113 — tarif PRESAISON-2026 le 2026-03-05, après la date limite du 2026-02-28  CV26-0025-01</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="corrected-result" aria-labelledby="corrected-result-tab" tabindex="0" hidden><dl class="facts"><dt>order lines, 16 March</dt><dd>Completed · IN 64 · OUT 64</dd><dt>CV26-0021-01, joined</dt><dd>GENERAL-2026 · 26.11 EUR · ordered 2026-03-02 · campaign PRESAISON-2026, deadline 2026-02-28</dd><dt>decisions this week</dt><dd>0</dd><dt>still open after the acknowledgement</dt><dd>41376 CV26-0025-01</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 03-process-apply.txt, 10-run-campagnes.json, 11-run.json, 15-ligne.json, 17-inbox.json, 21-run.json, 25-deadline-day.json, 27-inbox.json, 31-run.json, 37-inbox.json, decision-3-CV26-0021-01.json, decision-3-CV26-0025-01.json, 41-run.json, 45-repriced.json, 47-inbox.json, 49-inbox.txt, 51-run.json, 55-repriced.json, 57-inbox.json, decision-5-CV26-0021-01.json, 59-inbox.txt, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-again" aria-labelledby="again-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="again-title">Le client a appelé, le responsable a accepté: la ligne revient au tarif de présaison, une nouvelle décision</h2>
+      <p>Le 19 mars, CV26-0021-01 repasse à PRESAISON-2026.</p><ul class="prose-list"><li>la ligne était vue hors de la règle: son retour est une nouvelle entrée, une troisième décision</li><li>c&#x27;est la preuve que la correction l&#x27;avait bien sortie</li><li>l&#x27;exception est acceptée: la décision est acquittée</li><li>reste ouverte: CV26-0025-01, au tarif de présaison depuis le 5 mars, pas encore traitée</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Sortir réarme</strong><p>Une ligne vue dehors décide de nouveau à sa prochaine entrée: trois décisions pour deux lignes.</p></div></li><li><span class="n">2</span><div><strong>lumnik ne tranche pas</strong><p>Une exception accordée au téléphone est une décision qu&#x27;une personne acquitte.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>La règle suit la ligne: dedans, dehors, de nouveau dedans; chaque entrée décide.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Retour"><button type="button" role="tab" id="again-source-tab" data-view="source" aria-controls="again-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="again-commands-tab" data-view="commands" aria-controls="again-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="again-result-tab" data-view="result" aria-controls="again-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="again-source" aria-labelledby="again-source-tab" tabindex="0"><figure class="source"><figcaption>commandes-5.csv</figcaption><pre class="code">ligne;commande;client;date_commande;saison;tarif;marque;reference;designation;quantite;prix_unitaire;modifie_le
+CV26-0036-02;CV26-0036;CLI-0101;2026-03-20;2026;GENERAL-2026;PENTAIR;G-15-4493;Joint de couvercle 147×4, filtre à sable Triton AM;9;34.93;2026-03-20
+CV26-0036-01;CV26-0036;CLI-0101;2026-03-20;2026;GENERAL-2026;HAYWARD;PRX9513;Bride de projecteur 300 W;2;94.51;2026-03-20
+CV26-0021-01;CV26-0021;CLI-0108;2026-03-02;2026;PRESAISON-2026;PENTAIR;U9-229;Joint de couvercle de préfiltre, pompe 5P2R (Sta-Rite);5;22.19;2026-03-19
+CV26-0035-02;CV26-0035;CLI-0102;2026-03-18;2026;GENERAL-2026;HAYWARD;PRDX240;Enjoliveur de projecteur 300 W;8;31.01;2026-03-18
+CV26-0035-01;CV26-0035;CLI-0102;2026-03-18;2026;GENERAL-2026;POLARIS;K-13;Sac à limon zippé, Polaris 280;10;18.53;2026-03-18
+CV26-0034-03;CV26-0034;CLI-0104;2026-03-17;2026;GENERAL-2026;ASTRAL;TRAUAST302;Porte-électrode standard;4;84.86;2026-03-17
+CV26-0034-02;CV26-0034;CLI-0104;2026-03-17;2026;GENERAL-2026;HAYWARD;PDFX9958;Grille de bonde de fond NM;4;99.40;2026-03-17
+CV26-0034-01;CV26-0034;CLI-0104;2026-03-17;2026;GENERAL-2026;POLARIS;6-500-00;Raccord mural universel fileté (Polaris);3;126.03;2026-03-17
+CV26-0033-02;CV26-0033;CLI-0101;2026-03-16;2026;GENERAL-2026;HAYWARD;PDFX9958;Grille de bonde de fond NM;4;99.40;2026-03-16
+CV26-0033-01;CV26-0033;CLI-0101;2026-03-16;2026;GENERAL-2026;HAYWARD;PRX20007;Joint torique d&#x27;ampoule de projecteur 300 W;4;104.07;2026-03-16
+CV26-0032-01;CV26-0032;CLI-0107;2026-03-13;2026;GENERAL-2026;ASTRAL;ASTRAL1274;Pompe péristaltique 2,2 l/h;11;153.58;2026-03-13
+CV26-0031-01;CV26-0031;CLI-0108;2026-03-12;2026;GENERAL-2026;HAYWARD;ORNX15008;Bride BOR 3312/15/31/29;4;40.32;2026-03-12
+CV26-0030-01;CV26-0030;CLI-0113;2026-03-11;2026;GENERAL-2026;POLARIS;D-20;Émerillon tournant, Polaris 180/280/380;8;112.34;2026-03-11
+CV26-0029-02;CV26-0029;CLI-0103;2026-03-10;2026;GENERAL-2026;POLARIS;6-500-00;Raccord mural universel fileté (Polaris);12;126.03;2026-03-10
+CV26-0029-01;CV26-0029;CLI-0103;2026-03-10;2026;GENERAL-2026;POLARIS;D-20;Émerillon tournant, Polaris 180/280/380;3;112.34;2026-03-10
+CV26-0028-02;CV26-0028;CLI-0104;2026-03-09;2026;GENERAL-2026;HAYWARD;SKX9411HD;Couvercle de skimmer;7;95.78;2026-03-09
+CV26-0028-01;CV26-0028;CLI-0104;2026-03-09;2026;GENERAL-2026;PENTAIR;G-15-4687;Adaptateur de té de purge, filtre à sable Triton;4;105.33;2026-03-09
+CV26-0027-02;CV26-0027;CLI-0109;2026-03-07;2026;GENERAL-2026;PENTAIR;R152501W;Joint de couvercle 205×5, filtre à sable Triton NM;6;79.66;2026-03-07
+CV26-0027-01;CV26-0027;CLI-0109;2026-03-07;2026;GENERAL-2026;HAYWARD;ORNX15013;Joints de bride BOR 3312/15/31/29 (×2);12;137.17;2026-03-07</pre><p class="source-more">… 54 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="again-commands" aria-labelledby="again-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-presaison-commandes-ps1211b</span>
+<span class="out">run scheduled: 75f1a060-40fb-4b4f-8cb7-2a2340e54485</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 75f1a060-40fb-4b4f-8cb7-2a2340e54485</span>
+<span class="out">ID        CONNECTOR                             ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+75f1a060  scenario-presaison-commandes-ps1211b  default   Completed  73  73   0        0             2026-12-11 00:58  2026-12-11 00:58  2026-03-23 08:00  no</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioPresaisonLignePs1211b --filter ligne=CV26-0021-01</span>
+<span class="out">LIGNE         COMMANDE   CLIENT    DATE_COMMANDE  SAISON  TARIF           MARQUE   REFERENCE  QUANTITE  PRIX_UNITAIRE  TARIF_CAMPAGNE  DATE_LIMITE  _CONFLICTS
+CV26-0021-01  CV26-0021  CLI-0108  2026-03-02     2026    PRESAISON-2026  PENTAIR  U9-229     5         22.19          PRESAISON-2026  2026-02-28   {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 41417</span>
+<span class="out">DECISION   41417 · presaison-hors-delai-ps1211b · 2026-12-11 00:58 · open
+MESSAGE    Ligne CV26-0021-01, commande CV26-0021, client CLI-0108 — tarif PRESAISON-2026 le 2026-03-02, après la date limite du 2026-02-28
+KEY        CV26-0021-01</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process presaison-hors-delai-ps1211b</span>
+<span class="out">ID     WHEN      PROCESS                       MESSAGE                                                                                                                           ENTITY_KEY
+41417  just now  presaison-hors-delai-ps1211b  Ligne CV26-0021-01, commande CV26-0021, client CLI-0108 — tarif PRESAISON-2026 le 2026-03-02, après la date limite du 2026-02-28  CV26-0021-01
+41376  1min      presaison-hors-delai-ps1211b  Ligne CV26-0025-01, commande CV26-0025, client CLI-0113 — tarif PRESAISON-2026 le 2026-03-05, après la date limite du 2026-02-28  CV26-0025-01</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox ack 41417</span>
+<span class="out">acked.</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process presaison-hors-delai-ps1211b</span>
+<span class="out">ID     WHEN  PROCESS                       MESSAGE                                                                                                                           ENTITY_KEY
+41376  1min  presaison-hors-delai-ps1211b  Ligne CV26-0025-01, commande CV26-0025, client CLI-0113 — tarif PRESAISON-2026 le 2026-03-05, après la date limite du 2026-02-28  CV26-0025-01</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process presaison-hors-delai-ps1211b --all</span>
+<span class="out">ID     WHEN      PROCESS                       MESSAGE                                                                                                                                   ENTITY_KEY
+41417  just now  presaison-hors-delai-ps1211b  Ligne CV26-0021-01, commande CV26-0021, client CLI-0108 — tarif PRESAISON-2026 le 2026-03-02, après la date limite du 2026-02-28 [acked]  CV26-0021-01
+41376  1min      presaison-hors-delai-ps1211b  Ligne CV26-0025-01, commande CV26-0025, client CLI-0113 — tarif PRESAISON-2026 le 2026-03-05, après la date limite du 2026-02-28          CV26-0025-01
+41375  1min      presaison-hors-delai-ps1211b  Ligne CV26-0021-01, commande CV26-0021, client CLI-0108 — tarif PRESAISON-2026 le 2026-03-02, après la date limite du 2026-02-28 [acked]  CV26-0021-01</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="again-result" aria-labelledby="again-result-tab" tabindex="0" hidden><dl class="facts"><dt>order lines, 23 March</dt><dd>Completed · IN 73 · OUT 73</dd><dt>CV26-0021-01, joined</dt><dd>PRESAISON-2026 · 22.19 EUR · ordered 2026-03-02 · campaign PRESAISON-2026, deadline 2026-02-28</dd><dt>decision</dt><dd>41417 · CV26-0021-01 · Ligne CV26-0021-01, commande CV26-0021, client CLI-0108 — tarif PRESAISON-2026 le 2026-03-02, après la date limite du 2026-02-28</dd><dt>decisions in all</dt><dd>3, as announced</dd><dt>acknowledged</dt><dd>41375 CV26-0021-01 · 41417 CV26-0021-01</dd><dt>still open</dt><dd>41376 CV26-0025-01</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 03-process-apply.txt, 10-run-campagnes.json, 11-run.json, 15-ligne.json, 17-inbox.json, 21-run.json, 25-deadline-day.json, 27-inbox.json, 31-run.json, 37-inbox.json, decision-3-CV26-0021-01.json, decision-3-CV26-0025-01.json, 41-run.json, 45-repriced.json, 47-inbox.json, 49-inbox.txt, 51-run.json, 55-repriced.json, 57-inbox.json, decision-5-CV26-0021-01.json, 59-inbox.txt, 91-inbox.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>lumnik voit un tarif sur une ligne, pas la négociation derrière: une exception accordée au téléphone est une décision qu&#x27;une personne acquitte, pas une fraude.</li><li>La marge donnée n&#x27;est pas calculée: le message ne cite que des valeurs stockées. Les jours après la date limite demanderaient une durée entre deux dates.</li><li>lumnik ne change rien dans l&#x27;ERP: aucune ligne repassée au tarif général, aucune commande bloquée.</li><li>La date comparée est la date de commande saisie dans l&#x27;ERP: une commande saisie tard pour un client dans les délais décide aussi.</li><li>Le tarif est lu exactement: une ligne 2026 au tarif PRESAISON-2025 ne correspond pas à la campagne 2026. Un second Process la surveillerait.</li><li>Une décision sur une ligne porte son message et sa clé; le détail des conditions et de leurs valeurs est celui des décisions sur une métrique.</li><li>Rejoué le 11 décembre 2026 sur la stack self-host, lumnik et lm construits depuis main. Clients, commandes et prix synthétiques; marques et références réelles.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>
