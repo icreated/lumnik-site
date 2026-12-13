@@ -87,6 +87,26 @@
       "evidenceDigest": "sha256:8844614cf57d6d22a5c1a93652d3511566228fb5c28d7d6233b40593d2dc6ba4"
     },
     {
+      "slug": "air-degraded-while-occupied",
+      "title": "L'air reste mauvais tant que la salle est occupée",
+      "goal": "Être appelé quand une salle occupée reste 30 minutes au-dessus de son seuil de CO₂, pas pour un pic court, et savoir quand son capteur se tait.",
+      "lede": "Un exploitant de bâtiment suit l'air de trois salles. Chaque salle a trois appareils, chacun à son rythme: un capteur de CO₂, un capteur de présence, les commandes du ventilateur. La plateforme des capteurs garde chaque observation avec l'instant où elle a été prise.\n- une fiche par salle, avec la dernière observation de chaque flux\n- Curie: 30 minutes au-dessus de 1000 ppm, salle occupée: une décision\n- Lovelace: un pic court, aucune décision\n- Plateau: capteur muet, salle occupée: l'air n'est plus attesté\n- rejoué minute pour minute: un relevé toutes les 10 minutes",
+      "tags": {
+        "domain": [
+          "Bâtiment",
+          "Qualité de l'air"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Process"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-13",
+      "evidenceDigest": "sha256:6995e7ad6affbfaa5079b4244e881a22a6d4a617c9a20b68c9c78f2fe0bf252b"
+    },
+    {
       "slug": "app-inventory-urls",
       "title": "Un inventaire applicatif aux URLs tapées à la main",
       "goal": "Découper chaque URL en serveur, port et environnement, pour savoir ce qui tourne sur un serveur et ce qui est encore en recette.",
@@ -283,6 +303,26 @@
       "edition": "open",
       "replayedAt": "2026-11-06",
       "evidenceDigest": "sha256:18872fe713e49ae8f6f57150ad67f8f2f66a2df6e68080ddd00426700c52724f"
+    },
+    {
+      "slug": "cold-chain-lot-exposure",
+      "title": "La chambre froide a chauffé: quels lots faut-il revoir?",
+      "goal": "Recevoir une revue pour chaque lot resté trop longtemps au-dessus du maximum de son produit pendant qu'il était dans la chambre, même déjà sorti, et savoir quand une sonde se tait.",
+      "lede": "Un distributeur suit une chambre froide et un camion frigorifique. La plateforme des sondes envoie les températures et les portes. L'entrepôt dit quel lot est où, entré et sorti quand. Le registre qualité donne à chaque produit son maximum, les minutes tolérées au-dessus, et le silence de sonde toléré.\n- L-102, viande hachée: 2 minutes au-dessus de 4 °C avant sa sortie, revu bien que sorti\n- L-101, yaourts: 24 minutes au-dessus de 6 °C pour 15 tolérées, revu\n- les pommes, un lot sorti avant, un lot entré après: rien\n- la sonde du camion se tait 19 minutes: température non attestée pour ses yaourts\n- rejoué relevé par relevé, un relevé toutes les 10 minutes de l'histoire",
+      "tags": {
+        "domain": [
+          "Chaîne du froid",
+          "Qualité"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Process"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-13",
+      "evidenceDigest": "sha256:80d5322df2bcbd61a2cf922851b90e2325cd3db41f4b1cade7a1a3a775ceb39d"
     },
     {
       "slug": "complaints-vs-revenue-concentration",
@@ -848,6 +888,27 @@
       "edition": "pro",
       "replayedAt": "2026-11-21",
       "evidenceDigest": "sha256:8e20692f3be62bed55750d613d090990980882765bf9f0497eb519a627ff825c"
+    },
+    {
+      "slug": "fire-coverage-degraded",
+      "title": "Un détecteur incendie ne donne plus signe de vie: sa zone est-elle encore couverte?",
+      "goal": "Recevoir une décision de maintenance par zone dont un détecteur s'est tu, avec le détecteur à aller voir, et une seule quand tout un site se tait.",
+      "lede": "Un responsable de maintenance suit la détection incendie de deux sites. La centrale incendie certifiée reste l'autorité sur les alarmes et l'évacuation: lumnik n'est pas un système de sécurité. Il regarde la maintenance: chaque détecteur envoie un signal de vie à sa passerelle.\n- un détecteur muet: la couverture de sa zone n'est plus attestée\n- une décision par zone, qui nomme le détecteur muet\n- un site entier muet: une décision pour sa passerelle, aucune pour ses zones\n- batterie faible, zone désactivée, contrôle dépassé: une décision chacun",
+      "tags": {
+        "domain": [
+          "Sécurité incendie",
+          "Maintenance"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Process"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-13",
+      "evidenceDigest": "sha256:6f0a07f2c0cbdc6b792c925380063ddba3645f14b430141c257c37f89066e8e2"
     },
     {
       "slug": "firebird-delphi-stock",
@@ -1591,6 +1652,27 @@
       "evidenceDigest": "sha256:1c6db9c7e305e1e745954e2b67b60cebf581624c94bc3352e26b01fab0a0a9c0"
     },
     {
+      "slug": "pool-water-unsafe-combination",
+      "title": "pH trop haut, chlore trop bas, ou mesure trop ancienne: la désinfection n'est plus garantie",
+      "goal": "Recevoir une intervention quand un bassin entre dans la combinaison que l'exploitant déclare dangereuse, ou quand sa mesure est trop ancienne pour juger: une fois par entrée, et la liste des interventions par SFTP.",
+      "lede": "Une société d'entretien suit cinq bassins. Une plateforme d'objets garde la dernière mesure de chaque sonde, avec l'heure de la mesure. La configuration de l'exploitant donne, par bassin, le traitement et ses limites.\n- pH au-dessus du max et désinfectant sous le min: désinfection non garantie\n- une mesure de plus de 12 h: bassin inconnu, jamais sûr\n- une décision quand un bassin entre, rien tant qu'il y reste\n- six relevés, quatre décisions, un fichier d'interventions par SFTP",
+      "tags": {
+        "domain": [
+          "Piscine",
+          "Qualité de l'eau"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Process",
+          "Export"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-12",
+      "evidenceDigest": "sha256:8509e916d5174d4abf32fa714f93ef163c22c386f41845a8793017a47cf5a28f"
+    },
+    {
       "slug": "portfolio-becomes-concentrated",
       "title": "Ventes legacy: un client porte 44% du chiffre d'affaires d'un commercial, et son total ne le dit pas",
       "goal": "Être prévenu la semaine où un client passe à 40% ou plus du chiffre d'affaires de son commercial, sur un portefeuille d'au moins 100 000 €, avec ses chiffres, et rien tant qu'il y reste.",
@@ -1632,6 +1714,26 @@
       "edition": "open",
       "replayedAt": "2026-12-11",
       "evidenceDigest": "sha256:acba0da70b5d9ba4b3729d174adf5bc66849d6d92e7885a0a7b1ad6d795ba63b"
+    },
+    {
+      "slug": "pressure-system-incoherent",
+      "title": "Une pression haute peut être normale; une pression qui monte quand le débit baisse ne l'est pas",
+      "goal": "Recevoir une revue de maintenance, avec les mesures, leur variation sur 10 minutes et le mode du moteur, quand la pression monte et le débit baisse vanne ouverte; aucune pour une pression attendue dans son mode.",
+      "lede": "Une usine suit trois équipements sous pression. Une plateforme d'objets garde chaque mesure, chaque changement de mode du moteur et chaque mouvement de vanne, avec l'instant où il a eu lieu. Le registre de maintenance donne les limites de chaque équipement, par mode. L'automate protège l'installation; lumnik n'est pas dans cette boucle.\n- C-1 en boost, jusqu'à 8,5 bar: attendu dans ce mode, aucune revue\n- H-1 à 7,3 bar en mode normal: une revue de surpression\n- C-2: +0,6 bar et −22 m³/h en 10 minutes, vanne ouverte: une revue d'incohérence\n- l'automate arrête H-1: c'est son rôle, aucune revue",
+      "tags": {
+        "domain": [
+          "Industrie",
+          "Maintenance"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Process"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-13",
+      "evidenceDigest": "sha256:24715419aa93d6ccc33d62740a7f1451aad82dc70c44070ffa0ecf9915a0b09d"
     },
     {
       "slug": "progress-openedge-customers",

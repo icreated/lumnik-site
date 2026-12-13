@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La chambre froide a chauffé: quels lots faut-il revoir? — lumnik</title>
+<meta name="description" content="Recevoir une revue pour chaque lot resté trop longtemps au-dessus du maximum de son produit pendant qu&#x27;il était dans la chambre, même déjà sorti, et savoir quand une sonde se tait. Un distributeur suit une chambre froide et un camion frigorifique. La plateforme des sondes envoie les températures et les portes. L&#x27;entrepôt dit quel lot est où, entré et sorti quand. Le registre qualité donne à chaque produit son maximum, les minutes tolérées au-dessus, et le silence de sonde toléré. L-102, viande hachée: 2 minutes au-dessus de 4 °C avant sa sortie, revu bien que sorti. L-101, yaourts: 24 minutes au-dessus de 6 °C pour 15 tolérées, revu. Les pommes, un lot sorti avant, un lot entré après: rien. La sonde du camion se tait 19 minutes: température non attestée pour ses yaourts. Rejoué relevé par relevé, un relevé toutes les 10 minutes de l&#x27;histoire.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/cold-chain-lot-exposure/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/cold-chain-lot-exposure/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>La chambre froide a chauffé: quels lots faut-il revoir?</h1>
+    <p class="goal"><strong>Objectif</strong> Recevoir une revue pour chaque lot resté trop longtemps au-dessus du maximum de son produit pendant qu&#x27;il était dans la chambre, même déjà sorti, et savoir quand une sonde se tait.</p>
+    <p class="lede">Un distributeur suit une chambre froide et un camion frigorifique. La plateforme des sondes envoie les températures et les portes. L&#x27;entrepôt dit quel lot est où, entré et sorti quand. Le registre qualité donne à chaque produit son maximum, les minutes tolérées au-dessus, et le silence de sonde toléré.</p><ul class="lede-list"><li>L-102, viande hachée: 2 minutes au-dessus de 4 °C avant sa sortie, revu bien que sorti</li><li>L-101, yaourts: 24 minutes au-dessus de 6 °C pour 15 tolérées, revu</li><li>les pommes, un lot sorti avant, un lot entré après: rien</li><li>la sonde du camion se tait 19 minutes: température non attestée pour ses yaourts</li><li>rejoué relevé par relevé, un relevé toutes les 10 minutes de l&#x27;histoire</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Chaîne du froid</li><li class="tag">Qualité</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Process</li></ul>
+  </section>
+  <div role="tablist" class="page-tabs" aria-label="La chambre froide a chauffé: quels lots faut-il revoir?">
+    <button type="button" role="tab" id="walkthrough-tab" aria-controls="walkthrough" aria-selected="true" tabindex="0">Scénario</button>
+    <button type="button" role="tab" id="brief-tab" aria-controls="brief" aria-selected="false" tabindex="-1">Essentiel</button>
+  </div>
+  <div role="tabpanel" class="page-panel" id="walkthrough" aria-labelledby="walkthrough-tab">
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-connect" data-step="connect" aria-current="step"><span class="num">1 · Brancher</span><span class="sub">Sondes + entrepôt + registre</span></a><a href="#step-lots" data-step="lots"><span class="num">2 · Rassembler</span><span class="sub">Équipement + lot</span></a><a href="#step-rules" data-step="rules"><span class="num">3 · Déclarer</span><span class="sub">Deux règles</span></a><a href="#step-excursion" data-step="excursion"><span class="num">4 · Excursion</span><span class="sub">Relevés 2 et 3</span></a><a href="#step-tolerance" data-step="tolerance"><span class="num">5 · Tolérance</span><span class="sub">Relevés 4 et 5</span></a><a href="#step-after" data-step="after"><span class="num">6 · Après</span><span class="sub">Relevés 6 et 7</span></a><a href="#step-silent" data-step="silent"><span class="num">7 · Sonde muette</span><span class="sub">Relevés 8 à 10</span></a></nav>
+  <section class="step" id="step-connect" aria-labelledby="connect-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="connect-title">Les lectures, les lots et les tolérances, chacun dans son outil</h2>
+      <p>La plateforme des sondes garde chaque lecture et chaque porte, avec l&#x27;instant où elles ont été prises. L&#x27;entrepôt liste chaque lot. Le registre qualité donne les règles de chaque produit.</p><ul class="prose-list"><li>unique_key: une ligne par lecture, jamais écrasée par la suivante</li><li>observed_at: l&#x27;instant de la mesure, pas celui de son arrivée</li><li>unloaded_at: un lot sorti reste listé, avec son heure de sortie</li><li>reading_valid_minutes: une lecture parle pour l&#x27;équipement 10 minutes au plus</li><li>tolerance_minutes: les minutes au-dessus du maximum que le produit tolère</li><li>max_silence_minutes: les minutes sans lecture que le produit tolère</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Par produit</strong><p>Viande hachée: 4 °C, aucune minute tolérée. Yaourts: 6 °C, 15 minutes. Pommes: 12 °C, 120 minutes.</p></div></li><li><span class="n">2</span><div><strong>Un lot sorti reste</strong><p>L&#x27;entrepôt garde la sortie: un lot parti pendant une excursion se retrouve.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Chaque outil arrive tel quel, une ligne par lecture et par lot.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Brancher"><button type="button" role="tab" id="connect-source-tab" data-view="source" aria-controls="connect-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="connect-manifest-tab" data-view="manifest" aria-controls="connect-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="connect-result-tab" data-view="result" aria-controls="connect-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="connect-source" aria-labelledby="connect-source-tab" tabindex="0"><figure class="source"><figcaption>registre-qualite.json</figcaption><pre class="code">{
+ &quot;assets&quot;: [
+  {&quot;asset&quot;: &quot;CR-1&quot;, &quot;label&quot;: &quot;Chambre froide positive 1&quot;, &quot;kind&quot;: &quot;cold room&quot;, &quot;reading_valid_minutes&quot;: 10},
+  {&quot;asset&quot;: &quot;TR-7&quot;, &quot;label&quot;: &quot;Camion frigorifique 7&quot;, &quot;kind&quot;: &quot;truck&quot;, &quot;reading_valid_minutes&quot;: 10}
+ ],
+ &quot;products&quot;: [
+  {&quot;product&quot;: &quot;YAO&quot;, &quot;label&quot;: &quot;Yaourts nature&quot;, &quot;temp_max_c&quot;: 6.0, &quot;tolerance_minutes&quot;: 15, &quot;max_silence_minutes&quot;: 15},
+  {&quot;product&quot;: &quot;VIA&quot;, &quot;label&quot;: &quot;Viande hachée&quot;, &quot;temp_max_c&quot;: 4.0, &quot;tolerance_minutes&quot;: 0, &quot;max_silence_minutes&quot;: 10},
+  {&quot;product&quot;: &quot;POM&quot;, &quot;label&quot;: &quot;Pommes&quot;, &quot;temp_max_c&quot;: 12.0, &quot;tolerance_minutes&quot;: 120, &quot;max_silence_minutes&quot;: 60}
+ ]
+}</pre></figure><figure class="source"><figcaption>releve-1.json</figcaption><pre class="code">{
+ &quot;served_at&quot;: &quot;2026-12-13T11:31:49Z&quot;,
+ &quot;temperature&quot;: [
+  {&quot;reading_id&quot;: &quot;CR-1-t-00&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;temperature_c&quot;: 3.6, &quot;observed_at&quot;: &quot;2026-12-13T11:27:49Z&quot;},
+  {&quot;reading_id&quot;: &quot;TR-7-t-00&quot;, &quot;asset&quot;: &quot;TR-7&quot;, &quot;temperature_c&quot;: 4.0, &quot;observed_at&quot;: &quot;2026-12-13T11:27:49Z&quot;}
+ ],
+ &quot;door&quot;: [
+  {&quot;event_id&quot;: &quot;CR-1-d-0&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;door&quot;: &quot;closed&quot;, &quot;observed_at&quot;: &quot;2026-12-13T07:31:49Z&quot;},
+  {&quot;event_id&quot;: &quot;TR-7-d-0&quot;, &quot;asset&quot;: &quot;TR-7&quot;, &quot;door&quot;: &quot;closed&quot;, &quot;observed_at&quot;: &quot;2026-12-13T07:31:49Z&quot;}
+ ],
+ &quot;lots&quot;: [
+  {&quot;lot&quot;: &quot;L-101&quot;, &quot;product&quot;: &quot;YAO&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;loaded_at&quot;: &quot;2026-12-13T09:31:49Z&quot;, &quot;unloaded_at&quot;: null, &quot;status&quot;: &quot;present&quot;},
+  {&quot;lot&quot;: &quot;L-102&quot;, &quot;product&quot;: &quot;VIA&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;loaded_at&quot;: &quot;2026-12-13T09:31:49Z&quot;, &quot;unloaded_at&quot;: null, &quot;status&quot;: &quot;present&quot;},
+  {&quot;lot&quot;: &quot;L-103&quot;, &quot;product&quot;: &quot;POM&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;loaded_at&quot;: &quot;2026-12-13T09:31:49Z&quot;, &quot;unloaded_at&quot;: null, &quot;status&quot;: &quot;present&quot;},
+  {&quot;lot&quot;: &quot;L-105&quot;, &quot;product&quot;: &quot;VIA&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;loaded_at&quot;: &quot;2026-12-13T09:01:49Z&quot;, &quot;unloaded_at&quot;: null, &quot;status&quot;: &quot;present&quot;},
+  {&quot;lot&quot;: &quot;L-201&quot;, &quot;product&quot;: &quot;YAO&quot;, &quot;asset&quot;: &quot;TR-7&quot;, &quot;loaded_at&quot;: &quot;2026-12-13T11:01:49Z&quot;, &quot;unloaded_at&quot;: null, &quot;status&quot;: &quot;present&quot;},
+  {&quot;lot&quot;: &quot;L-202&quot;, &quot;product&quot;: &quot;POM&quot;, &quot;asset&quot;: &quot;TR-7&quot;, &quot;loaded_at&quot;: &quot;2026-12-13T11:01:49Z&quot;, &quot;unloaded_at&quot;: null, &quot;status&quot;: &quot;present&quot;}
+ ]
+}</pre></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="connect-manifest" aria-labelledby="connect-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-platform.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-platform.yaml — the probes&#x27; platform: the temperature readings and the door events of each cold asset, each kept</span></span><span class="line"><span class="comment"># whole, one row per observation, with the instant it was taken.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-cold-platform-a</span><span class="line">  <span class="key">connector_type</span>: rest-generic</span><span class="line">  <span class="key">scopes</span>: [cold-chain-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">base_url</span>: http://host.docker.internal:18101</span><span class="line">  <span class="key">endpoints</span>:</span><span class="line">    <span class="dash">-</span> <span class="key">id</span>: temperature</span><span class="line">      <span class="key">path</span>: /api/v1/temperature</span><span class="line">      <span class="key">method</span>: GET</span><span class="line">      <span class="key">pagination</span>: { kind: none, response_path: $.items }</span><span class="line">      <span class="key">incremental</span>: { mode: full }</span><span class="line">      <span class="key">target</span>:</span><span class="line">        <span class="key">kind</span>: hybrid</span><span class="line">        <span class="key">table</span>: connector.scenario_cold_temperature_a</span><span class="line hl">        <span class="key">unique_key</span>: $.reading_id</span><span class="line">        <span class="key">promote</span>:</span><span class="line">          - { name: reading_id, path: $.reading_id, type: text }</span><span class="line">          - { name: asset, path: $.asset, type: text }</span><span class="line">          - { name: temperature_c, path: $.temperature_c, type: decimal }</span><span class="line hl">          - { name: observed_at, path: $.observed_at, type: timestamptz }</span><span class="line">    <span class="dash">-</span> <span class="key">id</span>: door</span><span class="line">      <span class="key">path</span>: /api/v1/door</span><span class="line">      <span class="key">method</span>: GET</span><span class="line">      <span class="key">pagination</span>: { kind: none, response_path: $.items }</span><span class="line">      <span class="key">incremental</span>: { mode: full }</span><span class="line">      <span class="key">target</span>:</span><span class="line">        <span class="key">kind</span>: hybrid</span><span class="line">        <span class="key">table</span>: connector.scenario_cold_door_a</span><span class="line hl">        <span class="key">unique_key</span>: $.event_id</span><span class="line">        <span class="key">promote</span>:</span><span class="line">          - { name: event_id, path: $.event_id, type: text }</span><span class="line">          - { name: asset, path: $.asset, type: text }</span><span class="line">          - { name: door, path: $.door, type: text }</span><span class="line hl">          - { name: observed_at, path: $.observed_at, type: timestamptz }</span></code></pre><div class="file"><span class="filename">manifests/11-warehouse.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 11-warehouse.yaml — the warehouse system: every lot it knows, in which asset, loaded and unloaded when. A lot taken</span></span><span class="line"><span class="comment"># out stays listed, with its unloaded_at.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-cold-warehouse-a</span><span class="line">  <span class="key">connector_type</span>: rest-generic</span><span class="line">  <span class="key">scopes</span>: [cold-chain-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">base_url</span>: http://host.docker.internal:18101</span><span class="line">  <span class="key">endpoints</span>:</span><span class="line">    <span class="dash">-</span> <span class="key">id</span>: lots</span><span class="line">      <span class="key">path</span>: /api/v1/lots</span><span class="line">      <span class="key">method</span>: GET</span><span class="line">      <span class="key">pagination</span>: { kind: none, response_path: $.items }</span><span class="line">      <span class="key">incremental</span>: { mode: full }</span><span class="line">      <span class="key">target</span>:</span><span class="line">        <span class="key">kind</span>: hybrid</span><span class="line">        <span class="key">table</span>: connector.scenario_cold_lot_a</span><span class="line hl">        <span class="key">unique_key</span>: $.lot</span><span class="line">        <span class="key">promote</span>:</span><span class="line">          - { name: lot, path: $.lot, type: text }</span><span class="line">          - { name: product, path: $.product, type: text }</span><span class="line">          - { name: asset, path: $.asset, type: text }</span><span class="line">          - { name: status, path: $.status, type: text }</span><span class="line">          - { name: loaded_at, path: $.loaded_at, type: timestamptz }</span><span class="line hl">          - { name: unloaded_at, path: $.unloaded_at, type: timestamptz }</span></code></pre><div class="file"><span class="filename">manifests/20-register.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-register.yaml — the quality register: the cold assets, and each product&#x27;s declared tolerance.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-cold-register-a</span><span class="line">  <span class="key">connector_type</span>: rest-generic</span><span class="line">  <span class="key">scopes</span>: [cold-chain-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">base_url</span>: http://host.docker.internal:18101</span><span class="line">  <span class="key">endpoints</span>:</span><span class="line">    <span class="dash">-</span> <span class="key">id</span>: assets</span><span class="line">      <span class="key">path</span>: /api/v1/assets</span><span class="line">      <span class="key">method</span>: GET</span><span class="line">      <span class="key">pagination</span>: { kind: none, response_path: $.items }</span><span class="line">      <span class="key">incremental</span>: { mode: full }</span><span class="line">      <span class="key">target</span>:</span><span class="line">        <span class="key">kind</span>: hybrid</span><span class="line">        <span class="key">table</span>: connector.scenario_cold_asset_reg_a</span><span class="line hl">        <span class="key">unique_key</span>: $.asset</span><span class="line">        <span class="key">promote</span>:</span><span class="line">          - { name: asset, path: $.asset, type: text }</span><span class="line">          - { name: label, path: $.label, type: text }</span><span class="line">          - { name: kind, path: $.kind, type: text }</span><span class="line hl">          - { name: reading_valid_minutes, path: $.reading_valid_minutes, type: integer }</span><span class="line">    <span class="dash">-</span> <span class="key">id</span>: products</span><span class="line">      <span class="key">path</span>: /api/v1/products</span><span class="line">      <span class="key">method</span>: GET</span><span class="line">      <span class="key">pagination</span>: { kind: none, response_path: $.items }</span><span class="line">      <span class="key">incremental</span>: { mode: full }</span><span class="line">      <span class="key">target</span>:</span><span class="line">        <span class="key">kind</span>: hybrid</span><span class="line">        <span class="key">table</span>: connector.scenario_cold_product_a</span><span class="line hl">        <span class="key">unique_key</span>: $.product</span><span class="line">        <span class="key">promote</span>:</span><span class="line">          - { name: product, path: $.product, type: text }</span><span class="line">          - { name: label, path: $.label, type: text }</span><span class="line">          - { name: temp_max_c, path: $.temp_max_c, type: decimal }</span><span class="line hl">          - { name: tolerance_minutes, path: $.tolerance_minutes, type: integer }</span><span class="line hl">          - { name: max_silence_minutes, path: $.max_silence_minutes, type: integer }</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="connect-result" aria-labelledby="connect-result-tab" tabindex="0" hidden><dl class="facts"><dt>scenario-cold-platform-e · door</dt><dd>Completed · IN 2 · OUT 2</dd><dt>scenario-cold-platform-e · temperature</dt><dd>Completed · IN 2 · OUT 2</dd><dt>scenario-cold-register-e · products</dt><dd>Completed · IN 3 · OUT 3</dd><dt>scenario-cold-register-e · assets</dt><dd>Completed · IN 2 · OUT 2</dd><dt>scenario-cold-warehouse-e · lots</dt><dd>Completed · IN 6 · OUT 6</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-verdict.json, requests.log, 1-platform-9b7ef02e.json, 1-platform-b4bfeda4.json, 1-register-35c659b4.json, 1-register-b502ddd3.json, 1-warehouse-74b3eedf.json, 1-assets.json, 1-lots.json, 1-decisions.json, 2-assets.json, 2-lots.json, 2-decisions.json, 3-assets.json, 3-lots.json, 3-decisions.json, 4-assets.json, 4-lots.json, 4-decisions.json, 5-assets.json, 5-lots.json, 5-decisions.json, 6-assets.json, 6-lots.json, 6-decisions.json, 7-assets.json, 7-lots.json, 7-decisions.json, 8-assets.json, 8-lots.json, 8-decisions.json, 9-assets.json, 9-lots.json, 9-decisions.json, 10-assets.json, 10-lots.json, 10-decisions.json, poll-1.json, poll-2.json, poll-3.json, poll-4.json, poll-5.json, poll-6.json, poll-7.json, poll-8.json, poll-9.json, poll-10.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-lots" aria-labelledby="lots-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="lots-title">Une fiche par lot: son produit, son équipement, ses minutes au-dessus</h2>
+      <p>La fiche de l&#x27;équipement garde sa dernière lecture et sa dernière porte. La fiche du lot y joint la tolérance de son produit. Elle compte aussi les minutes que son équipement a passées au-dessus du maximum du produit, pendant que le lot était dedans.</p><ul class="prose-list"><li>latest_by: la lecture la plus récente par instant de mesure, pas la dernière arrivée</li><li>valid_for: passé 10 minutes, la lecture n&#x27;atteste plus la température de l&#x27;équipement</li><li>joins: le produit du lot, et la fiche de son équipement</li><li>spans: les lectures de l&#x27;équipement du lot, de son entrée à sa sortie</li><li>when: seules comptent les lectures au-dessus du maximum du produit</li><li>at_most: une lecture vaut jusqu&#x27;à la suivante, 10 minutes au plus</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Lot encore dedans</strong><p>Sans heure de sortie, il compte jusqu&#x27;au dernier relevé de la plateforme.</p></div></li><li><span class="n">2</span><div><strong>Lot sorti</strong><p>Il garde les minutes comptées jusqu&#x27;à sa sortie.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>L&#x27;exposition d&#x27;un lot se lit sur son propre intervalle, pas sur l&#x27;état de la chambre maintenant.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Rassembler"><button type="button" role="tab" id="lots-manifest-tab" data-view="manifest" aria-controls="lots-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="lots-result-tab" data-view="result" aria-controls="lots-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-manifest" id="lots-manifest" aria-labelledby="lots-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/30-asset.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-asset.yaml — one record per cold asset: the register, beside its LATEST temperature reading and door event by the</span></span><span class="line"><span class="comment"># instant they were taken (latest_by). A reading older than reading_valid_minutes is not attested (valid_for).</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioColdAssetA</span><span class="line"><span class="key">description</span>: <span class="str">&quot;A cold asset: its latest temperature reading and door event.&quot;</span></span><span class="line"><span class="key">match</span>: [asset]</span><span class="line"><span class="key">scopes</span>: [cold-chain-a]</span><span class="line"><span class="key">columns</span>:</span><span class="line hl">  <span class="key">temperature_c</span>: { label: <span class="str">&quot;Température&quot;</span>, unit: <span class="str">&quot;°C&quot;</span>, observed_at: temperature_observed_at, valid_for: <span class="str">&quot;{reading_valid_minutes}m&quot;</span> }</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: scenario_cold_asset_reg_a</span><span class="line">    <span class="key">map</span>: { asset: asset, label: asset_label, kind: kind, reading_valid_minutes: reading_valid_minutes }</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: scenario_cold_temperature_a</span><span class="line hl">    <span class="key">latest_by</span>: observed_at</span><span class="line">    <span class="key">map</span>: { asset: asset, temperature_c: temperature_c, observed_at: temperature_observed_at }</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: scenario_cold_door_a</span><span class="line hl">    <span class="key">latest_by</span>: observed_at</span><span class="line">    <span class="key">map</span>: { asset: asset, door: door, observed_at: door_since }</span></code></pre><div class="file"><span class="filename">manifests/31-lot.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 31-lot.yaml — one record per lot the warehouse system lists: its product&#x27;s tolerance (a join on the product), its</span></span><span class="line"><span class="comment"># asset&#x27;s latest temperature and door (a join on the asset&#x27;s Entity view, watched through it: #2438), and the minutes</span></span><span class="line"><span class="comment"># its asset&#x27;s readings spent above the product&#x27;s maximum while the lot was inside (a span over the readings: #2439) —</span></span><span class="line"><span class="comment"># each reading until the next one, at most the asset&#x27;s 10 minutes of validity.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioColdLotA</span><span class="line"><span class="key">description</span>: <span class="str">&quot;A lot: where it is, its product&#x27;s tolerance, and its asset&#x27;s latest temperature.&quot;</span></span><span class="line"><span class="key">match</span>: [lot]</span><span class="line"><span class="key">scopes</span>: [cold-chain-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: scenario_cold_lot_a</span><span class="line">    <span class="key">map</span>: { lot: lot, product: product, asset: asset, status: status, loaded_at: loaded_at, unloaded_at: unloaded_at }</span><span class="line hl"><span class="key">joins</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: scenario_cold_product_a</span><span class="line">    <span class="key">from</span>: product</span><span class="line">    <span class="key">to</span>: product</span><span class="line">    <span class="key">map</span>: { label: product_label, temp_max_c: temp_max_c, tolerance_minutes: tolerance_minutes,</span><span class="line">           <span class="key">max_silence_minutes</span>: max_silence_minutes }</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: v_scenariocoldasseta</span><span class="line">    <span class="key">from</span>: asset</span><span class="line">    <span class="key">to</span>: asset</span><span class="line">    <span class="key">map</span>: { asset_label: asset_label, temperature_c: temperature_c, temperature_observed_at: temperature_observed_at,</span><span class="line">           <span class="key">door</span>: door, door_since: door_since }</span><span class="line hl"><span class="key">spans</span>:</span><span class="line">  <span class="key">exposed</span>:</span><span class="line">    <span class="key">readings</span>: scenario_cold_temperature_a</span><span class="line">    <span class="key">on</span>: { asset: asset }</span><span class="line">    <span class="key">at</span>: observed_at</span><span class="line hl">    <span class="key">at_most</span>: 10m</span><span class="line hl">    <span class="key">from</span>: loaded_at</span><span class="line hl">    <span class="key">to</span>: unloaded_at</span><span class="line hl">    <span class="key">when</span>: <span class="str">&quot;temperature_c&gt;{temp_max_c}&quot;</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="lots-result" aria-labelledby="lots-result-tab" tabindex="0" hidden><dl class="facts"><dt>ScenarioColdAssetE</dt><dd>v_scenariocoldassete</dd><dt>ScenarioColdLotE</dt><dd>v_scenariocoldlote</dd><dt>CR-1 Chambre froide positive 1</dt><dd>cold room · 3.6 °C · door closed · a reading speaks 10 min at most</dd><dt>TR-7 Camion frigorifique 7</dt><dd>truck · 4 °C · door closed · a reading speaks 10 min at most</dd><dt>L-101 Yaourts nature</dt><dd>CR-1 · max 6 °C · tolerates 15 min above, 15 min of silence · exposed 0 min</dd><dt>L-102 Viande hachée</dt><dd>CR-1 · max 4 °C · tolerates 0 min above, 10 min of silence · exposed 0 min</dd><dt>L-103 Pommes</dt><dd>CR-1 · max 12 °C · tolerates 120 min above, 60 min of silence · exposed 0 min</dd><dt>L-105 Viande hachée</dt><dd>CR-1 · max 4 °C · tolerates 0 min above, 10 min of silence · exposed 0 min</dd><dt>L-201 Yaourts nature</dt><dd>TR-7 · max 6 °C · tolerates 15 min above, 15 min of silence · exposed 0 min</dd><dt>L-202 Pommes</dt><dd>TR-7 · max 12 °C · tolerates 120 min above, 60 min of silence · exposed 0 min</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-verdict.json, requests.log, 1-platform-9b7ef02e.json, 1-platform-b4bfeda4.json, 1-register-35c659b4.json, 1-register-b502ddd3.json, 1-warehouse-74b3eedf.json, 1-assets.json, 1-lots.json, 1-decisions.json, 2-assets.json, 2-lots.json, 2-decisions.json, 3-assets.json, 3-lots.json, 3-decisions.json, 4-assets.json, 4-lots.json, 4-decisions.json, 5-assets.json, 5-lots.json, 5-decisions.json, 6-assets.json, 6-lots.json, 6-decisions.json, 7-assets.json, 7-lots.json, 7-decisions.json, 8-assets.json, 8-lots.json, 8-decisions.json, 9-assets.json, 9-lots.json, 9-decisions.json, 10-assets.json, 10-lots.json, 10-decisions.json, poll-1.json, poll-2.json, poll-3.json, poll-4.json, poll-5.json, poll-6.json, poll-7.json, poll-8.json, poll-9.json, poll-10.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-rules" aria-labelledby="rules-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="rules-title">Exposé au-delà de sa tolérance; température non attestée</h2>
+      <p>Deux Process lisent la fiche du lot. Chacun ouvre une revue quand un lot entre dans sa condition, puis se tait tant qu&#x27;il y reste. Une nouvelle lecture de l&#x27;équipement fait relire les lots qu&#x27;il contient.</p><ul class="prose-list"><li>exposed_minutes&gt;{tolerance_minutes}: plus de minutes au-dessus que son produit n&#x27;en tolère, que le lot soit encore là ou non</li><li>status=present: la sonde ne mesure plus un lot sorti</li><li>now-{max_silence_minutes}m: la dernière lecture est plus vieille que le silence toléré du produit</li><li>key: une revue par lot, pas une par lecture</li><li>une fenêtre posée sur une jointure est refusée: l&#x27;intervalle se déclare sur le span</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Appliquer</strong><p>Appliquer les règles ne décide rien: aucune revue au premier relevé.</p></div></li><li><span class="n">2</span><div><strong>Inconnu</strong><p>Une sonde muette ne fait pas passer un lot pour conforme. Elle ouvre sa propre revue.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une tolérance en minutes et un silence toléré se déclarent par produit, sans code.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="rules-manifest-tab" data-view="manifest" aria-controls="rules-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="rules-commands-tab" data-view="commands" aria-controls="rules-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="rules-result-tab" data-view="result" aria-controls="rules-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-manifest" id="rules-manifest" aria-labelledby="rules-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/40-affected.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-affected.yaml — « the lot spent more than its tolerated minutes above its maximum while inside », whether it is</span></span><span class="line"><span class="comment"># still in the asset or not: the minutes its span counted (#2439) beyond the product&#x27;s tolerance.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: cold-affected-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: cold-chain-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: data.row.changed</span><span class="line">    <span class="key">table</span>: connector.v_scenariocoldlota</span><span class="line">  <span class="key">when</span>:</span><span class="line hl">    - <span class="str">&quot;exposed_minutes&gt;{tolerance_minutes}&quot;</span></span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.cold-affected-a</span><span class="line hl">    <span class="key">key</span>: lot</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;Lot {lot} ({product_label}) in {asset_label}: {exposed_minutes} min above its maximum {temp_max_c} °C, tolerated {tolerance_minutes} min — readings of {exposed_from} to {exposed_to}.&quot;</span></span></code></pre><div class="file"><span class="filename">manifests/41-unattested.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 41-unattested.yaml — a lot in its asset, whose latest reading is older than the product&#x27;s tolerated silence: its</span></span><span class="line"><span class="comment"># temperature is not attested — never « in range ». Reads the clock.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: cold-unattested-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: cold-chain-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: data.row.changed</span><span class="line">    <span class="key">table</span>: connector.v_scenariocoldlota</span><span class="line">  <span class="key">when</span>:</span><span class="line hl">    - status=present</span><span class="line hl">    - <span class="str">&quot;temperature_observed_at&lt;now-{max_silence_minutes}m&quot;</span></span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.cold-unattested-a</span><span class="line hl">    <span class="key">key</span>: lot</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;Lot {lot} ({product_label}) in {asset_label}: temperature not attested — last reading {temperature_observed_at}, beyond {max_silence_minutes} min.&quot;</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="rules-commands" aria-labelledby="rules-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-platform.yaml</span>
+<span class="out">Applied connector &quot;scenario-cold-platform-e&quot; — 2 endpoints</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f 11-warehouse.yaml</span>
+<span class="out">Applied connector &quot;scenario-cold-warehouse-e&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f 20-register.yaml</span>
+<span class="out">Applied connector &quot;scenario-cold-register-e&quot; — 2 endpoints</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-cold-platform-e</span>
+<span class="out">run scheduled: 9b7ef02e-bf47-4123-a8da-07b3a0c5d13a
+run scheduled: b4bfeda4-5694-44c0-b187-c5a73f657436</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-cold-warehouse-e</span>
+<span class="out">run scheduled: 74b3eedf-5443-4ce3-b7f0-3e9de65ad71d</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-cold-register-e</span>
+<span class="out">run scheduled: b502ddd3-10bd-4618-90a5-6d446e8d26c3
+run scheduled: 35c659b4-3ae8-4cf5-813e-9203d3a03254</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 30-asset.yaml</span>
+<span class="out">Applied entity &quot;ScenarioColdAssetE&quot; → connector.&quot;v_scenariocoldassete&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 31-lot.yaml</span>
+<span class="out">Applied entity &quot;ScenarioColdLotE&quot; → connector.&quot;v_scenariocoldlote&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioColdLotE</span>
+<span class="out">LOT    PRODUCT  ASSET  STATUS   LOADED_AT             UNLOADED_AT  PRODUCT_LABEL   TEMP_MAX_C  TOLERANCE_MINUTES  MAX_SILENCE_MINUTES  ASSET_LABEL                TEMPERATURE_C  TEMPERATURE_OBSERVED_AT  DOOR    DOOR_SINCE            EXPOSED_MINUTES  EXPOSED_FROM  EXPOSED_TO  EXPOSED_GAP_MINUTES  _CONFLICTS
+L-101  YAO      CR-1   present  2026-12-13T09:31:49Z               Yaourts nature  6           15                 15                   Chambre froide positive 1  3.6            2026-12-13T11:27:49Z     closed  2026-12-13T07:31:49Z  0                                          116                  {}
+L-102  VIA      CR-1   present  2026-12-13T09:31:49Z               Viande hachée   4           0                  10                   Chambre froide positive 1  3.6            2026-12-13T11:27:49Z     closed  2026-12-13T07:31:49Z  0                                          116                  {}
+L-103  POM      CR-1   present  2026-12-13T09:31:49Z               Pommes          12          120                60                   Chambre froide positive 1  3.6            2026-12-13T11:27:49Z     closed  2026-12-13T07:31:49Z  0                                          116                  {}
+L-105  VIA      CR-1   present  2026-12-13T09:01:49Z               Viande hachée   4           0                  10                   Chambre froide positive 1  3.6            2026-12-13T11:27:49Z     closed  2026-12-13T07:31:49Z  0                                          146                  {}
+L-201  YAO      TR-7   present  2026-12-13T11:01:49Z               Yaourts nature  6           15                 15                   Camion frigorifique 7      4              2026-12-13T11:27:49Z     closed  2026-12-13T07:31:49Z  0                                          26                   {}
+L-202  POM      TR-7   present  2026-12-13T11:01:49Z               Pommes          12          120                60                   Camion frigorifique 7      4              2026-12-13T11:27:49Z     closed  2026-12-13T07:31:49Z  0                                          26                   {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioColdAssetE</span>
+<span class="out">ASSET  ASSET_LABEL                KIND       READING_VALID_MINUTES  TEMPERATURE_C  TEMPERATURE_OBSERVED_AT  DOOR    DOOR_SINCE            _CONFLICTS
+CR-1   Chambre froide positive 1  cold room  10                     3.6            2026-12-13T11:27:49Z     closed  2026-12-13T07:31:49Z  {}
+TR-7   Camion frigorifique 7      truck      10                     4              2026-12-13T11:27:49Z     closed  2026-12-13T07:31:49Z  {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f probe-during.yaml</span>
+<span class="note">Error: API error 400: unknown key(s) in the manifest: joins[1].during — kind:Entity honors root {apiVersion, columns, description, durations, formulas, joins, kind, label, match, name, points, resolution, scopes, sources, spans, zone}, sources[] {latest_by, map, previous, table}, joins[] {from, map, metric, on, table, to}, points[] {lat, lon, name}, formulas.&lt;name&gt; {formula, unit}, durations.&lt;name&gt; {from, open, to}, spans.&lt;name&gt; {at, at_most, from, on, readings, to, when}, resolution {cascade, identity}, resolution.cascade[] {exact, id, propose}, resolution.cascade[].exact {fields, normalize}, resolution.cascade[].propose {acceptAbove, provider, reviewAbove}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 40-affected.yaml</span>
+<span class="out">Applied process &quot;cold-affected-e&quot; → table connector.v_scenariocoldlote, emits decision.cold-affected-e</span>
+<span class="note">warning: managed index on connector.scenario_cold_lot_e is pending; Entity Process reads may be slower until it is ready</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 41-unattested.yaml</span>
+<span class="out">Applied process &quot;cold-unattested-e&quot; → table connector.v_scenariocoldlote, emits decision.cold-unattested-e</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process cold-affected-e</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process cold-unattested-e</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="rules-result" aria-labelledby="rules-result-tab" tabindex="0" hidden><dl class="facts"><dt>cold-affected-e</dt><dd>reads connector.v_scenariocoldlote · emits decision.cold-affected-e</dd><dt>cold-unattested-e</dt><dd>reads connector.v_scenariocoldlote · emits decision.cold-unattested-e</dd><dt>a window on a join</dt><dd>refused: unknown key joins[1].during</dd><dt>decisions after the apply</dt><dd>0</dd><dt>poll 1 · served 11:31:49 UTC (story 10:00)</dt><dd>CR-1 3.6 °C measured 09:56 · door closed since 06:00 · TR-7 4 °C measured 09:56 · door closed since 06:00</dd><dt>poll 1 · oracle</dt><dd>no decision</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-verdict.json, requests.log, 1-platform-9b7ef02e.json, 1-platform-b4bfeda4.json, 1-register-35c659b4.json, 1-register-b502ddd3.json, 1-warehouse-74b3eedf.json, 1-assets.json, 1-lots.json, 1-decisions.json, 2-assets.json, 2-lots.json, 2-decisions.json, 3-assets.json, 3-lots.json, 3-decisions.json, 4-assets.json, 4-lots.json, 4-decisions.json, 5-assets.json, 5-lots.json, 5-decisions.json, 6-assets.json, 6-lots.json, 6-decisions.json, 7-assets.json, 7-lots.json, 7-decisions.json, 8-assets.json, 8-lots.json, 8-decisions.json, 9-assets.json, 9-lots.json, 9-decisions.json, 10-assets.json, 10-lots.json, 10-decisions.json, poll-1.json, poll-2.json, poll-3.json, poll-4.json, poll-5.json, poll-6.json, poll-7.json, poll-8.json, poll-9.json, poll-10.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-excursion" aria-labelledby="excursion-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="excursion-title">La porte s&#x27;ouvre, la viande sort: le lot sorti est revu</h2>
+      <p>L-105, viande hachée, sort à 10 h 05. La porte de CR-1 s&#x27;ouvre à 10 h 12. À 10 h 16, la sonde lit 7,8 °C. L-102, viande hachée aussi, sort à 10 h 18.</p><ul class="prose-list"><li>L-102: 2 minutes au-dessus de 4 °C, aucune tolérée: une revue</li><li>L-101, yaourts: 4 minutes au-dessus de 6 °C, dans ses 15</li><li>L-105: sorti avant l&#x27;excursion, 0 minute</li><li>L-103, pommes: jamais au-dessus de 12 °C</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Déjà sorti</strong><p>L-102 n&#x27;est plus dans la chambre au relevé de 10 h 20. Il est revu quand même.</p></div></li><li><span class="n">2</span><div><strong>Au relevé dû</strong><p>La lecture de 10 h 16 compte jusqu&#x27;au relevé que la plateforme atteste, 10 h 20. La revue s&#x27;ouvre 3 secondes après ce relevé.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un lot sorti pendant l&#x27;excursion est revu; un lot sorti avant ne l&#x27;est pas.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Excursion"><button type="button" role="tab" id="excursion-source-tab" data-view="source" aria-controls="excursion-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="excursion-commands-tab" data-view="commands" aria-controls="excursion-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="excursion-result-tab" data-view="result" aria-controls="excursion-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="excursion-source" aria-labelledby="excursion-source-tab" tabindex="0"><figure class="source"><figcaption>releve-2-nouveautes.json</figcaption><pre class="code">{
+ &quot;poll-2&quot;: {
+  &quot;served_at&quot;: &quot;2026-12-13T11:33:15Z&quot;,
+  &quot;temperature&quot;: [
+   {&quot;reading_id&quot;: &quot;CR-1-t-01&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;temperature_c&quot;: 3.5, &quot;observed_at&quot;: &quot;2026-12-13T11:24:15Z&quot;},
+   {&quot;reading_id&quot;: &quot;CR-1-t-02&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;temperature_c&quot;: 3.6, &quot;observed_at&quot;: &quot;2026-12-13T11:29:15Z&quot;},
+   {&quot;reading_id&quot;: &quot;TR-7-t-01&quot;, &quot;asset&quot;: &quot;TR-7&quot;, &quot;temperature_c&quot;: 4.1, &quot;observed_at&quot;: &quot;2026-12-13T11:24:15Z&quot;},
+   {&quot;reading_id&quot;: &quot;TR-7-t-02&quot;, &quot;asset&quot;: &quot;TR-7&quot;, &quot;temperature_c&quot;: 4.0, &quot;observed_at&quot;: &quot;2026-12-13T11:29:15Z&quot;}
+  ],
+  &quot;lots&quot;: [
+   {&quot;lot&quot;: &quot;L-105&quot;, &quot;product&quot;: &quot;VIA&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;loaded_at&quot;: &quot;2026-12-13T08:53:15Z&quot;, &quot;unloaded_at&quot;: &quot;2026-12-13T11:28:15Z&quot;, &quot;status&quot;: &quot;unloaded&quot;}
+  ]
+ }
+}</pre></figure><figure class="source"><figcaption>releve-3-nouveautes.json</figcaption><pre class="code">{
+ &quot;poll-3&quot;: {
+  &quot;served_at&quot;: &quot;2026-12-13T11:34:36Z&quot;,
+  &quot;temperature&quot;: [
+   {&quot;reading_id&quot;: &quot;CR-1-t-03&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;temperature_c&quot;: 3.6, &quot;observed_at&quot;: &quot;2026-12-13T11:25:36Z&quot;},
+   {&quot;reading_id&quot;: &quot;CR-1-t-04&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;temperature_c&quot;: 7.8, &quot;observed_at&quot;: &quot;2026-12-13T11:30:36Z&quot;},
+   {&quot;reading_id&quot;: &quot;TR-7-t-03&quot;, &quot;asset&quot;: &quot;TR-7&quot;, &quot;temperature_c&quot;: 4.0, &quot;observed_at&quot;: &quot;2026-12-13T11:25:36Z&quot;},
+   {&quot;reading_id&quot;: &quot;TR-7-t-04&quot;, &quot;asset&quot;: &quot;TR-7&quot;, &quot;temperature_c&quot;: 4.1, &quot;observed_at&quot;: &quot;2026-12-13T11:30:36Z&quot;}
+  ],
+  &quot;door&quot;: [
+   {&quot;event_id&quot;: &quot;CR-1-d-1&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;door&quot;: &quot;open&quot;, &quot;observed_at&quot;: &quot;2026-12-13T11:26:36Z&quot;}
+  ],
+  &quot;lots&quot;: [
+   {&quot;lot&quot;: &quot;L-102&quot;, &quot;product&quot;: &quot;VIA&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;loaded_at&quot;: &quot;2026-12-13T09:14:36Z&quot;, &quot;unloaded_at&quot;: &quot;2026-12-13T11:32:36Z&quot;, &quot;status&quot;: &quot;unloaded&quot;}
+  ]
+ }
+}</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="excursion-commands" aria-labelledby="excursion-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-cold-platform-e</span>
+<span class="out">run scheduled: 6df27ccc-55ac-454b-abfe-0a22ffb3cf85
+run scheduled: 03d3b753-aecf-4750-8b7a-eba4b6ed7da1</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-cold-warehouse-e</span>
+<span class="out">run scheduled: 52c46428-95d0-42a5-8d39-7a57fbcc51f2</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process cold-affected-e</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process cold-unattested-e</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-cold-platform-e</span>
+<span class="out">run scheduled: bdd52e21-c633-425c-beb2-71d768dda60f
+run scheduled: 31e482e8-ce3a-4ff9-9a7d-d5e65a43415a</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-cold-warehouse-e</span>
+<span class="out">run scheduled: 7abad286-b41a-4033-b663-08e30db45775</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process cold-affected-e</span>
+<span class="out">ID     WHEN  PROCESS          MESSAGE                                                                                                                                                            ENTITY_KEY
+46584  1min  cold-affected-e  Lot L-102 (Viande hachée) in Chambre froide positive 1: 2 min above its maximum 4 °C, tolerated 0 min — readings of 2026-12-13T11:30:36Z to 2026-12-13T11:30:36Z.  L-102</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process cold-unattested-e</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="excursion-result" aria-labelledby="excursion-result-tab" tabindex="0" hidden><dl class="facts"><dt>poll 2 · served 11:33:15 UTC (story 10:10)</dt><dd>CR-1 3.6 °C measured 10:06 · door closed since 06:00 · TR-7 4 °C measured 10:06 · door closed since 06:00</dd><dt>poll 2 · oracle</dt><dd>no decision</dd><dt>L-105 · poll 2</dt><dd>Viande hachée · in CR-1 from 07:30, taken out 10:05 · 0 min above 4 °C, tolerated 0 min</dd><dt>poll 2 · decisions open</dt><dd>0</dd><dt>poll 3 · served 11:34:36 UTC (story 10:20)</dt><dd>CR-1 7.8 °C measured 10:16 · door open since 10:12 · TR-7 4.1 °C measured 10:16 · door closed since 06:00</dd><dt>poll 3 · oracle</dt><dd>a1 affected L-102; L-101 above 6 °C for 4 min — within its 15 min</dd><dt>L-102 · poll 3</dt><dd>Viande hachée · in CR-1 from 08:00, taken out 10:18 · 2 min above 4 °C, tolerated 0 min</dd><dt>L-101 · poll 3</dt><dd>Yaourts nature · in CR-1 since 08:00 · 4.01 min above 6 °C, tolerated 15 min</dd><dt>L-103 · poll 3</dt><dd>Pommes · in CR-1 since 08:00 · 0 min above 12 °C, tolerated 120 min</dd><dt>L-105 · poll 3</dt><dd>Viande hachée · in CR-1 from 07:30, taken out 10:05 · 0 min above 4 °C, tolerated 0 min</dd><dt>cold-affected-e</dt><dd>Lot L-102 (Viande hachée) in Chambre froide positive 1: 2 min above its maximum 4 °C, tolerated 0 min — readings of 2026-12-13T11:30:36Z to 2026-12-13T11:30:36Z.</dd><dt>cold-affected-e · its instants in the story</dt><dd>10:16, 10:16</dd><dt>cold-affected-e · opened</dt><dd>11:34:39 UTC · 3 s after poll 3 was served</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-verdict.json, requests.log, 1-platform-9b7ef02e.json, 1-platform-b4bfeda4.json, 1-register-35c659b4.json, 1-register-b502ddd3.json, 1-warehouse-74b3eedf.json, 1-assets.json, 1-lots.json, 1-decisions.json, 2-assets.json, 2-lots.json, 2-decisions.json, 3-assets.json, 3-lots.json, 3-decisions.json, 4-assets.json, 4-lots.json, 4-decisions.json, 5-assets.json, 5-lots.json, 5-decisions.json, 6-assets.json, 6-lots.json, 6-decisions.json, 7-assets.json, 7-lots.json, 7-decisions.json, 8-assets.json, 8-lots.json, 8-decisions.json, 9-assets.json, 9-lots.json, 9-decisions.json, 10-assets.json, 10-lots.json, 10-decisions.json, poll-1.json, poll-2.json, poll-3.json, poll-4.json, poll-5.json, poll-6.json, poll-7.json, poll-8.json, poll-9.json, poll-10.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-tolerance" aria-labelledby="tolerance-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="tolerance-title">Les yaourts passent leurs 15 minutes au-dessus de 6 °C: une revue</h2>
+      <p>La chambre monte à 10,2 °C, puis redescend. La porte se ferme à 10 h 38.</p><ul class="prose-list"><li>relevé 4: L-101 compte 14 minutes au-dessus de 6 °C, dans ses 15</li><li>relevé 5: 24 minutes, une revue</li><li>L-103, pommes: toujours sous 12 °C</li><li>L-102: déjà revu, pas de seconde revue</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>24,02 minutes</strong><p>De la lecture de 10 h 16 au relevé de 10 h 40, plus la seconde entre le relevé servi et le début de sa lecture.</p></div></li><li><span class="n">2</span><div><strong>Même chambre, autre règle</strong><p>Les pommes, à côté, n&#x27;ont rien à revoir.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Chaque lot est jugé sous le maximum et la tolérance de son propre produit.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Tolérance"><button type="button" role="tab" id="tolerance-source-tab" data-view="source" aria-controls="tolerance-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="tolerance-commands-tab" data-view="commands" aria-controls="tolerance-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="tolerance-result-tab" data-view="result" aria-controls="tolerance-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="tolerance-source" aria-labelledby="tolerance-source-tab" tabindex="0"><figure class="source"><figcaption>releve-4-nouveautes.json</figcaption><pre class="code">{
+ &quot;poll-4&quot;: {
+  &quot;served_at&quot;: &quot;2026-12-13T11:35:54Z&quot;,
+  &quot;temperature&quot;: [
+   {&quot;reading_id&quot;: &quot;CR-1-t-05&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;temperature_c&quot;: 9.5, &quot;observed_at&quot;: &quot;2026-12-13T11:26:54Z&quot;},
+   {&quot;reading_id&quot;: &quot;CR-1-t-06&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;temperature_c&quot;: 10.2, &quot;observed_at&quot;: &quot;2026-12-13T11:31:54Z&quot;},
+   {&quot;reading_id&quot;: &quot;TR-7-t-05&quot;, &quot;asset&quot;: &quot;TR-7&quot;, &quot;temperature_c&quot;: 4.0, &quot;observed_at&quot;: &quot;2026-12-13T11:26:54Z&quot;},
+   {&quot;reading_id&quot;: &quot;TR-7-t-06&quot;, &quot;asset&quot;: &quot;TR-7&quot;, &quot;temperature_c&quot;: 4.1, &quot;observed_at&quot;: &quot;2026-12-13T11:31:54Z&quot;}
+  ]
+ }
+}</pre></figure><figure class="source"><figcaption>releve-5-nouveautes.json</figcaption><pre class="code">{
+ &quot;poll-5&quot;: {
+  &quot;served_at&quot;: &quot;2026-12-13T11:37:15Z&quot;,
+  &quot;temperature&quot;: [
+   {&quot;reading_id&quot;: &quot;CR-1-t-07&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;temperature_c&quot;: 9.0, &quot;observed_at&quot;: &quot;2026-12-13T11:28:15Z&quot;},
+   {&quot;reading_id&quot;: &quot;CR-1-t-08&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;temperature_c&quot;: 7.4, &quot;observed_at&quot;: &quot;2026-12-13T11:33:15Z&quot;},
+   {&quot;reading_id&quot;: &quot;TR-7-t-07&quot;, &quot;asset&quot;: &quot;TR-7&quot;, &quot;temperature_c&quot;: 4.0, &quot;observed_at&quot;: &quot;2026-12-13T11:28:15Z&quot;},
+   {&quot;reading_id&quot;: &quot;TR-7-t-08&quot;, &quot;asset&quot;: &quot;TR-7&quot;, &quot;temperature_c&quot;: 4.1, &quot;observed_at&quot;: &quot;2026-12-13T11:33:15Z&quot;}
+  ],
+  &quot;door&quot;: [
+   {&quot;event_id&quot;: &quot;CR-1-d-2&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;door&quot;: &quot;closed&quot;, &quot;observed_at&quot;: &quot;2026-12-13T11:35:15Z&quot;}
+  ]
+ }
+}</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="tolerance-commands" aria-labelledby="tolerance-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-cold-platform-e</span>
+<span class="out">run scheduled: ec836bc9-4c0a-42c4-9a16-6e37b6a30782
+run scheduled: 90b7bca4-08cf-4a9d-aef2-7323d344b667</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-cold-warehouse-e</span>
+<span class="out">run scheduled: 2ddaf737-efbd-468a-9397-d7c73aa0fa5d</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process cold-affected-e</span>
+<span class="out">ID     WHEN  PROCESS          MESSAGE                                                                                                                                                            ENTITY_KEY
+46584  2min  cold-affected-e  Lot L-102 (Viande hachée) in Chambre froide positive 1: 2 min above its maximum 4 °C, tolerated 0 min — readings of 2026-12-13T11:30:36Z to 2026-12-13T11:30:36Z.  L-102</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process cold-unattested-e</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-cold-platform-e</span>
+<span class="out">run scheduled: b6e6cfa4-7f2f-4b94-9d82-90acb0e4aa69
+run scheduled: 4c1288f6-a887-4d13-9050-5eeb422112f1</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-cold-warehouse-e</span>
+<span class="out">run scheduled: 32f504eb-efa9-4638-af6b-c95115b8c210</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process cold-affected-e</span>
+<span class="out">ID     WHEN  PROCESS          MESSAGE                                                                                                                                                                  ENTITY_KEY
+46650  1min  cold-affected-e  Lot L-101 (Yaourts nature) in Chambre froide positive 1: 24.02 min above its maximum 6 °C, tolerated 15 min — readings of 2026-12-13T11:13:15Z to 2026-12-13T11:33:15Z.  L-101
+46584  3min  cold-affected-e  Lot L-102 (Viande hachée) in Chambre froide positive 1: 2 min above its maximum 4 °C, tolerated 0 min — readings of 2026-12-13T11:30:36Z to 2026-12-13T11:30:36Z.        L-102</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process cold-unattested-e</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="tolerance-result" aria-labelledby="tolerance-result-tab" tabindex="0" hidden><dl class="facts"><dt>poll 4 · served 11:35:54 UTC (story 10:30)</dt><dd>CR-1 10.2 °C measured 10:26 · door open since 10:12 · TR-7 4.1 °C measured 10:26 · door closed since 06:00</dd><dt>poll 4 · oracle</dt><dd>no decision; silent: affected L-102; L-101 above 6 °C for 14 min — within its 15 min</dd><dt>L-101 · poll 4</dt><dd>Yaourts nature · in CR-1 since 08:00 · 14.03 min above 6 °C, tolerated 15 min</dd><dt>poll 4 · decisions open</dt><dd>1 · cold-affected-e L-102</dd><dt>poll 5 · served 11:37:15 UTC (story 10:40)</dt><dd>CR-1 7.4 °C measured 10:36 · door closed since 10:38 · TR-7 4.1 °C measured 10:36 · door closed since 06:00</dd><dt>poll 5 · oracle</dt><dd>a2 affected L-101; silent: affected L-102</dd><dt>L-101 · poll 5</dt><dd>Yaourts nature · in CR-1 since 08:00 · 24.02 min above 6 °C, tolerated 15 min</dd><dt>L-103 · poll 5</dt><dd>Pommes · in CR-1 since 08:00 · 0 min above 12 °C, tolerated 120 min</dd><dt>cold-affected-e</dt><dd>Lot L-101 (Yaourts nature) in Chambre froide positive 1: 24.02 min above its maximum 6 °C, tolerated 15 min — readings of 2026-12-13T11:13:15Z to 2026-12-13T11:33:15Z.</dd><dt>cold-affected-e · its instants in the story</dt><dd>10:16, 10:36</dd><dt>cold-affected-e · opened</dt><dd>11:37:19 UTC · 4 s after poll 5 was served</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-verdict.json, requests.log, 1-platform-9b7ef02e.json, 1-platform-b4bfeda4.json, 1-register-35c659b4.json, 1-register-b502ddd3.json, 1-warehouse-74b3eedf.json, 1-assets.json, 1-lots.json, 1-decisions.json, 2-assets.json, 2-lots.json, 2-decisions.json, 3-assets.json, 3-lots.json, 3-decisions.json, 4-assets.json, 4-lots.json, 4-decisions.json, 5-assets.json, 5-lots.json, 5-decisions.json, 6-assets.json, 6-lots.json, 6-decisions.json, 7-assets.json, 7-lots.json, 7-decisions.json, 8-assets.json, 8-lots.json, 8-decisions.json, 9-assets.json, 9-lots.json, 9-decisions.json, 10-assets.json, 10-lots.json, 10-decisions.json, poll-1.json, poll-2.json, poll-3.json, poll-4.json, poll-5.json, poll-6.json, poll-7.json, poll-8.json, poll-9.json, poll-10.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-after" aria-labelledby="after-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="after-title">Un lot entré après l&#x27;excursion ne doit rien</h2>
+      <p>La chambre est revenue sous 4 °C. L-104, viande hachée, entre à 10 h 48.</p><ul class="prose-list"><li>L-104: 0 minute, entré après l&#x27;excursion</li><li>L-101: 25 minutes en tout, toujours revu une seule fois</li><li>aucune nouvelle revue</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Son intervalle</strong><p>Les lectures d&#x27;avant son entrée ne comptent pas pour L-104.</p></div></li><li><span class="n">2</span><div><strong>Une fois</strong><p>Un lot resté dans sa condition n&#x27;est pas revu deux fois.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un lot entré après l&#x27;excursion n&#x27;hérite pas des minutes de la chambre.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Après"><button type="button" role="tab" id="after-source-tab" data-view="source" aria-controls="after-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="after-commands-tab" data-view="commands" aria-controls="after-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="after-result-tab" data-view="result" aria-controls="after-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="after-source" aria-labelledby="after-source-tab" tabindex="0"><figure class="source"><figcaption>releve-6-nouveautes.json</figcaption><pre class="code">{
+ &quot;poll-6&quot;: {
+  &quot;served_at&quot;: &quot;2026-12-13T11:38:36Z&quot;,
+  &quot;temperature&quot;: [
+   {&quot;reading_id&quot;: &quot;CR-1-t-09&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;temperature_c&quot;: 5.2, &quot;observed_at&quot;: &quot;2026-12-13T11:29:36Z&quot;},
+   {&quot;reading_id&quot;: &quot;CR-1-t-10&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;temperature_c&quot;: 3.9, &quot;observed_at&quot;: &quot;2026-12-13T11:34:36Z&quot;},
+   {&quot;reading_id&quot;: &quot;TR-7-t-09&quot;, &quot;asset&quot;: &quot;TR-7&quot;, &quot;temperature_c&quot;: 4.0, &quot;observed_at&quot;: &quot;2026-12-13T11:29:36Z&quot;},
+   {&quot;reading_id&quot;: &quot;TR-7-t-10&quot;, &quot;asset&quot;: &quot;TR-7&quot;, &quot;temperature_c&quot;: 4.1, &quot;observed_at&quot;: &quot;2026-12-13T11:34:36Z&quot;}
+  ],
+  &quot;lots&quot;: [
+   {&quot;lot&quot;: &quot;L-104&quot;, &quot;product&quot;: &quot;VIA&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;loaded_at&quot;: &quot;2026-12-13T11:36:36Z&quot;, &quot;unloaded_at&quot;: null, &quot;status&quot;: &quot;present&quot;}
+  ]
+ }
+}</pre></figure><figure class="source"><figcaption>releve-7-nouveautes.json</figcaption><pre class="code">{
+ &quot;poll-7&quot;: {
+  &quot;served_at&quot;: &quot;2026-12-13T11:39:54Z&quot;,
+  &quot;temperature&quot;: [
+   {&quot;reading_id&quot;: &quot;CR-1-t-11&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;temperature_c&quot;: 3.7, &quot;observed_at&quot;: &quot;2026-12-13T11:30:54Z&quot;},
+   {&quot;reading_id&quot;: &quot;CR-1-t-12&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;temperature_c&quot;: 3.6, &quot;observed_at&quot;: &quot;2026-12-13T11:35:54Z&quot;},
+   {&quot;reading_id&quot;: &quot;TR-7-t-11&quot;, &quot;asset&quot;: &quot;TR-7&quot;, &quot;temperature_c&quot;: 4.0, &quot;observed_at&quot;: &quot;2026-12-13T11:30:54Z&quot;}
+  ]
+ }
+}</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="after-commands" aria-labelledby="after-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-cold-platform-e</span>
+<span class="out">run scheduled: 064c30b8-a904-46fc-ab0a-f361796140ec
+run scheduled: 21377772-b3b6-470f-a864-8ac0c66873ce</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-cold-warehouse-e</span>
+<span class="out">run scheduled: 35e7ca64-b41d-449b-8cf6-c6a46d937dc7</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process cold-affected-e</span>
+<span class="out">ID     WHEN  PROCESS          MESSAGE                                                                                                                                                                  ENTITY_KEY
+46650  2min  cold-affected-e  Lot L-101 (Yaourts nature) in Chambre froide positive 1: 24.02 min above its maximum 6 °C, tolerated 15 min — readings of 2026-12-13T11:13:15Z to 2026-12-13T11:33:15Z.  L-101
+46584  5min  cold-affected-e  Lot L-102 (Viande hachée) in Chambre froide positive 1: 2 min above its maximum 4 °C, tolerated 0 min — readings of 2026-12-13T11:30:36Z to 2026-12-13T11:30:36Z.        L-102</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process cold-unattested-e</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-cold-platform-e</span>
+<span class="out">run scheduled: 8f60e44c-859b-4d4d-8164-78fc0247f509
+run scheduled: 921fdf7e-6262-4cd9-8dd9-ae3da0222367</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-cold-warehouse-e</span>
+<span class="out">run scheduled: 2aa1fcad-7c6a-4f21-b6e4-0ad6ac4b610e</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process cold-affected-e</span>
+<span class="out">ID     WHEN  PROCESS          MESSAGE                                                                                                                                                                  ENTITY_KEY
+46650  3min  cold-affected-e  Lot L-101 (Yaourts nature) in Chambre froide positive 1: 24.02 min above its maximum 6 °C, tolerated 15 min — readings of 2026-12-13T11:13:15Z to 2026-12-13T11:33:15Z.  L-101
+46584  6min  cold-affected-e  Lot L-102 (Viande hachée) in Chambre froide positive 1: 2 min above its maximum 4 °C, tolerated 0 min — readings of 2026-12-13T11:30:36Z to 2026-12-13T11:30:36Z.        L-102</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process cold-unattested-e</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="after-result" aria-labelledby="after-result-tab" tabindex="0" hidden><dl class="facts"><dt>poll 6 · served 11:38:36 UTC (story 10:50)</dt><dd>CR-1 3.9 °C measured 10:46 · door closed since 10:38 · TR-7 4.1 °C measured 10:46 · door closed since 06:00</dd><dt>poll 6 · oracle</dt><dd>no decision; silent: affected L-101, affected L-102</dd><dt>L-104 · poll 6</dt><dd>Viande hachée · in CR-1 since 10:48 · 0 min above 4 °C, tolerated 0 min</dd><dt>L-101 · poll 6</dt><dd>Yaourts nature · in CR-1 since 08:00 · 25 min above 6 °C, tolerated 15 min</dd><dt>poll 6 · decisions open</dt><dd>2 · cold-affected-e L-102 · cold-affected-e L-101</dd><dt>poll 7 · served 11:39:54 UTC (story 11:00)</dt><dd>CR-1 3.6 °C measured 10:56 · door closed since 10:38 · TR-7 4 °C measured 10:51 · door closed since 06:00</dd><dt>poll 7 · oracle</dt><dd>no decision; silent: affected L-101, affected L-102</dd><dt>poll 7 · decisions open</dt><dd>2 · cold-affected-e L-102 · cold-affected-e L-101</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-verdict.json, requests.log, 1-platform-9b7ef02e.json, 1-platform-b4bfeda4.json, 1-register-35c659b4.json, 1-register-b502ddd3.json, 1-warehouse-74b3eedf.json, 1-assets.json, 1-lots.json, 1-decisions.json, 2-assets.json, 2-lots.json, 2-decisions.json, 3-assets.json, 3-lots.json, 3-decisions.json, 4-assets.json, 4-lots.json, 4-decisions.json, 5-assets.json, 5-lots.json, 5-decisions.json, 6-assets.json, 6-lots.json, 6-decisions.json, 7-assets.json, 7-lots.json, 7-decisions.json, 8-assets.json, 8-lots.json, 8-decisions.json, 9-assets.json, 9-lots.json, 9-decisions.json, 10-assets.json, 10-lots.json, 10-decisions.json, poll-1.json, poll-2.json, poll-3.json, poll-4.json, poll-5.json, poll-6.json, poll-7.json, poll-8.json, poll-9.json, poll-10.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-silent" aria-labelledby="silent-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="silent-title">La sonde du camion se tait: les yaourts ne sont plus attestés</h2>
+      <p>La dernière lecture de TR-7 date de 10 h 51. Au relevé de 11 h 10, elle a 19 minutes.</p><ul class="prose-list"><li>L-201, yaourts: 15 minutes de silence tolérées, une revue</li><li>L-202, pommes: 60 minutes tolérées, rien</li><li>relevé 10: la sonde revient, aucune nouvelle revue</li><li>trois revues en tout, chacune une fois</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Aucune valeur inventée</strong><p>La fiche garde 4 °C de 10 h 51; la règle dit que la température n&#x27;est plus attestée.</p></div></li><li><span class="n">2</span><div><strong>Par produit</strong><p>Le même silence ouvre une revue pour les yaourts, pas pour les pommes.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une sonde qui se tait se voit, sous le silence toléré de chaque produit.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Sonde muette"><button type="button" role="tab" id="silent-source-tab" data-view="source" aria-controls="silent-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="silent-commands-tab" data-view="commands" aria-controls="silent-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="silent-result-tab" data-view="result" aria-controls="silent-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="silent-source" aria-labelledby="silent-source-tab" tabindex="0"><figure class="source"><figcaption>releve-8-nouveautes.json</figcaption><pre class="code">{
+ &quot;poll-8&quot;: {
+  &quot;served_at&quot;: &quot;2026-12-13T11:41:15Z&quot;,
+  &quot;temperature&quot;: [
+   {&quot;reading_id&quot;: &quot;CR-1-t-13&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;temperature_c&quot;: 3.6, &quot;observed_at&quot;: &quot;2026-12-13T11:32:15Z&quot;},
+   {&quot;reading_id&quot;: &quot;CR-1-t-14&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;temperature_c&quot;: 3.5, &quot;observed_at&quot;: &quot;2026-12-13T11:37:15Z&quot;}
+  ]
+ }
+}</pre></figure><figure class="source"><figcaption>releve-9-nouveautes.json</figcaption><pre class="code">{
+ &quot;poll-9&quot;: {
+  &quot;served_at&quot;: &quot;2026-12-13T11:42:34Z&quot;,
+  &quot;temperature&quot;: [
+   {&quot;reading_id&quot;: &quot;CR-1-t-15&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;temperature_c&quot;: 3.6, &quot;observed_at&quot;: &quot;2026-12-13T11:33:34Z&quot;},
+   {&quot;reading_id&quot;: &quot;CR-1-t-16&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;temperature_c&quot;: 3.5, &quot;observed_at&quot;: &quot;2026-12-13T11:38:34Z&quot;}
+  ]
+ }
+}</pre></figure><figure class="source"><figcaption>releve-10-nouveautes.json</figcaption><pre class="code">{
+ &quot;poll-10&quot;: {
+  &quot;served_at&quot;: &quot;2026-12-13T11:43:55Z&quot;,
+  &quot;temperature&quot;: [
+   {&quot;reading_id&quot;: &quot;CR-1-t-17&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;temperature_c&quot;: 3.6, &quot;observed_at&quot;: &quot;2026-12-13T11:34:55Z&quot;},
+   {&quot;reading_id&quot;: &quot;CR-1-t-18&quot;, &quot;asset&quot;: &quot;CR-1&quot;, &quot;temperature_c&quot;: 3.6, &quot;observed_at&quot;: &quot;2026-12-13T11:39:55Z&quot;},
+   {&quot;reading_id&quot;: &quot;TR-7-t-17&quot;, &quot;asset&quot;: &quot;TR-7&quot;, &quot;temperature_c&quot;: 4.2, &quot;observed_at&quot;: &quot;2026-12-13T11:34:55Z&quot;},
+   {&quot;reading_id&quot;: &quot;TR-7-t-18&quot;, &quot;asset&quot;: &quot;TR-7&quot;, &quot;temperature_c&quot;: 4.1, &quot;observed_at&quot;: &quot;2026-12-13T11:39:55Z&quot;}
+  ]
+ }
+}</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="silent-commands" aria-labelledby="silent-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-cold-platform-e</span>
+<span class="out">run scheduled: 426d0f49-b41b-4d3e-9d6a-4700788f0416
+run scheduled: aee31314-7dff-4332-8e58-08508c16ca23</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-cold-warehouse-e</span>
+<span class="out">run scheduled: 82b43576-941a-4ca0-bd98-38ae3761955a</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process cold-affected-e</span>
+<span class="out">ID     WHEN  PROCESS          MESSAGE                                                                                                                                                                  ENTITY_KEY
+46650  5min  cold-affected-e  Lot L-101 (Yaourts nature) in Chambre froide positive 1: 24.02 min above its maximum 6 °C, tolerated 15 min — readings of 2026-12-13T11:13:15Z to 2026-12-13T11:33:15Z.  L-101
+46584  7min  cold-affected-e  Lot L-102 (Viande hachée) in Chambre froide positive 1: 2 min above its maximum 4 °C, tolerated 0 min — readings of 2026-12-13T11:30:36Z to 2026-12-13T11:30:36Z.        L-102</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process cold-unattested-e</span>
+<span class="out">ID     WHEN  PROCESS            MESSAGE                                                                                                                            ENTITY_KEY
+46778  1min  cold-unattested-e  Lot L-201 (Yaourts nature) in Camion frigorifique 7: temperature not attested — last reading 2026-12-13T11:22:15Z, beyond 15 min.  L-201</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-cold-platform-e</span>
+<span class="out">run scheduled: 6db93ee6-0047-4f9f-a5ad-1cd71508ea17
+run scheduled: 98d898bb-bc6f-4027-9b98-b373e441cbb1</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-cold-warehouse-e</span>
+<span class="out">run scheduled: ac0fd407-3193-49bb-ab63-1c938c2a6a11</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process cold-affected-e</span>
+<span class="out">ID     WHEN  PROCESS          MESSAGE                                                                                                                                                                  ENTITY_KEY
+46650  6min  cold-affected-e  Lot L-101 (Yaourts nature) in Chambre froide positive 1: 24.02 min above its maximum 6 °C, tolerated 15 min — readings of 2026-12-13T11:13:15Z to 2026-12-13T11:33:15Z.  L-101
+46584  9min  cold-affected-e  Lot L-102 (Viande hachée) in Chambre froide positive 1: 2 min above its maximum 4 °C, tolerated 0 min — readings of 2026-12-13T11:30:36Z to 2026-12-13T11:30:36Z.        L-102</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process cold-unattested-e</span>
+<span class="out">ID     WHEN  PROCESS            MESSAGE                                                                                                                            ENTITY_KEY
+46778  2min  cold-unattested-e  Lot L-201 (Yaourts nature) in Camion frigorifique 7: temperature not attested — last reading 2026-12-13T11:22:15Z, beyond 15 min.  L-201</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-cold-platform-e</span>
+<span class="out">run scheduled: e9d194a3-da4f-4ab5-8aff-cbf3411253dc
+run scheduled: 63e52f70-9ad1-40e5-a704-794cee49888c</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-cold-warehouse-e</span>
+<span class="out">run scheduled: 419cd55c-2312-4197-be38-5e6f97fec6c4</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process cold-affected-e</span>
+<span class="out">ID     WHEN   PROCESS          MESSAGE                                                                                                                                                                  ENTITY_KEY
+46650  7min   cold-affected-e  Lot L-101 (Yaourts nature) in Chambre froide positive 1: 24.02 min above its maximum 6 °C, tolerated 15 min — readings of 2026-12-13T11:13:15Z to 2026-12-13T11:33:15Z.  L-101
+46584  10min  cold-affected-e  Lot L-102 (Viande hachée) in Chambre froide positive 1: 2 min above its maximum 4 °C, tolerated 0 min — readings of 2026-12-13T11:30:36Z to 2026-12-13T11:30:36Z.        L-102</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process cold-unattested-e</span>
+<span class="out">ID     WHEN  PROCESS            MESSAGE                                                                                                                            ENTITY_KEY
+46778  3min  cold-unattested-e  Lot L-201 (Yaourts nature) in Camion frigorifique 7: temperature not attested — last reading 2026-12-13T11:22:15Z, beyond 15 min.  L-201</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 46584</span>
+<span class="out">DECISION   46584 · cold-affected-e · 2026-12-13 12:34 · open
+MESSAGE    Lot L-102 (Viande hachée) in Chambre froide positive 1: 2 min above its maximum 4 °C, tolerated 0 min — readings of 2026-12-13T11:30:36Z to 2026-12-13T11:30:36Z.
+KEY        L-102
+READ       exposed_minutes: 2
+           tolerance_minutes: 0
+           lot: L-102
+           product_label: Viande hachée
+           asset_label: Chambre froide positive 1
+           temp_max_c: 4
+           exposed_from: 2026-12-13T11:30:36Z
+           exposed_to: 2026-12-13T11:30:36Z
+DATA AS OF 2026-12-13 12:31 (held by scenario-cold-register-e/assets)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 46650</span>
+<span class="out">DECISION   46650 · cold-affected-e · 2026-12-13 12:37 · open
+MESSAGE    Lot L-101 (Yaourts nature) in Chambre froide positive 1: 24.02 min above its maximum 6 °C, tolerated 15 min — readings of 2026-12-13T11:13:15Z to 2026-12-13T11:33:15Z.
+KEY        L-101
+READ       exposed_minutes: 24.02
+           tolerance_minutes: 15
+           lot: L-101
+           product_label: Yaourts nature
+           asset_label: Chambre froide positive 1
+           temp_max_c: 6
+           exposed_from: 2026-12-13T11:13:15Z
+           exposed_to: 2026-12-13T11:33:15Z
+DATA AS OF 2026-12-13 12:31 (held by scenario-cold-register-e/assets)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 46778</span>
+<span class="out">DECISION   46778 · cold-unattested-e · 2026-12-13 12:41 · open
+MESSAGE    Lot L-201 (Yaourts nature) in Camion frigorifique 7: temperature not attested — last reading 2026-12-13T11:22:15Z, beyond 15 min.
+KEY        L-201
+READ       status: present
+           temperature_observed_at: 2026-12-13T11:22:15Z
+           max_silence_minutes: 15
+           lot: L-201
+           product_label: Yaourts nature
+           asset_label: Camion frigorifique 7
+DATA AS OF 2026-12-13 12:31 (held by scenario-cold-register-e/assets)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run list --connector scenario-cold-platform-e</span>
+<span class="out">ID        CONNECTOR                 ENDPOINT     STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+63e52f70  scenario-cold-platform-e  temperature  Completed  33  33   0        0             2026-12-13 12:43  2026-12-13 12:43  2026-12-13 12:43
+e9d194a3  scenario-cold-platform-e  door         Completed  4   4    0        0             2026-12-13 12:43  2026-12-13 12:43  2026-12-13 12:43
+98d898bb  scenario-cold-platform-e  temperature  Completed  29  29   0        0             2026-12-13 12:42  2026-12-13 12:42  2026-12-13 12:42
+6db93ee6  scenario-cold-platform-e  door         Completed  4   4    0        0             2026-12-13 12:42  2026-12-13 12:42  2026-12-13 12:42
+aee31314  scenario-cold-platform-e  temperature  Completed  27  27   0        0             2026-12-13 12:41  2026-12-13 12:41  2026-12-13 12:41
+426d0f49  scenario-cold-platform-e  door         Completed  4   4    0        0             2026-12-13 12:41  2026-12-13 12:41  2026-12-13 12:41
+921fdf7e  scenario-cold-platform-e  temperature  Completed  25  25   0        0             2026-12-13 12:39  2026-12-13 12:39  2026-12-13 12:39
+8f60e44c  scenario-cold-platform-e  door         Completed  4   4    0        0             2026-12-13 12:39  2026-12-13 12:39  2026-12-13 12:39
+21377772  scenario-cold-platform-e  temperature  Completed  22  22   0        0             2026-12-13 12:38  2026-12-13 12:38  2026-12-13 12:38
+064c30b8  scenario-cold-platform-e  door         Completed  4   4    0        0             2026-12-13 12:38  2026-12-13 12:38  2026-12-13 12:38
+4c1288f6  scenario-cold-platform-e  temperature  Completed  18  18   0        0             2026-12-13 12:37  2026-12-13 12:37  2026-12-13 12:37
+b6e6cfa4  scenario-cold-platform-e  door         Completed  4   4    0        0             2026-12-13 12:37  2026-12-13 12:37  2026-12-13 12:37
+90b7bca4  scenario-cold-platform-e  temperature  Completed  14  14   0        0             2026-12-13 12:35  2026-12-13 12:35  2026-12-13 12:35
+ec836bc9  scenario-cold-platform-e  door         Completed  3   3    0        0             2026-12-13 12:35  2026-12-13 12:35  2026-12-13 12:35
+31e482e8  scenario-cold-platform-e  temperature  Completed  10  10   0        0             2026-12-13 12:34  2026-12-13 12:34  2026-12-13 12:34
+bdd52e21  scenario-cold-platform-e  door         Completed  3   3    0        0             2026-12-13 12:34  2026-12-13 12:34  2026-12-13 12:34
+03d3b753  scenario-cold-platform-e  temperature  Completed  6   6    0        0             2026-12-13 12:33  2026-12-13 12:33  2026-12-13 12:33
+6df27ccc  scenario-cold-platform-e  door         Completed  2   2    0        0             2026-12-13 12:33  2026-12-13 12:33  2026-12-13 12:33
+b4bfeda4  scenario-cold-platform-e  temperature  Completed  2   2    0        0             2026-12-13 12:31  2026-12-13 12:31  2026-12-13 12:31
+9b7ef02e  scenario-cold-platform-e  door         Completed  2   2    0        0             2026-12-13 12:31  2026-12-13 12:31  2026-12-13 12:31</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="silent-result" aria-labelledby="silent-result-tab" tabindex="0" hidden><dl class="facts"><dt>poll 8 · served 11:41:15 UTC (story 11:10)</dt><dd>CR-1 3.5 °C measured 11:06 · door closed since 10:38 · TR-7 4 °C measured 10:51 · door closed since 06:00</dd><dt>poll 8 · oracle</dt><dd>u1 unattested L-201; silent: affected L-101, affected L-102</dd><dt>TR-7 · poll 8</dt><dd>last reading 10:51 · 19 min without a reading</dd><dt>L-201 · poll 8</dt><dd>Yaourts nature · in TR-7 since 09:30 · 0 min above 6 °C, tolerated 15 min</dd><dt>L-202 · poll 8</dt><dd>Pommes · in TR-7 since 09:30 · 0 min above 12 °C, tolerated 120 min</dd><dt>cold-unattested-e</dt><dd>Lot L-201 (Yaourts nature) in Camion frigorifique 7: temperature not attested — last reading 2026-12-13T11:22:15Z, beyond 15 min.</dd><dt>cold-unattested-e · its instants in the story</dt><dd>10:51</dd><dt>cold-unattested-e · opened</dt><dd>11:41:19 UTC · 4 s after poll 8 was served</dd><dt>poll 9 · served 11:42:34 UTC (story 11:20)</dt><dd>CR-1 3.5 °C measured 11:16 · door closed since 10:38 · TR-7 4 °C measured 10:51 · door closed since 06:00</dd><dt>poll 9 · oracle</dt><dd>no decision; silent: affected L-101, affected L-102, unattested L-201</dd><dt>poll 9 · decisions open</dt><dd>3 · cold-affected-e L-102 · cold-affected-e L-101 · cold-unattested-e L-201</dd><dt>poll 10 · served 11:43:55 UTC (story 11:30)</dt><dd>CR-1 3.6 °C measured 11:26 · door closed since 10:38 · TR-7 4.1 °C measured 11:26 · door closed since 06:00</dd><dt>poll 10 · oracle</dt><dd>no decision; silent: affected L-101, affected L-102</dd><dt>decision 46584</dt><dd>cold-affected-e · open</dd><dt>decision 46650</dt><dd>cold-affected-e · open</dd><dt>decision 46778</dt><dd>cold-unattested-e · open</dd><dt>poll 10 · decisions open</dt><dd>3 · cold-affected-e L-102 · cold-affected-e L-101 · cold-unattested-e L-201</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-verdict.json, requests.log, 1-platform-9b7ef02e.json, 1-platform-b4bfeda4.json, 1-register-35c659b4.json, 1-register-b502ddd3.json, 1-warehouse-74b3eedf.json, 1-assets.json, 1-lots.json, 1-decisions.json, 2-assets.json, 2-lots.json, 2-decisions.json, 3-assets.json, 3-lots.json, 3-decisions.json, 4-assets.json, 4-lots.json, 4-decisions.json, 5-assets.json, 5-lots.json, 5-decisions.json, 6-assets.json, 6-lots.json, 6-decisions.json, 7-assets.json, 7-lots.json, 7-decisions.json, 8-assets.json, 8-lots.json, 8-decisions.json, 9-assets.json, 9-lots.json, 9-decisions.json, 10-assets.json, 10-lots.json, 10-decisions.json, poll-1.json, poll-2.json, poll-3.json, poll-4.json, poll-5.json, poll-6.json, poll-7.json, poll-8.json, poll-9.json, poll-10.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>lumnik ne libère ni ne détruit un lot. Une revue dit qu&#x27;un lot a été exposé au-delà de sa tolérance déclarée; l&#x27;équipe qualité décide.</li><li>Une sonde muette n&#x27;est pas une chambre dans la plage: sans lecture, la température est inconnue.</li><li>lumnik ne devine aucune tolérance: le maximum et les minutes de chaque produit sont ceux du registre qualité.</li><li>lumnik lit les lectures de la plateforme. Il ne pilote ni le froid ni les portes, et ne remplace pas les alarmes de l&#x27;installation.</li><li>Les minutes se comptent de lecture en lecture: une lecture vaut jusqu&#x27;à la suivante, 10 minutes au plus. Entre deux lectures, lumnik ne sait pas quand la température a franchi le maximum.</li><li>Une revue s&#x27;ouvre une fois. Son message garde les minutes de son ouverture, 24,02 pour L-101; la fiche en compte 25 ensuite.</li><li>Rejoué relevé par relevé le 13 décembre 2026: l&#x27;histoire va de 10 h 00 à 11 h 30, le 9 décembre. Chaque relevé est servi au présent, ses instants décalés d&#x27;autant: les heures des messages et des données sont celles du rejeu, en UTC. Le résultat donne l&#x27;heure de l&#x27;histoire à côté.</li><li>Chambre, camion, produits, lots et lectures inventés. La plateforme, l&#x27;entrepôt et le registre sont des services de test.</li></ul></section>
+  </div>
+  <article role="tabpanel" class="page-panel brief" id="brief" aria-labelledby="brief-tab"><section class="brief-slide"><p class="brief-kicker">Chaîne du froid · entrepôt</p><h2>La porte de la chambre froide est restée ouverte 26 minutes.</h2><p class="brief-lead">Quels lots faut-il revoir?</p><p>Viande hachée, yaourts et pommes partagent la même chambre. Chaque produit a sa propre tolérance.</p><p class="brief-note">Entrepôt fictif · données synthétiques</p></section><section class="brief-slide"><p class="brief-kicker">Le problème</p><h2>Une excursion ne concerne pas «toute la chambre».</h2><ul class="brief-list tone-cyan"><li>Un lot sorti pendant l&#x27;excursion a été exposé.</li><li>Un lot entré après ne l&#x27;a pas été.</li><li>Une sonde muette ne dit pas que tout va bien.</li></ul></section><section class="brief-slide"><p class="brief-kicker">Rien n&#x27;est modifié</p><h2>Sondes, entrepôt et registre qualité restent en place.</h2><ul class="brief-list tone-green"><li>La plateforme garde chaque lecture.</li><li>L&#x27;entrepôt garde chaque entrée et chaque sortie.</li><li>Le registre garde la tolérance de chaque produit.</li></ul></section><section class="brief-slide"><p class="brief-kicker">Ce qu&#x27;il a fallu écrire</p><pre class="brief-code"><code>spans:
+  exposed:
+    on: { asset: asset }
+    from: loaded_at
+    to: unloaded_at
+    when: &quot;temperature_c&gt;{temp_max_c}&quot;</code></pre><h2>Une déclaration compte les minutes pendant que le lot était dedans.</h2><p>Le scénario complet tient en 7 fichiers de déclaration, 190 lignes.</p></section><section class="brief-slide"><p class="brief-kicker">Ce que reçoit la qualité</p><h2>Une revue pour le lot déjà sorti.</h2><figure class="brief-quote"><figcaption>Boîte de décisions</figcaption><blockquote>Lot L-102 (Viande hachée) in Chambre froide positive 1: 2 min above its maximum 4 °C, tolerated 0 min — readings of 2026-12-13T11:30:36Z to 2026-12-13T11:30:36Z.</blockquote></figure><p class="brief-note">Message réel, rejeu du 13 décembre 2026.</p></section><section class="brief-slide"><p class="brief-kicker">Les autres lots</p><h2>Chacun sous la tolérance de son produit.</h2><ul class="brief-list tone-green"><li>Yaourts: revus après 24 minutes au-dessus de 6 °C.</li><li>Pommes: jamais au-dessus de 12 °C, rien.</li><li>Lot entré après, lot sorti avant: rien.</li><li>Camion muet 19 minutes: température non attestée.</li></ul></section><section class="brief-slide"><p class="brief-kicker">La limite</p><h2>lumnik signale; la qualité décide.</h2><ul class="brief-list tone-yellow"><li>Il ne libère ni ne détruit un lot.</li><li>Il ne devine aucune tolérance.</li><li>Sans lecture, la température est inconnue.</li></ul></section><section class="brief-slide"><p class="brief-kicker">Essayer</p><h2>Le scénario se rejoue de bout en bout.</h2><p>Plateforme, entrepôt, registre, deux entités, deux Process: chaque étape est publiée avec sa sortie.</p></section></article>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>
