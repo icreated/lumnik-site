@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un détecteur incendie ne donne plus signe de vie: sa zone est-elle encore couverte? — lumnik</title>
+<meta name="description" content="Recevoir une décision de maintenance par zone dont un détecteur s&#x27;est tu, avec le détecteur à aller voir, et une seule quand tout un site se tait. Un responsable de maintenance suit la détection incendie de deux sites. La centrale incendie certifiée reste l&#x27;autorité sur les alarmes et l&#x27;évacuation: lumnik n&#x27;est pas un système de sécurité. Il regarde la maintenance: chaque détecteur envoie un signal de vie à sa passerelle. Un détecteur muet: la couverture de sa zone n&#x27;est plus attestée. Une décision par zone, qui nomme le détecteur muet. Un site entier muet: une décision pour sa passerelle, aucune pour ses zones. Batterie faible, zone désactivée, contrôle dépassé: une décision chacun.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/fire-coverage-degraded/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/fire-coverage-degraded/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>Un détecteur incendie ne donne plus signe de vie: sa zone est-elle encore couverte?</h1>
+    <p class="goal"><strong>Objectif</strong> Recevoir une décision de maintenance par zone dont un détecteur s&#x27;est tu, avec le détecteur à aller voir, et une seule quand tout un site se tait.</p>
+    <p class="lede">Un responsable de maintenance suit la détection incendie de deux sites. La centrale incendie certifiée reste l&#x27;autorité sur les alarmes et l&#x27;évacuation: lumnik n&#x27;est pas un système de sécurité. Il regarde la maintenance: chaque détecteur envoie un signal de vie à sa passerelle.</p><ul class="lede-list"><li>un détecteur muet: la couverture de sa zone n&#x27;est plus attestée</li><li>une décision par zone, qui nomme le détecteur muet</li><li>un site entier muet: une décision pour sa passerelle, aucune pour ses zones</li><li>batterie faible, zone désactivée, contrôle dépassé: une décision chacun</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Sécurité incendie</li><li class="tag">Maintenance</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Metric</li><li class="tag kind">Process</li></ul>
+  </section>
+  <div role="tablist" class="page-tabs" aria-label="Un détecteur incendie ne donne plus signe de vie: sa zone est-elle encore couverte?">
+    <button type="button" role="tab" id="walkthrough-tab" aria-controls="walkthrough" aria-selected="true" tabindex="0">Scénario</button>
+    <button type="button" role="tab" id="brief-tab" aria-controls="brief" aria-selected="false" tabindex="-1">Essentiel</button>
+  </div>
+  <div role="tabpanel" class="page-panel" id="walkthrough" aria-labelledby="walkthrough-tab">
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-sources" data-step="sources" aria-current="step"><span class="num">1 · Brancher</span><span class="sub">Passerelle + registre</span></a><a href="#step-rollup" data-step="rollup"><span class="num">2 · Rassembler</span><span class="sub">Entités + métriques</span></a><a href="#step-obligations" data-step="obligations"><span class="num">3 · Déclarer</span><span class="sub">Cinq Process</span></a><a href="#step-silence" data-step="silence"><span class="num">4 · Relever</span><span class="sub">Relevés 2 et 3</span></a><a href="#step-dark" data-step="dark"><span class="num">5 · Site muet</span><span class="sub">Relevé 4</span></a><a href="#step-back" data-step="back"><span class="num">6 · Retour</span><span class="sub">Relevés 5 et 6</span></a><a href="#step-decide" data-step="decide"><span class="num">7 · Décider</span><span class="sub">Six décisions</span></a></nav>
+  <section class="step" id="step-sources" aria-labelledby="sources-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="sources-title">Les signaux de vie d&#x27;un côté, le registre de l&#x27;autre</h2>
+      <p>La plateforme de la passerelle donne, par détecteur, son dernier signal de vie, son état et sa batterie. Le registre de maintenance dit où est chaque détecteur et ce que chaque zone attend.</p><ul class="prose-list"><li>unique_key: une ligne par détecteur, remplacée à chaque relevé</li><li>last_heartbeat_at: le dernier signal entendu, lu comme un instant</li><li>heartbeat_minutes: le silence admis, par zone et par site</li><li>inspection_due: la date du prochain contrôle de la zone</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une plateforme qui ne calcule rien</strong><p>Un détecteur qu&#x27;elle n&#x27;entend plus garde son dernier signal.</p></div></li><li><span class="n">2</span><div><strong>Un relevé par heure</strong><p>Le registre est relu à chaque relevé.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Les deux systèmes restent en place: lumnik lit leurs réponses.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Brancher"><button type="button" role="tab" id="sources-source-tab" data-view="source" aria-controls="sources-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="sources-manifest-tab" data-view="manifest" aria-controls="sources-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="sources-commands-tab" data-view="commands" aria-controls="sources-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="sources-result-tab" data-view="result" aria-controls="sources-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="sources-source" aria-labelledby="sources-source-tab" tabindex="0"><figure class="source"><figcaption>last-heartbeats-1.json</figcaption><pre class="code">{&quot;items&quot;: [
+  {&quot;detector&quot;: &quot;DET-01&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 91, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:41:43Z&quot;},
+  {&quot;detector&quot;: &quot;DET-02&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 88, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:40:43Z&quot;},
+  {&quot;detector&quot;: &quot;DET-03&quot;, &quot;kind&quot;: &quot;heat&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 64, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:42:43Z&quot;},
+  {&quot;detector&quot;: &quot;DET-04&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 79, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:39:43Z&quot;},
+  {&quot;detector&quot;: &quot;DET-11&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 93, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:41:43Z&quot;},
+  {&quot;detector&quot;: &quot;DET-12&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 90, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:40:43Z&quot;},
+  {&quot;detector&quot;: &quot;DET-13&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 87, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:42:43Z&quot;}
+]}</pre></figure><figure class="source"><figcaption>register-detectors-1.json</figcaption><pre class="code">{&quot;items&quot;: [
+  {&quot;detector&quot;: &quot;DET-01&quot;, &quot;zone&quot;: &quot;Z-14&quot;, &quot;site&quot;: &quot;S1&quot;},
+  {&quot;detector&quot;: &quot;DET-02&quot;, &quot;zone&quot;: &quot;Z-14&quot;, &quot;site&quot;: &quot;S1&quot;},
+  {&quot;detector&quot;: &quot;DET-03&quot;, &quot;zone&quot;: &quot;Z-15&quot;, &quot;site&quot;: &quot;S1&quot;},
+  {&quot;detector&quot;: &quot;DET-04&quot;, &quot;zone&quot;: &quot;Z-15&quot;, &quot;site&quot;: &quot;S1&quot;},
+  {&quot;detector&quot;: &quot;DET-11&quot;, &quot;zone&quot;: &quot;Z-21&quot;, &quot;site&quot;: &quot;S2&quot;},
+  {&quot;detector&quot;: &quot;DET-12&quot;, &quot;zone&quot;: &quot;Z-21&quot;, &quot;site&quot;: &quot;S2&quot;},
+  {&quot;detector&quot;: &quot;DET-13&quot;, &quot;zone&quot;: &quot;Z-22&quot;, &quot;site&quot;: &quot;S2&quot;}
+]}</pre></figure><figure class="source"><figcaption>register-zones-1.json</figcaption><pre class="code">{&quot;items&quot;: [
+  {&quot;zone&quot;: &quot;Z-14&quot;, &quot;site&quot;: &quot;S1&quot;, &quot;label&quot;: &quot;Quai de chargement&quot;, &quot;heartbeat_minutes&quot;: 60, &quot;inspection_due&quot;: &quot;2026-12-13T09:43:43Z&quot;},
+  {&quot;zone&quot;: &quot;Z-15&quot;, &quot;site&quot;: &quot;S1&quot;, &quot;label&quot;: &quot;Stockage palettes&quot;, &quot;heartbeat_minutes&quot;: 60, &quot;inspection_due&quot;: &quot;2027-03-05T00:43:43Z&quot;},
+  {&quot;zone&quot;: &quot;Z-21&quot;, &quot;site&quot;: &quot;S2&quot;, &quot;label&quot;: &quot;Plateau bureaux&quot;, &quot;heartbeat_minutes&quot;: 60, &quot;inspection_due&quot;: &quot;2027-01-19T00:43:43Z&quot;},
+  {&quot;zone&quot;: &quot;Z-22&quot;, &quot;site&quot;: &quot;S2&quot;, &quot;label&quot;: &quot;Salle serveurs&quot;, &quot;heartbeat_minutes&quot;: 60, &quot;inspection_due&quot;: &quot;2026-12-13T02:13:43Z&quot;}
+]}</pre></figure><figure class="source"><figcaption>register-sites-1.json</figcaption><pre class="code">{&quot;items&quot;: [
+  {&quot;site&quot;: &quot;S1&quot;, &quot;label&quot;: &quot;Entrepôt Nord&quot;, &quot;gateway&quot;: &quot;GW-1&quot;, &quot;heartbeat_minutes&quot;: 60},
+  {&quot;site&quot;: &quot;S2&quot;, &quot;label&quot;: &quot;Bureaux Sud&quot;, &quot;gateway&quot;: &quot;GW-2&quot;, &quot;heartbeat_minutes&quot;: 60}
+]}</pre></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="sources-manifest" aria-labelledby="sources-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-platform.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-platform.yaml — the detector gateway&#x27;s platform: per detector, its LAST heartbeat (when the gateway last heard</span></span><span class="line"><span class="comment"># it), its state as the panel reports it, its battery. One row per detector, kept by its id.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-firecov-platform-a</span><span class="line">  <span class="key">connector_type</span>: rest-generic</span><span class="line">  <span class="key">scopes</span>: [fire-coverage-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">base_url</span>: http://host.docker.internal:18098</span><span class="line">  <span class="key">endpoints</span>:</span><span class="line">    <span class="dash">-</span> <span class="key">id</span>: last-heartbeats</span><span class="line">      <span class="key">path</span>: /api/v1/detectors/last-heartbeats</span><span class="line">      <span class="key">method</span>: GET</span><span class="line">      <span class="key">pagination</span>:</span><span class="line">        <span class="key">kind</span>: none</span><span class="line">        <span class="key">response_path</span>: $.items</span><span class="line">      <span class="key">incremental</span>: { mode: full }</span><span class="line">      <span class="key">target</span>:</span><span class="line">        <span class="key">kind</span>: hybrid</span><span class="line">        <span class="key">table</span>: connector.scenario_firecov_heartbeat_a</span><span class="line hl">        <span class="key">unique_key</span>: $.detector</span><span class="line">        <span class="key">promote</span>:</span><span class="line">          - { name: detector, path: $.detector, type: text }</span><span class="line">          - { name: kind, path: $.kind, type: text }</span><span class="line">          - { name: state, path: $.state, type: text }</span><span class="line">          - { name: battery_pct, path: $.battery_pct, type: decimal }</span><span class="line hl">          - { name: last_heartbeat_at, path: $.last_heartbeat_at, type: timestamptz }</span></code></pre><div class="file"><span class="filename">manifests/20-register.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-register.yaml — the maintenance register: each detector&#x27;s zone and site, each zone&#x27;s heartbeat period and next</span></span><span class="line"><span class="comment"># inspection, each site&#x27;s gateway. Read again at every poll, as a nightly sync would.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-firecov-register-a</span><span class="line">  <span class="key">connector_type</span>: rest-generic</span><span class="line">  <span class="key">scopes</span>: [fire-coverage-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">base_url</span>: http://host.docker.internal:18098</span><span class="line">  <span class="key">endpoints</span>:</span><span class="line">    <span class="dash">-</span> <span class="key">id</span>: detectors</span><span class="line">      <span class="key">path</span>: /api/v1/register/detectors</span><span class="line">      <span class="key">method</span>: GET</span><span class="line">      <span class="key">pagination</span>: { kind: none, response_path: $.items }</span><span class="line">      <span class="key">incremental</span>: { mode: full }</span><span class="line">      <span class="key">target</span>:</span><span class="line">        <span class="key">kind</span>: hybrid</span><span class="line">        <span class="key">table</span>: connector.scenario_firecov_reg_detector_a</span><span class="line hl">        <span class="key">unique_key</span>: $.detector</span><span class="line">        <span class="key">promote</span>:</span><span class="line">          - { name: detector, path: $.detector, type: text }</span><span class="line">          - { name: zone, path: $.zone, type: text }</span><span class="line">          - { name: site, path: $.site, type: text }</span><span class="line">    <span class="dash">-</span> <span class="key">id</span>: zones</span><span class="line">      <span class="key">path</span>: /api/v1/register/zones</span><span class="line">      <span class="key">method</span>: GET</span><span class="line">      <span class="key">pagination</span>: { kind: none, response_path: $.items }</span><span class="line">      <span class="key">incremental</span>: { mode: full }</span><span class="line">      <span class="key">target</span>:</span><span class="line">        <span class="key">kind</span>: hybrid</span><span class="line">        <span class="key">table</span>: connector.scenario_firecov_reg_zone_a</span><span class="line hl">        <span class="key">unique_key</span>: $.zone</span><span class="line">        <span class="key">promote</span>:</span><span class="line">          - { name: zone, path: $.zone, type: text }</span><span class="line">          - { name: site, path: $.site, type: text }</span><span class="line">          - { name: label, path: $.label, type: text }</span><span class="line hl">          - { name: heartbeat_minutes, path: $.heartbeat_minutes, type: integer }</span><span class="line hl">          - { name: inspection_due, path: $.inspection_due, type: timestamptz }</span><span class="line">    <span class="dash">-</span> <span class="key">id</span>: sites</span><span class="line">      <span class="key">path</span>: /api/v1/register/sites</span><span class="line">      <span class="key">method</span>: GET</span><span class="line">      <span class="key">pagination</span>: { kind: none, response_path: $.items }</span><span class="line">      <span class="key">incremental</span>: { mode: full }</span><span class="line">      <span class="key">target</span>:</span><span class="line">        <span class="key">kind</span>: hybrid</span><span class="line">        <span class="key">table</span>: connector.scenario_firecov_reg_site_a</span><span class="line hl">        <span class="key">unique_key</span>: $.site</span><span class="line">        <span class="key">promote</span>:</span><span class="line">          - { name: site, path: $.site, type: text }</span><span class="line">          - { name: label, path: $.label, type: text }</span><span class="line">          - { name: gateway, path: $.gateway, type: text }</span><span class="line hl">          - { name: heartbeat_minutes, path: $.heartbeat_minutes, type: integer }</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="sources-commands" aria-labelledby="sources-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-platform.yaml</span>
+<span class="out">Applied connector &quot;scenario-firecov-platform-d&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f 20-register.yaml</span>
+<span class="out">Applied connector &quot;scenario-firecov-register-d&quot; — 3 endpoints</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-firecov-platform-d</span>
+<span class="out">run scheduled: 337c0237-1c0c-4dcf-8018-01efe775fc6b</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-firecov-register-d</span>
+<span class="out">run scheduled: 73975a31-04d9-4fb1-9a9f-94b38021c899
+run scheduled: c4391d57-945a-466c-b729-27568dc665e8
+run scheduled: a866fae6-a620-4cbf-bd4b-bfa1d3e424b5</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 30-detector.yaml</span>
+<span class="out">Applied entity &quot;ScenarioFireDetectorD&quot; → connector.&quot;v_scenariofiredetectord&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 31-zone-heartbeats.yaml</span>
+<span class="out">Applied metric &quot;scenario_firecov_zone_d&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 32-site-heartbeats.yaml</span>
+<span class="out">Applied metric &quot;scenario_firecov_site_d&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 33-zone.yaml</span>
+<span class="out">Applied entity &quot;ScenarioFireZoneD&quot; → connector.&quot;v_scenariofirezoned&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 34-site.yaml</span>
+<span class="out">Applied entity &quot;ScenarioFireSiteD&quot; → connector.&quot;v_scenariofiresited&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_firecov_zone_d</span>
+<span class="out">Battements par zone
+
+ZONE  OLDEST_HEARTBEAT               NEWEST_HEARTBEAT               DETECTORS  DISABLED  _DISPUTED
+Z-14  2026-12-12T23:40:43.000+00:00  2026-12-12T23:41:43.000+00:00  2          0         0
+Z-15  2026-12-12T23:39:43.000+00:00  2026-12-12T23:42:43.000+00:00  2          0         0
+Z-21  2026-12-12T23:40:43.000+00:00  2026-12-12T23:41:43.000+00:00  2          0         0
+Z-22  2026-12-12T23:42:43.000+00:00  2026-12-12T23:42:43.000+00:00  1          0         0
+
+  oldest_heartbeat = min(last_heartbeat_at), by zone
+  newest_heartbeat = max(last_heartbeat_at), by zone
+  detectors = count(rows), by zone
+  disabled = count(rows) filter (state=disabled), by zone
+  data as of: 2026-12-12T23:43:43.813639Z (held by scenario-firecov-platform-d/last-heartbeats)
+  computed 2026-12-12T23:43:50.101819Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 41-site-dark.yaml</span>
+<span class="out">Applied process &quot;firecov-site-d&quot; → table connector.v_scenariofiresited, emits decision.firecov-site-d</span>
+<span class="note">warning: managed index on connector.scenario_firecov_reg_site_d is pending; Entity Process reads may be slower until it is ready</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 40-zone-not-attested.yaml</span>
+<span class="out">Applied process &quot;firecov-zone-d&quot; → table connector.v_scenariofirezoned, emits decision.firecov-zone-d</span>
+<span class="note">warning: managed index on connector.scenario_firecov_reg_zone_d is pending; Entity Process reads may be slower until it is ready</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 42-battery-low.yaml</span>
+<span class="out">Applied process &quot;firecov-battery-d&quot; → table connector.v_scenariofiredetectord, emits decision.firecov-battery-d</span>
+<span class="note">warning: managed index on connector.scenario_firecov_heartbeat_d is pending; Entity Process reads may be slower until it is ready</span>
+<span class="note">warning: managed index on connector.scenario_firecov_reg_detector_d is pending; Entity Process reads may be slower until it is ready</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 43-zone-disabled.yaml</span>
+<span class="out">Applied process &quot;firecov-disabled-d&quot; → table connector.v_scenariofirezoned, emits decision.firecov-disabled-d</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 44-inspection-overdue.yaml</span>
+<span class="out">Applied process &quot;firecov-inspection-d&quot; → table connector.v_scenariofirezoned, emits decision.firecov-inspection-d</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-zone-d</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-site-d</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-battery-d</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-disabled-d</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-inspection-d</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="sources-result" aria-labelledby="sources-result-tab" tabindex="0" hidden><dl class="facts"><dt>poll 1</dt><dd>served at 2026-12-12T23:43:43Z</dd><dt>scenario-firecov-platform-d / last-heartbeats</dt><dd>Completed · IN 7 · OUT 7</dd><dt>scenario-firecov-register-d / detectors</dt><dd>Completed · IN 7 · OUT 7</dd><dt>scenario-firecov-register-d / zones</dt><dd>Completed · IN 4 · OUT 4</dd><dt>scenario-firecov-register-d / sites</dt><dd>Completed · IN 2 · OUT 2</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-verdict.json, 05-process-list.txt, decisions.json, requests.log, poll-1.json, poll-2.json, poll-3.json, poll-4.json, poll-5.json, poll-6.json, 1-decisions.json, 2-decisions.json, 3-decisions.json, 4-decisions.json, 5-decisions.json, 6-decisions.json, 1-platform-337c0237.json, 1-register-73975a31.json, 1-register-a866fae6.json, 1-register-c4391d57.json, 45919.json, 45940.json, 45963.json, 45964.json, 45986.json, 46008.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-rollup" aria-labelledby="rollup-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="rollup-title">Chaque zone porte le signal le plus ancien de ses détecteurs</h2>
+      <p>L&#x27;entité détecteur place chaque signal à côté de sa zone, de son site et du délai de la zone. Deux métriques résument par zone et par site. Deux entités les mettent à côté du registre.</p><ul class="prose-list"><li>joins: le délai de la zone, lu dans le registre</li><li>oldest_heartbeat: le signal le plus ancien de la zone; trop vieux, un détecteur s&#x27;est tu</li><li>newest_heartbeat: le signal le plus récent du site; trop vieux, aucun détecteur n&#x27;est entendu</li><li>disabled: les détecteurs que la centrale déclare désactivés</li><li>materialize: le résumé est gardé, recalculé après chaque relevé</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Compter les muets: refusé</strong><p>Le filtre d&#x27;une mesure ne lit pas l&#x27;horloge.</p></div></li><li><span class="n">2</span><div><strong>Lister les muets: refusé</strong><p>Aucune mesure ne liste des détecteurs. La décision les lira elle-même.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une zone se juge sur un seul chiffre: son signal le plus ancien.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Rassembler"><button type="button" role="tab" id="rollup-manifest-tab" data-view="manifest" aria-controls="rollup-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="rollup-commands-tab" data-view="commands" aria-controls="rollup-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="rollup-result-tab" data-view="result" aria-controls="rollup-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-manifest" id="rollup-manifest" aria-labelledby="rollup-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/30-detector.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-detector.yaml — one record per detector: what the gateway last heard of it, beside its zone, its site and its zone&#x27;s</span></span><span class="line"><span class="comment"># heartbeat period.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioFireDetectorA</span><span class="line"><span class="key">description</span>: <span class="str">&quot;A fire detector: its last heartbeat, state and battery as the gateway&#x27;s platform serves them, in its zone and site.&quot;</span></span><span class="line"><span class="key">match</span>: [detector]</span><span class="line"><span class="key">scopes</span>: [fire-coverage-a]</span><span class="line"><span class="key">columns</span>:</span><span class="line">  <span class="key">battery_pct</span>: { label: <span class="str">&quot;Battery&quot;</span>, unit: <span class="str">&quot;%&quot;</span>, observed_at: last_heartbeat_at }</span><span class="line">  <span class="key">state</span>: { label: <span class="str">&quot;State (ok, fault, alarm, disabled)&quot;</span>, observed_at: last_heartbeat_at }</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: scenario_firecov_heartbeat_a</span><span class="line">    <span class="key">map</span>: { detector: detector, kind: kind, state: state, battery_pct: battery_pct, last_heartbeat_at: last_heartbeat_at }</span><span class="line">  <span class="comment"># the register fused by the detector: its zone is the detector&#x27;s own column, so the zone&#x27;s period can be joined (#2426)</span></span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: scenario_firecov_reg_detector_a</span><span class="line">    <span class="key">map</span>: { detector: detector, zone: zone, site: site }</span><span class="line hl"><span class="key">joins</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: scenario_firecov_reg_zone_a</span><span class="line">    <span class="key">from</span>: zone</span><span class="line">    <span class="key">to</span>: zone</span><span class="line">    <span class="key">map</span>: { heartbeat_minutes: heartbeat_minutes }</span></code></pre><div class="file"><span class="filename">manifests/31-zone-heartbeats.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 31-zone-heartbeats.yaml — per zone: its oldest and newest heartbeat, its detectors, how many are disabled.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_firecov_zone_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: fire-coverage-a</span><span class="line">  <span class="key">title</span>: Battements par zone</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioFireDetectorA</span><span class="line hl">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">by</span>: [zone]</span><span class="line">  <span class="key">measures</span>:</span><span class="line hl">    <span class="key">oldest_heartbeat</span>: { min: last_heartbeat_at }</span><span class="line hl">    <span class="key">newest_heartbeat</span>: { max: last_heartbeat_at }</span><span class="line">    <span class="key">detectors</span>: { count: rows }</span><span class="line hl">    <span class="key">disabled</span>: { count: rows, where: [state=disabled] }</span></code></pre><div class="file"><span class="filename">manifests/32-site-heartbeats.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 32-site-heartbeats.yaml — per site: its newest heartbeat (stale only when no detector of the site was heard).</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_firecov_site_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: fire-coverage-a</span><span class="line">  <span class="key">title</span>: Battements par site</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioFireDetectorA</span><span class="line hl">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">by</span>: [site]</span><span class="line">  <span class="key">measures</span>:</span><span class="line hl">    <span class="key">newest_heartbeat</span>: { max: last_heartbeat_at }</span><span class="line">    <span class="key">detectors</span>: { count: rows }</span></code></pre><div class="file"><span class="filename">manifests/33-zone.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 33-zone.yaml — one record per zone: the register&#x27;s period and inspection, beside its detectors&#x27; heartbeats.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioFireZoneA</span><span class="line"><span class="key">description</span>: <span class="str">&quot;A fire-safety zone: its heartbeat period and next inspection, beside the oldest and newest heartbeat of its detectors.&quot;</span></span><span class="line"><span class="key">match</span>: [zone]</span><span class="line"><span class="key">scopes</span>: [fire-coverage-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: scenario_firecov_reg_zone_a</span><span class="line">    <span class="key">map</span>: { zone: zone, site: site, label: label, heartbeat_minutes: heartbeat_minutes, inspection_due: inspection_due }</span><span class="line hl"><span class="key">joins</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">metric</span>: scenario_firecov_zone_a</span><span class="line">    <span class="key">on</span>: { zone: zone }</span><span class="line hl">    <span class="key">map</span>: { oldest_heartbeat: oldest_heartbeat, newest_heartbeat: newest_heartbeat, detectors: detectors, disabled: disabled }</span></code></pre><div class="file"><span class="filename">manifests/34-site.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 34-site.yaml — one record per site: its gateway and period, beside the newest heartbeat of any of its detectors.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioFireSiteA</span><span class="line"><span class="key">description</span>: <span class="str">&quot;A site: its detector gateway, beside the newest heartbeat any of its detectors sent.&quot;</span></span><span class="line"><span class="key">match</span>: [site]</span><span class="line"><span class="key">scopes</span>: [fire-coverage-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: scenario_firecov_reg_site_a</span><span class="line">    <span class="key">map</span>: { site: site, label: label, gateway: gateway, heartbeat_minutes: heartbeat_minutes }</span><span class="line hl"><span class="key">joins</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">metric</span>: scenario_firecov_site_a</span><span class="line">    <span class="key">on</span>: { site: site }</span><span class="line hl">    <span class="key">map</span>: { newest_heartbeat: newest_heartbeat, detectors: detectors }</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="rollup-commands" aria-labelledby="rollup-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm metric apply -f probe-silent-count.yaml</span>
+<span class="note">Error: API error 400: spec.measures.silent.where[0]: &#x27;now-{heartbeat_minutes}m&#x27; is not a number or ISO date — &lt; needs an ordered value</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f probe-silent-list.yaml</span>
+<span class="note">Error: API error 400: spec.measures.silent_detectors: &#x27;list&#x27; is not a measure key (count, count_distinct, sum, avg, min, max, formula, unit, where)</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="rollup-result" aria-labelledby="rollup-result-tab" tabindex="0" hidden><dl class="facts"><dt>entity</dt><dd>ScenarioFireDetectorD → connector.&quot;v_scenariofiredetectord&quot;</dd><dt>entity</dt><dd>ScenarioFireZoneD → connector.&quot;v_scenariofirezoned&quot;</dd><dt>entity</dt><dd>ScenarioFireSiteD → connector.&quot;v_scenariofiresited&quot;</dd><dt>metric</dt><dd>scenario_firecov_zone_d</dd><dt>metric</dt><dd>scenario_firecov_site_d</dd><dt>Battements par zone, Z-14</dt><dd>oldest 2026-12-12T23:40:43.000+00:00 · newest 2026-12-12T23:41:43.000+00:00 · detectors 2 · disabled 0</dd><dt>Battements par zone, Z-15</dt><dd>oldest 2026-12-12T23:39:43.000+00:00 · newest 2026-12-12T23:42:43.000+00:00 · detectors 2 · disabled 0</dd><dt>Battements par zone, Z-21</dt><dd>oldest 2026-12-12T23:40:43.000+00:00 · newest 2026-12-12T23:41:43.000+00:00 · detectors 2 · disabled 0</dd><dt>Battements par zone, Z-22</dt><dd>oldest 2026-12-12T23:42:43.000+00:00 · newest 2026-12-12T23:42:43.000+00:00 · detectors 1 · disabled 0</dd><dt>refused: a count of the silent</dt><dd>API error 400: spec.measures.silent.where[0]: &#x27;now-{heartbeat_minutes}m&#x27; is not a number or ISO date — &lt; needs an ordered value</dd><dt>refused: a list of the silent</dt><dd>API error 400: spec.measures.silent_detectors: &#x27;list&#x27; is not a measure key (count, count_distinct, sum, avg, min, max, formula, unit, where)</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-verdict.json, 05-process-list.txt, decisions.json, requests.log, poll-1.json, poll-2.json, poll-3.json, poll-4.json, poll-5.json, poll-6.json, 1-decisions.json, 2-decisions.json, 3-decisions.json, 4-decisions.json, 5-decisions.json, 6-decisions.json, 1-platform-337c0237.json, 1-register-73975a31.json, 1-register-a866fae6.json, 1-register-c4391d57.json, 45919.json, 45940.json, 45963.json, 45964.json, 45986.json, 46008.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-obligations" aria-labelledby="obligations-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="obligations-title">Cinq obligations de maintenance, aucune alarme</h2>
+      <p>Chaque Process ouvre une décision quand un sujet entre dans sa condition. Rien tant qu&#x27;il y reste. En sortir réarme.</p><ul class="prose-list"><li>now-{heartbeat_minutes}m: l&#x27;heure du hub moins le délai de la zone; une zone entre sans nouveau relevé</li><li>held_by: tant que son site est muet, une zone ne décide pas; la panne est celle du site</li><li>members: la décision lit les détecteurs de la zone et garde les muets</li><li>inspection_due&lt;now: un contrôle dont la date est passée</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Un apply ne décide rien</strong><p>Au premier relevé, tous les détecteurs sont entendus: aucune décision.</p></div></li><li><span class="n">2</span><div><strong>Pas d&#x27;alarme</strong><p>Aucun Process ne lit l&#x27;état alarme: l&#x27;alarme reste à la centrale.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Le départ ne produit aucune décision: seule une entrée en ouvre une.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="obligations-manifest-tab" data-view="manifest" aria-controls="obligations-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="obligations-result-tab" data-view="result" aria-controls="obligations-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-manifest" id="obligations-manifest" aria-labelledby="obligations-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/40-zone-not-attested.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-zone-not-attested.yaml — a zone whose oldest heartbeat is older than its period: one of its detectors was not</span></span><span class="line"><span class="comment"># heard, so the zone&#x27;s coverage is no longer attested. Reads the clock: a zone enters as time passes, with no new poll.</span></span><span class="line"><span class="comment"># A silent detector does not mean « no fire »: the certified panel stays the authority on alarms. Held by the site&#x27;s</span></span><span class="line"><span class="comment"># Process (#2425): while its site is dark the fault is the gateway&#x27;s, and the zone owes nothing of its own; once the site</span></span><span class="line"><span class="comment"># is heard again, a zone still not attested decides. Its decision names each silent detector (#2426).</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: firecov-zone-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: fire-coverage-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: data.row.changed</span><span class="line">    <span class="key">table</span>: connector.v_scenariofirezonea</span><span class="line hl">  <span class="key">held_by</span>: { process: firecov-site-a, key: site }</span><span class="line hl">  <span class="key">when</span>:</span><span class="line hl">    - <span class="str">&quot;oldest_heartbeat&lt;now-{heartbeat_minutes}m&quot;</span></span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.firecov-zone-a</span><span class="line">    <span class="key">key</span>: zone</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;Zone {zone} ({label}, site {site}): coverage not attested — oldest heartbeat {oldest_heartbeat}, beyond {heartbeat_minutes} min, among {detectors} detectors.&quot;</span></span><span class="line hl">    <span class="key">members</span>:</span><span class="line">      <span class="key">entity</span>: ScenarioFireDetectorA</span><span class="line">      <span class="key">on</span>: { zone: zone }</span><span class="line hl">      <span class="key">when</span>: [ <span class="str">&quot;last_heartbeat_at&lt;now-{heartbeat_minutes}m&quot;</span> ]</span><span class="line">      <span class="key">fields</span>: [detector, last_heartbeat_at]</span><span class="line">      <span class="key">order</span>: last_heartbeat_at</span></code></pre><div class="file"><span class="filename">manifests/41-site-dark.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 41-site-dark.yaml — a site none of whose detectors was heard within its period: its gateway, not one detector. Reads</span></span><span class="line"><span class="comment"># the clock.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: firecov-site-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: fire-coverage-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: data.row.changed</span><span class="line">    <span class="key">table</span>: connector.v_scenariofiresitea</span><span class="line hl">  <span class="key">when</span>:</span><span class="line hl">    - <span class="str">&quot;newest_heartbeat&lt;now-{heartbeat_minutes}m&quot;</span></span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.firecov-site-a</span><span class="line">    <span class="key">key</span>: site</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;Site {site} ({label}): no detector heard since {newest_heartbeat} — gateway {gateway} to check; coverage of the whole site not attested.&quot;</span></span></code></pre><div class="file"><span class="filename">manifests/42-battery-low.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 42-battery-low.yaml — a detector whose battery falls below 20 %: a maintenance visit, not an alarm.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: firecov-battery-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: fire-coverage-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: data.row.changed</span><span class="line">    <span class="key">table</span>: connector.v_scenariofiredetectora</span><span class="line hl">  <span class="key">when</span>:</span><span class="line">    - <span class="str">&quot;battery_pct&lt;20&quot;</span></span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.firecov-battery-a</span><span class="line">    <span class="key">key</span>: detector</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;Detector {detector} (zone {zone}, site {site}): battery {battery_pct} % — replace it.&quot;</span></span></code></pre><div class="file"><span class="filename">manifests/43-zone-disabled.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 43-zone-disabled.yaml — a zone with a detector the panel reports disabled: coverage suspended, by someone.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: firecov-disabled-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: fire-coverage-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: data.row.changed</span><span class="line">    <span class="key">table</span>: connector.v_scenariofirezonea</span><span class="line hl">  <span class="key">when</span>:</span><span class="line">    - <span class="str">&quot;disabled&gt;0&quot;</span></span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.firecov-disabled-a</span><span class="line">    <span class="key">key</span>: zone</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;Zone {zone} ({label}, site {site}): {disabled} of {detectors} detectors disabled — coverage suspended.&quot;</span></span></code></pre><div class="file"><span class="filename">manifests/44-inspection-overdue.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 44-inspection-overdue.yaml — a zone whose yearly inspection date has passed. Reads the clock.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: firecov-inspection-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: fire-coverage-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: data.row.changed</span><span class="line">    <span class="key">table</span>: connector.v_scenariofirezonea</span><span class="line hl">  <span class="key">when</span>:</span><span class="line hl">    - <span class="str">&quot;inspection_due&lt;now&quot;</span></span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.firecov-inspection-a</span><span class="line">    <span class="key">key</span>: zone</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;Zone {zone} ({label}, site {site}): inspection due {inspection_due} — overdue.&quot;</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="obligations-result" aria-labelledby="obligations-result-tab" tabindex="0" hidden><dl class="facts"><dt>process</dt><dd>firecov-site-d · connector.v_scenariofiresited · decision.firecov-site-d</dd><dt>process</dt><dd>firecov-zone-d · connector.v_scenariofirezoned · decision.firecov-zone-d</dd><dt>process</dt><dd>firecov-battery-d · connector.v_scenariofiredetectord · decision.firecov-battery-d</dd><dt>process</dt><dd>firecov-disabled-d · connector.v_scenariofirezoned · decision.firecov-disabled-d</dd><dt>process</dt><dd>firecov-inspection-d · connector.v_scenariofirezoned · decision.firecov-inspection-d</dd><dt>state</dt><dd>firecov-battery-d observing · firecov-disabled-d observing · firecov-inspection-d observing · firecov-site-d observing · firecov-zone-d observing</dd><dt>decisions at the starting point</dt><dd>0, in each of the five inboxes</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-verdict.json, 05-process-list.txt, decisions.json, requests.log, poll-1.json, poll-2.json, poll-3.json, poll-4.json, poll-5.json, poll-6.json, 1-decisions.json, 2-decisions.json, 3-decisions.json, 4-decisions.json, 5-decisions.json, 6-decisions.json, 1-platform-337c0237.json, 1-register-73975a31.json, 1-register-a866fae6.json, 1-register-c4391d57.json, 45919.json, 45940.json, 45963.json, 45964.json, 45986.json, 46008.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-silence" aria-labelledby="silence-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="silence-title">DET-02 se tait: une décision pour la zone Z-14</h2>
+      <p>Un relevé par heure dans l&#x27;histoire. Le rejeu sert les six en sept minutes; chaque instant garde son écart au relevé.</p><ul class="prose-list"><li>relevé 2: DET-02 muet depuis 100 min, au-delà des 60 min de Z-14: une décision</li><li>relevé 3: DET-01 se tait aussi; Z-14 reste dans sa condition: aucune deuxième décision</li><li>relevé 3: la batterie de DET-03 tombe à 15 %: une décision</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une zone, une décision</strong><p>Deux détecteurs muets dans Z-14: toujours une seule décision.</p></div></li><li><span class="n">2</span><div><strong>L&#x27;horloge du hub</strong><p>Le hub juge l&#x27;âge d&#x27;un signal sur sa propre horloge, à chaque passage.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un détecteur muet rend sa zone non attestée, une fois.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Relever"><button type="button" role="tab" id="silence-source-tab" data-view="source" aria-controls="silence-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="silence-commands-tab" data-view="commands" aria-controls="silence-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="silence-result-tab" data-view="result" aria-controls="silence-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="silence-source" aria-labelledby="silence-source-tab" tabindex="0"><figure class="source"><figcaption>last-heartbeats-2.json</figcaption><pre class="code">{&quot;items&quot;: [
+  {&quot;detector&quot;: &quot;DET-01&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 91, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:43:09Z&quot;},
+  {&quot;detector&quot;: &quot;DET-02&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 88, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T22:05:09Z&quot;},
+  {&quot;detector&quot;: &quot;DET-03&quot;, &quot;kind&quot;: &quot;heat&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 41, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:44:09Z&quot;},
+  {&quot;detector&quot;: &quot;DET-04&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 79, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:41:09Z&quot;},
+  {&quot;detector&quot;: &quot;DET-11&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 93, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:43:09Z&quot;},
+  {&quot;detector&quot;: &quot;DET-12&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 90, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:42:09Z&quot;},
+  {&quot;detector&quot;: &quot;DET-13&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 87, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:44:09Z&quot;}
+]}</pre></figure><figure class="source"><figcaption>last-heartbeats-3.json</figcaption><pre class="code">{&quot;items&quot;: [
+  {&quot;detector&quot;: &quot;DET-01&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 91, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T22:26:28Z&quot;},
+  {&quot;detector&quot;: &quot;DET-02&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 88, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T21:06:28Z&quot;},
+  {&quot;detector&quot;: &quot;DET-03&quot;, &quot;kind&quot;: &quot;heat&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 15, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:45:28Z&quot;},
+  {&quot;detector&quot;: &quot;DET-04&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 79, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:42:28Z&quot;},
+  {&quot;detector&quot;: &quot;DET-11&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 93, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:44:28Z&quot;},
+  {&quot;detector&quot;: &quot;DET-12&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 90, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:43:28Z&quot;},
+  {&quot;detector&quot;: &quot;DET-13&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 87, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:45:28Z&quot;}
+]}</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="silence-commands" aria-labelledby="silence-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-firecov-platform-d</span>
+<span class="out">run scheduled: f78a5959-f636-4589-805c-d7714d60c4f2</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-firecov-register-d</span>
+<span class="out">run scheduled: e80e28b6-ff24-4c28-9253-1a961967062e
+run scheduled: 555bf029-aee0-42c5-a436-1f03aa501c77
+run scheduled: ff067211-12c1-479a-a7b9-86280f715661</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-zone-d</span>
+<span class="out">ID     WHEN  PROCESS         MESSAGE                                                                                                                                    ENTITY_KEY
+45919  1min  firecov-zone-d  Zone Z-14 (Quai de chargement, site S1): coverage not attested — oldest heartbeat 2026-12-12T22:05:09Z, beyond 60 min, among 2 detectors.  Z-14</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-site-d</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-battery-d</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-disabled-d</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-inspection-d</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-firecov-platform-d</span>
+<span class="out">run scheduled: dacb11e4-c5fa-4798-85d6-13aa87e48e06</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-firecov-register-d</span>
+<span class="out">run scheduled: a014fae8-c1cd-46aa-89c8-6ad2a7f112bf
+run scheduled: 8818eab2-c659-4c76-b386-ca823fcbb048
+run scheduled: 3508fbf0-3fb8-4eae-9f97-31c29f2e947e</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-zone-d</span>
+<span class="out">ID     WHEN  PROCESS         MESSAGE                                                                                                                                    ENTITY_KEY
+45919  2min  firecov-zone-d  Zone Z-14 (Quai de chargement, site S1): coverage not attested — oldest heartbeat 2026-12-12T22:05:09Z, beyond 60 min, among 2 detectors.  Z-14</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-site-d</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-battery-d</span>
+<span class="out">ID     WHEN  PROCESS            MESSAGE                                                           ENTITY_KEY
+45940  1min  firecov-battery-d  Detector DET-03 (zone Z-15, site S1): battery 15 % — replace it.  DET-03</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-disabled-d</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-inspection-d</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="silence-result" aria-labelledby="silence-result-tab" tabindex="0" hidden><dl class="facts"><dt>poll 2</dt><dd>served at 2026-12-12T23:45:09Z</dd><dt>poll 2: silent (oracle)</dt><dd>DET-02 100 min</dd><dt>poll 2: decision 45919</dt><dd>Zone Z-14 (Quai de chargement, site S1): coverage not attested — oldest heartbeat 2026-12-12T22:05:09Z, beyond 60 min, among 2 detectors.</dd><dt>poll 2: open</dt><dd>45919 firecov-zone-d Z-14</dd><dt>poll 3</dt><dd>served at 2026-12-12T23:46:28Z</dd><dt>poll 3: silent (oracle)</dt><dd>DET-01 80 min, DET-02 160 min</dd><dt>poll 3: decision 45940</dt><dd>Detector DET-03 (zone Z-15, site S1): battery 15 % — replace it.</dd><dt>poll 3: open</dt><dd>45919 firecov-zone-d Z-14 · 45940 firecov-battery-d DET-03</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-verdict.json, 05-process-list.txt, decisions.json, requests.log, poll-1.json, poll-2.json, poll-3.json, poll-4.json, poll-5.json, poll-6.json, 1-decisions.json, 2-decisions.json, 3-decisions.json, 4-decisions.json, 5-decisions.json, 6-decisions.json, 1-platform-337c0237.json, 1-register-73975a31.json, 1-register-a866fae6.json, 1-register-c4391d57.json, 45919.json, 45940.json, 45963.json, 45964.json, 45986.json, 46008.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-dark" aria-labelledby="dark-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="dark-title">Bureaux Sud ne répond plus: une décision pour le site, aucune pour ses zones</h2>
+      <p>Au relevé 4, aucun détecteur de Bureaux Sud n&#x27;a été entendu depuis plus d&#x27;une heure. Le message désigne la passerelle à vérifier.</p><ul class="prose-list"><li>site S2: une décision, qui nomme la passerelle GW-2</li><li>zones Z-21 et Z-22: détecteurs muets, aucune décision; le site les tient</li><li>zone Z-22: date de contrôle passée, une décision</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une panne, une décision</strong><p>Le Process des zones est tenu par celui des sites.</p></div></li><li><span class="n">2</span><div><strong>Le contrôle</strong><p>La date de Z-22 passe entre les relevés 3 et 4.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un site muet donne une seule décision, pas une par zone.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Site muet"><button type="button" role="tab" id="dark-source-tab" data-view="source" aria-controls="dark-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="dark-commands-tab" data-view="commands" aria-controls="dark-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="dark-result-tab" data-view="result" aria-controls="dark-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="dark-source" aria-labelledby="dark-source-tab" tabindex="0"><figure class="source"><figcaption>last-heartbeats-4.json</figcaption><pre class="code">{&quot;items&quot;: [
+  {&quot;detector&quot;: &quot;DET-01&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 91, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T21:27:48Z&quot;},
+  {&quot;detector&quot;: &quot;DET-02&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 88, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T20:07:48Z&quot;},
+  {&quot;detector&quot;: &quot;DET-03&quot;, &quot;kind&quot;: &quot;heat&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 15, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:46:48Z&quot;},
+  {&quot;detector&quot;: &quot;DET-04&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 79, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:43:48Z&quot;},
+  {&quot;detector&quot;: &quot;DET-11&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 93, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T22:45:48Z&quot;},
+  {&quot;detector&quot;: &quot;DET-12&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 90, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T22:44:48Z&quot;},
+  {&quot;detector&quot;: &quot;DET-13&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 87, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T22:46:48Z&quot;}
+]}</pre></figure><figure class="source"><figcaption>register-zones-4.json</figcaption><pre class="code">{&quot;items&quot;: [
+  {&quot;zone&quot;: &quot;Z-14&quot;, &quot;site&quot;: &quot;S1&quot;, &quot;label&quot;: &quot;Quai de chargement&quot;, &quot;heartbeat_minutes&quot;: 60, &quot;inspection_due&quot;: &quot;2026-12-13T06:47:48Z&quot;},
+  {&quot;zone&quot;: &quot;Z-15&quot;, &quot;site&quot;: &quot;S1&quot;, &quot;label&quot;: &quot;Stockage palettes&quot;, &quot;heartbeat_minutes&quot;: 60, &quot;inspection_due&quot;: &quot;2027-03-04T21:47:48Z&quot;},
+  {&quot;zone&quot;: &quot;Z-21&quot;, &quot;site&quot;: &quot;S2&quot;, &quot;label&quot;: &quot;Plateau bureaux&quot;, &quot;heartbeat_minutes&quot;: 60, &quot;inspection_due&quot;: &quot;2027-01-18T21:47:48Z&quot;},
+  {&quot;zone&quot;: &quot;Z-22&quot;, &quot;site&quot;: &quot;S2&quot;, &quot;label&quot;: &quot;Salle serveurs&quot;, &quot;heartbeat_minutes&quot;: 60, &quot;inspection_due&quot;: &quot;2026-12-12T23:17:48Z&quot;}
+]}</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="dark-commands" aria-labelledby="dark-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-firecov-platform-d</span>
+<span class="out">run scheduled: 598b2544-c96c-448e-b745-b58f2b8da4af</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-firecov-register-d</span>
+<span class="out">run scheduled: d0da21d6-747d-4cf5-abb6-62beaeb68e2c
+run scheduled: 01624d4b-a5b8-4eb0-9e61-c4e7267e6178
+run scheduled: 083082bf-61b0-43ea-9dc8-689b628deb89</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-zone-d</span>
+<span class="out">ID     WHEN  PROCESS         MESSAGE                                                                                                                                    ENTITY_KEY
+45919  3min  firecov-zone-d  Zone Z-14 (Quai de chargement, site S1): coverage not attested — oldest heartbeat 2026-12-12T22:05:09Z, beyond 60 min, among 2 detectors.  Z-14</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-site-d</span>
+<span class="out">ID     WHEN  PROCESS         MESSAGE                                                                                                                                ENTITY_KEY
+45963  1min  firecov-site-d  Site S2 (Bureaux Sud): no detector heard since 2026-12-12T22:46:48Z — gateway GW-2 to check; coverage of the whole site not attested.  S2</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-battery-d</span>
+<span class="out">ID     WHEN  PROCESS            MESSAGE                                                           ENTITY_KEY
+45940  2min  firecov-battery-d  Detector DET-03 (zone Z-15, site S1): battery 15 % — replace it.  DET-03</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-disabled-d</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-inspection-d</span>
+<span class="out">ID     WHEN  PROCESS               MESSAGE                                                                              ENTITY_KEY
+45964  1min  firecov-inspection-d  Zone Z-22 (Salle serveurs, site S2): inspection due 2026-12-12T23:17:48Z — overdue.  Z-22</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="dark-result" aria-labelledby="dark-result-tab" tabindex="0" hidden><dl class="facts"><dt>poll 4</dt><dd>served at 2026-12-12T23:47:48Z</dd><dt>poll 4: silent (oracle)</dt><dd>DET-01 140 min, DET-02 220 min, DET-11 62 min, DET-12 63 min, DET-13 61 min</dd><dt>poll 4: site S2 (oracle)</dt><dd>newest heartbeat 61 min before the poll: dark, gateway GW-2</dd><dt>poll 4: zone Z-21 (oracle)</dt><dd>DET-11, DET-12 silent: its site holds it</dd><dt>poll 4: zone Z-22 (oracle)</dt><dd>DET-13 silent: its site holds it</dd><dt>poll 4: zone Z-22</dt><dd>inspection due 2026-12-12T23:17:48Z</dd><dt>poll 4: decision 45963</dt><dd>Site S2 (Bureaux Sud): no detector heard since 2026-12-12T22:46:48Z — gateway GW-2 to check; coverage of the whole site not attested.</dd><dt>poll 4: decision 45964</dt><dd>Zone Z-22 (Salle serveurs, site S2): inspection due 2026-12-12T23:17:48Z — overdue.</dd><dt>poll 4: open</dt><dd>45919 firecov-zone-d Z-14 · 45940 firecov-battery-d DET-03 · 45963 firecov-site-d S2 · 45964 firecov-inspection-d Z-22</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-verdict.json, 05-process-list.txt, decisions.json, requests.log, poll-1.json, poll-2.json, poll-3.json, poll-4.json, poll-5.json, poll-6.json, 1-decisions.json, 2-decisions.json, 3-decisions.json, 4-decisions.json, 5-decisions.json, 6-decisions.json, 1-platform-337c0237.json, 1-register-73975a31.json, 1-register-a866fae6.json, 1-register-c4391d57.json, 45919.json, 45940.json, 45963.json, 45964.json, 45986.json, 46008.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-back" aria-labelledby="back-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="back-title">L&#x27;alarme reste à la centrale; DET-02 se tait encore</h2>
+      <p>Relevé 5: Z-14 est de nouveau entendue, sans décision. DET-04 passe en alarme, DET-03 est désactivé. Relevé 6: Bureaux Sud répond de nouveau, DET-02 se tait encore.</p><ul class="prose-list"><li>DET-04: en alarme, signal frais, aucune décision de maintenance</li><li>Z-15: un détecteur sur deux désactivé, couverture suspendue, une décision</li><li>Z-14: sortie au relevé 5, entrée au relevé 6, une nouvelle décision</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Sortir réarme</strong><p>Z-14 sort au relevé 5. Elle entre de nouveau au relevé 6: deuxième décision.</p></div></li><li><span class="n">2</span><div><strong>Rien en double</strong><p>Batterie, site, contrôle: déjà ouverts, aucune nouvelle décision.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une alarme n&#x27;ouvre aucune obligation de maintenance; un retour réarme.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Retour"><button type="button" role="tab" id="back-source-tab" data-view="source" aria-controls="back-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="back-commands-tab" data-view="commands" aria-controls="back-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="back-result-tab" data-view="result" aria-controls="back-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="back-source" aria-labelledby="back-source-tab" tabindex="0"><figure class="source"><figcaption>last-heartbeats-5.json</figcaption><pre class="code">{&quot;items&quot;: [
+  {&quot;detector&quot;: &quot;DET-01&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 91, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:47:08Z&quot;},
+  {&quot;detector&quot;: &quot;DET-02&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 88, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:47:08Z&quot;},
+  {&quot;detector&quot;: &quot;DET-03&quot;, &quot;kind&quot;: &quot;heat&quot;, &quot;state&quot;: &quot;disabled&quot;, &quot;battery_pct&quot;: 15, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:48:08Z&quot;},
+  {&quot;detector&quot;: &quot;DET-04&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;alarm&quot;, &quot;battery_pct&quot;: 79, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:48:08Z&quot;},
+  {&quot;detector&quot;: &quot;DET-11&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 93, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T21:47:08Z&quot;},
+  {&quot;detector&quot;: &quot;DET-12&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 90, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T21:46:08Z&quot;},
+  {&quot;detector&quot;: &quot;DET-13&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 87, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T21:48:08Z&quot;}
+]}</pre></figure><figure class="source"><figcaption>last-heartbeats-6.json</figcaption><pre class="code">{&quot;items&quot;: [
+  {&quot;detector&quot;: &quot;DET-01&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 91, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:48:25Z&quot;},
+  {&quot;detector&quot;: &quot;DET-02&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 88, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T22:40:25Z&quot;},
+  {&quot;detector&quot;: &quot;DET-03&quot;, &quot;kind&quot;: &quot;heat&quot;, &quot;state&quot;: &quot;disabled&quot;, &quot;battery_pct&quot;: 15, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:49:25Z&quot;},
+  {&quot;detector&quot;: &quot;DET-04&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 79, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:46:25Z&quot;},
+  {&quot;detector&quot;: &quot;DET-11&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 93, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:48:25Z&quot;},
+  {&quot;detector&quot;: &quot;DET-12&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 90, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:47:25Z&quot;},
+  {&quot;detector&quot;: &quot;DET-13&quot;, &quot;kind&quot;: &quot;smoke&quot;, &quot;state&quot;: &quot;ok&quot;, &quot;battery_pct&quot;: 87, &quot;last_heartbeat_at&quot;: &quot;2026-12-12T23:49:25Z&quot;}
+]}</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="back-commands" aria-labelledby="back-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-firecov-platform-d</span>
+<span class="out">run scheduled: 77d78889-54b5-4211-be15-227462aa8d81</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-firecov-register-d</span>
+<span class="out">run scheduled: b97c98e1-8bae-43bb-9a49-24233af0ad6f
+run scheduled: e9ee9f14-96c0-42ea-9c83-04d9982053ba
+run scheduled: 334b0cc3-edb6-4436-8da5-c29052ee211b</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-zone-d</span>
+<span class="out">ID     WHEN  PROCESS         MESSAGE                                                                                                                                    ENTITY_KEY
+45919  5min  firecov-zone-d  Zone Z-14 (Quai de chargement, site S1): coverage not attested — oldest heartbeat 2026-12-12T22:05:09Z, beyond 60 min, among 2 detectors.  Z-14</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-site-d</span>
+<span class="out">ID     WHEN  PROCESS         MESSAGE                                                                                                                                ENTITY_KEY
+45963  2min  firecov-site-d  Site S2 (Bureaux Sud): no detector heard since 2026-12-12T22:46:48Z — gateway GW-2 to check; coverage of the whole site not attested.  S2</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-battery-d</span>
+<span class="out">ID     WHEN  PROCESS            MESSAGE                                                           ENTITY_KEY
+45940  3min  firecov-battery-d  Detector DET-03 (zone Z-15, site S1): battery 15 % — replace it.  DET-03</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-disabled-d</span>
+<span class="out">ID     WHEN  PROCESS             MESSAGE                                                                                  ENTITY_KEY
+45986  1min  firecov-disabled-d  Zone Z-15 (Stockage palettes, site S1): 1 of 2 detectors disabled — coverage suspended.  Z-15</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-inspection-d</span>
+<span class="out">ID     WHEN  PROCESS               MESSAGE                                                                              ENTITY_KEY
+45964  2min  firecov-inspection-d  Zone Z-22 (Salle serveurs, site S2): inspection due 2026-12-12T23:17:48Z — overdue.  Z-22</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-firecov-platform-d</span>
+<span class="out">run scheduled: bd17fb2b-663f-464a-8e19-fb36b8e97dd9</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-firecov-register-d</span>
+<span class="out">run scheduled: a86cdc90-3a6d-4a11-8f84-1d8d1eb3e130
+run scheduled: a9f6a971-afaf-46bd-9382-5f31d98171c1
+run scheduled: 74b36631-5ba9-4161-9ad8-0e1965fc4033</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-zone-d</span>
+<span class="out">ID     WHEN  PROCESS         MESSAGE                                                                                                                                    ENTITY_KEY
+46008  1min  firecov-zone-d  Zone Z-14 (Quai de chargement, site S1): coverage not attested — oldest heartbeat 2026-12-12T22:40:25Z, beyond 60 min, among 2 detectors.  Z-14
+45919  6min  firecov-zone-d  Zone Z-14 (Quai de chargement, site S1): coverage not attested — oldest heartbeat 2026-12-12T22:05:09Z, beyond 60 min, among 2 detectors.  Z-14</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-site-d</span>
+<span class="out">ID     WHEN  PROCESS         MESSAGE                                                                                                                                ENTITY_KEY
+45963  3min  firecov-site-d  Site S2 (Bureaux Sud): no detector heard since 2026-12-12T22:46:48Z — gateway GW-2 to check; coverage of the whole site not attested.  S2</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-battery-d</span>
+<span class="out">ID     WHEN  PROCESS            MESSAGE                                                           ENTITY_KEY
+45940  5min  firecov-battery-d  Detector DET-03 (zone Z-15, site S1): battery 15 % — replace it.  DET-03</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-disabled-d</span>
+<span class="out">ID     WHEN  PROCESS             MESSAGE                                                                                  ENTITY_KEY
+45986  2min  firecov-disabled-d  Zone Z-15 (Stockage palettes, site S1): 1 of 2 detectors disabled — coverage suspended.  Z-15</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process firecov-inspection-d</span>
+<span class="out">ID     WHEN  PROCESS               MESSAGE                                                                              ENTITY_KEY
+45964  3min  firecov-inspection-d  Zone Z-22 (Salle serveurs, site S2): inspection due 2026-12-12T23:17:48Z — overdue.  Z-22</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="back-result" aria-labelledby="back-result-tab" tabindex="0" hidden><dl class="facts"><dt>poll 5</dt><dd>served at 2026-12-12T23:49:08Z</dd><dt>poll 5: silent (oracle)</dt><dd>DET-11 122 min, DET-12 123 min, DET-13 121 min</dd><dt>poll 5: DET-03</dt><dd>disabled, heard 1 min before the poll</dd><dt>poll 5: DET-04</dt><dd>alarm, heard 1 min before the poll</dd><dt>poll 5: decision 45986</dt><dd>Zone Z-15 (Stockage palettes, site S1): 1 of 2 detectors disabled — coverage suspended.</dd><dt>poll 5: open</dt><dd>45919 firecov-zone-d Z-14 · 45940 firecov-battery-d DET-03 · 45963 firecov-site-d S2 · 45964 firecov-inspection-d Z-22 · 45986 firecov-disabled-d Z-15</dd><dt>poll 6</dt><dd>served at 2026-12-12T23:50:25Z</dd><dt>poll 6: silent (oracle)</dt><dd>DET-02 70 min</dd><dt>poll 6: decision 46008</dt><dd>Zone Z-14 (Quai de chargement, site S1): coverage not attested — oldest heartbeat 2026-12-12T22:40:25Z, beyond 60 min, among 2 detectors.</dd><dt>poll 6: open</dt><dd>45919 firecov-zone-d Z-14 · 45940 firecov-battery-d DET-03 · 45963 firecov-site-d S2 · 45964 firecov-inspection-d Z-22 · 45986 firecov-disabled-d Z-15 · 46008 firecov-zone-d Z-14</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-verdict.json, 05-process-list.txt, decisions.json, requests.log, poll-1.json, poll-2.json, poll-3.json, poll-4.json, poll-5.json, poll-6.json, 1-decisions.json, 2-decisions.json, 3-decisions.json, 4-decisions.json, 5-decisions.json, 6-decisions.json, 1-platform-337c0237.json, 1-register-73975a31.json, 1-register-a866fae6.json, 1-register-c4391d57.json, 45919.json, 45940.json, 45963.json, 45964.json, 45986.json, 46008.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-decide" aria-labelledby="decide-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="decide-title">Six décisions, et le détecteur à aller voir</h2>
+      <p>Les six décisions restent ouvertes: aucun acquittement dans cette histoire. Celle d&#x27;une zone garde les détecteurs muets lus quand elle décide.</p><ul class="prose-list"><li>zone Z-14: DET-02, avec son dernier signal</li><li>site S2: la passerelle GW-2</li><li>oracle: chaque décision annoncée avant le rejeu, neuf vérifications sur neuf</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Membres gardés</strong><p>La décision lit les détecteurs de la zone quand elle décide, et garde les muets.</p></div></li><li><span class="n">2</span><div><strong>Pas un état courant</strong><p>La décision de Z-14 reste ouverte après son retour.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Le technicien sait quel détecteur aller voir, et quelle passerelle vérifier quand tout un site se tait.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Décider"><button type="button" role="tab" id="decide-commands-tab" data-view="commands" aria-controls="decide-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="decide-result-tab" data-view="result" aria-controls="decide-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="decide-commands" aria-labelledby="decide-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm inbox get 45919</span>
+<span class="out">DECISION   45919 · firecov-zone-d · 2026-12-13 00:45 · open
+MESSAGE    Zone Z-14 (Quai de chargement, site S1): coverage not attested — oldest heartbeat 2026-12-12T22:05:09Z, beyond 60 min, among 2 detectors.
+KEY        Z-14
+READ       heartbeat_minutes: 60
+           zone: Z-14
+           label: Quai de chargement
+           site: S1
+DATA AS OF 2026-12-13 00:45 (held by metric scenario_firecov_zone_d)
+MEMBERS    ScenarioFireDetectorD: 1 of the 2 read
+           detector: DET-02 · last_heartbeat_at: 2026-12-12T22:05:09Z
+JOINED     Battements par zone · result 746 · as of 2026-12-13 00:43
+           oldest_heartbeat: 2026-12-12T22:05:09.000+00:00  (min(last_heartbeat_at), by zone)
+           detectors: 2  (count(rows), by zone)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 45940</span>
+<span class="out">DECISION   45940 · firecov-battery-d · 2026-12-13 00:46 · open
+MESSAGE    Detector DET-03 (zone Z-15, site S1): battery 15 % — replace it.
+KEY        DET-03
+READ       battery_pct: 15 % · observed 2026-12-13 00:45
+           detector: DET-03
+           zone: Z-15
+           site: S1
+DATA AS OF 2026-12-13 00:46 (held by scenario-firecov-platform-d/last-heartbeats)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 45963</span>
+<span class="out">DECISION   45963 · firecov-site-d · 2026-12-13 00:47 · open
+MESSAGE    Site S2 (Bureaux Sud): no detector heard since 2026-12-12T22:46:48Z — gateway GW-2 to check; coverage of the whole site not attested.
+KEY        S2
+READ       heartbeat_minutes: 60
+           site: S2
+           label: Bureaux Sud
+           gateway: GW-2
+DATA AS OF 2026-12-13 00:47 (held by metric scenario_firecov_site_d)
+JOINED     Battements par site · result 751 · as of 2026-12-13 00:47
+           newest_heartbeat: 2026-12-12T22:46:48.000+00:00  (max(last_heartbeat_at), by site)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 45964</span>
+<span class="out">DECISION   45964 · firecov-inspection-d · 2026-12-13 00:47 · open
+MESSAGE    Zone Z-22 (Salle serveurs, site S2): inspection due 2026-12-12T23:17:48Z — overdue.
+KEY        Z-22
+READ       inspection_due: 2026-12-12T23:17:48Z
+           zone: Z-22
+           label: Salle serveurs
+           site: S2
+DATA AS OF 2026-12-13 00:47 (held by metric scenario_firecov_zone_d)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 45986</span>
+<span class="out">DECISION   45986 · firecov-disabled-d · 2026-12-13 00:49 · open
+MESSAGE    Zone Z-15 (Stockage palettes, site S1): 1 of 2 detectors disabled — coverage suspended.
+KEY        Z-15
+READ       zone: Z-15
+           label: Stockage palettes
+           site: S1
+DATA AS OF 2026-12-13 00:49 (held by metric scenario_firecov_zone_d)
+JOINED     Battements par zone · result 754 · as of 2026-12-13 00:49
+           detectors: 2  (count(rows), by zone)
+           disabled: 1  (count(rows) filter (state=disabled), by zone)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 46008</span>
+<span class="out">DECISION   46008 · firecov-zone-d · 2026-12-13 00:50 · open
+MESSAGE    Zone Z-14 (Quai de chargement, site S1): coverage not attested — oldest heartbeat 2026-12-12T22:40:25Z, beyond 60 min, among 2 detectors.
+KEY        Z-14
+READ       heartbeat_minutes: 60
+           zone: Z-14
+           label: Quai de chargement
+           site: S1
+DATA AS OF 2026-12-13 00:50 (held by metric scenario_firecov_zone_d)
+MEMBERS    ScenarioFireDetectorD: 1 of the 2 read
+           detector: DET-02 · last_heartbeat_at: 2026-12-12T22:40:25Z
+JOINED     Battements par zone · result 756 · as of 2026-12-13 00:50
+           oldest_heartbeat: 2026-12-12T22:40:25.000+00:00  (min(last_heartbeat_at), by zone)
+           detectors: 2  (count(rows), by zone)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run list --connector scenario-firecov-platform-d</span>
+<span class="out">ID        CONNECTOR                    ENDPOINT         STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+bd17fb2b  scenario-firecov-platform-d  last-heartbeats  Completed  7   7    0        0             2026-12-13 00:50  2026-12-13 00:50  2026-12-13 00:50  yes
+77d78889  scenario-firecov-platform-d  last-heartbeats  Completed  7   7    0        0             2026-12-13 00:49  2026-12-13 00:49  2026-12-13 00:49  yes
+598b2544  scenario-firecov-platform-d  last-heartbeats  Completed  7   7    0        0             2026-12-13 00:47  2026-12-13 00:47  2026-12-13 00:47  yes
+dacb11e4  scenario-firecov-platform-d  last-heartbeats  Completed  7   7    0        0             2026-12-13 00:46  2026-12-13 00:46  2026-12-13 00:46  yes
+f78a5959  scenario-firecov-platform-d  last-heartbeats  Completed  7   7    0        0             2026-12-13 00:45  2026-12-13 00:45  2026-12-13 00:45  yes
+337c0237  scenario-firecov-platform-d  last-heartbeats  Completed  7   7    0        0             2026-12-13 00:43  2026-12-13 00:43  2026-12-13 00:43  —</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="decide-result" aria-labelledby="decide-result-tab" tabindex="0" hidden><dl class="facts"><dt>decisions</dt><dd>6 · 6 open</dd><dt>45919 firecov-zone-d</dt><dd>key Z-14 · members: 1 of the 2 ScenarioFireDetectorD read · detector DET-02, last_heartbeat_at 2026-12-12T22:05:09Z</dd><dt>45940 firecov-battery-d</dt><dd>key DET-03 · Detector DET-03 (zone Z-15, site S1): battery 15 % — replace it.</dd><dt>45963 firecov-site-d</dt><dd>key S2 · Site S2 (Bureaux Sud): no detector heard since 2026-12-12T22:46:48Z — gateway GW-2 to check; coverage of the whole site not attested.</dd><dt>45964 firecov-inspection-d</dt><dd>key Z-22 · Zone Z-22 (Salle serveurs, site S2): inspection due 2026-12-12T23:17:48Z — overdue.</dd><dt>45986 firecov-disabled-d</dt><dd>key Z-15 · Zone Z-15 (Stockage palettes, site S1): 1 of 2 detectors disabled — coverage suspended.</dd><dt>46008 firecov-zone-d</dt><dd>key Z-14 · members: 1 of the 2 ScenarioFireDetectorD read · detector DET-02, last_heartbeat_at 2026-12-12T22:40:25Z</dd><dt>oracle verdict</dt><dd>9 of 9 checks OK</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-verdict.json, 05-process-list.txt, decisions.json, requests.log, poll-1.json, poll-2.json, poll-3.json, poll-4.json, poll-5.json, poll-6.json, 1-decisions.json, 2-decisions.json, 3-decisions.json, 4-decisions.json, 5-decisions.json, 6-decisions.json, 1-platform-337c0237.json, 1-register-73975a31.json, 1-register-a866fae6.json, 1-register-c4391d57.json, 45919.json, 45940.json, 45963.json, 45964.json, 45986.json, 46008.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>lumnik n&#x27;est pas la centrale incendie. Il ne lève aucune alarme, n&#x27;en coupe aucune, n&#x27;évacue personne. Un détecteur muet ne veut pas dire «pas de feu»: la couverture de sa zone n&#x27;est plus attestée, c&#x27;est une obligation de maintenance.</li><li>Il ne diagnostique pas une passerelle. «Aucun détecteur du site entendu» la désigne; il ne la teste pas.</li><li>Une décision n&#x27;est pas un état courant: celle de Z-14 reste ouverte après son retour.</li><li>Le résumé par zone est une métrique, recalculée après chaque relevé, en une minute environ. Un Process la lit alors, ou au passage suivant de l&#x27;horloge.</li><li>Un seul délai par zone. Un délai par détecteur demanderait une ligne par détecteur; ici, toutes les zones attendent 60 minutes.</li><li>Une métrique ne compte pas encore les muets: le filtre d&#x27;une mesure ne lit pas l&#x27;horloge, et aucune mesure ne liste des membres. La décision lit ses membres elle-même.</li><li>Le rejeu sert six relevés horaires en sept minutes: chaque instant est décalé d&#x27;autant et garde son écart au relevé.</li><li>Deux sites, quatre zones, sept détecteurs: passerelles, noms et relevés inventés.</li></ul></section>
+  </div>
+  <article role="tabpanel" class="page-panel brief" id="brief" aria-labelledby="brief-tab"><section class="brief-slide"><p class="brief-kicker">Sécurité incendie · maintenance</p><h2>DET-02 se tait depuis 100 minutes.</h2><p class="brief-lead">Sa zone n&#x27;est plus attestée.</p><p>La centrale incendie reste l&#x27;autorité sur les alarmes. lumnik regarde la maintenance.</p><p class="brief-note">Sites fictifs · données synthétiques</p></section><section class="brief-slide"><p class="brief-kicker">Le problème</p><h2>Un silence n&#x27;est pas une alarme.</h2><ul class="brief-list tone-cyan"><li>La passerelle garde le dernier signal de chaque détecteur.</li><li>Le registre de maintenance dit sa zone, son site et le délai attendu.</li><li>Les deux vivent dans deux outils.</li></ul></section><section class="brief-slide"><p class="brief-kicker">Rien n&#x27;est modifié</p><h2>La centrale, la passerelle et le registre restent en place.</h2><ul class="brief-list tone-green"><li>La plateforme est lue telle qu&#x27;elle répond.</li><li>Le registre est relu à chaque relevé.</li><li>Aucune application à développer.</li></ul></section><section class="brief-slide"><p class="brief-kicker">Ce qu&#x27;il a fallu écrire</p><pre class="brief-code"><code>held_by: { process: firecov-site-a, key: site }
+when:
+  - &quot;oldest_heartbeat&lt;now-{heartbeat_minutes}m&quot;</code></pre><h2>Une ligne lit l&#x27;horloge. Une autre laisse le site décider pour ses zones.</h2><p>Le scénario complet tient en 12 fichiers de déclaration.</p></section><section class="brief-slide"><p class="brief-kicker">Ce que reçoit l&#x27;équipe</p><h2>Une décision par zone, avec le détecteur à aller voir.</h2><figure class="brief-quote"><figcaption>Boîte de décisions</figcaption><blockquote>Zone Z-14 (Quai de chargement, site S1): coverage not attested — oldest heartbeat 2026-12-12T22:05:09Z, beyond 60 min, among 2 detectors.</blockquote></figure><p>Membres: DET-02, dernier signal 2026-12-12T22:05:09Z.</p><p class="brief-note">Message réel, rejeu du 13 décembre 2026.</p></section><section class="brief-slide"><p class="brief-kicker">Un site muet</p><h2>Une passerelle muette, une seule décision.</h2><ul class="brief-list tone-green"><li>Bureaux Sud: aucun détecteur entendu depuis plus d&#x27;une heure.</li><li>Une décision pour le site, qui nomme la passerelle GW-2.</li><li>Aucune pour ses zones Z-21 et Z-22.</li></ul></section><section class="brief-slide"><p class="brief-kicker">La limite</p><h2>lumnik n&#x27;est pas la centrale incendie.</h2><ul class="brief-list tone-yellow"><li>Il ne lève aucune alarme et n&#x27;en coupe aucune.</li><li>Un détecteur muet ne veut pas dire «pas de feu».</li><li>Il ne teste pas la passerelle.</li></ul></section><section class="brief-slide"><p class="brief-kicker">Essayer</p><h2>Le scénario se rejoue de bout en bout.</h2><p>Plateforme, registre, entités, métriques, Process: chaque étape est publiée avec sa sortie.</p></section></article>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>

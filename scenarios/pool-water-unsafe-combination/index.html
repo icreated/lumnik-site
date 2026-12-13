@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pH trop haut, chlore trop bas, ou mesure trop ancienne: la désinfection n&#x27;est plus garantie — lumnik</title>
+<meta name="description" content="Recevoir une intervention quand un bassin entre dans la combinaison que l&#x27;exploitant déclare dangereuse, ou quand sa mesure est trop ancienne pour juger: une fois par entrée, et la liste des interventions par SFTP. Une société d&#x27;entretien suit cinq bassins. Une plateforme d&#x27;objets garde la dernière mesure de chaque sonde, avec l&#x27;heure de la mesure. La configuration de l&#x27;exploitant donne, par bassin, le traitement et ses limites. PH au-dessus du max et désinfectant sous le min: désinfection non garantie. Une mesure de plus de 12 h: bassin inconnu, jamais sûr. Une décision quand un bassin entre, rien tant qu&#x27;il y reste. Six relevés, quatre décisions, un fichier d&#x27;interventions par SFTP.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/pool-water-unsafe-combination/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/pool-water-unsafe-combination/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>pH trop haut, chlore trop bas, ou mesure trop ancienne: la désinfection n&#x27;est plus garantie</h1>
+    <p class="goal"><strong>Objectif</strong> Recevoir une intervention quand un bassin entre dans la combinaison que l&#x27;exploitant déclare dangereuse, ou quand sa mesure est trop ancienne pour juger: une fois par entrée, et la liste des interventions par SFTP.</p>
+    <p class="lede">Une société d&#x27;entretien suit cinq bassins. Une plateforme d&#x27;objets garde la dernière mesure de chaque sonde, avec l&#x27;heure de la mesure. La configuration de l&#x27;exploitant donne, par bassin, le traitement et ses limites.</p><ul class="lede-list"><li>pH au-dessus du max et désinfectant sous le min: désinfection non garantie</li><li>une mesure de plus de 12 h: bassin inconnu, jamais sûr</li><li>une décision quand un bassin entre, rien tant qu&#x27;il y reste</li><li>six relevés, quatre décisions, un fichier d&#x27;interventions par SFTP</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Piscine</li><li class="tag">Qualité de l&#x27;eau</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Process</li><li class="tag kind">Export</li></ul>
+  </section>
+  <div role="tablist" class="page-tabs" aria-label="pH trop haut, chlore trop bas, ou mesure trop ancienne: la désinfection n&#x27;est plus garantie">
+    <button type="button" role="tab" id="walkthrough-tab" aria-controls="walkthrough" aria-selected="true" tabindex="0">Scénario</button>
+    <button type="button" role="tab" id="brief-tab" aria-controls="brief" aria-selected="false" tabindex="-1">Essentiel</button>
+  </div>
+  <div role="tabpanel" class="page-panel" id="walkthrough" aria-labelledby="walkthrough-tab">
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-connect" data-step="connect" aria-current="step"><span class="num">1 · Brancher</span><span class="sub">Plateforme + configuration</span></a><a href="#step-refused" data-step="refused"><span class="num">2 · Refus</span><span class="sub">Ce qu&#x27;une ligne ne dit pas</span></a><a href="#step-rules" data-step="rules"><span class="num">3 · Déclarer</span><span class="sub">Trois Process + un Export</span></a><a href="#step-enter" data-step="enter"><span class="num">4 · Entrer</span><span class="sub">Relevés 2 et 3</span></a><a href="#step-stale" data-step="stale"><span class="num">5 · Vieillir</span><span class="sub">Relevé 4</span></a><a href="#step-again" data-step="again"><span class="num">6 · Revenir</span><span class="sub">Relevés 5 et 6</span></a><a href="#step-evidence" data-step="evidence"><span class="num">7 · Prouver</span><span class="sub">Ce que garde la décision</span></a></nav>
+  <section class="step" id="step-connect" aria-labelledby="connect-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="connect-title">La dernière mesure de chaque sonde, à côté des limites de l&#x27;exploitant</h2>
+      <p>La plateforme sert la dernière mesure de chaque bassin, avec l&#x27;heure de la sonde. La configuration donne le traitement et les limites. L&#x27;entité les réunit par bassin. Les commandes montrent toute la mise en place, règles comprises.</p><ul class="prose-list"><li>response_path: une ligne par bassin</li><li>unique_key: un nouveau relevé remplace la ligne du bassin</li><li>promote: chaque mesure choisie par son type, avec sa propre heure</li><li>reading_valid_hours: la règle de fraîcheur de l&#x27;exploitant</li><li>observed_at: l&#x27;heure de la sonde, jamais celle du run</li><li>valid_for: au-delà de ces heures, aucune condition ne lit la mesure</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Limites par bassin</strong><p>Chlore libre minimum: 1 mg/L pour A, 1,5 pour B, 0,6 pour D.</p></div></li><li><span class="n">2</span><div><strong>Horloge</strong><p>Six jours d&#x27;histoire, servis en 41 secondes. Chaque mesure garde son âge au relevé.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Chaque mesure arrive avec son unité et l&#x27;heure où la sonde l&#x27;a prise.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Brancher"><button type="button" role="tab" id="connect-source-tab" data-view="source" aria-controls="connect-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="connect-manifest-tab" data-view="manifest" aria-controls="connect-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="connect-commands-tab" data-view="commands" aria-controls="connect-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="connect-result-tab" data-view="result" aria-controls="connect-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="connect-source" aria-labelledby="connect-source-tab" tabindex="0"><figure class="source"><figcaption>platform-poll-1.json</figcaption><pre class="code">{
+ &quot;served_at&quot;: &quot;2026-12-11T23:35:31Z&quot;,
+ &quot;basins&quot;: [
+  {
+   &quot;basin&quot;: &quot;BAS-A&quot;,
+   &quot;name&quot;: &quot;indoor pool&quot;,
+   &quot;measurements&quot;: [
+    {
+     &quot;kind&quot;: &quot;ph&quot;,
+     &quot;value&quot;: 7.3,
+     &quot;unit&quot;: &quot;pH&quot;,
+     &quot;observed_at&quot;: &quot;2026-12-11T23:15:31Z&quot;
+    },
+    {
+     &quot;kind&quot;: &quot;temperature&quot;,
+     &quot;value&quot;: 28.0,
+     &quot;unit&quot;: &quot;°C&quot;,
+     &quot;observed_at&quot;: &quot;2026-12-11T23:15:31Z&quot;
+    },
+    {</pre><p class="source-more">… 165 lignes de plus</p></figure><figure class="source"><figcaption>operator-config.json</figcaption><pre class="code">{
+ &quot;basins&quot;: [
+  {
+   &quot;basin&quot;: &quot;BAS-A&quot;,
+   &quot;site&quot;: &quot;Hotel Les Pins&quot;,
+   &quot;treatment&quot;: &quot;chlorine&quot;,
+   &quot;ph_max&quot;: 7.6,
+   &quot;free_chlorine_min&quot;: 1.0,
+   &quot;cell_output_min&quot;: null,
+   &quot;reading_valid_hours&quot;: 12,
+   &quot;technician&quot;: &quot;Technician North&quot;
+  },
+  {
+   &quot;basin&quot;: &quot;BAS-B&quot;,
+   &quot;site&quot;: &quot;Camping Le Ruisseau&quot;,
+   &quot;treatment&quot;: &quot;chlorine&quot;,
+   &quot;ph_max&quot;: 7.6,
+   &quot;free_chlorine_min&quot;: 1.5,
+   &quot;cell_output_min&quot;: null,
+   &quot;reading_valid_hours&quot;: 12,</pre><p class="source-more">… 34 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="connect-manifest" aria-labelledby="connect-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-platform.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-platform.yaml — the device platform: per basin, per measurement, its LAST reading with its unit and observed_at.</span></span><span class="line"><span class="comment"># One row per basin, kept by its code; each measurement promoted with its own observed_at, never the run&#x27;s time.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-poolwater-platform-a</span><span class="line">  <span class="key">connector_type</span>: rest-generic</span><span class="line">  <span class="key">scopes</span>: [pool-water-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">base_url</span>: http://host.docker.internal:18097</span><span class="line">  <span class="key">endpoints</span>:</span><span class="line">    <span class="dash">-</span> <span class="key">id</span>: last-readings</span><span class="line">      <span class="key">path</span>: /api/v1/basins/last-readings</span><span class="line">      <span class="key">method</span>: GET</span><span class="line">      <span class="key">pagination</span>:</span><span class="line">        <span class="key">kind</span>: none</span><span class="line hl">        <span class="key">response_path</span>: $.basins</span><span class="line">      <span class="key">incremental</span>: { mode: full }</span><span class="line">      <span class="key">target</span>:</span><span class="line">        <span class="key">kind</span>: hybrid</span><span class="line">        <span class="key">table</span>: connector.scenario_poolwater_reading_a</span><span class="line hl">        <span class="key">unique_key</span>: $.basin</span><span class="line">        <span class="key">promote</span>:</span><span class="line">          - { name: basin, path: $.basin, type: text }</span><span class="line">          - { name: basin_name, path: $.name, type: text }</span><span class="line hl">          - { name: ph, path: <span class="str">&quot;$.measurements[?(@.kind == &#x27;ph&#x27;)].value&quot;</span>, type: decimal }</span><span class="line hl">          - { name: ph_observed_at, path: <span class="str">&quot;$.measurements[?(@.kind == &#x27;ph&#x27;)].observed_at&quot;</span>, type: timestamptz }</span><span class="line">          - { name: free_chlorine, path: <span class="str">&quot;$.measurements[?(@.kind == &#x27;free_chlorine&#x27;)].value&quot;</span>, type: decimal }</span><span class="line">          - { name: free_chlorine_unit, path: <span class="str">&quot;$.measurements[?(@.kind == &#x27;free_chlorine&#x27;)].unit&quot;</span>, type: text }</span><span class="line">          - { name: free_chlorine_observed_at, path: <span class="str">&quot;$.measurements[?(@.kind == &#x27;free_chlorine&#x27;)].observed_at&quot;</span>, type: timestamptz }</span><span class="line">          - { name: cell_output, path: <span class="str">&quot;$.measurements[?(@.kind == &#x27;cell_output&#x27;)].value&quot;</span>, type: decimal }</span><span class="line">          - { name: cell_output_unit, path: <span class="str">&quot;$.measurements[?(@.kind == &#x27;cell_output&#x27;)].unit&quot;</span>, type: text }</span><span class="line">          - { name: cell_output_observed_at, path: <span class="str">&quot;$.measurements[?(@.kind == &#x27;cell_output&#x27;)].observed_at&quot;</span>, type: timestamptz }</span><span class="line">          - { name: temperature, path: <span class="str">&quot;$.measurements[?(@.kind == &#x27;temperature&#x27;)].value&quot;</span>, type: decimal }</span><span class="line">          - { name: temperature_unit, path: <span class="str">&quot;$.measurements[?(@.kind == &#x27;temperature&#x27;)].unit&quot;</span>, type: text }</span><span class="line">          - { name: hardness, path: <span class="str">&quot;$.measurements[?(@.kind == &#x27;hardness&#x27;)].value&quot;</span>, type: decimal }</span><span class="line">          - { name: hardness_unit, path: <span class="str">&quot;$.measurements[?(@.kind == &#x27;hardness&#x27;)].unit&quot;</span>, type: text }</span><span class="line">          - { name: water_level, path: <span class="str">&quot;$.measurements[?(@.kind == &#x27;water_level&#x27;)].value&quot;</span>, type: decimal }</span><span class="line">          - { name: water_level_unit, path: <span class="str">&quot;$.measurements[?(@.kind == &#x27;water_level&#x27;)].unit&quot;</span>, type: text }</span></code></pre><div class="file"><span class="filename">manifests/20-config.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-config.yaml — the operator&#x27;s configuration: each basin&#x27;s treatment kind and its own limits.</span></span><span class="line"><span class="comment"># reading_valid_hours is the operator&#x27;s freshness rule: a reading older than that is not attested.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-poolwater-config-a</span><span class="line">  <span class="key">connector_type</span>: rest-generic</span><span class="line">  <span class="key">scopes</span>: [pool-water-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">base_url</span>: http://host.docker.internal:18097</span><span class="line">  <span class="key">endpoints</span>:</span><span class="line">    <span class="dash">-</span> <span class="key">id</span>: basins</span><span class="line">      <span class="key">path</span>: /api/v1/basins/config</span><span class="line">      <span class="key">method</span>: GET</span><span class="line">      <span class="key">pagination</span>:</span><span class="line">        <span class="key">kind</span>: none</span><span class="line hl">        <span class="key">response_path</span>: $.basins</span><span class="line">      <span class="key">incremental</span>: { mode: full }</span><span class="line">      <span class="key">target</span>:</span><span class="line">        <span class="key">kind</span>: hybrid</span><span class="line">        <span class="key">table</span>: connector.scenario_poolwater_config_a</span><span class="line hl">        <span class="key">unique_key</span>: $.basin</span><span class="line">        <span class="key">promote</span>:</span><span class="line">          - { name: basin, path: $.basin, type: text }</span><span class="line">          - { name: site, path: $.site, type: text }</span><span class="line">          - { name: treatment, path: $.treatment, type: text }</span><span class="line">          - { name: ph_max, path: $.ph_max, type: decimal }</span><span class="line">          - { name: free_chlorine_min, path: $.free_chlorine_min, type: decimal }</span><span class="line">          - { name: cell_output_min, path: $.cell_output_min, type: decimal }</span><span class="line hl">          - { name: reading_valid_hours, path: $.reading_valid_hours, type: integer }</span><span class="line">          - { name: technician, path: $.technician, type: text }</span></code></pre><div class="file"><span class="filename">manifests/30-basin.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-basin.yaml — one record per basin: its last readings, beside its treatment kind and its operator&#x27;s limits.</span></span><span class="line"><span class="comment"># Each reading names its unit and when the probe measured it (a decision carries both, icreated/lumnik#2411), and stays</span></span><span class="line"><span class="comment"># attested for the operator&#x27;s reading_valid_hours: past them, no Process line reads it (icreated/lumnik#2419).</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioPoolWaterA</span><span class="line"><span class="key">description</span>: <span class="str">&quot;A basin: the device platform&#x27;s last reading of each measurement, with its observed_at, beside the operator&#x27;s treatment kind and limits.&quot;</span></span><span class="line"><span class="key">match</span>: [basin]</span><span class="line"><span class="key">scopes</span>: [pool-water-a]</span><span class="line"><span class="key">columns</span>:</span><span class="line">  <span class="key">basin</span>: { label: <span class="str">&quot;Basin&quot;</span> }</span><span class="line">  <span class="key">basin_name</span>: { label: <span class="str">&quot;Basin name&quot;</span> }</span><span class="line hl">  <span class="key">ph</span>: { label: <span class="str">&quot;pH&quot;</span>, observed_at: ph_observed_at, valid_for: <span class="str">&quot;{reading_valid_hours}h&quot;</span> }</span><span class="line">  <span class="key">ph_observed_at</span>: { label: <span class="str">&quot;pH observed at&quot;</span> }</span><span class="line hl">  <span class="key">free_chlorine</span>: { label: <span class="str">&quot;Free chlorine&quot;</span>, unit: <span class="str">&quot;{free_chlorine_unit}&quot;</span>, observed_at: free_chlorine_observed_at, valid_for: <span class="str">&quot;{reading_valid_hours}h&quot;</span> }</span><span class="line">  <span class="key">free_chlorine_unit</span>: { label: <span class="str">&quot;Free chlorine unit&quot;</span> }</span><span class="line">  <span class="key">free_chlorine_observed_at</span>: { label: <span class="str">&quot;Free chlorine observed at&quot;</span> }</span><span class="line hl">  <span class="key">cell_output</span>: { label: <span class="str">&quot;Salt cell output&quot;</span>, unit: <span class="str">&quot;{cell_output_unit}&quot;</span>, observed_at: cell_output_observed_at, valid_for: <span class="str">&quot;{reading_valid_hours}h&quot;</span> }</span><span class="line">  <span class="key">cell_output_unit</span>: { label: <span class="str">&quot;Salt cell output unit&quot;</span> }</span><span class="line">  <span class="key">cell_output_observed_at</span>: { label: <span class="str">&quot;Salt cell output observed at&quot;</span> }</span><span class="line">  <span class="key">temperature</span>: { label: <span class="str">&quot;Water temperature&quot;</span> }</span><span class="line">  <span class="key">temperature_unit</span>: { label: <span class="str">&quot;Temperature unit&quot;</span> }</span><span class="line">  <span class="key">hardness</span>: { label: <span class="str">&quot;Hardness&quot;</span> }</span><span class="line">  <span class="key">hardness_unit</span>: { label: <span class="str">&quot;Hardness unit&quot;</span> }</span><span class="line">  <span class="key">water_level</span>: { label: <span class="str">&quot;Water level&quot;</span> }</span><span class="line">  <span class="key">water_level_unit</span>: { label: <span class="str">&quot;Water level unit&quot;</span> }</span><span class="line">  <span class="key">site</span>: { label: <span class="str">&quot;Site&quot;</span> }</span><span class="line">  <span class="key">treatment</span>: { label: <span class="str">&quot;Treatment (chlorine | salt)&quot;</span> }</span><span class="line">  <span class="key">ph_max</span>: { label: <span class="str">&quot;pH max&quot;</span> }</span><span class="line">  <span class="key">free_chlorine_min</span>: { label: <span class="str">&quot;Free chlorine min&quot;</span> }</span><span class="line">  <span class="key">cell_output_min</span>: { label: <span class="str">&quot;Cell output min&quot;</span> }</span><span class="line">  <span class="key">reading_valid_hours</span>: { label: <span class="str">&quot;A reading is valid (hours)&quot;</span> }</span><span class="line">  <span class="key">technician</span>: { label: <span class="str">&quot;Technician&quot;</span> }</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: scenario_poolwater_reading_a</span><span class="line">    <span class="key">map</span>:</span><span class="line">      <span class="key">basin</span>: basin</span><span class="line">      <span class="key">basin_name</span>: basin_name</span><span class="line">      <span class="key">ph</span>: ph</span><span class="line">      <span class="key">ph_observed_at</span>: ph_observed_at</span><span class="line">      <span class="key">free_chlorine</span>: free_chlorine</span><span class="line">      <span class="key">free_chlorine_unit</span>: free_chlorine_unit</span><span class="line">      <span class="key">free_chlorine_observed_at</span>: free_chlorine_observed_at</span><span class="line">      <span class="key">cell_output</span>: cell_output</span><span class="line">      <span class="key">cell_output_unit</span>: cell_output_unit</span><span class="line">      <span class="key">cell_output_observed_at</span>: cell_output_observed_at</span><span class="line">      <span class="key">temperature</span>: temperature</span><span class="line">      <span class="key">temperature_unit</span>: temperature_unit</span><span class="line">      <span class="key">hardness</span>: hardness</span><span class="line">      <span class="key">hardness_unit</span>: hardness_unit</span><span class="line">      <span class="key">water_level</span>: water_level</span><span class="line">      <span class="key">water_level_unit</span>: water_level_unit</span><span class="line"><span class="key">joins</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: scenario_poolwater_config_a</span><span class="line">    <span class="key">from</span>: basin</span><span class="line">    <span class="key">to</span>: basin</span><span class="line">    <span class="key">map</span>:</span><span class="line">      <span class="key">site</span>: site</span><span class="line">      <span class="key">treatment</span>: treatment</span><span class="line">      <span class="key">ph_max</span>: ph_max</span><span class="line">      <span class="key">free_chlorine_min</span>: free_chlorine_min</span><span class="line">      <span class="key">cell_output_min</span>: cell_output_min</span><span class="line">      <span class="key">reading_valid_hours</span>: reading_valid_hours</span><span class="line">      <span class="key">technician</span>: technician</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="connect-commands" aria-labelledby="connect-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-platform.yaml</span>
+<span class="out">Applied connector &quot;scenario-poolwater-platform-c&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f 20-config.yaml</span>
+<span class="out">Applied connector &quot;scenario-poolwater-config-c&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm source rest test scenario-poolwater-platform-c</span>
+<span class="out">ENDPOINT       METHOD  STATUS  ITEMS  VERDICT
+last-readings  GET     200     5      ok</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-poolwater-platform-c</span>
+<span class="out">run scheduled: 903c7722-2797-4d75-b3a8-c0242f8b35fc</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-poolwater-config-c</span>
+<span class="out">run scheduled: ed5bd917-64cf-46a6-964b-168168f7ad26</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 30-basin.yaml</span>
+<span class="out">Applied entity &quot;ScenarioPoolWaterC&quot; → connector.&quot;v_scenariopoolwaterc&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioPoolWaterC</span>
+<span class="out">BASIN  BASIN_NAME              PH   PH_OBSERVED_AT        FREE_CHLORINE  FREE_CHLORINE_UNIT  FREE_CHLORINE_OBSERVED_AT  CELL_OUTPUT  CELL_OUTPUT_UNIT  CELL_OUTPUT_OBSERVED_AT  TEMPERATURE  TEMPERATURE_UNIT  HARDNESS  HARDNESS_UNIT  WATER_LEVEL  WATER_LEVEL_UNIT  SITE                 TREATMENT  PH_MAX  FREE_CHLORINE_MIN  CELL_OUTPUT_MIN  READING_VALID_HOURS  TECHNICIAN        _CONFLICTS
+BAS-A  indoor pool             7.3  2026-12-11T23:15:31Z  1.6            mg/L                2026-12-11T23:15:31Z                                                               28           °C                22        °f             9            cm below skimmer  Hotel Les Pins       chlorine   7.6     1                                   12                   Technician North  {}
+BAS-B  covered pool            7.4  2026-12-11T23:16:31Z  2              mg/L                2026-12-11T23:16:31Z                                                               27.5         °C                30        °f             11           cm below skimmer  Camping Le Ruisseau  chlorine   7.6     1.5                                 12                   Technician North  {}
+BAS-C  covered private pool    7.3  2026-12-11T23:17:31Z                                                                70           %                 2026-12-11T23:17:31Z     29           °C                18        °f             8            cm below skimmer  Villa Les Ormeaux    salt       7.6                        40               12                   Technician South  {}
+BAS-D  municipal learner pool  7.2  2026-12-11T23:18:31Z  0.9            mg/L                2026-12-11T23:18:31Z                                                               30           °C                25        °f             10           cm below skimmer  Saint-Aubry          chlorine   7.6     0.6                                 12                   Technician South  {}
+BAS-E  covered private pool    7.9  2026-12-11T23:19:31Z                                                                20           %                 2026-12-11T23:19:31Z     28.5         °C                16        °f             12           cm below skimmer  Villa Les Cèdres     salt       7.6                        30               12                   Technician South  {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 40-chlorine.yaml</span>
+<span class="out">Applied process &quot;poolwater-chlorine-c&quot; → table connector.v_scenariopoolwaterc, emits decision.poolwater-chlorine-c</span>
+<span class="note">warning: managed index on connector.scenario_poolwater_reading_c is pending; Entity Process reads may be slower until it is ready</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 41-salt.yaml</span>
+<span class="out">Applied process &quot;poolwater-salt-c&quot; → table connector.v_scenariopoolwaterc, emits decision.poolwater-salt-c</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 42-not-attested.yaml</span>
+<span class="out">Applied process &quot;poolwater-not-attested-c&quot; → table connector.v_scenariopoolwaterc, emits decision.poolwater-not-attested-c</span>
+
+<span class="cmd"><span class="prompt">$</span> lm integration add scenario-poolwater-hook-c --url http://host.docker.internal:18097/hooks/decisions --events decision.poolwater-chlorine-c,decision.poolwater-salt-c,decision.poolwater-not-attested-c --secret-stdin</span>
+<span class="out">registered: scenario-poolwater-hook-c (id 1055) — forwards subscribed events from now on</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export apply -f 50-interventions.yaml</span>
+<span class="out">Applied export &quot;poolwater-interventions-c&quot; → decisions: poolwater-chlorine-c, poolwater-salt-c, poolwater-not-attested-c, scope pool-water-c</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process poolwater-chlorine-c</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process poolwater-salt-c</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process poolwater-not-attested-c</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="connect-result" aria-labelledby="connect-result-tab" tabindex="0" hidden><dl class="facts"><dt>pre-flight last-readings</dt><dd>GET 200 · 5 items · ok</dd><dt>scenario-poolwater-platform-c</dt><dd>Completed · IN 5 · OUT 5</dd><dt>scenario-poolwater-config-c</dt><dd>Completed · IN 5 · OUT 5</dd><dt>ScenarioPoolWaterC</dt><dd>connector.&quot;v_scenariopoolwaterc&quot;</dd><dt>BAS-A</dt><dd>Hotel Les Pins, indoor pool · chlorine · pH 7.3 (max 7.6) · free chlorine 1.6 mg/L (min 1) · valid 12 h · Technician North</dd><dt>BAS-B</dt><dd>Camping Le Ruisseau, covered pool · chlorine · pH 7.4 (max 7.6) · free chlorine 2 mg/L (min 1.5) · valid 12 h · Technician North</dd><dt>BAS-C</dt><dd>Villa Les Ormeaux, covered private pool · salt · pH 7.3 (max 7.6) · cell output 70 % (min 40) · valid 12 h · Technician South</dd><dt>BAS-D</dt><dd>Saint-Aubry, municipal learner pool · chlorine · pH 7.2 (max 7.6) · free chlorine 0.9 mg/L (min 0.6) · valid 12 h · Technician South</dd><dt>BAS-E</dt><dd>Villa Les Cèdres, covered private pool · salt · pH 7.9 (max 7.6) · cell output 20 % (min 30) · valid 12 h · Technician South</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-verdict.json, requests.log, decisions.json, hooks.jsonl, 1-basins.json, 1-decisions.json, 2-basins.json, 2-decisions.json, 3-basins.json, 3-decisions.json, 4-basins.json, 4-decisions.json, 5-basins.json, 5-decisions.json, 6-basins.json, 6-decisions.json, 1-run.json, 1-run-config.json, platform-poll-1.json, platform-poll-2.json, platform-poll-3.json, platform-poll-4.json, platform-poll-5.json, platform-poll-6.json, x3.json, x5.json, x6.json, x6-out-before.txt, x6-out.txt, interventions-20261211T233556Z.csv, interventions-20261211T233610Z.csv, 42645.json, 42653.json, 42662.json, 42670.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-refused" aria-labelledby="refused-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="refused-title">Un «ou» ne tient pas dans une ligne</h2>
+      <p>Avant les règles, deux essais. Le hub refuse les deux à l&#x27;application.</p><ul class="prose-list"><li>«ph&gt;{ph_max} or free_chlorine&lt;…»: les lignes d&#x27;une condition valent toutes ensemble, un «or» est lu comme une valeur</li><li>une mesure «latest»: une métrique ne garde pas la dernière valeur par heure de mesure</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>D&#x27;où deux Process</strong><p>Un par traitement: chlore, sel.</p></div></li><li><span class="n">2</span><div><strong>D&#x27;où des bandes</strong><p>«Non attestée», c&#x27;est le pH ou le désinfectant: une bande par mesure.</p></div></li><li><span class="n">3</span><div><strong>Dernière valeur</strong><p>La plateforme la garde, lumnik la lit.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une règle que le hub ne sait pas lire est refusée avant de tourner.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Refus"><button type="button" role="tab" id="refused-commands-tab" data-view="commands" aria-controls="refused-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="refused-result-tab" data-view="result" aria-controls="refused-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="refused-commands" aria-labelledby="refused-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm process apply -f probe-or-in-one-line.yaml</span>
+<span class="note">Error: API error 400: &#x27;{ph_max} or free_chlorine&lt;{free_chlorine_min}&#x27; is not a number or ISO date — &gt; needs an ordered value</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f probe-latest.yaml</span>
+<span class="note">Error: API error 400: spec.measures.free_chlorine_latest: &#x27;latest&#x27; is not a measure key (count, count_distinct, sum, avg, min, max, formula, unit, where)</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="refused-result" aria-labelledby="refused-result-tab" tabindex="0" hidden><dl class="facts"><dt>or in one line</dt><dd>&#x27;{ph_max} or free_chlorine&lt;{free_chlorine_min}&#x27; is not a number or ISO date — &gt; needs an ordered value</dd><dt>latest value</dt><dd>spec.measures.free_chlorine_latest: &#x27;latest&#x27; is not a measure key (count, count_distinct, sum, avg, min, max, formula, unit, where)</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-verdict.json, requests.log, decisions.json, hooks.jsonl, 1-basins.json, 1-decisions.json, 2-basins.json, 2-decisions.json, 3-basins.json, 3-decisions.json, 4-basins.json, 4-decisions.json, 5-basins.json, 5-decisions.json, 6-basins.json, 6-decisions.json, 1-run.json, 1-run-config.json, platform-poll-1.json, platform-poll-2.json, platform-poll-3.json, platform-poll-4.json, platform-poll-5.json, platform-poll-6.json, x3.json, x5.json, x6.json, x6-out-before.txt, x6-out.txt, interventions-20261211T233556Z.csv, interventions-20261211T233610Z.csv, 42645.json, 42653.json, 42662.json, 42670.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-rules" aria-labelledby="rules-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="rules-title">Entrer dans la combinaison, ou ne plus être mesuré: une décision</h2>
+      <p>Deux Process jugent la combinaison, un par traitement. Un troisième dit quand une mesure n&#x27;est plus attestée. Un webhook et un Export transmettent les décisions.</p><ul class="prose-list"><li>when: toutes les lignes ensemble, traitement, pH et désinfectant</li><li>{ph_max}, {free_chlorine_min}: les limites du bassin, lues sur sa ligne</li><li>key: une décision quand un bassin entre, rien tant qu&#x27;il y reste</li><li>now-{reading_valid_hours}h: l&#x27;heure de la mesure comparée à l&#x27;horloge, sans nouveau relevé</li><li>from: la bande du pH ne décide que depuis l&#x27;extérieur, pour ne décider qu&#x27;une fois</li><li>mode: snapshot: le même contenu que le dernier fichier ne dépose rien</li><li>${timestamp}: un fichier par run</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une application ne décide rien</strong><p>BAS-E est déjà dedans au relevé 1: c&#x27;est son point de départ.</p></div></li><li><span class="n">2</span><div><strong>Aucune commande</strong><p>lumnik ne dose rien et ne pilote aucune pompe.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>La même règle lit les limites de chaque bassin.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="rules-manifest-tab" data-view="manifest" aria-controls="rules-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="rules-result-tab" data-view="result" aria-controls="rules-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-manifest" id="rules-manifest" aria-labelledby="rules-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/40-chlorine.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-chlorine.yaml — « disinfection not guaranteed », chlorine basins: pH above the basin&#x27;s own max AND free chlorine</span></span><span class="line"><span class="comment"># below its own min (a high pH makes chlorine ineffective). The limits are the operator&#x27;s, read from the basin&#x27;s row.</span></span><span class="line"><span class="comment"># A reading older than the operator&#x27;s reading_valid_hours is never judged here (the Entity&#x27;s valid_for): the basin keeps</span></span><span class="line"><span class="comment"># where it was, and 42-not-attested.yaml says it. One decision when a basin ENTERS; silence while it stays; leaving</span></span><span class="line"><span class="comment"># re-arms. lumnik doses nothing, commands nothing.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: poolwater-chlorine-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: pool-water-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: data.row.changed</span><span class="line">    <span class="key">table</span>: connector.v_scenariopoolwatera</span><span class="line">  <span class="key">when</span>:</span><span class="line">    - treatment=chlorine</span><span class="line hl">    - <span class="str">&quot;ph&gt;{ph_max}&quot;</span></span><span class="line hl">    - <span class="str">&quot;free_chlorine&lt;{free_chlorine_min}&quot;</span></span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.poolwater-chlorine-a</span><span class="line hl">    <span class="key">key</span>: basin</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{site}, {basin_name}: disinfection not guaranteed — pH {ph} above its max {ph_max} (observed {ph_observed_at}) and free chlorine {free_chlorine} {free_chlorine_unit} below its min {free_chlorine_min} (observed {free_chlorine_observed_at}). For {technician}.&quot;</span></span><span class="line">    <span class="key">fields</span>: [temperature, temperature_unit, hardness, hardness_unit, water_level, water_level_unit, reading_valid_hours]</span></code></pre><div class="file"><span class="filename">manifests/41-salt.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 41-salt.yaml — « disinfection not guaranteed », salt basins: pH above the basin&#x27;s own max AND the salt cell&#x27;s output</span></span><span class="line"><span class="comment"># below its own min. Same entry semantics as 40-chlorine.yaml; a basin is chlorine or salt, never both.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: poolwater-salt-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: pool-water-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: data.row.changed</span><span class="line">    <span class="key">table</span>: connector.v_scenariopoolwatera</span><span class="line">  <span class="key">when</span>:</span><span class="line">    - treatment=salt</span><span class="line hl">    - <span class="str">&quot;ph&gt;{ph_max}&quot;</span></span><span class="line hl">    - <span class="str">&quot;cell_output&lt;{cell_output_min}&quot;</span></span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.poolwater-salt-a</span><span class="line hl">    <span class="key">key</span>: basin</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{site}, {basin_name}: disinfection not guaranteed — pH {ph} above its max {ph_max} (observed {ph_observed_at}) and salt cell output {cell_output} {cell_output_unit} below its min {cell_output_min} (observed {cell_output_observed_at}). For {technician}.&quot;</span></span><span class="line">    <span class="key">fields</span>: [temperature, temperature_unit, hardness, hardness_unit, water_level, water_level_unit, reading_valid_hours]</span></code></pre><div class="file"><span class="filename">manifests/42-not-attested.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 42-not-attested.yaml — « disinfection not attested »: the basin&#x27;s pH, or its disinfectant, was measured longer ago</span></span><span class="line"><span class="comment"># than the operator&#x27;s reading_valid_hours. Reads the clock: a reading enters as time passes, with no new poll. A table of</span></span><span class="line"><span class="comment"># bands because a line cannot say « or »: the pH&#x27;s band, then each treatment&#x27;s disinfectant; a basin already not</span></span><span class="line"><span class="comment"># attested whose pH goes stale too stays where it was (from:). One decision when a basin enters; a fresh reading re-arms.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: poolwater-not-attested-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: pool-water-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: data.row.changed</span><span class="line">    <span class="key">table</span>: connector.v_scenariopoolwatera</span><span class="line">  <span class="key">bands</span>:</span><span class="line">    <span class="dash">-</span> <span class="key">name</span>: ph-not-attested</span><span class="line hl">      <span class="key">from</span>: [outside]</span><span class="line">      <span class="key">when</span>:</span><span class="line hl">        - <span class="str">&quot;ph_observed_at&lt;now-{reading_valid_hours}h&quot;</span></span><span class="line">      <span class="key">message</span>: <span class="str">&quot;{site}, {basin_name}: disinfection not attested — pH last observed {ph_observed_at}, beyond the operator&#x27;s {reading_valid_hours} h. For {technician}.&quot;</span></span><span class="line">      <span class="key">fields</span>: [ph]</span><span class="line">    <span class="dash">-</span> <span class="key">name</span>: free-chlorine-not-attested</span><span class="line">      <span class="key">when</span>:</span><span class="line">        - treatment=chlorine</span><span class="line hl">        - <span class="str">&quot;free_chlorine_observed_at&lt;now-{reading_valid_hours}h&quot;</span></span><span class="line">      <span class="key">message</span>: <span class="str">&quot;{site}, {basin_name}: disinfection not attested — free chlorine last observed {free_chlorine_observed_at}, beyond the operator&#x27;s {reading_valid_hours} h. For {technician}.&quot;</span></span><span class="line">      <span class="key">fields</span>: [free_chlorine, free_chlorine_unit]</span><span class="line">    <span class="dash">-</span> <span class="key">name</span>: cell-output-not-attested</span><span class="line">      <span class="key">when</span>:</span><span class="line">        - treatment=salt</span><span class="line hl">        - <span class="str">&quot;cell_output_observed_at&lt;now-{reading_valid_hours}h&quot;</span></span><span class="line">      <span class="key">message</span>: <span class="str">&quot;{site}, {basin_name}: disinfection not attested — salt cell output last observed {cell_output_observed_at}, beyond the operator&#x27;s {reading_valid_hours} h. For {technician}.&quot;</span></span><span class="line">      <span class="key">fields</span>: [cell_output, cell_output_unit]</span><span class="line">  <span class="key">default</span>: { name: outside }</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.poolwater-not-attested-a</span><span class="line hl">    <span class="key">key</span>: basin</span></code></pre><div class="file"><span class="filename">manifests/50-interventions.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 50-interventions.yaml — the field team&#x27;s intervention list: the open decisions of the two Processes, one CSV file</span></span><span class="line"><span class="comment"># per run on the team&#x27;s SFTP server (by hand here: lm export run). One line per decision nobody has acked, oldest first.</span></span><span class="line hl"><span class="comment"># The same bytes as the last file delivered leave nothing and end Unchanged. ${timestamp} is required.</span></span><span class="line"><span class="comment"># The password&#x27;s secret serves the Export&#x27;s scope only: lm secret scope SCENARIO_POOLWATER_A_SFTP pool-water-a</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Export</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: poolwater-interventions-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: pool-water-a</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">decisions</span>:</span><span class="line">      <span class="key">processes</span>: [poolwater-chlorine-a, poolwater-salt-a, poolwater-not-attested-a]</span><span class="line">  <span class="key">format</span>: { kind: csv }</span><span class="line hl">  <span class="key">mode</span>: snapshot</span><span class="line">  <span class="key">destination</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2397</span><span class="line">    <span class="key">user</span>: field</span><span class="line hl">    <span class="key">path</span>: /out/interventions-${timestamp}.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_POOLWATER_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the field team&#x27;s SFTP server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FIELD_FINGERPRINT_READ_AT_REPLAY&quot;</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="rules-result" aria-labelledby="rules-result-tab" tabindex="0" hidden><dl class="facts"><dt>poolwater-chlorine-c</dt><dd>emits decision.poolwater-chlorine-c</dd><dt>poolwater-salt-c</dt><dd>emits decision.poolwater-salt-c</dd><dt>poolwater-not-attested-c</dt><dd>emits decision.poolwater-not-attested-c</dd><dt>webhook</dt><dd>scenario-poolwater-hook-c · 3 decision types</dd><dt>export</dt><dd>&quot;poolwater-interventions-c&quot; → decisions: poolwater-chlorine-c, poolwater-salt-c, poolwater-not-attested-c, scope pool-water-c</dd><dt>decisions after the apply</dt><dd>0</dd><dt>BAS-E, poll 1</dt><dd>inside · pH 7.9 (max 7.6) · cell output 20 % (min 30) · no decision</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-verdict.json, requests.log, decisions.json, hooks.jsonl, 1-basins.json, 1-decisions.json, 2-basins.json, 2-decisions.json, 3-basins.json, 3-decisions.json, 4-basins.json, 4-decisions.json, 5-basins.json, 5-decisions.json, 6-basins.json, 6-decisions.json, 1-run.json, 1-run-config.json, platform-poll-1.json, platform-poll-2.json, platform-poll-3.json, platform-poll-4.json, platform-poll-5.json, platform-poll-6.json, x3.json, x5.json, x6.json, x6-out-before.txt, x6-out.txt, interventions-20261211T233556Z.csv, interventions-20261211T233610Z.csv, 42645.json, 42653.json, 42662.json, 42670.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-enter" aria-labelledby="enter-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="enter-title">A puis C entrent: une décision chacun</h2>
+      <p>Deux relevés, un par run. lm run get --wait-evaluated attend que les Process aient lu le run.</p><ul class="prose-list"><li>BAS-A: pH 7,8 et chlore libre 0,6 mg/L, sous son min de 1: une décision</li><li>BAS-B: pH 7,9, mais chlore 1,8 mg/L, au-dessus de son min de 1,5: rien</li><li>BAS-A au relevé 3: toujours dedans, rien</li><li>BAS-C, au sel: cellule à 30 %, sous son min de 40: une décision</li><li>après le relevé 3, un premier fichier de deux lignes</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une seule condition</strong><p>Le pH de B dépasse seul: ce n&#x27;est pas la combinaison.</p></div></li><li><span class="n">2</span><div><strong>Silence</strong><p>E reste dedans depuis le départ: aucune décision.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un bassin décide en entrant, pas à chaque relevé.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Entrer"><button type="button" role="tab" id="enter-source-tab" data-view="source" aria-controls="enter-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="enter-commands-tab" data-view="commands" aria-controls="enter-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="enter-result-tab" data-view="result" aria-controls="enter-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="enter-source" aria-labelledby="enter-source-tab" tabindex="0"><figure class="source"><figcaption>platform-poll-2-BAS-A-BAS-B.json</figcaption><pre class="code">{
+ &quot;served_at&quot;: &quot;2026-12-11T23:35:48Z&quot;,
+ &quot;basins&quot;: [
+  {&quot;basin&quot;: &quot;BAS-A&quot;, &quot;name&quot;: &quot;indoor pool&quot;, &quot;measurements&quot;: [
+   {&quot;kind&quot;: &quot;ph&quot;, &quot;value&quot;: 7.8, &quot;unit&quot;: &quot;pH&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:15:48Z&quot;},
+   {&quot;kind&quot;: &quot;temperature&quot;, &quot;value&quot;: 28.2, &quot;unit&quot;: &quot;°C&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:15:48Z&quot;},
+   {&quot;kind&quot;: &quot;free_chlorine&quot;, &quot;value&quot;: 0.6, &quot;unit&quot;: &quot;mg/L&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:15:48Z&quot;},
+   {&quot;kind&quot;: &quot;hardness&quot;, &quot;value&quot;: 22, &quot;unit&quot;: &quot;°f&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:15:48Z&quot;},
+   {&quot;kind&quot;: &quot;water_level&quot;, &quot;value&quot;: 9, &quot;unit&quot;: &quot;cm below skimmer&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:15:48Z&quot;}
+  ]},
+  {&quot;basin&quot;: &quot;BAS-B&quot;, &quot;name&quot;: &quot;covered pool&quot;, &quot;measurements&quot;: [
+   {&quot;kind&quot;: &quot;ph&quot;, &quot;value&quot;: 7.9, &quot;unit&quot;: &quot;pH&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:16:48Z&quot;},
+   {&quot;kind&quot;: &quot;temperature&quot;, &quot;value&quot;: 27.4, &quot;unit&quot;: &quot;°C&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:16:48Z&quot;},
+   {&quot;kind&quot;: &quot;free_chlorine&quot;, &quot;value&quot;: 1.8, &quot;unit&quot;: &quot;mg/L&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:16:48Z&quot;},
+   {&quot;kind&quot;: &quot;hardness&quot;, &quot;value&quot;: 30, &quot;unit&quot;: &quot;°f&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:16:48Z&quot;},
+   {&quot;kind&quot;: &quot;water_level&quot;, &quot;value&quot;: 11, &quot;unit&quot;: &quot;cm below skimmer&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:16:48Z&quot;}
+  ]}
+ ]
+}</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="enter-commands" aria-labelledby="enter-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-poolwater-platform-c</span>
+<span class="out">run scheduled: d95d6d31-c027-4757-843d-7c367e908847</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get d95d6d31-c027-4757-843d-7c367e908847 --wait-evaluated</span>
+<span class="out">ID        CONNECTOR                      ENDPOINT       STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+d95d6d31  scenario-poolwater-platform-c  last-readings  Completed  5   5    0        0             2026-12-12 00:35  2026-12-12 00:35  2026-12-12 00:35  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process poolwater-chlorine-c</span>
+<span class="out">ID     WHEN      PROCESS               MESSAGE                                                                                                                                                                                                                ENTITY_KEY
+42645  just now  poolwater-chlorine-c  Hotel Les Pins, indoor pool: disinfection not guaranteed — pH 7.8 above its max 7.6 (observed 2026-12-11T23:15:48Z) and free chlorine 0.6 mg/L below its min 1 (observed 2026-12-11T23:15:48Z). For Technician North.  BAS-A</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process poolwater-salt-c</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process poolwater-not-attested-c</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-poolwater-platform-c</span>
+<span class="out">run scheduled: c93a42c2-89c4-49b6-be70-62d0d6745e4d</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get c93a42c2-89c4-49b6-be70-62d0d6745e4d --wait-evaluated</span>
+<span class="out">ID        CONNECTOR                      ENDPOINT       STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+c93a42c2  scenario-poolwater-platform-c  last-readings  Completed  5   5    0        0             2026-12-12 00:35  2026-12-12 00:35  2026-12-12 00:35  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process poolwater-chlorine-c</span>
+<span class="out">ID     WHEN      PROCESS               MESSAGE                                                                                                                                                                                                                ENTITY_KEY
+42645  just now  poolwater-chlorine-c  Hotel Les Pins, indoor pool: disinfection not guaranteed — pH 7.8 above its max 7.6 (observed 2026-12-11T23:15:48Z) and free chlorine 0.6 mg/L below its min 1 (observed 2026-12-11T23:15:48Z). For Technician North.  BAS-A</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process poolwater-salt-c</span>
+<span class="out">ID     WHEN      PROCESS           MESSAGE                                                                                                                                                                                                                            ENTITY_KEY
+42653  just now  poolwater-salt-c  Villa Les Ormeaux, covered private pool: disinfection not guaranteed — pH 7.8 above its max 7.6 (observed 2026-12-11T23:17:51Z) and salt cell output 30 % below its min 40 (observed 2026-12-11T23:17:51Z). For Technician South.  BAS-C</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process poolwater-not-attested-c</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run poolwater-interventions-c --wait</span>
+<span class="out">Run           37a2026c-3673-450c-b812-a5de09fbbb4c
+Export        poolwater-interventions-c
+Source        open decisions
+Scope         pool-water-c
+Destination   sftp
+Status        Completed
+Trigger       manual
+Attempt       1
+Started       2026-12-12 00:35:56
+Ended         2026-12-12 00:35:57
+Rows          2
+Bytes         4235
+SHA-256       5b37da3083a3fd896f59313518ac50ea3b633cb71c7dc9f638522f9b8a0d3db0
+Location      /out/interventions-20261211T233556Z.csv</span>
+<span class="note">• export run 37a2026c-3673-450c-b812-a5de09fbbb4c accepted — waiting for the hub to record its outcome</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="enter-result" aria-labelledby="enter-result-tab" tabindex="0" hidden><dl class="facts"><dt>poll 2</dt><dd>served 2026-12-11T23:35:48Z · Completed · IN 5 · OUT 5 · evaluated yes</dd><dt>BAS-A, poll 2</dt><dd>inside · pH 7.8 (max 7.6) · free chlorine 0.6 mg/L (min 1) · decision 42645</dd><dt>BAS-B, poll 2</dt><dd>outside · pH 7.9 (max 7.6) · free chlorine 1.8 mg/L (min 1.5) · no decision</dd><dt>BAS-E, poll 2</dt><dd>inside · pH 7.9 (max 7.6) · cell output 22 % (min 30) · no decision</dd><dt>message 42645</dt><dd>Hotel Les Pins, indoor pool: disinfection not guaranteed — pH 7.8 above its max 7.6 (observed 2026-12-11T23:15:48Z) and free chlorine 0.6 mg/L below its min 1 (observed 2026-12-11T23:15:48Z). For Technician North.</dd><dt>poll 3</dt><dd>served 2026-12-11T23:35:51Z · Completed · IN 5 · OUT 5 · evaluated yes</dd><dt>BAS-A, poll 3</dt><dd>inside · pH 7.9 (max 7.6) · free chlorine 0.5 mg/L (min 1) · no decision</dd><dt>BAS-C, poll 3</dt><dd>inside · pH 7.8 (max 7.6) · cell output 30 % (min 40) · decision 42653</dd><dt>BAS-E, poll 3</dt><dd>inside · pH 8 (max 7.6) · cell output 21 % (min 30) · no decision</dd><dt>message 42653</dt><dd>Villa Les Ormeaux, covered private pool: disinfection not guaranteed — pH 7.8 above its max 7.6 (observed 2026-12-11T23:17:51Z) and salt cell output 30 % below its min 40 (observed 2026-12-11T23:17:51Z). For Technician South.</dd><dt>x3</dt><dd>Completed · 2 lines · 4235 bytes · /out/interventions-20261211T233556Z.csv</dd><dt>42645</dt><dd>2026-12-11T23:35:49.046920Z · poolwater-chlorine-c · BAS-A</dd><dt>42653</dt><dd>2026-12-11T23:35:54.042127Z · poolwater-salt-c · BAS-C</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-verdict.json, requests.log, decisions.json, hooks.jsonl, 1-basins.json, 1-decisions.json, 2-basins.json, 2-decisions.json, 3-basins.json, 3-decisions.json, 4-basins.json, 4-decisions.json, 5-basins.json, 5-decisions.json, 6-basins.json, 6-decisions.json, 1-run.json, 1-run-config.json, platform-poll-1.json, platform-poll-2.json, platform-poll-3.json, platform-poll-4.json, platform-poll-5.json, platform-poll-6.json, x3.json, x5.json, x6.json, x6-out-before.txt, x6-out.txt, interventions-20261211T233556Z.csv, interventions-20261211T233610Z.csv, 42645.json, 42653.json, 42662.json, 42670.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-stale" aria-labelledby="stale-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="stale-title">La mesure de chlore de D a 29,83 heures: inconnu, jamais sûr</h2>
+      <p>La plateforme sert encore la mesure de chlore de D, prise 29,83 heures avant le relevé. Sa valeur, 0,9 mg/L, est au-dessus du min de D.</p><ul class="prose-list"><li>au-delà de 12 h, la combinaison ne lit plus cette valeur: D reste où il était</li><li>la bande free-chlorine-not-attested décide: désinfection non attestée</li><li>BAS-A remonte à 1,4 mg/L: il sort, sans décision</li><li>C et E restent dedans: rien</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une valeur rassurante</strong><p>0,9 mg/L passerait la règle. Trop ancienne, elle ne compte pas.</p></div></li><li><span class="n">2</span><div><strong>Ce que dit la décision</strong><p>La bande, et les deux lignes qui tiennent.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une mesure trop ancienne rend le bassin inconnu, jamais sûr.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Vieillir"><button type="button" role="tab" id="stale-source-tab" data-view="source" aria-controls="stale-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="stale-commands-tab" data-view="commands" aria-controls="stale-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="stale-result-tab" data-view="result" aria-controls="stale-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="stale-source" aria-labelledby="stale-source-tab" tabindex="0"><figure class="source"><figcaption>platform-poll-4-BAS-A-BAS-D.json</figcaption><pre class="code">{
+ &quot;served_at&quot;: &quot;2026-12-11T23:35:58Z&quot;,
+ &quot;basins&quot;: [
+  {&quot;basin&quot;: &quot;BAS-A&quot;, &quot;name&quot;: &quot;indoor pool&quot;, &quot;measurements&quot;: [
+   {&quot;kind&quot;: &quot;ph&quot;, &quot;value&quot;: 7.4, &quot;unit&quot;: &quot;pH&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:15:58Z&quot;},
+   {&quot;kind&quot;: &quot;temperature&quot;, &quot;value&quot;: 28.0, &quot;unit&quot;: &quot;°C&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:15:58Z&quot;},
+   {&quot;kind&quot;: &quot;free_chlorine&quot;, &quot;value&quot;: 1.4, &quot;unit&quot;: &quot;mg/L&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:15:58Z&quot;},
+   {&quot;kind&quot;: &quot;hardness&quot;, &quot;value&quot;: 23, &quot;unit&quot;: &quot;°f&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:15:58Z&quot;},
+   {&quot;kind&quot;: &quot;water_level&quot;, &quot;value&quot;: 10, &quot;unit&quot;: &quot;cm below skimmer&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:15:58Z&quot;}
+  ]},
+  {&quot;basin&quot;: &quot;BAS-D&quot;, &quot;name&quot;: &quot;municipal learner pool&quot;, &quot;measurements&quot;: [
+   {&quot;kind&quot;: &quot;ph&quot;, &quot;value&quot;: 7.3, &quot;unit&quot;: &quot;pH&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:18:58Z&quot;},
+   {&quot;kind&quot;: &quot;temperature&quot;, &quot;value&quot;: 30.2, &quot;unit&quot;: &quot;°C&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:18:58Z&quot;},
+   {&quot;kind&quot;: &quot;free_chlorine&quot;, &quot;value&quot;: 0.9, &quot;unit&quot;: &quot;mg/L&quot;, &quot;observed_at&quot;: &quot;2026-12-10T17:45:58Z&quot;},
+   {&quot;kind&quot;: &quot;hardness&quot;, &quot;value&quot;: 25, &quot;unit&quot;: &quot;°f&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:18:58Z&quot;},
+   {&quot;kind&quot;: &quot;water_level&quot;, &quot;value&quot;: 10, &quot;unit&quot;: &quot;cm below skimmer&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:18:58Z&quot;}
+  ]}
+ ]
+}</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="stale-commands" aria-labelledby="stale-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-poolwater-platform-c</span>
+<span class="out">run scheduled: c7ae53a8-b18e-440d-a852-a5f4dcb295e4</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get c7ae53a8-b18e-440d-a852-a5f4dcb295e4 --wait-evaluated</span>
+<span class="out">ID        CONNECTOR                      ENDPOINT       STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+c7ae53a8  scenario-poolwater-platform-c  last-readings  Completed  5   5    0        0             2026-12-12 00:35  2026-12-12 00:35  2026-12-12 00:35  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process poolwater-chlorine-c</span>
+<span class="out">ID     WHEN      PROCESS               MESSAGE                                                                                                                                                                                                                ENTITY_KEY
+42645  just now  poolwater-chlorine-c  Hotel Les Pins, indoor pool: disinfection not guaranteed — pH 7.8 above its max 7.6 (observed 2026-12-11T23:15:48Z) and free chlorine 0.6 mg/L below its min 1 (observed 2026-12-11T23:15:48Z). For Technician North.  BAS-A</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process poolwater-salt-c</span>
+<span class="out">ID     WHEN      PROCESS           MESSAGE                                                                                                                                                                                                                            ENTITY_KEY
+42653  just now  poolwater-salt-c  Villa Les Ormeaux, covered private pool: disinfection not guaranteed — pH 7.8 above its max 7.6 (observed 2026-12-11T23:17:51Z) and salt cell output 30 % below its min 40 (observed 2026-12-11T23:17:51Z). For Technician South.  BAS-C</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process poolwater-not-attested-c</span>
+<span class="out">ID     WHEN      PROCESS                   MESSAGE                                                                                                                                                               ENTITY_KEY
+42662  just now  poolwater-not-attested-c  Saint-Aubry, municipal learner pool: disinfection not attested — free chlorine last observed 2026-12-10T17:45:58Z, beyond the operator&#x27;s 12 h. For Technician South.  BAS-D</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="stale-result" aria-labelledby="stale-result-tab" tabindex="0" hidden><dl class="facts"><dt>poll 4</dt><dd>served 2026-12-11T23:35:58Z · Completed · IN 5 · OUT 5 · evaluated yes</dd><dt>BAS-A, poll 4</dt><dd>outside · pH 7.4 (max 7.6) · free chlorine 1.4 mg/L (min 1) · no decision</dd><dt>BAS-C, poll 4</dt><dd>inside · pH 7.8 (max 7.6) · cell output 28 % (min 40) · no decision</dd><dt>BAS-D, poll 4</dt><dd>unknown · pH 7.3 (max 7.6) · free chlorine 0.9 mg/L (min 0.6) · free_chlorine observed 2026-12-10T17:45:58Z, 29.83 h before the poll, valid 12 h · decision 42662</dd><dt>BAS-E, poll 4</dt><dd>inside · pH 7.9 (max 7.6) · cell output 20 % (min 30) · no decision</dd><dt>message 42662</dt><dd>Saint-Aubry, municipal learner pool: disinfection not attested — free chlorine last observed 2026-12-10T17:45:58Z, beyond the operator&#x27;s 12 h. For Technician South.</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-verdict.json, requests.log, decisions.json, hooks.jsonl, 1-basins.json, 1-decisions.json, 2-basins.json, 2-decisions.json, 3-basins.json, 3-decisions.json, 4-basins.json, 4-decisions.json, 5-basins.json, 5-decisions.json, 6-basins.json, 6-decisions.json, 1-run.json, 1-run-config.json, platform-poll-1.json, platform-poll-2.json, platform-poll-3.json, platform-poll-4.json, platform-poll-5.json, platform-poll-6.json, x3.json, x5.json, x6.json, x6-out-before.txt, x6-out.txt, interventions-20261211T233556Z.csv, interventions-20261211T233610Z.csv, 42645.json, 42653.json, 42662.json, 42670.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-again" aria-labelledby="again-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="again-title">A entre à nouveau, puis un relevé calme et le même fichier</h2>
+      <p>Au relevé 5, A redescend à 0,7 mg/L: il entre à nouveau. Le fichier suivant a quatre lignes. Au relevé 6, rien ne change.</p><ul class="prose-list"><li>BAS-A: une deuxième décision, après être sorti</li><li>BAS-D: toujours inconnu, rien de plus</li><li>le fichier: les décisions ouvertes, les plus anciennes d&#x27;abord</li><li>relevé 6: même contenu, Unchanged, aucun fichier déposé</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Sortir réarme</strong><p>Sorti au relevé 4, A peut entrer à nouveau.</p></div></li><li><span class="n">2</span><div><strong>Ouvertes, pas nouvelles</strong><p>Le fichier garde les quatre décisions non acquittées. Deux sont nouvelles.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Le fichier suit les décisions ouvertes; le même contenu ne repart pas.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Revenir"><button type="button" role="tab" id="again-source-tab" data-view="source" aria-controls="again-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="again-commands-tab" data-view="commands" aria-controls="again-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="again-result-tab" data-view="result" aria-controls="again-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="again-source" aria-labelledby="again-source-tab" tabindex="0"><figure class="source"><figcaption>platform-poll-5-BAS-A.json</figcaption><pre class="code">{
+ &quot;served_at&quot;: &quot;2026-12-11T23:36:05Z&quot;,
+ &quot;basins&quot;: [
+  {&quot;basin&quot;: &quot;BAS-A&quot;, &quot;name&quot;: &quot;indoor pool&quot;, &quot;measurements&quot;: [
+   {&quot;kind&quot;: &quot;ph&quot;, &quot;value&quot;: 7.8, &quot;unit&quot;: &quot;pH&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:16:05Z&quot;},
+   {&quot;kind&quot;: &quot;temperature&quot;, &quot;value&quot;: 28.3, &quot;unit&quot;: &quot;°C&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:16:05Z&quot;},
+   {&quot;kind&quot;: &quot;free_chlorine&quot;, &quot;value&quot;: 0.7, &quot;unit&quot;: &quot;mg/L&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:16:05Z&quot;},
+   {&quot;kind&quot;: &quot;hardness&quot;, &quot;value&quot;: 23, &quot;unit&quot;: &quot;°f&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:16:05Z&quot;},
+   {&quot;kind&quot;: &quot;water_level&quot;, &quot;value&quot;: 10, &quot;unit&quot;: &quot;cm below skimmer&quot;, &quot;observed_at&quot;: &quot;2026-12-11T23:16:05Z&quot;}
+  ]}
+ ]
+}</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="again-commands" aria-labelledby="again-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-poolwater-platform-c</span>
+<span class="out">run scheduled: 8b1834eb-d0f1-4b15-973a-fe61408d5dd8</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 8b1834eb-d0f1-4b15-973a-fe61408d5dd8 --wait-evaluated</span>
+<span class="out">ID        CONNECTOR                      ENDPOINT       STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+8b1834eb  scenario-poolwater-platform-c  last-readings  Completed  5   5    0        0             2026-12-12 00:36  2026-12-12 00:36  2026-12-12 00:36  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process poolwater-chlorine-c</span>
+<span class="out">ID     WHEN      PROCESS               MESSAGE                                                                                                                                                                                                                ENTITY_KEY
+42670  just now  poolwater-chlorine-c  Hotel Les Pins, indoor pool: disinfection not guaranteed — pH 7.8 above its max 7.6 (observed 2026-12-11T23:16:05Z) and free chlorine 0.7 mg/L below its min 1 (observed 2026-12-11T23:16:05Z). For Technician North.  BAS-A
+42645  just now  poolwater-chlorine-c  Hotel Les Pins, indoor pool: disinfection not guaranteed — pH 7.8 above its max 7.6 (observed 2026-12-11T23:15:48Z) and free chlorine 0.6 mg/L below its min 1 (observed 2026-12-11T23:15:48Z). For Technician North.  BAS-A</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process poolwater-salt-c</span>
+<span class="out">ID     WHEN      PROCESS           MESSAGE                                                                                                                                                                                                                            ENTITY_KEY
+42653  just now  poolwater-salt-c  Villa Les Ormeaux, covered private pool: disinfection not guaranteed — pH 7.8 above its max 7.6 (observed 2026-12-11T23:17:51Z) and salt cell output 30 % below its min 40 (observed 2026-12-11T23:17:51Z). For Technician South.  BAS-C</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process poolwater-not-attested-c</span>
+<span class="out">ID     WHEN      PROCESS                   MESSAGE                                                                                                                                                               ENTITY_KEY
+42662  just now  poolwater-not-attested-c  Saint-Aubry, municipal learner pool: disinfection not attested — free chlorine last observed 2026-12-10T17:45:58Z, beyond the operator&#x27;s 12 h. For Technician South.  BAS-D</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run poolwater-interventions-c --wait</span>
+<span class="out">Run           6adcc283-bfd3-4ba9-ae24-45b46314e771
+Export        poolwater-interventions-c
+Source        open decisions
+Scope         pool-water-c
+Destination   sftp
+Status        Completed
+Trigger       manual
+Attempt       1
+Started       2026-12-12 00:36:10
+Ended         2026-12-12 00:36:11
+Rows          4
+Bytes         7536
+SHA-256       b73fffc008eecf6702d187b4ae458663e2477ff278b8336587253017a69e2269
+Location      /out/interventions-20261211T233610Z.csv</span>
+<span class="note">• export run 6adcc283-bfd3-4ba9-ae24-45b46314e771 accepted — waiting for the hub to record its outcome</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-poolwater-platform-c</span>
+<span class="out">run scheduled: 63faeb0a-94ea-43e3-931b-bf07db215385</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 63faeb0a-94ea-43e3-931b-bf07db215385 --wait-evaluated</span>
+<span class="out">ID        CONNECTOR                      ENDPOINT       STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+63faeb0a  scenario-poolwater-platform-c  last-readings  Completed  5   5    0        0             2026-12-12 00:36  2026-12-12 00:36  2026-12-12 00:36  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process poolwater-chlorine-c</span>
+<span class="out">ID     WHEN      PROCESS               MESSAGE                                                                                                                                                                                                                ENTITY_KEY
+42670  just now  poolwater-chlorine-c  Hotel Les Pins, indoor pool: disinfection not guaranteed — pH 7.8 above its max 7.6 (observed 2026-12-11T23:16:05Z) and free chlorine 0.7 mg/L below its min 1 (observed 2026-12-11T23:16:05Z). For Technician North.  BAS-A
+42645  just now  poolwater-chlorine-c  Hotel Les Pins, indoor pool: disinfection not guaranteed — pH 7.8 above its max 7.6 (observed 2026-12-11T23:15:48Z) and free chlorine 0.6 mg/L below its min 1 (observed 2026-12-11T23:15:48Z). For Technician North.  BAS-A</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process poolwater-salt-c</span>
+<span class="out">ID     WHEN      PROCESS           MESSAGE                                                                                                                                                                                                                            ENTITY_KEY
+42653  just now  poolwater-salt-c  Villa Les Ormeaux, covered private pool: disinfection not guaranteed — pH 7.8 above its max 7.6 (observed 2026-12-11T23:17:51Z) and salt cell output 30 % below its min 40 (observed 2026-12-11T23:17:51Z). For Technician South.  BAS-C</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process poolwater-not-attested-c</span>
+<span class="out">ID     WHEN      PROCESS                   MESSAGE                                                                                                                                                               ENTITY_KEY
+42662  just now  poolwater-not-attested-c  Saint-Aubry, municipal learner pool: disinfection not attested — free chlorine last observed 2026-12-10T17:45:58Z, beyond the operator&#x27;s 12 h. For Technician South.  BAS-D</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run poolwater-interventions-c --wait</span>
+<span class="out">Run           c3fb2163-34f0-49fd-85fd-420230eb90c5
+Export        poolwater-interventions-c
+Source        open decisions
+Scope         pool-water-c
+Destination   sftp
+Status        Unchanged
+Trigger       manual
+Attempt       1
+Started       2026-12-12 00:36:15
+Ended         2026-12-12 00:36:15
+Rows          4
+Bytes         7536
+SHA-256       b73fffc008eecf6702d187b4ae458663e2477ff278b8336587253017a69e2269
+Same as       /out/interventions-20261211T233610Z.csv</span>
+<span class="note">• export run c3fb2163-34f0-49fd-85fd-420230eb90c5 accepted — waiting for the hub to record its outcome</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="again-result" aria-labelledby="again-result-tab" tabindex="0" hidden><dl class="facts"><dt>poll 5</dt><dd>served 2026-12-11T23:36:05Z · Completed · IN 5 · OUT 5 · evaluated yes</dd><dt>BAS-A, poll 5</dt><dd>inside · pH 7.8 (max 7.6) · free chlorine 0.7 mg/L (min 1) · decision 42670</dd><dt>BAS-C, poll 5</dt><dd>inside · pH 7.9 (max 7.6) · cell output 27 % (min 40) · no decision</dd><dt>BAS-D, poll 5</dt><dd>unknown · pH 7.2 (max 7.6) · free chlorine 0.9 mg/L (min 0.6) · free_chlorine observed 2026-12-09T17:46:05Z, 53.83 h before the poll, valid 12 h · no decision</dd><dt>BAS-E, poll 5</dt><dd>inside · pH 7.9 (max 7.6) · cell output 21 % (min 30) · no decision</dd><dt>message 42670</dt><dd>Hotel Les Pins, indoor pool: disinfection not guaranteed — pH 7.8 above its max 7.6 (observed 2026-12-11T23:16:05Z) and free chlorine 0.7 mg/L below its min 1 (observed 2026-12-11T23:16:05Z). For Technician North.</dd><dt>x5</dt><dd>Completed · 4 lines · 7536 bytes · /out/interventions-20261211T233610Z.csv</dd><dt>42645</dt><dd>2026-12-11T23:35:49.046920Z · poolwater-chlorine-c · BAS-A</dd><dt>42653</dt><dd>2026-12-11T23:35:54.042127Z · poolwater-salt-c · BAS-C</dd><dt>42662</dt><dd>2026-12-11T23:36:04.037196Z · poolwater-not-attested-c · band free-chlorine-not-attested · BAS-D</dd><dt>42670</dt><dd>2026-12-11T23:36:09.031Z · poolwater-chlorine-c · BAS-A</dd><dt>new since x3</dt><dd>42662, 42670</dd><dt>poll 6</dt><dd>served 2026-12-11T23:36:12Z · Completed · IN 5 · OUT 5 · evaluated yes</dd><dt>BAS-A, poll 6</dt><dd>inside · pH 7.8 (max 7.6) · free chlorine 0.6 mg/L (min 1) · no decision</dd><dt>BAS-C, poll 6</dt><dd>inside · pH 7.9 (max 7.6) · cell output 27 % (min 40) · no decision</dd><dt>BAS-D, poll 6</dt><dd>unknown · pH 7.2 (max 7.6) · free chlorine 0.9 mg/L (min 0.6) · free_chlorine observed 2026-12-08T17:46:12Z, 77.83 h before the poll, valid 12 h · no decision</dd><dt>BAS-E, poll 6</dt><dd>inside · pH 8 (max 7.6) · cell output 20 % (min 30) · no decision</dd><dt>x6</dt><dd>Unchanged · 4 lines · 7536 bytes · same as /out/interventions-20261211T233610Z.csv</dd><dt>files in /out</dt><dd>interventions-20261211T233556Z.csv · interventions-20261211T233610Z.csv</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-verdict.json, requests.log, decisions.json, hooks.jsonl, 1-basins.json, 1-decisions.json, 2-basins.json, 2-decisions.json, 3-basins.json, 3-decisions.json, 4-basins.json, 4-decisions.json, 5-basins.json, 5-decisions.json, 6-basins.json, 6-decisions.json, 1-run.json, 1-run-config.json, platform-poll-1.json, platform-poll-2.json, platform-poll-3.json, platform-poll-4.json, platform-poll-5.json, platform-poll-6.json, x3.json, x5.json, x6.json, x6-out-before.txt, x6-out.txt, interventions-20261211T233556Z.csv, interventions-20261211T233610Z.csv, 42645.json, 42653.json, 42662.json, 42670.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-evidence" aria-labelledby="evidence-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="evidence-title">Chaque décision garde ce qu&#x27;elle a lu</h2>
+      <p>Chaque décision fige les valeurs lues, avec leur unité et l&#x27;heure de la sonde. La date des données est celle de la source la plus ancienne.</p><ul class="prose-list"><li>lm inbox get: les valeurs lues, la bande et ses lignes</li><li>DATA AS OF: la configuration, lue une fois au départ</li><li>le webhook reçoit les mêmes champs</li><li>la colonne evidence du fichier porte la même preuve</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Date des données</strong><p>La configuration lue au relevé 1 date toutes les décisions.</p></div></li><li><span class="n">2</span><div><strong>Webhook</strong><p>Quatre envois, un par décision.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une intervention dit sur quoi elle a été décidée.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Prouver"><button type="button" role="tab" id="evidence-commands-tab" data-view="commands" aria-controls="evidence-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="evidence-result-tab" data-view="result" aria-controls="evidence-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="evidence-commands" aria-labelledby="evidence-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm inbox get 42645</span>
+<span class="out">DECISION   42645 · poolwater-chlorine-c · 2026-12-12 00:35 · open
+MESSAGE    Hotel Les Pins, indoor pool: disinfection not guaranteed — pH 7.8 above its max 7.6 (observed 2026-12-11T23:15:48Z) and free chlorine 0.6 mg/L below its min 1 (observed 2026-12-11T23:15:48Z). For Technician North.
+KEY        BAS-A
+READ       treatment: chlorine
+           ph: 7.8 · observed 2026-12-12 00:15
+           ph_max: 7.6
+           free_chlorine: 0.6 mg/L · observed 2026-12-12 00:15
+           free_chlorine_min: 1
+           site: Hotel Les Pins
+           basin_name: indoor pool
+           ph_observed_at: 2026-12-11T23:15:48Z
+           free_chlorine_unit: mg/L
+           free_chlorine_observed_at: 2026-12-11T23:15:48Z
+           technician: Technician North
+           temperature: 28.2
+           temperature_unit: °C
+           hardness: 22
+           hardness_unit: °f
+           water_level: 9
+           water_level_unit: cm below skimmer
+           reading_valid_hours: 12
+DATA AS OF 2026-12-12 00:35 (held by scenario-poolwater-config-c/basins)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 42653</span>
+<span class="out">DECISION   42653 · poolwater-salt-c · 2026-12-12 00:35 · open
+MESSAGE    Villa Les Ormeaux, covered private pool: disinfection not guaranteed — pH 7.8 above its max 7.6 (observed 2026-12-11T23:17:51Z) and salt cell output 30 % below its min 40 (observed 2026-12-11T23:17:51Z). For Technician South.
+KEY        BAS-C
+READ       treatment: salt
+           ph: 7.8 · observed 2026-12-12 00:17
+           ph_max: 7.6
+           cell_output: 30 % · observed 2026-12-12 00:17
+           cell_output_min: 40
+           site: Villa Les Ormeaux
+           basin_name: covered private pool
+           ph_observed_at: 2026-12-11T23:17:51Z
+           cell_output_unit: %
+           cell_output_observed_at: 2026-12-11T23:17:51Z
+           technician: Technician South
+           temperature: 29
+           temperature_unit: °C
+           hardness: 18
+           hardness_unit: °f
+           water_level: 8
+           water_level_unit: cm below skimmer
+           reading_valid_hours: 12
+DATA AS OF 2026-12-12 00:35 (held by scenario-poolwater-config-c/basins)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 42662</span>
+<span class="out">DECISION   42662 · poolwater-not-attested-c · 2026-12-12 00:36 · open
+MESSAGE    Saint-Aubry, municipal learner pool: disinfection not attested — free chlorine last observed 2026-12-10T17:45:58Z, beyond the operator&#x27;s 12 h. For Technician South.
+BAND       free-chlorine-not-attested · rise from outside
+           treatment=chlorine: holds (treatment chlorine)
+           free_chlorine_observed_at&lt;now-{reading_valid_hours}h: holds (free_chlorine_observed_at 2026-12-10T17:45:58Z, reading_valid_hours 12)
+KEY        BAS-D
+READ       treatment: chlorine
+           free_chlorine_observed_at: 2026-12-10T17:45:58Z
+           reading_valid_hours: 12
+           site: Saint-Aubry
+           basin_name: municipal learner pool
+           technician: Technician South
+           free_chlorine: 0.9 mg/L · observed 2026-12-10 18:45
+           free_chlorine_unit: mg/L
+DATA AS OF 2026-12-12 00:35 (held by scenario-poolwater-config-c/basins)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 42670</span>
+<span class="out">DECISION   42670 · poolwater-chlorine-c · 2026-12-12 00:36 · open
+MESSAGE    Hotel Les Pins, indoor pool: disinfection not guaranteed — pH 7.8 above its max 7.6 (observed 2026-12-11T23:16:05Z) and free chlorine 0.7 mg/L below its min 1 (observed 2026-12-11T23:16:05Z). For Technician North.
+KEY        BAS-A
+READ       treatment: chlorine
+           ph: 7.8 · observed 2026-12-12 00:16
+           ph_max: 7.6
+           free_chlorine: 0.7 mg/L · observed 2026-12-12 00:16
+           free_chlorine_min: 1
+           site: Hotel Les Pins
+           basin_name: indoor pool
+           ph_observed_at: 2026-12-11T23:16:05Z
+           free_chlorine_unit: mg/L
+           free_chlorine_observed_at: 2026-12-11T23:16:05Z
+           technician: Technician North
+           temperature: 28.3
+           temperature_unit: °C
+           hardness: 23
+           hardness_unit: °f
+           water_level: 10
+           water_level_unit: cm below skimmer
+           reading_valid_hours: 12
+DATA AS OF 2026-12-12 00:35 (held by scenario-poolwater-config-c/basins)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export runs poolwater-interventions-c</span>
+<span class="out">ID        STATUS     TRIGGER  DOCUMENT  ATTEMPT  ROWS  BYTES  STARTED           ENDED             FAILURE
+c3fb2163  Unchanged  manual             1        4     7536   2026-12-12 00:36  2026-12-12 00:36  same bytes as /out/interventions-20261211T233610Z.csv
+6adcc283  Completed  manual             1        4     7536   2026-12-12 00:36  2026-12-12 00:36  
+37a2026c  Completed  manual             1        2     4235   2026-12-12 00:35  2026-12-12 00:35  </span>
+
+<span class="cmd"><span class="prompt">$</span> lm run list --connector scenario-poolwater-platform-c</span>
+<span class="out">ID        CONNECTOR                      ENDPOINT       STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+63faeb0a  scenario-poolwater-platform-c  last-readings  Completed  5   5    0        0             2026-12-12 00:36  2026-12-12 00:36  2026-12-12 00:36  yes
+8b1834eb  scenario-poolwater-platform-c  last-readings  Completed  5   5    0        0             2026-12-12 00:36  2026-12-12 00:36  2026-12-12 00:36  yes
+c7ae53a8  scenario-poolwater-platform-c  last-readings  Completed  5   5    0        0             2026-12-12 00:35  2026-12-12 00:35  2026-12-12 00:35  yes
+c93a42c2  scenario-poolwater-platform-c  last-readings  Completed  5   5    0        0             2026-12-12 00:35  2026-12-12 00:35  2026-12-12 00:35  yes
+d95d6d31  scenario-poolwater-platform-c  last-readings  Completed  5   5    0        0             2026-12-12 00:35  2026-12-12 00:35  2026-12-12 00:35  yes
+903c7722  scenario-poolwater-platform-c  last-readings  Completed  5   5    0        0             2026-12-12 00:35  2026-12-12 00:35  2026-12-12 00:35  —</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="evidence-result" aria-labelledby="evidence-result-tab" tabindex="0" hidden><dl class="facts"><dt>42645 read</dt><dd>BAS-A · ph 7.8 observed 2026-12-11T23:15:48Z · free_chlorine 0.6 mg/L observed 2026-12-11T23:15:48Z · data as of 2026-12-11T23:35:35.027568Z (held by scenario-poolwater-config-c/basins)</dd><dt>42653 read</dt><dd>BAS-C · ph 7.8 observed 2026-12-11T23:17:51Z · cell_output 30 % observed 2026-12-11T23:17:51Z · data as of 2026-12-11T23:35:35.027568Z (held by scenario-poolwater-config-c/basins)</dd><dt>42662 read</dt><dd>BAS-D · free_chlorine 0.9 mg/L observed 2026-12-10T17:45:58Z · data as of 2026-12-11T23:35:35.027568Z (held by scenario-poolwater-config-c/basins)</dd><dt>42662 band</dt><dd>free-chlorine-not-attested · rise from outside · treatment=chlorine: holds · free_chlorine_observed_at&lt;now-{reading_valid_hours}h: holds</dd><dt>42670 read</dt><dd>BAS-A · ph 7.8 observed 2026-12-11T23:16:05Z · free_chlorine 0.7 mg/L observed 2026-12-11T23:16:05Z · data as of 2026-12-11T23:35:35.027568Z (held by scenario-poolwater-config-c/basins)</dd><dt>webhook</dt><dd>BAS-A: 17 fields · BAS-C: 17 fields · BAS-D: 7 fields · BAS-A: 17 fields</dd><dt>x6 (c3fb2163)</dt><dd>Unchanged · 4 lines · 7536 bytes</dd><dt>x5 (6adcc283)</dt><dd>Completed · 4 lines · 7536 bytes</dd><dt>x3 (37a2026c)</dt><dd>Completed · 2 lines · 4235 bytes</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-verdict.json, requests.log, decisions.json, hooks.jsonl, 1-basins.json, 1-decisions.json, 2-basins.json, 2-decisions.json, 3-basins.json, 3-decisions.json, 4-basins.json, 4-decisions.json, 5-basins.json, 5-decisions.json, 6-basins.json, 6-decisions.json, 1-run.json, 1-run-config.json, platform-poll-1.json, platform-poll-2.json, platform-poll-3.json, platform-poll-4.json, platform-poll-5.json, platform-poll-6.json, x3.json, x5.json, x6.json, x6-out-before.txt, x6-out.txt, interventions-20261211T233556Z.csv, interventions-20261211T233610Z.csv, 42645.json, 42653.json, 42662.json, 42670.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>lumnik n&#x27;est pas un automate de sécurité. Il ne dose rien, ne démarre aucune pompe, ne ferme aucun bassin. La régulation du traitement et les personnes sur place protègent les baigneurs.</li><li>lumnik ne pose pas de diagnostic. «Désinfection non garantie» est la combinaison que l&#x27;exploitant déclare, pas une analyse chimique. «Non attestée» dit qu&#x27;une mesure est trop ancienne pour juger, pas que l&#x27;eau est mauvaise.</li><li>Une décision n&#x27;est pas un état actuel. La première décision de A reste dans le fichier, alors que A est sorti puis entré à nouveau: le fichier liste les décisions non acquittées, pas les bassins dedans aujourd&#x27;hui.</li><li>La plateforme sert la dernière mesure de chaque sonde: lumnik ne calcule pas la dernière valeur par heure de mesure.</li><li>Aucun acquittement dans ce scénario: chaque décision reste ouverte et reste dans le fichier.</li><li>Le rejeu sert les six relevés en 41 secondes, chaque heure de mesure décalée d&#x27;autant: chaque mesure garde son âge au relevé.</li><li>Bassins, sites, techniciens et mesures inventés.</li></ul></section>
+  </div>
+  <article role="tabpanel" class="page-panel brief" id="brief" aria-labelledby="brief-tab"><section class="brief-slide"><p class="brief-kicker">Piscines · qualité de l&#x27;eau</p><h2>Un bassin entre dans la combinaison dangereuse.</h2><p class="brief-lead">pH au-dessus du max, chlore sous le min.</p><p>Ou sa mesure de chlore a 30 heures, et paraît bonne.</p><p class="brief-note">Bassins inventés · données synthétiques</p></section><section class="brief-slide"><p class="brief-kicker">Le problème</p><h2>Une mesure trop ancienne a l&#x27;air rassurante.</h2><ul class="brief-list tone-cyan"><li>La plateforme garde la dernière mesure de chaque sonde.</li><li>Une sonde muette laisse sa dernière valeur en place.</li><li>Les limites changent d&#x27;un bassin à l&#x27;autre.</li></ul></section><section class="brief-slide"><p class="brief-kicker">Rien n&#x27;est modifié</p><h2>La plateforme et la configuration restent en place.</h2><ul class="brief-list tone-green"><li>Deux API lues telles quelles.</li><li>Les limites restent celles de l&#x27;exploitant.</li><li>Aucune application à développer.</li></ul></section><section class="brief-slide"><p class="brief-kicker">Ce qu&#x27;il a fallu écrire</p><pre class="brief-code"><code>when:
+  - &quot;free_chlorine_observed_at&lt;now-{reading_valid_hours}h&quot;</code></pre><h2>Une ligne compare l&#x27;heure de la mesure à l&#x27;horloge.</h2><p>Le scénario complet tient en 7 fichiers de déclaration, 236 lignes.</p></section><section class="brief-slide"><p class="brief-kicker">Ce que reçoit l&#x27;équipe</p><h2>Quatre décisions en six relevés.</h2><figure class="brief-quote"><figcaption>Boîte de décisions</figcaption><blockquote>Saint-Aubry, municipal learner pool: disinfection not attested — free chlorine last observed 2026-12-10T17:45:58Z, beyond the operator&#x27;s 12 h. For Technician South.</blockquote></figure><p class="brief-note">Message réel, rejeu du 12 décembre 2026.</p></section><section class="brief-slide"><p class="brief-kicker">Le silence</p><h2>Rien tant qu&#x27;un bassin reste dedans.</h2><ul class="brief-list tone-green"><li>E, dedans dès le départ: aucune décision.</li><li>A sort, puis entre à nouveau: une deuxième décision.</li><li>Le même fichier ne repart pas.</li></ul></section><section class="brief-slide"><p class="brief-kicker">La limite</p><h2>lumnik n&#x27;est pas un automate de sécurité.</h2><ul class="brief-list tone-yellow"><li>Il ne dose rien.</li><li>Il ne ferme aucun bassin.</li><li>Il ne pose pas de diagnostic.</li></ul></section><section class="brief-slide"><p class="brief-kicker">Essayer</p><h2>Le scénario se rejoue de bout en bout.</h2><p>Plateforme, configuration, entité, trois Process, webhook, Export SFTP: chaque étape est publiée avec sa sortie.</p></section></article>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>
