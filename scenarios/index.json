@@ -261,8 +261,8 @@
         ]
       },
       "edition": "open",
-      "replayedAt": "2026-11-03",
-      "evidenceDigest": "sha256:8e90b728bc532d5bb7004559d0544c6495c04a864ea55b733c6b95cf44696170"
+      "replayedAt": "2026-12-16",
+      "evidenceDigest": "sha256:c736d3315d5bfb1dcc88b9a06c8c3778d0febe2bef08f5aefe8a55a0f664f80b"
     },
     {
       "slug": "chirpstack-freezer-probe",
@@ -323,6 +323,26 @@
       "edition": "open",
       "replayedAt": "2026-12-13",
       "evidenceDigest": "sha256:80d5322df2bcbd61a2cf922851b90e2325cd3db41f4b1cade7a1a3a775ceb39d"
+    },
+    {
+      "slug": "cold-room-two-units",
+      "title": "Deux modèles de capteurs, une seule unité",
+      "goal": "Lire toutes les chambres froides en °C, quand un modèle de capteur écrit en °F, sans script sur le flux.",
+      "lede": "Deux modèles de capteurs publient leurs relevés sur Kafka. Le modèle A écrit en °C, le modèle B en °F. Le message ne dit pas l'unité.\n- avant: 14 °F se lit +14 °C, une chambre qui dégèle\n- une ligne déclare l'unité du modèle B\n- après: -10 °C, et chaque lecteur lit des °C",
+      "tags": {
+        "domain": [
+          "Chaîne du froid",
+          "IoT"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric"
+        ]
+      },
+      "edition": "pro",
+      "replayedAt": "2026-12-16",
+      "evidenceDigest": "sha256:0f4a656f29cd4a17f93dc3936fe3ae1917043c46db1ceea65a73c89c1f7d552b"
     },
     {
       "slug": "complaints-vs-revenue-concentration",
@@ -1669,8 +1689,8 @@
         ]
       },
       "edition": "open",
-      "replayedAt": "2026-12-12",
-      "evidenceDigest": "sha256:8509e916d5174d4abf32fa714f93ef163c22c386f41845a8793017a47cf5a28f"
+      "replayedAt": "2026-12-16",
+      "evidenceDigest": "sha256:251bc7fdc3480f4550b5488afa2d51a4de9173a4abb02ed672f6237fac475639"
     },
     {
       "slug": "portfolio-becomes-concentrated",
@@ -2390,8 +2410,8 @@
         ]
       },
       "edition": "open",
-      "replayedAt": "2026-11-05",
-      "evidenceDigest": "sha256:8f092ded88b6a56f611309587aa93bf603b20a90241c7328e4d82864b50e61c3"
+      "replayedAt": "2026-12-16",
+      "evidenceDigest": "sha256:3cb4452530c42ec03ecc773011563d59fc93fdeceacc45d11020996c611e6bff"
     },
     {
       "slug": "school-absence-hours-by-motive",
@@ -2820,6 +2840,27 @@
       "edition": "pro",
       "replayedAt": "2026-11-21",
       "evidenceDigest": "sha256:8281a8f7264ed149f8d55e8d0fdd4097da13aa84af280bb05d4b5e40e4d92d5f"
+    },
+    {
+      "slug": "us-eu-same-products",
+      "title": "Les mêmes produits à Lyon et à Dallas",
+      "goal": "Un seul stock par produit, en kg, quand Dallas écrit des lb et des °F, et le lire en lb pour un responsable américain.",
+      "lede": "Lyon écrit en kg, °C et EUR. Dallas écrit «2205 lb» dans la cellule, des °F et des USD.\n- d'abord ce que lumnik refuse\n- puis ce qu'il convertit, à l'Entité\n- enfin ce que lit un responsable américain: des lb et des °F, le stocké gardé",
+      "tags": {
+        "domain": [
+          "Distribution",
+          "Entrepôts"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Units"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-16",
+      "evidenceDigest": "sha256:92ac718907c981e4ad817e6a48f762fc63cdf44daaa1685dee7acb1c1cf6e5e5"
     },
     {
       "slug": "valuable-customer-goes-dormant",
