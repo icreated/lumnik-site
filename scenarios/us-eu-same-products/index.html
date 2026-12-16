@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les mêmes produits à Lyon et à Dallas — lumnik</title>
+<meta name="description" content="Un seul stock par produit, en kg, quand Dallas écrit des lb et des °F, et le lire en lb pour un responsable américain. Lyon écrit en kg, °C et EUR. Dallas écrit «2205 lb» dans la cellule, des °F et des USD. D&#x27;abord ce que lumnik refuse. Puis ce qu&#x27;il convertit, à l&#x27;Entité. Enfin ce que lit un responsable américain: des lb et des °F, le stocké gardé.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/us-eu-same-products/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/us-eu-same-products/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>Les mêmes produits à Lyon et à Dallas</h1>
+    <p class="goal"><strong>Objectif</strong> Un seul stock par produit, en kg, quand Dallas écrit des lb et des °F, et le lire en lb pour un responsable américain.</p>
+    <p class="lede">Lyon écrit en kg, °C et EUR. Dallas écrit «2205 lb» dans la cellule, des °F et des USD.</p><ul class="lede-list"><li>d&#x27;abord ce que lumnik refuse</li><li>puis ce qu&#x27;il convertit, à l&#x27;Entité</li><li>enfin ce que lit un responsable américain: des lb et des °F, le stocké gardé</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Distribution</li><li class="tag">Entrepôts</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Metric</li><li class="tag kind">Units</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-sources" data-step="sources" aria-current="step"><span class="num">1 · Brancher</span><span class="sub">Deux exports CSV</span></a><a href="#step-refused" data-step="refused"><span class="num">2 · Refuser</span><span class="sub">Avant de convertir</span></a><a href="#step-convert" data-step="convert"><span class="num">3 · Convertir</span><span class="sub">À l&#x27;Entité</span></a><a href="#step-reader" data-step="reader"><span class="num">4 · Lire</span><span class="sub">En unités US</span></a></nav>
+  <section class="step" id="step-sources" aria-labelledby="sources-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="sources-title">Lyon en kg, Dallas en lb dans la cellule</h2>
+      <p>Deux exports sur un serveur SFTP.</p><ul class="prose-list"><li>Lyon: des nombres, en kg, °C et EUR</li><li>Dallas: «2205 lb», des °F, des USD</li><li>parse-quantity sépare le nombre de son unité</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>300 Lb</strong><p>Presque lb, mais le hub ne devine pas: la cellule est refusée, comptée, le poids reste vide. La ligne est écrite.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Chaque ligne est lue, la quasi-unité est mise de côté avec sa raison.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Brancher"><button type="button" role="tab" id="sources-source-tab" data-view="source" aria-controls="sources-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="sources-manifest-tab" data-view="manifest" aria-controls="sources-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="sources-commands-tab" data-view="commands" aria-controls="sources-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="sources-result-tab" data-view="result" aria-controls="sources-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="sources-source" aria-labelledby="sources-source-tab" tabindex="0"><figure class="source"><figcaption>lyon-stock.csv</figcaption><pre class="code">line_id;sku;product;on_hand_kg;cold_room_c;price_eur
+EU-1;P-100;Frozen peas, 10 kg case;1200;-19.5;18.40
+EU-2;P-200;Vanilla ice cream, 5 L tub;800;-21.0;24.90
+EU-3;P-300;Cod fillets, 5 kg case;450;-18.2;61.00</pre></figure><figure class="source"><figcaption>dallas-stock.csv</figcaption><pre class="code">line_id;sku;product;on_hand;cold_room_f;price_usd
+US-1;P-100;Frozen peas, 10 kg case;2205 lb;-2.0;19.90
+US-2;P-200;Vanilla ice cream, 5 L tub;1543.24 lb;-5.8;26.50
+US-3;P-300;Cod fillets, 5 kg case;992.08 lb;0.5;64.00
+US-4;P-400;Shrimp, 2 kg bag;300 Lb;-4.0;38.00</pre></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="sources-manifest" aria-labelledby="sources-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-lyon.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-lyon.yaml — the Lyon warehouse&#x27;s stock export: one line per product it holds, its weight on hand in kg, its cold</span></span><span class="line"><span class="comment"># room&#x27;s reading in °C, its price in EUR. Numbers, and no unit written: Lyon&#x27;s ERP is set in kg and °C.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-useu-lyon-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [useu-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2367</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /exports/lyon-stock.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_USEU_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:USEU_FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-number: { column: on_hand_kg, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-number: { column: cold_room_c, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-number: { column: price_eur, decimal-separator: <span class="str">&quot;.&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/11-dallas.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 11-dallas.yaml — the Dallas warehouse&#x27;s stock export, the same products: its ERP writes the weight on hand with its</span></span><span class="line"><span class="comment"># unit in the cell, as typed (&quot;2205 lb&quot;), its cold room&#x27;s reading in °F with no unit written, its price in USD.</span></span><span class="line"><span class="comment"># parse-quantity splits the weight into a number and a unit the hub knows; a unit it does not know (« Lb » is nearly</span></span><span class="line"><span class="comment"># lb) is refused, counted, and the weight left empty: the hub does not guess (icreated/lumnik#2520).</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-useu-dallas-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [useu-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2367</span><span class="line">    <span class="key">user</span>: erp</span><span class="line">    <span class="key">path</span>: /exports/dallas-stock.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_USEU_A_SFTP</span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:USEU_FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line hl">      - parse-quantity: { column: on_hand, value: on_hand_weight, unit: on_hand_unit, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-number: { column: cold_room_f, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-number: { column: price_usd, decimal-separator: <span class="str">&quot;.&quot;</span> }</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="sources-commands" aria-labelledby="sources-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-lyon.yaml</span>
+<span class="out">Applied connector &quot;scenario-useu-lyon-a&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f 11-dallas.yaml</span>
+<span class="out">Applied connector &quot;scenario-useu-dallas-a&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-useu-lyon-a</span>
+<span class="out">run scheduled: 0128ee49-c3ef-41eb-8b65-2e9ddbc6e5a7</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 0128ee49-c3ef-41eb-8b65-2e9ddbc6e5a7</span>
+<span class="out">ID        CONNECTOR             ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+0128ee49  scenario-useu-lyon-a  default   Completed  3   3    0        0             2026-12-16 22:54  2026-12-16 22:54  2026-12-16 22:38</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-useu-dallas-a</span>
+<span class="out">run scheduled: b5d2ae42-2b38-4edd-827a-c5a48f8783aa</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get b5d2ae42-2b38-4edd-827a-c5a48f8783aa</span>
+<span class="out">ID        CONNECTOR               ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+b5d2ae42  scenario-useu-dallas-a  default   Completed  4   4    0        0             2026-12-16 22:54  2026-12-16 22:54  2026-12-16 22:38</span>
+<span class="note">⚠ 1 cell(s) not delivered as declared (a hook, or a promoted value of the wrong type) — the rows were still written</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="sources-result" aria-labelledby="sources-result-tab" tabindex="0" hidden><dl class="facts"><dt>Lyon</dt><dd>IN 3 · OUT 3</dd><dt>Dallas</dt><dd>IN 4 · OUT 4 · 1 cell refused</dd></dl><p class="sources">preuves: replay.log, 01-lyon-run.json, 02-dallas-run.json, 05-r2-heat.json, 06-r3-reach.json, 09-stock.json, 11-stock-us.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-refused" aria-labelledby="refused-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="refused-title">Ce que lumnik refuse</h2>
+      <p>Trois demandes qui donneraient un faux chiffre.</p><ul class="prose-list"><li>un prix en USD versé dans une colonne en EUR: refusé à l&#x27;application</li><li>une somme de températures en °F: stockée invalide</li><li>un poids en mètres: stockée invalide</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Devises</strong><p>Convertir une devise demande un taux daté. Le hub n&#x27;en tient pas.</p></div></li><li><span class="n">2</span><div><strong>Invalide, pas faux</strong><p>Une métrique invalide ne sert rien, et dit pourquoi.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Aucun chiffre n&#x27;est servi sous une mauvaise unité.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Refuser"><button type="button" role="tab" id="refused-manifest-tab" data-view="manifest" aria-controls="refused-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="refused-commands-tab" data-view="commands" aria-controls="refused-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="refused-result-tab" data-view="result" aria-controls="refused-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-manifest" id="refused-manifest" aria-labelledby="refused-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/r1-price-converted.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># What lumnik refuses (1): Dallas&#x27;s USD price poured into Lyon&#x27;s EUR column, « converted ». A currency never converts</span></span><span class="line"><span class="comment"># without a dated rate the tenant ingested (#2518): refused at apply.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioStockLineA</span><span class="line"><span class="key">match</span>: [line_id]</span><span class="line"><span class="key">scopes</span>: [useu-a]</span><span class="line"><span class="key">columns</span>:</span><span class="line">  <span class="key">price</span>: { label: <span class="str">&quot;Price&quot;</span>, unit: EUR }</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_useu_lyon_a</span><span class="line">    <span class="key">map</span>: { line_id: line_id, sku: sku, price_eur: price }</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_useu_dallas_a</span><span class="line">    <span class="key">map</span>: { line_id: line_id, sku: sku, price_usd: price }</span><span class="line hl">    <span class="key">units</span>: { price: USD }</span></code></pre><div class="file"><span class="filename">manifests/r2-summed-temperatures.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># What lumnik refuses (2): the cold rooms&#x27; readings summed, in °F. °C and °F do not share their zero: a sum in one is</span></span><span class="line"><span class="comment"># no sum in the other. The metric is stored, and waits invalid, its reason said.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_useu_heat_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: useu-a</span><span class="line">  <span class="key">title</span>: Somme des températures</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioStockLineA</span><span class="line">  <span class="key">by</span>: [sku]</span><span class="line">  <span class="key">measures</span>:</span><span class="line hl">    <span class="key">heat</span>: { sum: cold_room, unit: °F }</span></code></pre><div class="file"><span class="filename">manifests/r3-weight-in-metres.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># What lumnik refuses (3): a weight read as a length. A mass and a length: one cannot become the other.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_useu_reach_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: useu-a</span><span class="line">  <span class="key">title</span>: Poids en mètres</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioStockLineA</span><span class="line">  <span class="key">by</span>: [sku]</span><span class="line">  <span class="key">measures</span>:</span><span class="line hl">    <span class="key">reach</span>: { sum: on_hand_weight, unit: m }</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="refused-commands" aria-labelledby="refused-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm entity apply -f r1-price-converted.yaml</span>
+<span class="note">Error: API error 400: source &#x27;t_scenario_useu_dallas_a&#x27;, units.price: USD and EUR are two currencies: converting needs a dated rate, which the hub does not hold</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f r2-summed-temperatures.yaml -o json</span>
+<span class="out">{
+  &quot;name&quot;: &quot;scenario_useu_heat_a&quot;,
+  &quot;definitionVersion&quot;: 1,
+  &quot;warnings&quot;: [
+    &quot;spec.measures.heat.sum: °C has no « none » at its zero: a sum of readings means nothing. avg, min and max do.&quot;
+  ],
+  &quot;status&quot;: &quot;invalid&quot;,
+  &quot;invalidReason&quot;: &quot;spec.measures.heat.unit: the measure declares °F, and its column cold_room holds °C — °C and °F do not share their zero: a sum in one is no sum in the other; the metric waits, invalid, until they agree&quot;
+}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f r3-weight-in-metres.yaml -o json</span>
+<span class="out">{
+  &quot;name&quot;: &quot;scenario_useu_reach_a&quot;,
+  &quot;definitionVersion&quot;: 1,
+  &quot;status&quot;: &quot;invalid&quot;,
+  &quot;invalidReason&quot;: &quot;spec.measures.reach.unit: the measure declares m, and its column on_hand_weight holds kg — kg is a mass and m a length: one cannot become the other; the metric waits, invalid, until they agree&quot;
+}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="refused-result" aria-labelledby="refused-result-tab" tabindex="0" hidden><dl class="facts"><dt>USD into EUR</dt><dd>API error 400: source &#x27;t_scenario_useu_dallas_a&#x27;, units.price: USD and EUR are two currencies: converting needs a dated rate, which the hub does not hold</dd><dt>sum of °F</dt><dd>spec.measures.heat.unit: the measure declares °F, and its column cold_room holds °C — °C and °F do not share their zero: a sum in one is no sum in the other; the metric waits, invalid, until they agree</dd><dt>weight in m</dt><dd>spec.measures.reach.unit: the measure declares m, and its column on_hand_weight holds kg — kg is a mass and m a length: one cannot become the other; the metric waits, invalid, until they agree</dd></dl><p class="sources">preuves: replay.log, 01-lyon-run.json, 02-dallas-run.json, 05-r2-heat.json, 06-r3-reach.json, 09-stock.json, 11-stock-us.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-convert" aria-labelledby="convert-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="convert-title">Un seul stock, en kg</h2>
+      <p>La source de Dallas dit ses unités.</p><ul class="prose-list"><li>units: { on_hand_weight: &quot;{on_hand_unit}&quot;, cold_room: °F }</li><li>le poids lu ligne par ligne, la chambre froide en °F</li><li>P-100: 1200 kg à Lyon + 2205 lb à Dallas = 2200,17 kg</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Avant toute lecture</strong><p>Chaque ligne de Dallas est convertie dans sa branche de la vue, avant toute lecture.</p></div></li><li><span class="n">2</span><div><strong>Inconnu, pas zéro</strong><p>P-400 n&#x27;a pas de poids: la cellule «300 Lb» a été refusée.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une somme en kg qui additionne vraiment des kg.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Convertir"><button type="button" role="tab" id="convert-manifest-tab" data-view="manifest" aria-controls="convert-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="convert-commands-tab" data-view="commands" aria-controls="convert-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="convert-result-tab" data-view="result" aria-controls="convert-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-manifest" id="convert-manifest" aria-labelledby="convert-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/30-stock-line.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-stock-line.yaml — one stock line per warehouse and product, both warehouses in one Entity, each figure in one</span></span><span class="line"><span class="comment"># unit. Lyon writes kg and °C: nothing to say. Dallas says its units on its source: the weight&#x27;s is read from each row</span></span><span class="line"><span class="comment"># (parse-quantity&#x27;s on_hand_unit), the cold room&#x27;s is °F. Each value is converted inside Dallas&#x27;s own branch of the</span></span><span class="line"><span class="comment"># view, before anything reads it (icreated/lumnik#2458). Prices stay in their currency: two currencies never convert</span></span><span class="line"><span class="comment"># without a dated rate the tenant ingested (#2518), so each warehouse&#x27;s price keeps its own column.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioStockLineA</span><span class="line"><span class="key">match</span>: [line_id]</span><span class="line"><span class="key">scopes</span>: [useu-a]</span><span class="line"><span class="key">columns</span>:</span><span class="line">  <span class="key">on_hand_weight</span>: { label: <span class="str">&quot;On hand&quot;</span>, unit: kg }</span><span class="line">  <span class="key">cold_room</span>: { label: <span class="str">&quot;Cold room&quot;</span>, unit: °C }</span><span class="line">  <span class="key">price_eur</span>: { label: <span class="str">&quot;Price (Lyon)&quot;</span>, unit: EUR }</span><span class="line">  <span class="key">price_usd</span>: { label: <span class="str">&quot;Price (Dallas)&quot;</span>, unit: USD }</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_useu_lyon_a</span><span class="line">    <span class="key">map</span>: { line_id: line_id, sku: sku, product: product, on_hand_kg: on_hand_weight, cold_room_c: cold_room,</span><span class="line">           <span class="key">price_eur</span>: price_eur }</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_useu_dallas_a</span><span class="line">    <span class="key">map</span>: { line_id: line_id, sku: sku, product: product, on_hand_weight: on_hand_weight, on_hand_unit: on_hand_unit,</span><span class="line">           <span class="key">cold_room_f</span>: cold_room, price_usd: price_usd }</span><span class="line hl">    <span class="key">units</span>: { on_hand_weight: <span class="str">&quot;{on_hand_unit}&quot;</span>, cold_room: °F }</span></code></pre><div class="file"><span class="filename">manifests/40-stock.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-stock.yaml — each product&#x27;s weight on hand in both warehouses, and its warmest cold room: a sum and a maximum the</span></span><span class="line"><span class="comment"># Entity&#x27;s single units make honest.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_useu_stock_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: useu-a</span><span class="line">  <span class="key">title</span>: Stock des deux entrepôts</span><span class="line">  <span class="key">description</span>: Le poids en stock de chaque produit, Lyon et Dallas ensemble, et sa chambre froide la plus chaude.</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioStockLineA</span><span class="line">  <span class="key">by</span>: [sku]</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">on_hand</span>: { sum: on_hand_weight, unit: kg }</span><span class="line">    <span class="key">warmest_room</span>: { max: cold_room, unit: °C }</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="convert-commands" aria-labelledby="convert-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm entity apply -f 30-stock-line.yaml</span>
+<span class="out">Applied entity &quot;ScenarioStockLineA&quot; → connector.&quot;v_scenariostocklinea&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioStockLineA -o json</span>
+<span class="out">[
+  {
+    &quot;line_id&quot;: &quot;EU-1&quot;,
+    &quot;sku&quot;: &quot;P-100&quot;,
+    &quot;product&quot;: &quot;Frozen peas, 10 kg case&quot;,
+    &quot;on_hand_weight&quot;: &quot;1200&quot;,
+    &quot;cold_room&quot;: &quot;-19.5&quot;,
+    &quot;price_eur&quot;: &quot;18.4&quot;,
+    &quot;on_hand_unit&quot;: null,
+    &quot;price_usd&quot;: null,
+    &quot;_conflicts&quot;: &quot;{}&quot;,
+    &quot;_units&quot;: &quot;{}&quot;
+  },
+  {
+    &quot;line_id&quot;: &quot;EU-2&quot;,
+    &quot;sku&quot;: &quot;P-200&quot;,
+    &quot;product&quot;: &quot;Vanilla ice cream, 5 L tub&quot;,
+    &quot;on_hand_weight&quot;: &quot;800&quot;,
+    &quot;cold_room&quot;: &quot;-21&quot;,
+    &quot;price_eur&quot;: &quot;24.9&quot;,
+    &quot;on_hand_unit&quot;: null,
+    &quot;price_usd&quot;: null,
+    &quot;_conflicts&quot;: &quot;{}&quot;,
+    &quot;_units&quot;: &quot;{}&quot;
+  },
+  {
+    &quot;line_id&quot;: &quot;EU-3&quot;,
+    &quot;sku&quot;: &quot;P-300&quot;,
+    &quot;product&quot;: &quot;Cod fillets, 5 kg case&quot;,
+    &quot;on_hand_weight&quot;: &quot;450&quot;,
+    &quot;cold_room&quot;: &quot;-18.2&quot;,
+    &quot;price_eur&quot;: &quot;61&quot;,
+    &quot;on_hand_unit&quot;: null,
+    &quot;price_usd&quot;: null,
+    &quot;_conflicts&quot;: &quot;{}&quot;,
+    &quot;_units&quot;: &quot;{}&quot;
+  },
+  {
+    &quot;line_id&quot;: &quot;US-1&quot;,
+    &quot;sku&quot;: &quot;P-100&quot;,
+    &quot;product&quot;: &quot;Frozen peas, 10 kg case&quot;,
+    &quot;on_hand_weight&quot;: &quot;1000.17117585&quot;,
+    &quot;cold_room&quot;: &quot;-18.8888888888888889&quot;,
+    &quot;price_eur&quot;: null,
+    &quot;on_hand_unit&quot;: &quot;lb&quot;,
+    &quot;price_usd&quot;: &quot;19.9&quot;,
+    &quot;_conflicts&quot;: &quot;{}&quot;,
+    &quot;_units&quot;: &quot;{}&quot;
+  },
+  {
+    &quot;line_id&quot;: &quot;US-2&quot;,
+    &quot;sku&quot;: &quot;P-200&quot;,
+    &quot;product&quot;: &quot;Vanilla ice cream, 5 L tub&quot;,
+    &quot;on_hand_weight&quot;: &quot;700.0018890788&quot;,
+    &quot;cold_room&quot;: &quot;-21&quot;,
+    &quot;price_eur&quot;: null,
+    &quot;on_hand_unit&quot;: &quot;lb&quot;,
+    &quot;price_usd&quot;: &quot;26.5&quot;,
+    &quot;_conflicts&quot;: &quot;{}&quot;,
+    &quot;_units&quot;: &quot;{}&quot;
+  },
+  {
+    &quot;line_id&quot;: &quot;US-3&quot;,
+    &quot;sku&quot;: &quot;P-300&quot;,
+    &quot;product&quot;: &quot;Cod fillets, 5 kg case&quot;,
+    &quot;on_hand_weight&quot;: &quot;449.9999184296&quot;,
+    &quot;cold_room&quot;: &quot;-17.5&quot;,
+    &quot;price_eur&quot;: null,
+    &quot;on_hand_unit&quot;: &quot;lb&quot;,
+    &quot;price_usd&quot;: &quot;64&quot;,
+    &quot;_conflicts&quot;: &quot;{}&quot;,
+    &quot;_units&quot;: &quot;{}&quot;
+  },
+  {
+    &quot;line_id&quot;: &quot;US-4&quot;,
+    &quot;sku&quot;: &quot;P-400&quot;,
+    &quot;product&quot;: &quot;Shrimp, 2 kg bag&quot;,
+    &quot;on_hand_weight&quot;: null,
+    &quot;cold_room&quot;: &quot;-20&quot;,
+    &quot;price_eur&quot;: null,
+    &quot;on_hand_unit&quot;: null,
+    &quot;price_usd&quot;: &quot;38&quot;,
+    &quot;_conflicts&quot;: &quot;{}&quot;,
+    &quot;_units&quot;: &quot;{}&quot;
+  }
+]</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioStockLineA</span>
+<span class="out">LINE_ID  SKU    PRODUCT                     ON_HAND_WEIGHT  COLD_ROOM             PRICE_EUR  ON_HAND_UNIT  PRICE_USD  _CONFLICTS  _UNITS
+EU-1     P-100  Frozen peas, 10 kg case     1200            -19.5                 18.4                                {}          {}
+EU-2     P-200  Vanilla ice cream, 5 L tub  800             -21                   24.9                                {}          {}
+EU-3     P-300  Cod fillets, 5 kg case      450             -18.2                 61                                  {}          {}
+US-1     P-100  Frozen peas, 10 kg case     1000.17117585   -18.8888888888888889             lb            19.9       {}          {}
+US-2     P-200  Vanilla ice cream, 5 L tub  700.0018890788  -21                              lb            26.5       {}          {}
+US-3     P-300  Cod fillets, 5 kg case      449.9999184296  -17.5                            lb            64         {}          {}
+US-4     P-400  Shrimp, 2 kg bag                            -20                                            38         {}          {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 40-stock.yaml</span>
+<span class="out">Applied metric &quot;scenario_useu_stock_a&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_useu_stock_a -o json</span>
+<span class="out">{
+  &quot;name&quot;: &quot;scenario_useu_stock_a&quot;,
+  &quot;title&quot;: &quot;Stock des deux entrepôts&quot;,
+  &quot;definition&quot;: {
+    &quot;measures&quot;: [
+      {
+        &quot;column&quot;: &quot;on_hand&quot;,
+        &quot;unit&quot;: &quot;kg&quot;,
+        &quot;definition&quot;: &quot;sum(on_hand_weight), by sku&quot;
+      },
+      {
+        &quot;column&quot;: &quot;warmest_room&quot;,
+        &quot;unit&quot;: &quot;°C&quot;,
+        &quot;definition&quot;: &quot;max(cold_room), by sku&quot;
+      }
+    ]
+  },
+  &quot;columns&quot;: [
+    &quot;sku&quot;,
+    &quot;on_hand&quot;,
+    &quot;warmest_room&quot;,
+    &quot;_disputed&quot;
+  ],
+  &quot;rows&quot;: [
+    {
+      &quot;_disputed&quot;: 0,
+      &quot;on_hand&quot;: 2200.17117585,
+      &quot;sku&quot;: &quot;P-100&quot;,
+      &quot;warmest_room&quot;: -18.8888888888888889
+    },
+    {
+      &quot;_disputed&quot;: 0,
+      &quot;on_hand&quot;: 1500.0018890788,
+      &quot;sku&quot;: &quot;P-200&quot;,
+      &quot;warmest_room&quot;: -21
+    },
+    {
+      &quot;_disputed&quot;: 0,
+      &quot;on_hand&quot;: 899.9999184296,
+      &quot;sku&quot;: &quot;P-300&quot;,
+      &quot;warmest_room&quot;: -17.5
+    },
+    {
+      &quot;_disputed&quot;: 0,
+      &quot;on_hand&quot;: null,
+      &quot;sku&quot;: &quot;P-400&quot;,
+      &quot;warmest_room&quot;: -20
+    }
+  ],
+  &quot;truncated&quot;: false,
+  &quot;dataAsOf&quot;: &quot;2026-12-16T21:38:15Z&quot;,
+  &quot;dataAsOfHeldBy&quot;: {
+    &quot;connector&quot;: &quot;scenario-useu-dallas-a&quot;,
+    &quot;endpoint&quot;: &quot;default&quot;
+  },
+  &quot;definitionVersion&quot;: 1
+}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_useu_stock_a</span>
+<span class="out">Stock des deux entrepôts
+
+SKU    ON_HAND          WARMEST_ROOM          _DISPUTED
+P-100  2200.17117585    -18.8888888888888889  0
+P-200  1500.0018890788  -21                   0
+P-300  899.9999184296   -17.5                 0
+P-400                   -20                   0
+
+  on_hand: kg
+  warmest_room: °C
+  on_hand = sum(on_hand_weight), by sku
+  warmest_room = max(cold_room), by sku
+  data as of: 2026-12-16T21:38:15Z (held by scenario-useu-dallas-a/default)</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="convert-result" aria-labelledby="convert-result-tab" tabindex="0" hidden><dl class="facts"><dt>P-100</dt><dd>2200.17 kg · warmest -18.89 °C</dd><dt>P-200</dt><dd>1500 kg · warmest -21 °C</dd><dt>P-300</dt><dd>900 kg · warmest -17.5 °C</dd><dt>P-400</dt><dd>unknown · warmest -20 °C</dd></dl><p class="sources">preuves: replay.log, 01-lyon-run.json, 02-dallas-run.json, 05-r2-heat.json, 06-r3-reach.json, 09-stock.json, 11-stock-us.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-reader" aria-labelledby="reader-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="reader-title">Un responsable américain lit des lb</h2>
+      <p>L&#x27;affichage du tenant, en unités US.</p><ul class="prose-list"><li>system: us</li><li>P-100: 4850,55 lb, -2 °F</li><li>le stocké ne bouge pas: -o json garde les kg et les °C</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Présentation seule</strong><p>Rien n&#x27;est recalculé ni stocké autrement. Une note sous le tableau le dit.</p></div></li><li><span class="n">2</span><div><strong>Le chiffre garde ses chiffres</strong><p>-18,8888… °C stocké se lit -2.00000 °F: 3 à 6 chiffres significatifs.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Les chiffres convertis à côté des chiffres stockés, jamais à leur place.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Lire"><button type="button" role="tab" id="reader-manifest-tab" data-view="manifest" aria-controls="reader-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="reader-commands-tab" data-view="commands" aria-controls="reader-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="reader-result-tab" data-view="result" aria-controls="reader-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-manifest" id="reader-manifest" aria-labelledby="reader-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/50-us-display.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 50-us-display.yaml — a US reader: the tenant&#x27;s display in US units. Presentation only: nothing stored, computed or</span></span><span class="line"><span class="comment"># compared moves; the doors show each figure in lb and °F beside the stored one (icreated/lumnik#2522, #2523).</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Units</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: us-reader</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">display</span>:</span><span class="line">    <span class="key">locale</span>: en-US</span><span class="line hl">    <span class="key">system</span>: us</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="reader-commands" aria-labelledby="reader-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm units apply -f 50-us-display.yaml</span>
+<span class="out">Applied units &quot;us-reader&quot; (revision 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm units get</span>
+<span class="out">NAME       LOCALE  SYSTEM  UNITS  SOURCE  REVISION
+us-reader  en-US   us             own     1</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_useu_stock_a -o json</span>
+<span class="out">{
+  &quot;name&quot;: &quot;scenario_useu_stock_a&quot;,
+  &quot;title&quot;: &quot;Stock des deux entrepôts&quot;,
+  &quot;definition&quot;: {
+    &quot;measures&quot;: [
+      {
+        &quot;column&quot;: &quot;on_hand&quot;,
+        &quot;unit&quot;: &quot;kg&quot;,
+        &quot;definition&quot;: &quot;sum(on_hand_weight), by sku&quot;
+      },
+      {
+        &quot;column&quot;: &quot;warmest_room&quot;,
+        &quot;unit&quot;: &quot;°C&quot;,
+        &quot;definition&quot;: &quot;max(cold_room), by sku&quot;
+      }
+    ]
+  },
+  &quot;columns&quot;: [
+    &quot;sku&quot;,
+    &quot;on_hand&quot;,
+    &quot;warmest_room&quot;,
+    &quot;_disputed&quot;
+  ],
+  &quot;rows&quot;: [
+    {
+      &quot;_disputed&quot;: 0,
+      &quot;on_hand&quot;: 2200.17117585,
+      &quot;sku&quot;: &quot;P-100&quot;,
+      &quot;warmest_room&quot;: -18.8888888888888889
+    },
+    {
+      &quot;_disputed&quot;: 0,
+      &quot;on_hand&quot;: 1500.0018890788,
+      &quot;sku&quot;: &quot;P-200&quot;,
+      &quot;warmest_room&quot;: -21
+    },
+    {
+      &quot;_disputed&quot;: 0,
+      &quot;on_hand&quot;: 899.9999184296,
+      &quot;sku&quot;: &quot;P-300&quot;,
+      &quot;warmest_room&quot;: -17.5
+    },
+    {
+      &quot;_disputed&quot;: 0,
+      &quot;on_hand&quot;: null,
+      &quot;sku&quot;: &quot;P-400&quot;,
+      &quot;warmest_room&quot;: -20
+    }
+  ],
+  &quot;truncated&quot;: false,
+  &quot;dataAsOf&quot;: &quot;2026-12-16T21:38:15Z&quot;,
+  &quot;dataAsOfHeldBy&quot;: {
+    &quot;connector&quot;: &quot;scenario-useu-dallas-a&quot;,
+    &quot;endpoint&quot;: &quot;default&quot;
+  },
+  &quot;definitionVersion&quot;: 1,
+  &quot;display&quot;: {
+    &quot;units&quot;: {
+      &quot;on_hand&quot;: &quot;lb&quot;,
+      &quot;warmest_room&quot;: &quot;°F&quot;
+    },
+    &quot;rows&quot;: [
+      {
+        &quot;on_hand&quot;: 4850.55,
+        &quot;warmest_room&quot;: -2.00000
+      },
+      {
+        &quot;on_hand&quot;: 3306.94,
+        &quot;warmest_room&quot;: -5.80
+      },
+      {
+        &quot;on_hand&quot;: 1984.16,
+        &quot;warmest_room&quot;: 0.50
+      },
+      {
+        &quot;on_hand&quot;: null,
+        &quot;warmest_room&quot;: -4.00
+      }
+    ]
+  }
+}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_useu_stock_a</span>
+<span class="out">Stock des deux entrepôts
+
+SKU    ON_HAND     WARMEST_ROOM  _DISPUTED
+P-100  4850.55 lb  -2.00000 °F   0
+P-200  3306.94 lb  -5.80 °F      0
+P-300  1984.16 lb  0.50 °F       0
+P-400              -4.00 °F      0
+
+  on_hand: lb (stored in kg)
+  warmest_room: °F (stored in °C)
+  figures in the tenant&#x27;s display (lm units get); -o json keeps the stored ones
+  on_hand = sum(on_hand_weight), by sku
+  warmest_room = max(cold_room), by sku
+  data as of: 2026-12-16T21:38:15Z (held by scenario-useu-dallas-a/default)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioStockLineA --filter sku=P-100</span>
+<span class="out">LINE_ID  SKU    PRODUCT                  ON_HAND_WEIGHT  COLD_ROOM    PRICE_EUR  ON_HAND_UNIT  PRICE_USD  _CONFLICTS  _UNITS
+EU-1     P-100  Frozen peas, 10 kg case  2646 lb         -3.10 °F     18.4                                {}          {}
+US-1     P-100  Frozen peas, 10 kg case  2205 lb         -2.00000 °F             lb            19.9       {}          {}</span>
+<span class="note">note: figures in the tenant&#x27;s display (lm units get); -o json keeps the stored ones</span>
+
+<span class="cmd"><span class="prompt">$</span> lm units rm</span>
+<span class="out">units removed: your tenant reads the shared display again, else the default</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="reader-result" aria-labelledby="reader-result-tab" tabindex="0" hidden><dl class="facts"><dt>display</dt><dd>on_hand in lb · warmest_room in °F</dd><dt>P-100</dt><dd>4850.55 lb · warmest -2 °F</dd><dt>P-200</dt><dd>3306.94 lb · warmest -5.8 °F</dd><dt>P-300</dt><dd>1984.16 lb · warmest 0.5 °F</dd><dt>P-400</dt><dd>unknown · warmest -4 °F</dd></dl><p class="sources">preuves: replay.log, 01-lyon-run.json, 02-dallas-run.json, 05-r2-heat.json, 06-r3-reach.json, 09-stock.json, 11-stock-us.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>Chaque prix garde sa devise: aucun prix n&#x27;est comparé d&#x27;un entrepôt à l&#x27;autre.</li><li>L&#x27;affichage vaut pour tout le tenant, pas pour un utilisateur.</li><li>Données synthétiques.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>

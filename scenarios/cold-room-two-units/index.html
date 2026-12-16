@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deux modèles de capteurs, une seule unité — lumnik</title>
+<meta name="description" content="Lire toutes les chambres froides en °C, quand un modèle de capteur écrit en °F, sans script sur le flux. Deux modèles de capteurs publient leurs relevés sur Kafka. Le modèle A écrit en °C, le modèle B en °F. Le message ne dit pas l&#x27;unité. Avant: 14 °F se lit +14 °C, une chambre qui dégèle. Une ligne déclare l&#x27;unité du modèle B. Après: -10 °C, et chaque lecteur lit des °C.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/cold-room-two-units/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/cold-room-two-units/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>Deux modèles de capteurs, une seule unité</h1>
+    <p class="goal"><strong>Objectif</strong> Lire toutes les chambres froides en °C, quand un modèle de capteur écrit en °F, sans script sur le flux.</p>
+    <p class="lede">Deux modèles de capteurs publient leurs relevés sur Kafka. Le modèle A écrit en °C, le modèle B en °F. Le message ne dit pas l&#x27;unité.</p><ul class="lede-list"><li>avant: 14 °F se lit +14 °C, une chambre qui dégèle</li><li>une ligne déclare l&#x27;unité du modèle B</li><li>après: -10 °C, et chaque lecteur lit des °C</li></ul>
+    <ul class="tags"><li class="tag edition edition-pro"><a href="https://docs.lumnik.io/editions/">lumnik Pro</a></li><li class="tag">Chaîne du froid</li><li class="tag">IoT</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Metric</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-sources" data-step="sources" aria-current="step"><span class="num">1 · Brancher</span><span class="sub">Kafka, deux topics</span></a><a href="#step-before" data-step="before"><span class="num">2 · Avant</span><span class="sub">Unité non dite</span></a><a href="#step-after" data-step="after"><span class="num">3 · Après</span><span class="sub">Une ligne</span></a></nav>
+  <section class="step" id="step-sources" aria-labelledby="sources-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="sources-title">Deux modèles, deux topics</h2>
+      <p>Chaque modèle publie ses relevés sur son topic. Le connecteur Kafka les pose tels quels.</p><ul class="prose-list"><li>modèle A: chambre CR1, en °C</li><li>modèle B: chambre CR2, en °F</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Rien ne convertit en route</strong><p>Kafka pose chaque message 1:1, aucun script ne tourne sur un flux. C&#x27;est pourquoi un script de conversion ne pouvait pas tourner.</p></div></li><li><span class="n">2</span><div><strong>Des nombres</strong><p>Chaque température arrive en nombre.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Les deux topics arrivent tels quels, trois relevés chacun.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Brancher"><button type="button" role="tab" id="sources-source-tab" data-view="source" aria-controls="sources-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="sources-manifest-tab" data-view="manifest" aria-controls="sources-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="sources-commands-tab" data-view="commands" aria-controls="sources-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="sources-result-tab" data-view="result" aria-controls="sources-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="sources-source" aria-labelledby="sources-source-tab" tabindex="0"><figure class="source"><figcaption>model-a.jsonl</figcaption><pre class="code">{&quot;reading_id&quot;:&quot;A-001&quot;,&quot;sensor&quot;:&quot;CR1-A&quot;,&quot;room&quot;:&quot;CR1&quot;,&quot;read_at&quot;:&quot;2026-12-16T06:00:00Z&quot;,&quot;temperature&quot;:-18.4}
+{&quot;reading_id&quot;:&quot;A-002&quot;,&quot;sensor&quot;:&quot;CR1-A&quot;,&quot;room&quot;:&quot;CR1&quot;,&quot;read_at&quot;:&quot;2026-12-16T06:10:00Z&quot;,&quot;temperature&quot;:-18.1}
+{&quot;reading_id&quot;:&quot;A-003&quot;,&quot;sensor&quot;:&quot;CR1-A&quot;,&quot;room&quot;:&quot;CR1&quot;,&quot;read_at&quot;:&quot;2026-12-16T06:20:00Z&quot;,&quot;temperature&quot;:-17.6}</pre></figure><figure class="source"><figcaption>model-b.jsonl</figcaption><pre class="code">{&quot;reading_id&quot;:&quot;B-001&quot;,&quot;sensor&quot;:&quot;CR2-B&quot;,&quot;room&quot;:&quot;CR2&quot;,&quot;read_at&quot;:&quot;2026-12-16T06:00:00Z&quot;,&quot;temperature&quot;:-0.9}
+{&quot;reading_id&quot;:&quot;B-002&quot;,&quot;sensor&quot;:&quot;CR2-B&quot;,&quot;room&quot;:&quot;CR2&quot;,&quot;read_at&quot;:&quot;2026-12-16T06:10:00Z&quot;,&quot;temperature&quot;:0.5}
+{&quot;reading_id&quot;:&quot;B-003&quot;,&quot;sensor&quot;:&quot;CR2-B&quot;,&quot;room&quot;:&quot;CR2&quot;,&quot;read_at&quot;:&quot;2026-12-16T06:20:00Z&quot;,&quot;temperature&quot;:14.0}</pre></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="sources-manifest" aria-labelledby="sources-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-model-a.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># Sensor model A&#x27;s readings, as its topic carries them: one JSON message per reading, landed 1:1.</span></span><span class="line"><span class="comment"># Model A writes degrees Celsius. Nothing in the message says so.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-coldroom-model-a-a</span><span class="line">  <span class="key">connector_type</span>: kafka</span><span class="line">  <span class="key">scopes</span>: [cold-room-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">name</span>: scenario_coldroom_model_a_a</span><span class="line">  <span class="key">brokers</span>: host.docker.internal:29094</span><span class="line hl">  <span class="key">topic</span>: scenario.coldroom-model-a.a</span><span class="line">  <span class="key">format</span>: json</span></code></pre><div class="file"><span class="filename">manifests/11-model-b.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># Sensor model B&#x27;s readings, as its topic carries them: one JSON message per reading, landed 1:1.</span></span><span class="line"><span class="comment"># Model B, made for the US market, writes degrees Fahrenheit. Nothing in the message says so.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-coldroom-model-b-a</span><span class="line">  <span class="key">connector_type</span>: kafka</span><span class="line">  <span class="key">scopes</span>: [cold-room-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">name</span>: scenario_coldroom_model_b_a</span><span class="line">  <span class="key">brokers</span>: host.docker.internal:29094</span><span class="line hl">  <span class="key">topic</span>: scenario.coldroom-model-b.a</span><span class="line">  <span class="key">format</span>: json</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="sources-commands" aria-labelledby="sources-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f manifests/10-model-a.yaml</span>
+<span class="out">Applied connector &quot;scenario-coldroom-model-a-a&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f manifests/11-model-b.yaml</span>
+<span class="out">Applied connector &quot;scenario-coldroom-model-b-a&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-coldroom-model-a-a</span>
+<span class="out">run scheduled: 2effd200-cb2b-40ea-b751-f2b2ede45338</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 2effd200-cb2b-40ea-b751-f2b2ede45338</span>
+<span class="out">ID        CONNECTOR                    ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+2effd200  scenario-coldroom-model-a-a  default   Completed  3   3    0        0             2026-12-16 21:32  2026-12-16 21:32  2026-12-16 21:32</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-coldroom-model-b-a</span>
+<span class="out">run scheduled: 4aad19f3-dd18-421d-96a5-e08b0faae17e</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 4aad19f3-dd18-421d-96a5-e08b0faae17e</span>
+<span class="out">ID        CONNECTOR                    ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+4aad19f3  scenario-coldroom-model-b-a  default   Completed  3   3    0        0             2026-12-16 21:32  2026-12-16 21:32  2026-12-16 21:32</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="sources-result" aria-labelledby="sources-result-tab" tabindex="0" hidden><dl class="facts"><dt>scenario-coldroom-model-a-a</dt><dd>IN 3 · OUT 3</dd><dt>scenario-coldroom-model-b-a</dt><dd>IN 3 · OUT 3</dd></dl><p class="sources">preuves: replay.log, 02-b003-before.json, 03-rooms-before.json, 05-b003-after.json, 06-rooms-after.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-before" aria-labelledby="before-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="before-title">14 °F se lit +14 °C</h2>
+      <p>L&#x27;Entité fusionne les deux modèles. Sa colonne dit °C. Rien ne dit que le modèle B écrit des °F.</p><ul class="prose-list"><li>le relevé B-003 vaut 14</li><li>CR2: la plus chaude à 14, lue +14 °C</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Pas de devinette</strong><p>lumnik ne devine pas une unité d&#x27;après les valeurs. Sans déclaration, rien n&#x27;avertit.</p></div></li><li><span class="n">2</span><div><strong>La métrique</strong><p>La plus chaude et la moyenne de chaque chambre, en °C.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Sans unité déclarée, les deux modèles se mélangent.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Avant"><button type="button" role="tab" id="before-manifest-tab" data-view="manifest" aria-controls="before-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="before-commands-tab" data-view="commands" aria-controls="before-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="before-result-tab" data-view="result" aria-controls="before-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-manifest" id="before-manifest" aria-labelledby="before-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/30-reading-before.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># Before: both models fused into one reading, the column declared in °C — and model B&#x27;s numbers taken as they come.</span></span><span class="line"><span class="comment"># lumnik never guesses a unit from values (« numbers around 0 must be °F »): nothing here says model B writes °F.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioColdRoomReadingA</span><span class="line"><span class="key">match</span>: [reading_id]</span><span class="line"><span class="key">scopes</span>: [cold-room-a]</span><span class="line"><span class="key">columns</span>:</span><span class="line hl">  <span class="key">temperature</span>: { unit: °C, label: Température }</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_coldroom_model_a_a</span><span class="line">    <span class="key">map</span>: { reading_id: reading_id, sensor: sensor, room: room, read_at: read_at, temperature: temperature }</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_coldroom_model_b_a</span><span class="line">    <span class="key">map</span>: { reading_id: reading_id, sensor: sensor, room: room, read_at: read_at, temperature: temperature }</span></code></pre><div class="file"><span class="filename">manifests/40-rooms.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># Each cold room&#x27;s warmest and average reading, in °C: the figure a cold-chain operator watches against -15 °C.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_coldroom_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: cold-room-a</span><span class="line">  <span class="key">title</span>: Chambres froides</span><span class="line">  <span class="key">description</span>: La lecture la plus chaude et la moyenne de chaque chambre froide.</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioColdRoomReadingA</span><span class="line">  <span class="key">by</span>: [room]</span><span class="line">  <span class="key">measures</span>:</span><span class="line hl">    <span class="key">warmest</span>: { max: temperature, unit: °C }</span><span class="line hl">    <span class="key">average</span>: { avg: temperature, unit: °C }</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="before-commands" aria-labelledby="before-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm entity apply -f manifests/30-reading-before.yaml</span>
+<span class="out">Applied entity &quot;ScenarioColdRoomReadingA&quot; → connector.&quot;v_scenariocoldroomreadinga&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f manifests/40-rooms.yaml</span>
+<span class="out">Applied metric &quot;scenario_coldroom_a&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioColdRoomReadingA --filter reading_id=B-003 -o json</span>
+<span class="out">[
+  {
+    &quot;reading_id&quot;: &quot;B-003&quot;,
+    &quot;sensor&quot;: &quot;CR2-B&quot;,
+    &quot;room&quot;: &quot;CR2&quot;,
+    &quot;read_at&quot;: &quot;2026-12-16T06:20:00Z&quot;,
+    &quot;temperature&quot;: &quot;14&quot;,
+    &quot;_conflicts&quot;: &quot;{}&quot;
+  }
+]</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_coldroom_a -o json</span>
+<span class="out">{
+  &quot;name&quot;: &quot;scenario_coldroom_a&quot;,
+  &quot;title&quot;: &quot;Chambres froides&quot;,
+  &quot;definition&quot;: {
+    &quot;measures&quot;: [
+      {
+        &quot;column&quot;: &quot;warmest&quot;,
+        &quot;unit&quot;: &quot;°C&quot;,
+        &quot;definition&quot;: &quot;max(temperature), by room&quot;
+      },
+      {
+        &quot;column&quot;: &quot;average&quot;,
+        &quot;unit&quot;: &quot;°C&quot;,
+        &quot;definition&quot;: &quot;avg(temperature), by room&quot;
+      }
+    ]
+  },
+  &quot;columns&quot;: [
+    &quot;room&quot;,
+    &quot;warmest&quot;,
+    &quot;average&quot;,
+    &quot;_disputed&quot;
+  ],
+  &quot;rows&quot;: [
+    {
+      &quot;_disputed&quot;: 0,
+      &quot;average&quot;: -18.0333333333333333,
+      &quot;room&quot;: &quot;CR1&quot;,
+      &quot;warmest&quot;: -17.6
+    },
+    {
+      &quot;_disputed&quot;: 0,
+      &quot;average&quot;: 4.5333333333333333,
+      &quot;room&quot;: &quot;CR2&quot;,
+      &quot;warmest&quot;: 14
+    }
+  ],
+  &quot;truncated&quot;: false,
+  &quot;dataAsOf&quot;: &quot;2026-12-16T20:32:37.852971Z&quot;,
+  &quot;dataAsOfHeldBy&quot;: {
+    &quot;connector&quot;: &quot;scenario-coldroom-model-a-a&quot;,
+    &quot;endpoint&quot;: &quot;default&quot;
+  },
+  &quot;definitionVersion&quot;: 1
+}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_coldroom_a</span>
+<span class="out">Chambres froides
+
+ROOM  WARMEST  AVERAGE               _DISPUTED
+CR1   -17.6    -18.0333333333333333  0
+CR2   14       4.5333333333333333    0
+
+  warmest: °C
+  average: °C
+  warmest = max(temperature), by room
+  average = avg(temperature), by room
+  data as of: 2026-12-16T20:32:37.852971Z (held by scenario-coldroom-model-a-a/default)</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="before-result" aria-labelledby="before-result-tab" tabindex="0" hidden><dl class="facts"><dt>B-003</dt><dd>temperature 14</dd><dt>CR1</dt><dd>warmest -17.6 °C · average -18.03 °C</dd><dt>CR2</dt><dd>warmest 14 °C · average 4.53 °C</dd></dl><p class="sources">preuves: replay.log, 02-b003-before.json, 03-rooms-before.json, 05-b003-after.json, 06-rooms-after.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-after" aria-labelledby="after-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="after-title">Une ligne, et CR2 lit -10 °C</h2>
+      <p>La source du modèle B dit son unité.</p><ul class="prose-list"><li>units: { temperature: °F }</li><li>chaque relevé du modèle B est converti en °C, avant toute lecture</li><li>CR2: la plus chaude -10 °C, moyenne -15,26 °C; CR1 ne bouge pas</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Le stocké reste</strong><p>Le topic et la table du modèle B gardent 14.</p></div></li><li><span class="n">2</span><div><strong>Tous les lecteurs</strong><p>Tout ce qui lit l&#x27;Entité lit des °C.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une ligne par source suffit, sans script sur le flux.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Après"><button type="button" role="tab" id="after-manifest-tab" data-view="manifest" aria-controls="after-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="after-commands-tab" data-view="commands" aria-controls="after-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="after-result-tab" data-view="result" aria-controls="after-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-manifest" id="after-manifest" aria-labelledby="after-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/31-reading.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># After: one line says what model B writes. Its readings are converted into the column&#x27;s unit inside its own branch of</span></span><span class="line"><span class="comment"># the view, before fusion: every reader after the Entity — a metric, a process, an export, Ask — reads °C only.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioColdRoomReadingA</span><span class="line"><span class="key">match</span>: [reading_id]</span><span class="line"><span class="key">scopes</span>: [cold-room-a]</span><span class="line"><span class="key">columns</span>:</span><span class="line">  <span class="key">temperature</span>: { unit: °C, label: Température }</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_coldroom_model_a_a</span><span class="line">    <span class="key">map</span>: { reading_id: reading_id, sensor: sensor, room: room, read_at: read_at, temperature: temperature }</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_coldroom_model_b_a</span><span class="line">    <span class="key">map</span>: { reading_id: reading_id, sensor: sensor, room: room, read_at: read_at, temperature: temperature }</span><span class="line hl">    <span class="key">units</span>: { temperature: °F }</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="after-commands" aria-labelledby="after-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm entity apply -f manifests/31-reading.yaml</span>
+<span class="out">Applied entity &quot;ScenarioColdRoomReadingA&quot; → connector.&quot;v_scenariocoldroomreadinga&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioColdRoomReadingA --filter reading_id=B-003 -o json</span>
+<span class="out">[
+  {
+    &quot;reading_id&quot;: &quot;B-003&quot;,
+    &quot;sensor&quot;: &quot;CR2-B&quot;,
+    &quot;room&quot;: &quot;CR2&quot;,
+    &quot;read_at&quot;: &quot;2026-12-16T06:20:00Z&quot;,
+    &quot;temperature&quot;: &quot;-10&quot;,
+    &quot;_conflicts&quot;: &quot;{}&quot;
+  }
+]</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_coldroom_a -o json</span>
+<span class="out">{
+  &quot;name&quot;: &quot;scenario_coldroom_a&quot;,
+  &quot;title&quot;: &quot;Chambres froides&quot;,
+  &quot;definition&quot;: {
+    &quot;measures&quot;: [
+      {
+        &quot;column&quot;: &quot;warmest&quot;,
+        &quot;unit&quot;: &quot;°C&quot;,
+        &quot;definition&quot;: &quot;max(temperature), by room&quot;
+      },
+      {
+        &quot;column&quot;: &quot;average&quot;,
+        &quot;unit&quot;: &quot;°C&quot;,
+        &quot;definition&quot;: &quot;avg(temperature), by room&quot;
+      }
+    ]
+  },
+  &quot;columns&quot;: [
+    &quot;room&quot;,
+    &quot;warmest&quot;,
+    &quot;average&quot;,
+    &quot;_disputed&quot;
+  ],
+  &quot;rows&quot;: [
+    {
+      &quot;_disputed&quot;: 0,
+      &quot;average&quot;: -18.0333333333333333,
+      &quot;room&quot;: &quot;CR1&quot;,
+      &quot;warmest&quot;: -17.6
+    },
+    {
+      &quot;_disputed&quot;: 0,
+      &quot;average&quot;: -15.2592592592592593,
+      &quot;room&quot;: &quot;CR2&quot;,
+      &quot;warmest&quot;: -10
+    }
+  ],
+  &quot;truncated&quot;: false,
+  &quot;dataAsOf&quot;: &quot;2026-12-16T20:32:37.852971Z&quot;,
+  &quot;dataAsOfHeldBy&quot;: {
+    &quot;connector&quot;: &quot;scenario-coldroom-model-a-a&quot;,
+    &quot;endpoint&quot;: &quot;default&quot;
+  },
+  &quot;definitionVersion&quot;: 2
+}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_coldroom_a</span>
+<span class="out">Chambres froides
+
+ROOM  WARMEST  AVERAGE               _DISPUTED
+CR1   -17.6    -18.0333333333333333  0
+CR2   -10      -15.2592592592592593  0
+
+  warmest: °C
+  average: °C
+  warmest = max(temperature), by room
+  average = avg(temperature), by room
+  data as of: 2026-12-16T20:32:37.852971Z (held by scenario-coldroom-model-a-a/default)</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="after-result" aria-labelledby="after-result-tab" tabindex="0" hidden><dl class="facts"><dt>B-003</dt><dd>temperature -10</dd><dt>CR1</dt><dd>warmest -17.6 °C · average -18.03 °C</dd><dt>CR2</dt><dd>warmest -10 °C · average -15.26 °C</dd></dl><p class="sources">preuves: replay.log, 02-b003-before.json, 03-rooms-before.json, 05-b003-after.json, 06-rooms-after.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>La conversion croit la déclaration. Un modèle B passé aux °C serait converti à tort, jusqu&#x27;à ce que sa source le dise.</li><li>Un capteur qui écrit des dixièmes de degré n&#x27;a pas d&#x27;unité au catalogue: il demanderait une formule. Il est laissé de côté.</li><li>La moyenne garde les chiffres que calcule la base.</li><li>Données synthétiques.</li></ul></section>
+  <section class="try"><p>Ce scénario demande lumnik Pro.</p><a class="try-button" href="../../offre.html">Voir l&#x27;offre →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>
