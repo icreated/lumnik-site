@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dépôt legacy fermé: une perte acceptée reste confirmée — lumnik</title>
+<meta name="description" content="Montrer que confirmé ne veut pas dire complet: une perte acceptée, par quelqu&#x27;un, laisse le chiffre confirmé sans le changer. Confirmé ne veut pas dire complet. Nantes ferme son ancien dépôt: son dernier export a deux lignes tronquées, et le serveur qui les a écrites n&#x27;existe plus. Deux lignes en lettres mortes: 2,6 %, healthy, non confirmé. La responsable lit les deux lettres, et accepte qu&#x27;elles ne reviendront pas: lm dlq discard. 2,6 %, healthy, confirmé: le chiffre n&#x27;a pas bougé. Confirmé dit aussi: chaque perte restante a été acceptée explicitement.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/loss-accepted-still-confirmed/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/loss-accepted-still-confirmed/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>Dépôt legacy fermé: une perte acceptée reste confirmée</h1>
+    <p class="goal"><strong>Objectif</strong> Montrer que confirmé ne veut pas dire complet: une perte acceptée, par quelqu&#x27;un, laisse le chiffre confirmé sans le changer.</p>
+    <p class="lede">Confirmé ne veut pas dire complet. Nantes ferme son ancien dépôt: son dernier export a deux lignes tronquées, et le serveur qui les a écrites n&#x27;existe plus.</p><ul class="lede-list"><li>deux lignes en lettres mortes: 2,6 %, healthy, non confirmé</li><li>la responsable lit les deux lettres, et accepte qu&#x27;elles ne reviendront pas: lm dlq discard</li><li>2,6 %, healthy, confirmé: le chiffre n&#x27;a pas bougé</li><li>confirmé dit aussi: chaque perte restante a été acceptée explicitement</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Logistique</li><li class="tag">Supply chain</li><li class="tag">WMS</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Metric</li><li class="tag kind">Vital</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-declare" data-step="declare" aria-current="step"><span class="num">1 · Déclarer</span><span class="sub">Deux sites, une règle</span></a><a href="#step-morning" data-step="morning"><span class="num">2 · Le matin</span><span class="sub">Deux lignes tronquées</span></a><a href="#step-accept" data-step="accept"><span class="num">3 · Accepter</span><span class="sub">lm dlq discard</span></a></nav>
+  <section class="step" id="step-declare" aria-labelledby="declare-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="declare-title">Nantes et son ancien dépôt, un taux, une règle</h2>
+      <p>Le même distributeur que late-orders-in-the-dead-letters. Le site de Nantes et son ancien dépôt déposent chacun livraisons-&lt;jour&gt;.csv.</p><ul class="prose-list"><li>un connecteur par site, une Entité qui les réunit</li><li>une vital juge le taux de retard: watch au-delà de 5 %, critical au-delà de 8 %</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>La même règle</strong><p>Ce qui change ici n&#x27;est pas la règle: c&#x27;est ce qu&#x27;on fait des lignes perdues.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Le chiffre et sa règle sont déclarés comme ailleurs.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/10-nantes.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-nantes.yaml — the Nantes warehouse&#x27;s delivery export: one line per order delivered the day before: the date</span></span><span class="line"><span class="comment"># promised to the customer, the date delivered, and the delay in days its system computed.</span></span><span class="line"><span class="comment"># A drop folder on the distributor&#x27;s SFTP server: each new file is read once.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-loss-nantes-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [loss-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2470</span><span class="line">    <span class="key">user</span>: wms</span><span class="line">    <span class="key">path</span>: /nantes/livraisons-*.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_LOSS_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">expects</span>:</span><span class="line">    <span class="key">every</span>: day</span><span class="line">    <span class="key">by</span>: <span class="str">&quot;07:00&quot;</span></span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    on-error:</span><span class="line">      <span class="key">fields</span>: { promised_on: dlq, delivered_on: dlq }</span><span class="line">      <span class="key">default</span>: soft</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-date: { column: promised_on, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span><span class="line">      - parse-number: { column: days_late, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-date: { column: delivered_on, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/11-depot.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 11-depot.yaml — the old Nantes depot&#x27;s delivery export, as late-orders-in-the-dead-letters reads its warehouses.</span></span><span class="line"><span class="comment"># The depot closes: this is the last export its system writes, and that system is then gone.</span></span><span class="line"><span class="comment"># A drop folder on the distributor&#x27;s SFTP server: each new file is read once.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-loss-depot-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [loss-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2470</span><span class="line">    <span class="key">user</span>: wms</span><span class="line">    <span class="key">path</span>: /depot/livraisons-*.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_LOSS_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">expects</span>:</span><span class="line">    <span class="key">every</span>: day</span><span class="line">    <span class="key">by</span>: <span class="str">&quot;07:00&quot;</span></span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    on-error:</span><span class="line">      <span class="key">fields</span>: { promised_on: dlq, delivered_on: dlq }</span><span class="line">      <span class="key">default</span>: soft</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-date: { column: promised_on, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span><span class="line">      - parse-number: { column: days_late, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-date: { column: delivered_on, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/20-delivery.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-delivery.yaml — one line per order delivered, the two Nantes sites in one Entity. days_late is the delay each</span></span><span class="line"><span class="comment"># warehouse system computes; above 0, the customer waited.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioLossDeliveryA</span><span class="line"><span class="key">match</span>: [order_id]</span><span class="line"><span class="key">scopes</span>: [loss-a]</span><span class="line"><span class="key">columns</span>:</span><span class="line">  <span class="key">warehouse</span>: { label: <span class="str">&quot;Site&quot;</span> }</span><span class="line">  <span class="key">days_late</span>: { label: <span class="str">&quot;Days late&quot;</span>, description: <span class="str">&quot;Delivered minus promised, in calendar days; above 0 is late.&quot;</span> }</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_loss_nantes_a</span><span class="line">    <span class="key">map</span>: { order_id: order_id, customer: customer, promised_on: promised_on, delivered_on: delivered_on,</span><span class="line">           <span class="key">days_late</span>: days_late, warehouse: warehouse }</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_loss_depot_a</span><span class="line">    <span class="key">map</span>: { order_id: order_id, customer: customer, promised_on: promised_on, delivered_on: delivered_on,</span><span class="line">           <span class="key">days_late</span>: days_late, warehouse: warehouse }</span></code></pre><div class="file"><span class="filename">manifests/30-late-share.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-late-share.yaml — the share of orders delivered after their promised date, both Nantes sites: one row, stored,</span></span><span class="line"><span class="comment"># the number 40-vital.yaml judges.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_loss_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: loss-a</span><span class="line">  <span class="key">title</span>: Livraisons en retard (Nantes)</span><span class="line">  <span class="key">description</span>: La part des commandes livrées après la date promise au client, les deux sites de Nantes ensemble.</span><span class="line">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioLossDeliveryA</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">delivered</span>: { count: rows }</span><span class="line">    <span class="key">late</span>: { count: rows, where: [days_late&gt;0] }</span><span class="line">    <span class="key">share</span>: { formula: <span class="str">&quot;round(late / delivered * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/40-vital.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-vital.yaml — the rule over 30-late-share.yaml: watch past 5 %, critical past 8 % of orders delivered late.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line hl"><span class="key">kind</span>: Vital</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-loss-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">metric</span>: scenario_loss_a</span><span class="line">  <span class="key">measure</span>: share</span><span class="line">  <span class="key">owner</span>: Supply chain</span><span class="line">  <span class="key">above</span>:</span><span class="line">    <span class="key">watch</span>: 5</span><span class="line">    <span class="key">critical</span>: 8</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-nantes.yaml</span>
+<span class="out">Applied connector &quot;scenario-loss-nantes-a&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f 11-depot.yaml</span>
+<span class="out">Applied connector &quot;scenario-loss-depot-a&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-delivery.yaml</span>
+<span class="out">Applied entity &quot;ScenarioLossDeliveryA&quot; → connector.&quot;v_scenariolossdeliverya&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-late-share.yaml</span>
+<span class="out">Applied metric &quot;scenario_loss_a&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm vital apply -f 40-vital.yaml</span>
+<span class="out">Applied vital &quot;scenario-loss-a&quot; (revision 3)</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>every source</dt><dd>expects: every: day, by the replay&#x27;s deadline (02:06 UTC)</dd><dt>vital</dt><dd>vital:scenario-loss-a: share above 5 watch, above 8 critical</dd></dl><p class="sources">preuves: replay.log, 00-deadline.json, 20-run-nantes.json, 21-run-depot.json, 25-status.json, 25-status-check.txt, 26-metric.json, 30-letters.json, 33-status.json, 33-status-check.txt, 34-metric.json, 90-held.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-morning" aria-labelledby="morning-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="morning-title">Le dernier export du dépôt a deux lignes tronquées: le chiffre n&#x27;est pas confirmé</h2>
+      <p>Le disque du serveur du dépôt a lâché pendant l&#x27;écriture: deux lignes n&#x27;ont que la commande et le client.</p><ul class="prose-list"><li>le run du dépôt est Completed: IN 30, OUT 28, 2 lettres mortes</li><li>le taux: 2 en retard sur 78, 2,6 %, healthy</li><li>lm status: healthy / unknown / no, rows in the dead letters; --check sort en 1</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Aucun geste ne les ramène</strong><p>Le serveur qui les a écrites n&#x27;existe plus: ces deux commandes ne reviendront pas.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Deux lignes perdues suffisent à refuser la confirmation.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Le matin"><button type="button" role="tab" id="morning-source-tab" data-view="source" aria-controls="morning-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="morning-commands-tab" data-view="commands" aria-controls="morning-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="morning-result-tab" data-view="result" aria-controls="morning-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="morning-source" aria-labelledby="morning-source-tab" tabindex="0"><figure class="source"><figcaption>nantes-livraisons-2026-12-18.csv</figcaption><pre class="code">order_id;warehouse;customer;promised_on;delivered_on;days_late
+NA-001;Nantes;C-0172;2026-12-18;2026-12-18;0
+NA-002;Nantes;C-0109;2026-12-18;2026-12-18;0
+NA-003;Nantes;C-0031;2026-12-18;2026-12-18;0
+NA-004;Nantes;C-0168;2026-12-18;2026-12-18;0
+NA-005;Nantes;C-0056;2026-12-18;2026-12-18;0
+NA-006;Nantes;C-0029;2026-12-19;2026-12-18;-1
+NA-007;Nantes;C-0155;2026-12-18;2026-12-18;0
+NA-008;Nantes;C-0001;2026-12-18;2026-12-18;0
+NA-009;Nantes;C-0005;2026-12-18;2026-12-18;0
+NA-010;Nantes;C-0086;2026-12-18;2026-12-18;0
+NA-011;Nantes;C-0020;2026-12-18;2026-12-18;0
+NA-012;Nantes;C-0119;2026-12-18;2026-12-18;0
+NA-013;Nantes;C-0175;2026-12-19;2026-12-18;-1
+NA-014;Nantes;C-0048;2026-12-19;2026-12-18;-1
+NA-015;Nantes;C-0152;2026-12-18;2026-12-18;0
+NA-016;Nantes;C-0153;2026-12-18;2026-12-18;0
+NA-017;Nantes;C-0089;2026-12-18;2026-12-18;0
+NA-018;Nantes;C-0117;2026-12-18;2026-12-18;0
+NA-019;Nantes;C-0031;2026-12-19;2026-12-18;-1</pre><p class="source-more">… 31 lignes de plus</p></figure><figure class="source"><figcaption>ancien-depot-livraisons-2026-12-18.csv</figcaption><pre class="code">order_id;warehouse;customer;promised_on;delivered_on;days_late
+DE-001;Nantes (old depot);C-0048;2026-12-18;2026-12-18;0
+DE-002;Nantes (old depot);C-0109;2026-12-18;2026-12-18;0
+DE-003;Nantes (old depot);C-0004;2026-12-19;2026-12-18;-1
+DE-004;Nantes (old depot);C-0063;2026-12-18;2026-12-18;0
+DE-005;Nantes (old depot);C-0050;2026-12-19;2026-12-18;-1
+DE-006;Nantes (old depot);C-0089;2026-12-18;2026-12-18;0
+DE-007;Nantes (old depot);C-0023;2026-12-18;2026-12-18;0
+DE-008;Nantes (old depot);C-0051;2026-12-19;2026-12-18;-1
+DE-009;Nantes (old depot);C-0173;2026-12-15;2026-12-18;3
+DE-010;Nantes (old depot);C-0107;2026-12-18;2026-12-18;0
+DE-011;Nantes (old depot);C-0141;2026-12-18;2026-12-18;0
+DE-012;Nantes (old depot);C-0005;2026-12-18;2026-12-18;0
+DE-013;Nantes (old depot);C-0096;2026-12-18;2026-12-18;0
+DE-014;Nantes (old depot);C-0062;2026-12-18;2026-12-18;0
+DE-015;Nantes (old depot);C-0025;2026-12-18;2026-12-18;0
+DE-016;Nantes (old depot);C-0099;2026-12-19;2026-12-18;-1
+DE-017;Nantes (old depot);C-0147;2026-12-18;2026-12-18;0
+DE-018;Nantes (old depot);C-0179;2026-12-18;2026-12-18;0
+DE-019;Nantes (old depot);C-0044;2026-12-19;2026-12-18;-1</pre><p class="source-more">… 11 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="morning-commands" aria-labelledby="morning-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-loss-nantes-a</span>
+<span class="out">run scheduled: 6dba7051-b59f-4314-a190-ce7970f6e86a</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 6dba7051-b59f-4314-a190-ce7970f6e86a</span>
+<span class="out">ID        CONNECTOR               ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+6dba7051  scenario-loss-nantes-a  default   Completed  50  50   0        0             2026-12-19 01:05  2026-12-19 01:05  2026-12-19 01:04</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-loss-depot-a</span>
+<span class="out">run scheduled: dc1fbc38-b65d-4f00-890a-8703c7faa27f</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get dc1fbc38-b65d-4f00-890a-8703c7faa27f</span>
+<span class="out">ID        CONNECTOR              ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+dc1fbc38  scenario-loss-depot-a  default   Completed  30  28   2        2             2026-12-19 01:05  2026-12-19 01:05  2026-12-19 01:04</span>
+<span class="note">⚠ 2 rows quarantined — see: lm dlq list --run dc1fbc38-b65d-4f00-890a-8703c7faa27f</span>
+
+<span class="cmd"><span class="prompt">$</span> lm status scenario-loss-a</span>
+<span class="out">RULE             BUSINESS  TRUST    CONFIRMED  DATA AS OF        REASON
+scenario-loss-a  healthy   unknown  no         2026-12-19 01:04  scenario-loss-depot-a/default: rows in the dead letters, not replayed or discarded
+
+scenario-loss-a
+  scenario-loss-depot-a/default: rows in the dead letters, not replayed or discarded
+    path: vital:scenario-loss-a &gt; metric:scenario_loss_a &gt; entity:ScenarioLossDeliveryA &gt; table:connector.t_scenario_loss_depot_a &gt; endpoint:scenario-loss-depot-a/default</span>
+
+<span class="cmd"><span class="prompt">$</span> lm status scenario-loss-a --check</span>
+<span class="out">LUX WARNING - 1 rule not confirmed (scenario-loss-a: unknown)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_loss_a</span>
+<span class="out">Livraisons en retard (Nantes)
+
+DELIVERED  LATE  SHARE  _DISPUTED
+78         2     2.6    0
+
+  share: %
+  delivered = count(rows)
+  late = count(rows) filter (days_late&gt;0)
+  share = formula(round((late / delivered) * 100, 1))
+  data as of: 2026-12-19T00:04:45Z (held by scenario-loss-depot-a/default)
+  computed 2026-12-19T00:05:59.031427Z</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="morning-result" aria-labelledby="morning-result-tab" tabindex="0" hidden><dl class="facts"><dt>Nantes</dt><dd>Completed · IN 50 · OUT 50 · dead letters 0</dd><dt>the old depot</dt><dd>Completed · IN 30 · OUT 28 · dead letters 2</dd><dt>share</dt><dd>2 late of 78: 2.6 %</dd><dt>lm status</dt><dd>healthy / unknown / no</dd><dt>--check</dt><dd>exit 1</dd></dl><p class="sources">preuves: replay.log, 00-deadline.json, 20-run-nantes.json, 21-run-depot.json, 25-status.json, 25-status-check.txt, 26-metric.json, 30-letters.json, 33-status.json, 33-status-check.txt, 34-metric.json, 90-held.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-accept" aria-labelledby="accept-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="accept-title">La perte est acceptée: le chiffre est confirmé, et n&#x27;a pas bougé</h2>
+      <p>La responsable lit les deux lettres (lm dlq get: le fichier, la ligne, ce qui est venu), puis les écarte.</p><ul class="prose-list"><li>lm dlq discard --connector … --endpoint default: 2 lettres closes</li><li>le taux: toujours 2 en retard sur 78, 2,6 %</li><li>lm status: healthy / attested / yes; --check sort en 0: LUX OK</li><li>lm dlq get garde DISCARDED et l&#x27;heure</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Confirmé n&#x27;est pas complet</strong><p>Chaque source a livré comme déclaré, le chiffre est calculé sur ce qu&#x27;elles ont livré, et chaque perte restante a été acceptée.</p></div></li><li><span class="n">2</span><div><strong>Inconfortable, et voulu</strong><p>Deux commandes manquent pour de bon. Le chiffre est vert et confirmé. La lettre garde la trace de l&#x27;acceptation.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Accepter une perte confirme le chiffre sans le corriger.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Accepter"><button type="button" role="tab" id="accept-commands-tab" data-view="commands" aria-controls="accept-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="accept-result-tab" data-view="result" aria-controls="accept-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="accept-commands" aria-labelledby="accept-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm dlq list --connector scenario-loss-depot-a --endpoint default</span>
+<span class="out">ID        CONNECTOR              RUN       REASON           ATTEMPTS  RESOLUTION  MESSAGE
+56330712  scenario-loss-depot-a  dc1fbc38  MalformedSource  1                     /depot/livraisons-2026-12-18.csv:31 — Record has 3 values bu…
+edd1af47  scenario-loss-depot-a  dc1fbc38  MalformedSource  1                     /depot/livraisons-2026-12-18.csv:30 — Record has 3 values bu…</span>
+
+<span class="cmd"><span class="prompt">$</span> lm dlq get 56330712-8be7-4116-ae71-1e6ccec66920</span>
+<span class="out">ID:        56330712-8be7-4116-ae71-1e6ccec66920
+Connector: scenario-loss-depot-a (57c44e27-e5e1-424c-b36f-b724ff868b0c)
+Run:       dc1fbc38-b65d-4f00-890a-8703c7faa27f
+Reason:    MalformedSource
+Attempts:  1
+Message:   /depot/livraisons-2026-12-18.csv:31 — Record has 3 values but 6 columns are declared
+Detail:    {&quot;file&quot;:&quot;/depot/livraisons-2026-12-18.csv&quot;,&quot;line&quot;:31,&quot;message&quot;:&quot;Record has 3 values but 6 columns are declared&quot;}
+Payload:   {&quot;raw&quot;:[&quot;DE-030&quot;,&quot;Nantes (old depot)&quot;,&quot;C-0117&quot;],&quot;file&quot;:&quot;/depot/livraisons-2026-12-18.csv&quot;,&quot;line&quot;:31}
+Resolution: open</span>
+
+<span class="cmd"><span class="prompt">$</span> lm dlq discard --connector scenario-loss-depot-a --endpoint default</span>
+<span class="out">discarded: 2 dead letter(s)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm status scenario-loss-a</span>
+<span class="out">RULE             BUSINESS  TRUST     CONFIRMED  DATA AS OF        REASON
+scenario-loss-a  healthy   attested  yes        2026-12-19 01:04
+
+scenario-loss-a
+  no trust reason: every source attests this result</span>
+
+<span class="cmd"><span class="prompt">$</span> lm status scenario-loss-a --check</span>
+<span class="out">LUX OK - 1 rule healthy and confirmed</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_loss_a</span>
+<span class="out">Livraisons en retard (Nantes)
+
+DELIVERED  LATE  SHARE  _DISPUTED
+78         2     2.6    0
+
+  share: %
+  delivered = count(rows)
+  late = count(rows) filter (days_late&gt;0)
+  share = formula(round((late / delivered) * 100, 1))
+  data as of: 2026-12-19T00:04:45Z (held by scenario-loss-depot-a/default)
+  computed 2026-12-19T00:05:59.031427Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm dlq get 56330712-8be7-4116-ae71-1e6ccec66920</span>
+<span class="out">ID:        56330712-8be7-4116-ae71-1e6ccec66920
+Connector: scenario-loss-depot-a (57c44e27-e5e1-424c-b36f-b724ff868b0c)
+Run:       dc1fbc38-b65d-4f00-890a-8703c7faa27f
+Reason:    MalformedSource
+Attempts:  1
+Message:   /depot/livraisons-2026-12-18.csv:31 — Record has 3 values but 6 columns are declared
+Detail:    {&quot;file&quot;:&quot;/depot/livraisons-2026-12-18.csv&quot;,&quot;line&quot;:31,&quot;message&quot;:&quot;Record has 3 values but 6 columns are declared&quot;}
+Payload:   {&quot;raw&quot;:[&quot;DE-030&quot;,&quot;Nantes (old depot)&quot;,&quot;C-0117&quot;],&quot;file&quot;:&quot;/depot/livraisons-2026-12-18.csv&quot;,&quot;line&quot;:31}
+Resolution: DISCARDED, 2026-12-19 01:06</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="accept-result" aria-labelledby="accept-result-tab" tabindex="0" hidden><dl class="facts"><dt>letters</dt><dd>2, MalformedSource, discarded</dd><dt>share</dt><dd>2 late of 78: 2.6 %</dd><dt>lm status</dt><dd>healthy / attested / yes</dd><dt>--check</dt><dd>exit 0</dd></dl><p class="sources">preuves: replay.log, 00-deadline.json, 20-run-nantes.json, 21-run-depot.json, 25-status.json, 25-status-check.txt, 26-metric.json, 30-letters.json, 33-status.json, 33-status-check.txt, 34-metric.json, 90-held.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>Lux ne dit pas si les deux commandes étaient à l&#x27;heure: on ne le saura pas.</li><li>Lux enregistre l&#x27;acceptation, pas qu&#x27;accepter était juste.</li><li>lm dlq get dit quand la perte a été acceptée, pas encore par qui: l&#x27;auteur est enregistré, aucune porte ne le lit (icreated/lumnik#2570). lm run accept-loss, pour une valeur vidée, le dit.</li><li>lm status demande le rôle intégrateur: un utilisateur lit lm vital list et get seulement.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>
