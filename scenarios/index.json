@@ -856,7 +856,7 @@
       "slug": "expected-export-did-not-come",
       "title": "ERP legacy: l'export comptable qui ne vient pas devient une décision, pas un zéro",
       "goal": "Déclarer quand un export est attendu, distinguer un export vide d'un export absent, et ouvrir une seule décision quand le fichier ne vient pas.",
-      "lede": "Un export qui s'arrête ne dit rien. Le run est Completed, la table garde les lignes de la veille, et rien ne dit que le fichier n'est pas venu. Zéro ligne ne prouve rien non plus: un lendemain de jour férié, l'export vide est normal.\n- chaque filiale déclare son échéance: expects: every: day, by\n- un fichier écrit avant l'échéance est livré, même vide\n- un fichier absent ouvre une seule décision, qui cite le dernier fichier lu\n- le fichier en retard remet l'observation au vert; la décision reste comme trace",
+      "lede": "Un export qui s'arrête ne dit rien. Le run est Completed, la table garde les lignes de la veille, et rien ne dit que le fichier n'est pas venu. Zéro ligne ne prouve rien non plus: un lendemain de jour férié, l'export vide est normal.\n- chaque filiale déclare son échéance: expects: every: day, by\n- un fichier écrit avant l'échéance est livré, même vide\n- un fichier absent ouvre une seule décision, qui cite le dernier fichier lu\n- le fichier en retard remet l'observation au vert; la décision reste comme trace\n- une vital juge un chiffre sur les deux exports: vert, mais non confirmé tant que le sud manque",
       "tags": {
         "domain": [
           "Finance",
@@ -864,12 +864,15 @@
           "ERP"
         ],
         "kinds": [
-          "Connector"
+          "Connector",
+          "Entity",
+          "Metric",
+          "Vital"
         ]
       },
       "edition": "open",
-      "replayedAt": "2026-12-03",
-      "evidenceDigest": "sha256:d728038b1de829798460eadb41fa443b09e6c91d79def2d6d34bef362fcdbf85"
+      "replayedAt": "2026-12-19",
+      "evidenceDigest": "sha256:d4ba3776f53958434d1cc22bc163ef0b65f12ff4eab7c1fe6e02f1018ff44844"
     },
     {
       "slug": "export-that-lies",
@@ -1277,6 +1280,28 @@
       "evidenceDigest": "sha256:26c755d59429711eada4823f2ddcbb4a3257906b77336a8d158754ffcc0326f8"
     },
     {
+      "slug": "late-orders-in-the-dead-letters",
+      "title": "WMS legacy: le retard était dans les lignes perdues",
+      "goal": "Montrer un chiffre vert que Lux refuse de confirmer, le geste qui relit les lignes perdues, et le vrai chiffre: rouge.",
+      "lede": "Un chiffre presque complet n'est pas neutre. Trois entrepôts envoient leurs livraisons chaque matin. Lyon change de WMS: ses dates changent de format, ses lignes partent en lettres mortes, et le taux de retard reste vert.\n- une vital juge le taux de retard: watch au-delà de 5 %, critical au-delà de 8 %\n- les lignes de Lyon attendent en lettres mortes: 4,0 %, healthy, non confirmé\n- la source lit les deux formats, Lyon est relu, les lettres sont closes par ce run\n- 9,2 %, critical, confirmé: le changement de WMS a perdu les lignes et ralenti l'entrepôt",
+      "tags": {
+        "domain": [
+          "Logistique",
+          "Supply chain",
+          "WMS"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Vital"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-19",
+      "evidenceDigest": "sha256:699fdf69e7c4d65ed70e9ae335f90f539a7bc4a01bb22bd1894a27ead06b0840"
+    },
+    {
       "slug": "legacy-desktop-exports",
       "title": "Un parc de machines réparti dans trois bases legacy",
       "goal": "Réunir en un seul parc les exports OpenEdge, FoxPro et Access de trois ateliers, chacun lu dans son format et son encodage, et voir la seule machine où deux registres divergent.",
@@ -1359,6 +1384,28 @@
       "edition": "open",
       "replayedAt": "2026-12-02",
       "evidenceDigest": "sha256:da6b2a3b56746ce7a8f6944908abc8bcd7c86105ac2d2107e3ff3b456f8eb187"
+    },
+    {
+      "slug": "loss-accepted-still-confirmed",
+      "title": "Dépôt legacy fermé: une perte acceptée reste confirmée",
+      "goal": "Montrer que confirmé ne veut pas dire complet: une perte acceptée, par quelqu'un, laisse le chiffre confirmé sans le changer.",
+      "lede": "Confirmé ne veut pas dire complet. Nantes ferme son ancien dépôt: son dernier export a deux lignes tronquées, et le serveur qui les a écrites n'existe plus.\n- deux lignes en lettres mortes: 2,6 %, healthy, non confirmé\n- la responsable lit les deux lettres, et accepte qu'elles ne reviendront pas: lm dlq discard\n- 2,6 %, healthy, confirmé: le chiffre n'a pas bougé\n- confirmé dit aussi: chaque perte restante a été acceptée explicitement",
+      "tags": {
+        "domain": [
+          "Logistique",
+          "Supply chain",
+          "WMS"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Vital"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-19",
+      "evidenceDigest": "sha256:320667fe2b32751a81742aea6e359706bdf77250e08a10c755b90b555326d459"
     },
     {
       "slug": "made-to-order-supplier-slows-down",

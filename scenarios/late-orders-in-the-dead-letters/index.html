@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WMS legacy: le retard était dans les lignes perdues — lumnik</title>
+<meta name="description" content="Montrer un chiffre vert que Lux refuse de confirmer, le geste qui relit les lignes perdues, et le vrai chiffre: rouge. Un chiffre presque complet n&#x27;est pas neutre. Trois entrepôts envoient leurs livraisons chaque matin. Lyon change de WMS: ses dates changent de format, ses lignes partent en lettres mortes, et le taux de retard reste vert. Une vital juge le taux de retard: watch au-delà de 5 %, critical au-delà de 8 %. Les lignes de Lyon attendent en lettres mortes: 4,0 %, healthy, non confirmé. La source lit les deux formats, Lyon est relu, les lettres sont closes par ce run. 9,2 %, critical, confirmé: le changement de WMS a perdu les lignes et ralenti l&#x27;entrepôt.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/late-orders-in-the-dead-letters/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/late-orders-in-the-dead-letters/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>WMS legacy: le retard était dans les lignes perdues</h1>
+    <p class="goal"><strong>Objectif</strong> Montrer un chiffre vert que Lux refuse de confirmer, le geste qui relit les lignes perdues, et le vrai chiffre: rouge.</p>
+    <p class="lede">Un chiffre presque complet n&#x27;est pas neutre. Trois entrepôts envoient leurs livraisons chaque matin. Lyon change de WMS: ses dates changent de format, ses lignes partent en lettres mortes, et le taux de retard reste vert.</p><ul class="lede-list"><li>une vital juge le taux de retard: watch au-delà de 5 %, critical au-delà de 8 %</li><li>les lignes de Lyon attendent en lettres mortes: 4,0 %, healthy, non confirmé</li><li>la source lit les deux formats, Lyon est relu, les lettres sont closes par ce run</li><li>9,2 %, critical, confirmé: le changement de WMS a perdu les lignes et ralenti l&#x27;entrepôt</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Logistique</li><li class="tag">Supply chain</li><li class="tag">WMS</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Metric</li><li class="tag kind">Vital</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-declare" data-step="declare" aria-current="step"><span class="num">1 · Déclarer</span><span class="sub">Trois entrepôts, une règle</span></a><a href="#step-morning-1" data-step="morning-1"><span class="num">2 · Matin 1</span><span class="sub">Les trois exports viennent</span></a><a href="#step-morning-2" data-step="morning-2"><span class="num">3 · Matin 2</span><span class="sub">Lyon change de WMS</span></a><a href="#step-letters" data-step="letters"><span class="num">4 · Les lettres</span><span class="sub">Ce qui attend</span></a><a href="#step-fix" data-step="fix"><span class="num">5 · Le geste</span><span class="sub">Relire Lyon</span></a></nav>
+  <section class="step" id="step-declare" aria-labelledby="declare-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="declare-title">Trois sources, un taux, une règle déclarée</h2>
+      <p>Chaque entrepôt dépose livraisons-&lt;jour&gt;.csv dans son dossier SFTP: la date promise, la date livrée, le retard calculé par son WMS.</p><ul class="prose-list"><li>un connecteur par entrepôt, une Entité qui les réunit</li><li>on-error: dlq sur les dates: une date illisible ne compte jamais comme à l&#x27;heure</li><li>une métrique calcule la part des commandes en retard, une vital la juge</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Deux réponses, jamais une</strong><p>lm status répond deux fois: ce que dit la règle (BUSINESS), et si les données dessous sont venues comme déclaré (TRUST).</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Le chiffre, sa règle et ses sources sont déclarés dans des manifestes.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/10-lyon.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-lyon.yaml — the Lyon warehouse&#x27;s delivery export: one line per order delivered the day</span></span><span class="line"><span class="comment"># before: the date promised to the customer, the date delivered, and the delay in days its system computed.</span></span><span class="line"><span class="comment"># A drop folder on the distributor&#x27;s SFTP server: each new file is read once.</span></span><span class="line"><span class="comment"># Lyon&#x27;s export comes from its new warehouse system, which writes dates as dd/MM/yyyy. The source still reads them</span></span><span class="line"><span class="comment"># as ISO, the format of the system Lyon left.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># A delivery date that cannot be read must never count as on time: on-error sends that row to the dead letters, as</span></span><span class="line"><span class="comment"># it was read. The three warehouses declare it alike.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-late-lyon-b</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [late-b]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2468</span><span class="line">    <span class="key">user</span>: wms</span><span class="line">    <span class="key">path</span>: /lyon/livraisons-*.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_LATE_B_SFTP</span><span class="line">    <span class="comment"># The fingerprint the server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">expects</span>:</span><span class="line">    <span class="key">every</span>: day</span><span class="line">    <span class="key">by</span>: <span class="str">&quot;07:00&quot;</span></span><span class="line">  <span class="key">mapping</span>:</span><span class="line hl">    on-error:</span><span class="line hl">      <span class="key">fields</span>: { promised_on: dlq, delivered_on: dlq }</span><span class="line">      <span class="key">default</span>: soft</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-date: { column: promised_on, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span><span class="line">      - parse-number: { column: days_late, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-date: { column: delivered_on, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/11-lille.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 11-lille.yaml — the Lille warehouse&#x27;s delivery export: one line per order delivered the day</span></span><span class="line"><span class="comment"># before: the date promised to the customer, the date delivered, and the delay in days its system computed.</span></span><span class="line"><span class="comment"># A drop folder on the distributor&#x27;s SFTP server: each new file is read once.</span></span><span class="line"><span class="comment"># Lille&#x27;s warehouse system writes dates as ISO.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># A delivery date that cannot be read must never count as on time: on-error sends that row to the dead letters, as</span></span><span class="line"><span class="comment"># it was read. The three warehouses declare it alike.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-late-lille-b</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [late-b]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2468</span><span class="line">    <span class="key">user</span>: wms</span><span class="line">    <span class="key">path</span>: /lille/livraisons-*.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_LATE_B_SFTP</span><span class="line">    <span class="comment"># The fingerprint the server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">expects</span>:</span><span class="line">    <span class="key">every</span>: day</span><span class="line">    <span class="key">by</span>: <span class="str">&quot;07:00&quot;</span></span><span class="line">  <span class="key">mapping</span>:</span><span class="line hl">    on-error:</span><span class="line hl">      <span class="key">fields</span>: { promised_on: dlq, delivered_on: dlq }</span><span class="line">      <span class="key">default</span>: soft</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-date: { column: promised_on, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span><span class="line">      - parse-number: { column: days_late, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-date: { column: delivered_on, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/12-nantes.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 12-nantes.yaml — the Nantes warehouse&#x27;s delivery export: one line per order delivered the day</span></span><span class="line"><span class="comment"># before: the date promised to the customer, the date delivered, and the delay in days its system computed.</span></span><span class="line"><span class="comment"># A drop folder on the distributor&#x27;s SFTP server: each new file is read once.</span></span><span class="line"><span class="comment"># Nantes&#x27;s warehouse system writes dates as ISO.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># A delivery date that cannot be read must never count as on time: on-error sends that row to the dead letters, as</span></span><span class="line"><span class="comment"># it was read. The three warehouses declare it alike.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-late-nantes-b</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [late-b]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2468</span><span class="line">    <span class="key">user</span>: wms</span><span class="line">    <span class="key">path</span>: /nantes/livraisons-*.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_LATE_B_SFTP</span><span class="line">    <span class="comment"># The fingerprint the server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">expects</span>:</span><span class="line">    <span class="key">every</span>: day</span><span class="line">    <span class="key">by</span>: <span class="str">&quot;07:00&quot;</span></span><span class="line">  <span class="key">mapping</span>:</span><span class="line hl">    on-error:</span><span class="line hl">      <span class="key">fields</span>: { promised_on: dlq, delivered_on: dlq }</span><span class="line">      <span class="key">default</span>: soft</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-date: { column: promised_on, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span><span class="line">      - parse-number: { column: days_late, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-date: { column: delivered_on, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/20-delivery.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-delivery.yaml — one line per order delivered, the three warehouses in one Entity. days_late is the delay each</span></span><span class="line"><span class="comment"># warehouse system computes: the delivery date minus the promised date, in calendar days; above 0, the customer waited.</span></span><span class="line"><span class="comment"># The system&#x27;s own column, not an Entity duration: a metric does not read an Entity&#x27;s durations, and a vital refuses a</span></span><span class="line"><span class="comment"># metric that declares its own.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioDeliveryB</span><span class="line"><span class="key">match</span>: [order_id]</span><span class="line"><span class="key">scopes</span>: [late-b]</span><span class="line"><span class="key">columns</span>:</span><span class="line">  <span class="key">warehouse</span>: { label: <span class="str">&quot;Warehouse&quot;</span> }</span><span class="line">  <span class="key">days_late</span>: { label: <span class="str">&quot;Days late&quot;</span>, description: <span class="str">&quot;Delivered minus promised, in calendar days; above 0 is late.&quot;</span> }</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_late_lyon_b</span><span class="line">    <span class="key">map</span>: { order_id: order_id, customer: customer, promised_on: promised_on, delivered_on: delivered_on,</span><span class="line">           <span class="key">days_late</span>: days_late, warehouse: warehouse }</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_late_lille_b</span><span class="line">    <span class="key">map</span>: { order_id: order_id, customer: customer, promised_on: promised_on, delivered_on: delivered_on,</span><span class="line">           <span class="key">days_late</span>: days_late, warehouse: warehouse }</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_late_nantes_b</span><span class="line">    <span class="key">map</span>: { order_id: order_id, customer: customer, promised_on: promised_on, delivered_on: delivered_on,</span><span class="line">           <span class="key">days_late</span>: days_late, warehouse: warehouse }</span></code></pre><div class="file"><span class="filename">manifests/30-late-share.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-late-share.yaml — the share of orders delivered after their promised date, the three warehouses together: one</span></span><span class="line"><span class="comment"># row, stored, the number 40-vital.yaml judges.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_late_b</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: late-b</span><span class="line">  <span class="key">title</span>: Livraisons en retard</span><span class="line">  <span class="key">description</span>: La part des commandes livrées après la date promise au client, les trois entrepôts ensemble.</span><span class="line">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioDeliveryB</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">delivered</span>: { count: rows }</span><span class="line">    <span class="key">late</span>: { count: rows, where: [days_late&gt;0] }</span><span class="line">    <span class="key">share</span>: { formula: <span class="str">&quot;round(late / delivered * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/40-vital.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-vital.yaml — the rule over 30-late-share.yaml: watch past 5 %, critical past 8 % of orders delivered late.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line hl"><span class="key">kind</span>: Vital</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-late-b</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">metric</span>: scenario_late_b</span><span class="line">  <span class="key">measure</span>: share</span><span class="line">  <span class="key">owner</span>: Supply chain</span><span class="line hl">  <span class="key">above</span>:</span><span class="line">    <span class="key">watch</span>: 5</span><span class="line">    <span class="key">critical</span>: 8</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-lyon.yaml</span>
+<span class="out">Applied connector &quot;scenario-late-lyon-b&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f 11-lille.yaml</span>
+<span class="out">Applied connector &quot;scenario-late-lille-b&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f 12-nantes.yaml</span>
+<span class="out">Applied connector &quot;scenario-late-nantes-b&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-delivery.yaml</span>
+<span class="out">Applied entity &quot;ScenarioDeliveryB&quot; → connector.&quot;v_scenariodeliveryb&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-late-share.yaml</span>
+<span class="out">Applied metric &quot;scenario_late_b&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm vital apply -f 40-vital.yaml</span>
+<span class="out">Applied vital &quot;scenario-late-b&quot; (revision 2)</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>every source</dt><dd>expects: every: day, by the replay&#x27;s deadline (02:03 UTC)</dd><dt>vital</dt><dd>vital:scenario-late-b: share above 5 watch, above 8 critical</dd></dl><p class="sources">preuves: replay.log, 00-deadline.json, 20-run-lyon.json, 21-run-lille.json, 22-run-nantes.json, 26-status.json, 30-run-lyon.json, 31-run-lille.json, 32-run-nantes.json, 33-status.json, 33-status-check.txt, 34-metric.json, 40-letters.json, 52-run-lyon.json, 54-status.json, 54-status-check.txt, 55-metric.json, 90-held.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-morning-1" aria-labelledby="morning-1-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="morning-1-title">Le premier matin, tout vient: le chiffre est confirmé</h2>
+      <p>Les trois fichiers sont lus. Lyon écrit encore ses dates en ISO, avec l&#x27;ancien WMS.</p><ul class="prose-list"><li>125 commandes, 5 en retard</li><li>lm status: healthy / attested / yes</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Confirmé</strong><p>Chaque source a livré comme déclaré, et le chiffre est calculé sur ce qu&#x27;elles ont livré.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un chiffre confirmé est un chiffre dont chaque source a livré.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Matin 1"><button type="button" role="tab" id="morning-1-source-tab" data-view="source" aria-controls="morning-1-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="morning-1-commands-tab" data-view="commands" aria-controls="morning-1-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="morning-1-result-tab" data-view="result" aria-controls="morning-1-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="morning-1-source" aria-labelledby="morning-1-source-tab" tabindex="0"><figure class="source"><figcaption>lyon-livraisons-2026-12-17.csv</figcaption><pre class="code">order_id;warehouse;customer;promised_on;delivered_on;days_late
+LY-1001;Lyon;C-0155;2026-12-18;2026-12-17;-1
+LY-1002;Lyon;C-0154;2026-12-17;2026-12-17;0
+LY-1003;Lyon;C-0054;2026-12-16;2026-12-17;1
+LY-1004;Lyon;C-0074;2026-12-17;2026-12-17;0
+LY-1005;Lyon;C-0114;2026-12-17;2026-12-17;0
+LY-1006;Lyon;C-0058;2026-12-17;2026-12-17;0
+LY-1007;Lyon;C-0044;2026-12-17;2026-12-17;0
+LY-1008;Lyon;C-0004;2026-12-17;2026-12-17;0
+LY-1009;Lyon;C-0168;2026-12-17;2026-12-17;0
+LY-1010;Lyon;C-0125;2026-12-17;2026-12-17;0
+LY-1011;Lyon;C-0004;2026-12-17;2026-12-17;0
+LY-1012;Lyon;C-0144;2026-12-17;2026-12-17;0
+LY-1013;Lyon;C-0063;2026-12-17;2026-12-17;0
+LY-1014;Lyon;C-0143;2026-12-17;2026-12-17;0
+LY-1015;Lyon;C-0057;2026-12-17;2026-12-17;0
+LY-1016;Lyon;C-0135;2026-12-17;2026-12-17;0
+LY-1017;Lyon;C-0161;2026-12-17;2026-12-17;0
+LY-1018;Lyon;C-0156;2026-12-17;2026-12-17;0
+LY-1019;Lyon;C-0027;2026-12-17;2026-12-17;0</pre><p class="source-more">… 6 lignes de plus</p></figure><figure class="source"><figcaption>lille-livraisons-2026-12-17.csv</figcaption><pre class="code">order_id;warehouse;customer;promised_on;delivered_on;days_late
+LI-1001;Lille;C-0161;2026-12-17;2026-12-17;0
+LI-1002;Lille;C-0106;2026-12-18;2026-12-17;-1
+LI-1003;Lille;C-0012;2026-12-18;2026-12-17;-1
+LI-1004;Lille;C-0129;2026-12-18;2026-12-17;-1
+LI-1005;Lille;C-0034;2026-12-18;2026-12-17;-1
+LI-1006;Lille;C-0005;2026-12-18;2026-12-17;-1
+LI-1007;Lille;C-0010;2026-12-18;2026-12-17;-1
+LI-1008;Lille;C-0018;2026-12-17;2026-12-17;0
+LI-1009;Lille;C-0158;2026-12-17;2026-12-17;0
+LI-1010;Lille;C-0018;2026-12-18;2026-12-17;-1
+LI-1011;Lille;C-0138;2026-12-17;2026-12-17;0
+LI-1012;Lille;C-0026;2026-12-16;2026-12-17;1
+LI-1013;Lille;C-0105;2026-12-18;2026-12-17;-1
+LI-1014;Lille;C-0141;2026-12-17;2026-12-17;0
+LI-1015;Lille;C-0096;2026-12-17;2026-12-17;0
+LI-1016;Lille;C-0170;2026-12-17;2026-12-17;0
+LI-1017;Lille;C-0046;2026-12-17;2026-12-17;0
+LI-1018;Lille;C-0081;2026-12-18;2026-12-17;-1
+LI-1019;Lille;C-0011;2026-12-17;2026-12-17;0</pre><p class="source-more">… 31 lignes de plus</p></figure><figure class="source"><figcaption>nantes-livraisons-2026-12-17.csv</figcaption><pre class="code">order_id;warehouse;customer;promised_on;delivered_on;days_late
+NA-1001;Nantes;C-0082;2026-12-17;2026-12-17;0
+NA-1002;Nantes;C-0113;2026-12-17;2026-12-17;0
+NA-1003;Nantes;C-0166;2026-12-17;2026-12-17;0
+NA-1004;Nantes;C-0178;2026-12-17;2026-12-17;0
+NA-1005;Nantes;C-0016;2026-12-17;2026-12-17;0
+NA-1006;Nantes;C-0047;2026-12-17;2026-12-17;0
+NA-1007;Nantes;C-0046;2026-12-17;2026-12-17;0
+NA-1008;Nantes;C-0167;2026-12-17;2026-12-17;0
+NA-1009;Nantes;C-0046;2026-12-17;2026-12-17;0
+NA-1010;Nantes;C-0060;2026-12-17;2026-12-17;0
+NA-1011;Nantes;C-0004;2026-12-17;2026-12-17;0
+NA-1012;Nantes;C-0020;2026-12-17;2026-12-17;0
+NA-1013;Nantes;C-0011;2026-12-17;2026-12-17;0
+NA-1014;Nantes;C-0027;2026-12-16;2026-12-17;1
+NA-1015;Nantes;C-0085;2026-12-18;2026-12-17;-1
+NA-1016;Nantes;C-0021;2026-12-17;2026-12-17;0
+NA-1017;Nantes;C-0176;2026-12-17;2026-12-17;0
+NA-1018;Nantes;C-0178;2026-12-18;2026-12-17;-1
+NA-1019;Nantes;C-0071;2026-12-18;2026-12-17;-1</pre><p class="source-more">… 31 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="morning-1-commands" aria-labelledby="morning-1-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-late-lyon-b</span>
+<span class="out">run scheduled: 4997827f-3ceb-4ef7-98d0-d1e2f66a2613</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 4997827f-3ceb-4ef7-98d0-d1e2f66a2613</span>
+<span class="out">ID        CONNECTOR             ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+4997827f  scenario-late-lyon-b  default   Completed  25  25   0        0             2026-12-19 01:02  2026-12-19 01:02  2026-12-18 07:00</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-late-lille-b</span>
+<span class="out">run scheduled: aee28c10-3b0b-4a5c-8b09-08efd61d4365</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get aee28c10-3b0b-4a5c-8b09-08efd61d4365</span>
+<span class="out">ID        CONNECTOR              ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+aee28c10  scenario-late-lille-b  default   Completed  50  50   0        0             2026-12-19 01:02  2026-12-19 01:02  2026-12-18 07:00</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-late-nantes-b</span>
+<span class="out">run scheduled: 7316c984-13cf-48c7-92b4-07d0591fe0fc</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 7316c984-13cf-48c7-92b4-07d0591fe0fc</span>
+<span class="out">ID        CONNECTOR               ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+7316c984  scenario-late-nantes-b  default   Completed  50  50   0        0             2026-12-19 01:02  2026-12-19 01:02  2026-12-18 07:00</span>
+
+<span class="cmd"><span class="prompt">$</span> lm status scenario-late-b</span>
+<span class="out">RULE             BUSINESS  TRUST     CONFIRMED  DATA AS OF        REASON
+scenario-late-b  healthy   attested  yes        2026-12-18 07:00
+
+scenario-late-b
+  no trust reason: every source attests this result</span>
+
+<span class="cmd"><span class="prompt">$</span> lm status scenario-late-b --check</span>
+<span class="out">LUX OK - 1 rule healthy and confirmed</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="morning-1-result" aria-labelledby="morning-1-result-tab" tabindex="0" hidden><dl class="facts"><dt>Lyon</dt><dd>Completed · IN 25 · OUT 25 · dead letters 0</dd><dt>Lille</dt><dd>Completed · IN 50 · OUT 50 · dead letters 0</dd><dt>Nantes</dt><dd>Completed · IN 50 · OUT 50 · dead letters 0</dd><dt>lm status</dt><dd>healthy / attested / yes</dd></dl><p class="sources">preuves: replay.log, 00-deadline.json, 20-run-lyon.json, 21-run-lille.json, 22-run-nantes.json, 26-status.json, 30-run-lyon.json, 31-run-lille.json, 32-run-nantes.json, 33-status.json, 33-status-check.txt, 34-metric.json, 40-letters.json, 52-run-lyon.json, 54-status.json, 54-status-check.txt, 55-metric.json, 90-held.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-morning-2" aria-labelledby="morning-2-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="morning-2-title">Lyon change de WMS: le chiffre reste vert, Lux ne le confirme pas</h2>
+      <p>Le nouveau WMS de Lyon écrit 18/12/2026. La source lit l&#x27;ISO: les 25 commandes de Lyon partent en lettres mortes.</p><ul class="prose-list"><li>le run de Lyon est Completed: IN 25, OUT 0, 25 lettres mortes</li><li>le taux: 9 en retard sur 225, 4,0 %, healthy</li><li>lm status: healthy / unknown / no, rows in the dead letters, avec le chemin jusqu&#x27;à Lyon</li><li>lm status --check sort en 1: LUX WARNING</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Completed ne veut pas dire complet</strong><p>Le run a fini. Des lignes manquent. Lux le dit, le statut du run ne le dit pas.</p></div></li><li><span class="n">2</span><div><strong>Un chemin, pas une cause</strong><p>Le chemin va de la vital à l&#x27;endpoint de Lyon: ce dont le chiffre dépend.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un chiffre vert calculé sans des lignes perdues n&#x27;est pas confirmé.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Matin 2"><button type="button" role="tab" id="morning-2-source-tab" data-view="source" aria-controls="morning-2-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="morning-2-commands-tab" data-view="commands" aria-controls="morning-2-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="morning-2-result-tab" data-view="result" aria-controls="morning-2-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="morning-2-source" aria-labelledby="morning-2-source-tab" tabindex="0"><figure class="source"><figcaption>lyon-livraisons-2026-12-18.csv</figcaption><pre class="code">order_id;warehouse;customer;promised_on;delivered_on;days_late
+LY-2001;Lyon;C-0020;14/12/2026;18/12/2026;4
+LY-2002;Lyon;C-0017;19/12/2026;18/12/2026;-1
+LY-2003;Lyon;C-0117;18/12/2026;18/12/2026;0
+LY-2004;Lyon;C-0003;16/12/2026;18/12/2026;2
+LY-2005;Lyon;C-0136;18/12/2026;18/12/2026;0
+LY-2006;Lyon;C-0114;19/12/2026;18/12/2026;-1
+LY-2007;Lyon;C-0081;15/12/2026;18/12/2026;3
+LY-2008;Lyon;C-0143;18/12/2026;18/12/2026;0
+LY-2009;Lyon;C-0043;15/12/2026;18/12/2026;3
+LY-2010;Lyon;C-0050;14/12/2026;18/12/2026;4
+LY-2011;Lyon;C-0077;18/12/2026;18/12/2026;0
+LY-2012;Lyon;C-0005;18/12/2026;18/12/2026;0
+LY-2013;Lyon;C-0093;18/12/2026;18/12/2026;0
+LY-2014;Lyon;C-0073;14/12/2026;18/12/2026;4
+LY-2015;Lyon;C-0118;17/12/2026;18/12/2026;1
+LY-2016;Lyon;C-0017;18/12/2026;18/12/2026;0
+LY-2017;Lyon;C-0049;17/12/2026;18/12/2026;1
+LY-2018;Lyon;C-0043;15/12/2026;18/12/2026;3
+LY-2019;Lyon;C-0068;17/12/2026;18/12/2026;1</pre><p class="source-more">… 6 lignes de plus</p></figure><figure class="source"><figcaption>lille-livraisons-2026-12-18.csv</figcaption><pre class="code">order_id;warehouse;customer;promised_on;delivered_on;days_late
+LI-2001;Lille;C-0053;2026-12-18;2026-12-18;0
+LI-2002;Lille;C-0096;2026-12-18;2026-12-18;0
+LI-2003;Lille;C-0148;2026-12-18;2026-12-18;0
+LI-2004;Lille;C-0076;2026-12-19;2026-12-18;-1
+LI-2005;Lille;C-0066;2026-12-18;2026-12-18;0
+LI-2006;Lille;C-0067;2026-12-19;2026-12-18;-1
+LI-2007;Lille;C-0144;2026-12-18;2026-12-18;0
+LI-2008;Lille;C-0052;2026-12-18;2026-12-18;0
+LI-2009;Lille;C-0147;2026-12-18;2026-12-18;0
+LI-2010;Lille;C-0096;2026-12-18;2026-12-18;0
+LI-2011;Lille;C-0168;2026-12-18;2026-12-18;0
+LI-2012;Lille;C-0164;2026-12-18;2026-12-18;0
+LI-2013;Lille;C-0108;2026-12-19;2026-12-18;-1
+LI-2014;Lille;C-0083;2026-12-18;2026-12-18;0
+LI-2015;Lille;C-0020;2026-12-18;2026-12-18;0
+LI-2016;Lille;C-0024;2026-12-18;2026-12-18;0
+LI-2017;Lille;C-0133;2026-12-18;2026-12-18;0
+LI-2018;Lille;C-0009;2026-12-18;2026-12-18;0
+LI-2019;Lille;C-0098;2026-12-18;2026-12-18;0</pre><p class="source-more">… 31 lignes de plus</p></figure><figure class="source"><figcaption>nantes-livraisons-2026-12-18.csv</figcaption><pre class="code">order_id;warehouse;customer;promised_on;delivered_on;days_late
+NA-2001;Nantes;C-0153;2026-12-18;2026-12-18;0
+NA-2002;Nantes;C-0095;2026-12-18;2026-12-18;0
+NA-2003;Nantes;C-0029;2026-12-18;2026-12-18;0
+NA-2004;Nantes;C-0065;2026-12-18;2026-12-18;0
+NA-2005;Nantes;C-0121;2026-12-19;2026-12-18;-1
+NA-2006;Nantes;C-0167;2026-12-18;2026-12-18;0
+NA-2007;Nantes;C-0038;2026-12-19;2026-12-18;-1
+NA-2008;Nantes;C-0020;2026-12-18;2026-12-18;0
+NA-2009;Nantes;C-0075;2026-12-18;2026-12-18;0
+NA-2010;Nantes;C-0171;2026-12-18;2026-12-18;0
+NA-2011;Nantes;C-0177;2026-12-18;2026-12-18;0
+NA-2012;Nantes;C-0154;2026-12-18;2026-12-18;0
+NA-2013;Nantes;C-0095;2026-12-19;2026-12-18;-1
+NA-2014;Nantes;C-0118;2026-12-18;2026-12-18;0
+NA-2015;Nantes;C-0143;2026-12-19;2026-12-18;-1
+NA-2016;Nantes;C-0149;2026-12-18;2026-12-18;0
+NA-2017;Nantes;C-0052;2026-12-18;2026-12-18;0
+NA-2018;Nantes;C-0086;2026-12-18;2026-12-18;0
+NA-2019;Nantes;C-0026;2026-12-18;2026-12-18;0</pre><p class="source-more">… 31 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="morning-2-commands" aria-labelledby="morning-2-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-late-lyon-b</span>
+<span class="out">run scheduled: 391a38ad-41b6-4b1f-9595-d299fb3df893</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 391a38ad-41b6-4b1f-9595-d299fb3df893</span>
+<span class="out">ID        CONNECTOR             ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+391a38ad  scenario-late-lyon-b  default   Completed  25  0    25       25            2026-12-19 01:02  2026-12-19 01:02  2026-12-19 01:01</span>
+<span class="note">⚠ 25 rows quarantined — see: lm dlq list --run 391a38ad-41b6-4b1f-9595-d299fb3df893</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-late-lille-b</span>
+<span class="out">run scheduled: 507af7ba-2b29-4052-8aa1-5db801fede4f</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 507af7ba-2b29-4052-8aa1-5db801fede4f</span>
+<span class="out">ID        CONNECTOR              ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+507af7ba  scenario-late-lille-b  default   Completed  50  50   0        0             2026-12-19 01:03  2026-12-19 01:03  2026-12-19 01:01</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-late-nantes-b</span>
+<span class="out">run scheduled: f10b730c-d231-42c6-83d1-eb403b193b08</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get f10b730c-d231-42c6-83d1-eb403b193b08</span>
+<span class="out">ID        CONNECTOR               ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+f10b730c  scenario-late-nantes-b  default   Completed  50  50   0        0             2026-12-19 01:03  2026-12-19 01:03  2026-12-19 01:01</span>
+
+<span class="cmd"><span class="prompt">$</span> lm status scenario-late-b</span>
+<span class="out">RULE             BUSINESS  TRUST    CONFIRMED  DATA AS OF        REASON
+scenario-late-b  healthy   unknown  no         2026-12-19 01:01  scenario-late-lyon-b/default: rows in the dead letters, not replayed or discarded
+
+scenario-late-b
+  scenario-late-lyon-b/default: rows in the dead letters, not replayed or discarded
+    path: vital:scenario-late-b &gt; metric:scenario_late_b &gt; entity:ScenarioDeliveryB &gt; table:connector.t_scenario_late_lyon_b &gt; endpoint:scenario-late-lyon-b/default</span>
+
+<span class="cmd"><span class="prompt">$</span> lm status scenario-late-b --check</span>
+<span class="out">LUX WARNING - 1 rule not confirmed (scenario-late-b: unknown)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_late_b</span>
+<span class="out">Livraisons en retard
+
+DELIVERED  LATE  SHARE  _DISPUTED
+225        9     4.0    0
+
+  share: %
+  delivered = count(rows)
+  late = count(rows) filter (days_late&gt;0)
+  share = formula(round((late / delivered) * 100, 1))
+  data as of: 2026-12-19T00:01:54Z (held by scenario-late-lille-b/default)
+  computed 2026-12-19T00:03:14.020993Z</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="morning-2-result" aria-labelledby="morning-2-result-tab" tabindex="0" hidden><dl class="facts"><dt>Lyon</dt><dd>Completed · IN 25 · OUT 0 · dead letters 25</dd><dt>Lille</dt><dd>Completed · IN 50 · OUT 50 · dead letters 0</dd><dt>Nantes</dt><dd>Completed · IN 50 · OUT 50 · dead letters 0</dd><dt>share</dt><dd>9 late of 225: 4.0 %</dd><dt>lm status</dt><dd>healthy / unknown / no</dd><dt>--check</dt><dd>exit 1</dd></dl><p class="sources">preuves: replay.log, 00-deadline.json, 20-run-lyon.json, 21-run-lille.json, 22-run-nantes.json, 26-status.json, 30-run-lyon.json, 31-run-lille.json, 32-run-nantes.json, 33-status.json, 33-status-check.txt, 34-metric.json, 40-letters.json, 52-run-lyon.json, 54-status.json, 54-status-check.txt, 55-metric.json, 90-held.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-letters" aria-labelledby="letters-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="letters-title">Chaque lettre garde la ligne telle qu&#x27;elle est venue</h2>
+      <p>lm dlq list montre les 25 lettres de Lyon; lm dlq get en montre une.</p><ul class="prose-list"><li>la raison: promised_on: parse-date could not read the value: none of the declared formats</li><li>la ligne telle que lue: 18/12/2026</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>La raison, pas la valeur</strong><p>Le message dit quelle colonne et pourquoi, sans citer la valeur. La ligne entière est dans la lettre.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Ce qui manque au chiffre est nommé, ligne par ligne.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Les lettres"><button type="button" role="tab" id="letters-commands-tab" data-view="commands" aria-controls="letters-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="letters-result-tab" data-view="result" aria-controls="letters-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="letters-commands" aria-labelledby="letters-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm dlq list --connector scenario-late-lyon-b --endpoint default</span>
+<span class="out">ID        CONNECTOR             RUN       REASON         ATTEMPTS  RESOLUTION  MESSAGE
+f8fe3be2  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+4191b042  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+0b4b4750  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+b9c7739b  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+c353d944  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+35119e31  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+b9f48cf8  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+05325f6d  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+7efd3c8e  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+bc0a21b7  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+66c3f1ae  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+24fdf82b  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+132398b0  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+01201dcb  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+e9e95ea4  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+d64af776  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+eb89efef  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+3264dc60  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+b6b668df  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+0cacd029  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+38d63ed0  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+65b6c67f  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+b74de4c1  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+6e9bc315  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…
+5a8d3227  scenario-late-lyon-b  391a38ad  MappingFailed  1                     promised_on: parse-date could not read the value: none of th…</span>
+
+<span class="cmd"><span class="prompt">$</span> lm dlq get f8fe3be2-a467-49cc-9de4-cc49003f7113</span>
+<span class="out">ID:        f8fe3be2-a467-49cc-9de4-cc49003f7113
+Connector: scenario-late-lyon-b (d65d93e7-7d70-4ebf-9057-9560c2cd7694)
+Run:       391a38ad-41b6-4b1f-9595-d299fb3df893
+Reason:    MappingFailed
+Attempts:  1
+Message:   promised_on: parse-date could not read the value: none of the declared formats
+Detail:    {&quot;field&quot;:&quot;promised_on&quot;,&quot;message&quot;:&quot;parse-date could not read the value: none of the declared formats&quot;}
+Payload:   {&quot;customer&quot;:&quot;C-0108&quot;,&quot;order_id&quot;:&quot;LY-2025&quot;,&quot;days_late&quot;:&quot;0&quot;,&quot;warehouse&quot;:&quot;Lyon&quot;,&quot;promised_on&quot;:&quot;18/12/2026&quot;,&quot;delivered_on&quot;:&quot;18/12/2026&quot;}
+Resolution: open</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="letters-result" aria-labelledby="letters-result-tab" tabindex="0" hidden><dl class="facts"><dt>Lyon&#x27;s letters</dt><dd>25, MappingFailed</dd></dl><p class="sources">preuves: replay.log, 00-deadline.json, 20-run-lyon.json, 21-run-lille.json, 22-run-nantes.json, 26-status.json, 30-run-lyon.json, 31-run-lille.json, 32-run-nantes.json, 33-status.json, 33-status-check.txt, 34-metric.json, 40-letters.json, 52-run-lyon.json, 54-status.json, 54-status-check.txt, 55-metric.json, 90-held.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-fix" aria-labelledby="fix-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="fix-title">Lyon est relu: 9,2 %, critical, confirmé</h2>
+      <p>Le geste, dans l&#x27;ordre:</p><ul class="prose-list"><li>la source de Lyon lit les deux formats (15-lyon-fixed.yaml)</li><li>lm endpoint reset-cursor: le run suivant relit le dossier de Lyon, IN 50, OUT 50</li><li>lm dlq replayed --new-run-id: ce run a porté les lignes</li><li>le taux: 23 en retard sur 250, 9,2 %</li><li>lm status: critical / attested / yes; --check sort en 2: LUX CRITICAL</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>replayed ne rejoue rien</strong><p>Il dit qu&#x27;un run plus récent a relu les lignes. C&#x27;est le run qui a fait le travail.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Ce qui manquait n&#x27;était pas au hasard: c&#x27;était la mauvaise nouvelle.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Le geste"><button type="button" role="tab" id="fix-manifest-tab" data-view="manifest" aria-controls="fix-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="fix-commands-tab" data-view="commands" aria-controls="fix-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="fix-result-tab" data-view="result" aria-controls="fix-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-manifest" id="fix-manifest" aria-labelledby="fix-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/15-lyon-fixed.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 15-lyon-fixed.yaml — the Lyon warehouse&#x27;s delivery export: one line per order delivered the day</span></span><span class="line"><span class="comment"># before: the date promised to the customer, the date delivered, and the delay in days its system computed.</span></span><span class="line"><span class="comment"># A drop folder on the distributor&#x27;s SFTP server: each new file is read once.</span></span><span class="line hl"><span class="comment"># Fixed: the source now reads both formats, the new system&#x27;s dd/MM/yyyy and the ISO of the system Lyon left.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># A delivery date that cannot be read must never count as on time: on-error sends that row to the dead letters, as</span></span><span class="line"><span class="comment"># it was read. The three warehouses declare it alike.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-late-lyon-b</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [late-b]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2468</span><span class="line">    <span class="key">user</span>: wms</span><span class="line">    <span class="key">path</span>: /lyon/livraisons-*.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_LATE_B_SFTP</span><span class="line">    <span class="comment"># The fingerprint the server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">expects</span>:</span><span class="line">    <span class="key">every</span>: day</span><span class="line">    <span class="key">by</span>: <span class="str">&quot;07:00&quot;</span></span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    on-error:</span><span class="line">      <span class="key">fields</span>: { promised_on: dlq, delivered_on: dlq }</span><span class="line">      <span class="key">default</span>: soft</span><span class="line">    <span class="key">cell</span>:</span><span class="line hl">      - parse-date: { column: promised_on, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>, <span class="str">&quot;dd/MM/yyyy&quot;</span>] }</span><span class="line">      - parse-number: { column: days_late, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line hl">      - parse-date: { column: delivered_on, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>, <span class="str">&quot;dd/MM/yyyy&quot;</span>] }</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="fix-commands" aria-labelledby="fix-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 15-lyon-fixed.yaml</span>
+<span class="out">Applied connector &quot;scenario-late-lyon-b&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm endpoint reset-cursor scenario-late-lyon-b/default</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-late-lyon-b</span>
+<span class="out">run scheduled: cfc988ca-31e9-4b60-a1cb-845b41a9094d</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get cfc988ca-31e9-4b60-a1cb-845b41a9094d</span>
+<span class="out">ID        CONNECTOR             ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+cfc988ca  scenario-late-lyon-b  default   Completed  50  50   0        0             2026-12-19 01:03  2026-12-19 01:03  2026-12-19 01:01</span>
+
+<span class="cmd"><span class="prompt">$</span> lm dlq replayed --connector scenario-late-lyon-b --endpoint default --new-run-id cfc988ca-31e9-4b60-a1cb-845b41a9094d</span>
+<span class="out">marked replayed: 25 dead letter(s)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm status scenario-late-b</span>
+<span class="out">RULE             BUSINESS  TRUST     CONFIRMED  DATA AS OF        REASON
+scenario-late-b  critical  attested  yes        2026-12-19 01:01
+
+scenario-late-b
+  no trust reason: every source attests this result</span>
+
+<span class="cmd"><span class="prompt">$</span> lm status scenario-late-b --check</span>
+<span class="out">LUX CRITICAL - 1 rule critical (scenario-late-b)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_late_b</span>
+<span class="out">Livraisons en retard
+
+DELIVERED  LATE  SHARE  _DISPUTED
+250        23    9.2    0
+
+  share: %
+  delivered = count(rows)
+  late = count(rows) filter (days_late&gt;0)
+  share = formula(round((late / delivered) * 100, 1))
+  data as of: 2026-12-19T00:01:54Z (held by scenario-late-lille-b/default)
+  computed 2026-12-19T00:03:19.022032Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm dlq get f8fe3be2-a467-49cc-9de4-cc49003f7113</span>
+<span class="out">ID:        f8fe3be2-a467-49cc-9de4-cc49003f7113
+Connector: scenario-late-lyon-b (d65d93e7-7d70-4ebf-9057-9560c2cd7694)
+Run:       391a38ad-41b6-4b1f-9595-d299fb3df893
+Reason:    MappingFailed
+Attempts:  1
+Message:   promised_on: parse-date could not read the value: none of the declared formats
+Detail:    {&quot;field&quot;:&quot;promised_on&quot;,&quot;message&quot;:&quot;parse-date could not read the value: none of the declared formats&quot;}
+Payload:   {&quot;customer&quot;:&quot;C-0108&quot;,&quot;order_id&quot;:&quot;LY-2025&quot;,&quot;days_late&quot;:&quot;0&quot;,&quot;warehouse&quot;:&quot;Lyon&quot;,&quot;promised_on&quot;:&quot;18/12/2026&quot;,&quot;delivered_on&quot;:&quot;18/12/2026&quot;}
+Resolution: REPLAYED by run cfc988ca-31e9-4b60-a1cb-845b41a9094d, 2026-12-19 01:03</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="fix-result" aria-labelledby="fix-result-tab" tabindex="0" hidden><dl class="facts"><dt>Lyon, read again</dt><dd>Completed · IN 50 · OUT 50 · dead letters 0</dd><dt>share</dt><dd>23 late of 250: 9.2 %</dd><dt>lm status</dt><dd>critical / attested / yes</dd><dt>--check</dt><dd>exit 2</dd><dt>held</dt><dd>4.0 % then 9.2 %</dd></dl><p class="sources">preuves: replay.log, 00-deadline.json, 20-run-lyon.json, 21-run-lille.json, 22-run-nantes.json, 26-status.json, 30-run-lyon.json, 31-run-lille.json, 32-run-nantes.json, 33-status.json, 33-status-check.txt, 34-metric.json, 40-letters.json, 52-run-lyon.json, 54-status.json, 54-status-check.txt, 55-metric.json, 90-held.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>Lux ne dit pas que les lignes étaient fausses: elles étaient illisibles pour la source telle que déclarée.</li><li>Une vital lit un chiffre. « Quel entrepôt? » demande une métrique par entrepôt.</li><li>days_late est le retard calculé par le WMS. Une métrique ne lit pas les durations d&#x27;une Entité, et une vital refuse une métrique qui déclare les siennes.</li><li>lm status demande le rôle intégrateur: un utilisateur lit lm vital list et get seulement.</li><li>Le rejeu fixe l&#x27;échéance 120 minutes après son départ: chaque fichier vient avant.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>
