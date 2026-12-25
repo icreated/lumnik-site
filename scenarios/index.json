@@ -305,6 +305,30 @@
       "evidenceDigest": "sha256:18872fe713e49ae8f6f57150ad67f8f2f66a2df6e68080ddd00426700c52724f"
     },
     {
+      "slug": "class-a-part-falls-below-cover",
+      "title": "Legacy ERP: une pièce de classe A passe sous quinze jours de stock en pleine saison",
+      "goal": "Une décision quand une pièce de classe A passe sous 15 jours de stock, avec les jours et les unités qui manquent, et à chaque fournisseur le fichier de ses seules pièces de classe A.",
+      "lede": "Un distributeur de pièces de piscine, mi-mai. Chaque matin, l'ERP écrase son état de stock: 35 lignes, trois fournisseurs. La pièce qui compte ressemble aux autres.\n- une métrique stockée: jours de stock, jours sous le seuil, unités manquantes et classe ABC de chaque article\n- un Process décide quand un article de classe A passe sous le seuil\n- un Export par fournisseur, sur son propre serveur SFTP\n- l'état de stock est attendu chaque matin: absent ou coupé, rien n'est publié\n- neuf étapes: quatre décisions sur le stock, une sur le fichier absent",
+      "tags": {
+        "domain": [
+          "Achats",
+          "Stock",
+          "Distribution de pièces de piscine"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Process",
+          "App",
+          "Export"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-10",
+      "evidenceDigest": "sha256:df72b1acb3808310f8b7c0475431b3792c27505546dc1bd03967a0ed571ffa46"
+    },
+    {
       "slug": "cold-chain-lot-exposure",
       "title": "La chambre froide a chauffé: quels lots faut-il revoir?",
       "goal": "Recevoir une revue pour chaque lot resté trop longtemps au-dessus du maximum de son produit pendant qu'il était dans la chambre, même déjà sorti, et savoir quand une sonde se tait.",
