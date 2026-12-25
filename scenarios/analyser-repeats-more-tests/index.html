@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legacy LIMS: un analyseur refait plus d&#x27;analyses et tous ses résultats restent dans les limites — lumnik</title>
+<meta name="description" content="Une décision quand un analyseur dépasse 8 reprises pour 100 analyses sur la dernière semaine complète, avec ses méthodes et ses lots de réactif, même si aucun résultat ne sort des limites. Un laboratoire d&#x27;eau potable, quatre analyseurs, quatre méthodes. Le LIMS note chaque passage: premier ou reprise. Il signale un résultat hors limite. Une analyse refaite ne se voit pas. Une métrique stockée: reprises divisées par analyses, par analyseur et par semaine complète. Un Process décide quand un analyseur passe au-dessus de 8%. Si des passages arrivent sans type, le taux n&#x27;est pas jugé, et une décision le dit. Un Export envoie la semaine de l&#x27;AN-03, par méthode et lot de réactif. Six lundis: trois décisions.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/analyser-repeats-more-tests/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/analyser-repeats-more-tests/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>Legacy LIMS: un analyseur refait plus d&#x27;analyses et tous ses résultats restent dans les limites</h1>
+    <p class="goal"><strong>Objectif</strong> Une décision quand un analyseur dépasse 8 reprises pour 100 analyses sur la dernière semaine complète, avec ses méthodes et ses lots de réactif, même si aucun résultat ne sort des limites.</p>
+    <p class="lede">Un laboratoire d&#x27;eau potable, quatre analyseurs, quatre méthodes. Le LIMS note chaque passage: premier ou reprise. Il signale un résultat hors limite. Une analyse refaite ne se voit pas.</p><ul class="lede-list"><li>une métrique stockée: reprises divisées par analyses, par analyseur et par semaine complète</li><li>un Process décide quand un analyseur passe au-dessus de 8%</li><li>si des passages arrivent sans type, le taux n&#x27;est pas jugé, et une décision le dit</li><li>un Export envoie la semaine de l&#x27;AN-03, par méthode et lot de réactif</li><li>six lundis: trois décisions</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Laboratoire</li><li class="tag">Qualité</li><li class="tag">Eau potable</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Metric</li><li class="tag kind">Process</li><li class="tag kind">App</li><li class="tag kind">Export</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-declare" data-step="declare" aria-current="step"><span class="num">1 · Déclarer</span><span class="sub">Premier lundi, cinq semaines de passages</span></a><a href="#step-drift" data-step="drift"><span class="num">2 · La dérive</span><span class="sub">Deuxième lundi</span></a><a href="#step-steady" data-step="steady"><span class="num">3 · Toujours au-dessus</span><span class="sub">Troisième lundi</span></a><a href="#step-blind" data-step="blind"><span class="num">4 · Type perdu</span><span class="sub">Quatrième lundi</span></a><a href="#step-leave" data-step="leave"><span class="num">5 · Retour à la normale</span><span class="sub">Cinquième lundi</span></a><a href="#step-again" data-step="again"><span class="num">6 · Rechute</span><span class="sub">Sixième lundi</span></a><a href="#step-reapply" data-step="reapply"><span class="num">7 · Réappliquer</span><span class="sub">Le même lundi</span></a></nav>
+  <section class="step" id="step-declare" aria-labelledby="declare-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="declare-title">Quatre analyseurs entre 3,4 et 4,3% de reprises: aucune décision</h2>
+      <p>Le LIMS dépose passages.csv. Pour chaque passage: analyseur, méthode, lot de réactif, type, résultat, limite.</p><ul class="prose-list"><li>where: [type=premier]: les analyses demandées</li><li>where: [type=reprise]: celles qui ont été refaites</li><li>where: [conforme=N]: les résultats que le LIMS dit hors limite</li><li>count: type: les passages qui ont un type</li><li>sem_types_current&gt;={sem_passages_current}: pas de verdict s&#x27;il en manque un</li><li>compare: complete: la dernière semaine finie, du lundi au dimanche</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Un résultat hors limite n&#x27;est pas ce signal</strong><p>L&#x27;AN-02 a un nitrate à 52,4 mg/L pour une limite de 50. Le LIMS le signale déjà. Son taux de reprises est à 3,4%.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Le taux se compte sur le type écrit par le LIMS, jamais deviné.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="true" tabindex="0">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0"><div class="file"><span class="filename">manifests/10-passages.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-passages.yaml — the LIMS export, every Monday: one line per run of an analysis since week 36. `type` says whether</span></span><span class="line"><span class="comment"># it is the first run or a repeat; `conforme` is the LIMS&#x27;s own verdict on the result. Each file is the whole state.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-reprises-passages-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [reprises-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2382</span><span class="line">    <span class="key">user</span>: lims</span><span class="line">    <span class="key">path</span>: /exports/passages.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_REPRISES_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">refresh</span>:</span><span class="line">    <span class="key">snapshot</span>: true</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-date: { column: passe_le, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span><span class="line">      - parse-number: { column: resultat, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-number: { column: limite, decimal-separator: <span class="str">&quot;.&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/20-passage.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-passage.yaml — one run on an analyser, matched on its number: a run typed in a later export is the same run.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioReprisesPassageA</span><span class="line"><span class="key">match</span>: [passage]</span><span class="line"><span class="key">scopes</span>: [reprises-a]</span><span class="line"><span class="key">zone</span>: Europe/Paris</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_reprises_passages_a</span><span class="line hl">    <span class="key">map</span>: { passage: passage, analyse: analyse, analyseur: analyseur, methode: methode, lot_reactif: lot_reactif, passe_le: passe_le, type: type, resultat: resultat, limite: limite, conforme: conforme }</span></code></pre><div class="file"><span class="filename">manifests/30-taux.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-taux.yaml — per analyser, over the last complete week, the repeats for 100 analyses.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># The numerator and the denominator are both counted from the type the LIMS wrote. A run without its type is neither:</span></span><span class="line"><span class="comment"># `types` counts the runs that have one, and the review does not judge a rate while some are missing. sem_hors_limite counts the</span></span><span class="line"><span class="comment"># results the LIMS itself says are over their limit: the rate is about the runs, not about the results.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_reprises_analyseur_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: reprises-a</span><span class="line">  <span class="key">title</span>: Taux de reprises par analyseur, dernière semaine complète</span><span class="line">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioReprisesPassageA</span><span class="line">  <span class="key">by</span>: [analyseur]</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">passages</span>: { count: rows }</span><span class="line hl">    <span class="key">types</span>: { count: type }</span><span class="line hl">    <span class="key">premiers</span>: { count: rows, where: [type=premier] }</span><span class="line hl">    <span class="key">reprises</span>: { count: rows, where: [type=reprise] }</span><span class="line hl">    <span class="key">hors_limite</span>: { count: rows, where: [conforme=N] }</span><span class="line">  <span class="key">periods</span>:</span><span class="line">    <span class="key">sem</span>:</span><span class="line">      <span class="key">on</span>: passe_le</span><span class="line">      <span class="key">period</span>: week</span><span class="line hl">      <span class="key">compare</span>: complete</span><span class="line">      <span class="key">measures</span>: [passages, types, premiers, reprises, hors_limite]</span><span class="line">      <span class="key">formulas</span>:</span><span class="line hl">        <span class="key">taux</span>: { formula: <span class="str">&quot;round(reprises_current / premiers_current * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span><span class="line">        <span class="key">taux_avant</span>: { formula: <span class="str">&quot;round(reprises_previous / premiers_previous * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/31-lots.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 31-lots.yaml — the same rate by analyser, method and reagent lot: what a review opens.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_reprises_lots_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: reprises-a</span><span class="line">  <span class="key">title</span>: Reprises par méthode et lot de réactif, dernière semaine complète</span><span class="line">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioReprisesPassageA</span><span class="line hl">  <span class="key">by</span>: [analyseur, methode, lot_reactif]</span><span class="line">  <span class="key">measures</span>:</span><span class="line hl">    <span class="key">premiers</span>: { count: rows, where: [type=premier] }</span><span class="line hl">    <span class="key">reprises</span>: { count: rows, where: [type=reprise] }</span><span class="line hl">    <span class="key">hors_limite</span>: { count: rows, where: [conforme=N] }</span><span class="line">  <span class="key">periods</span>:</span><span class="line">    <span class="key">sem</span>:</span><span class="line">      <span class="key">on</span>: passe_le</span><span class="line">      <span class="key">period</span>: week</span><span class="line hl">      <span class="key">compare</span>: complete</span><span class="line">      <span class="key">measures</span>: [premiers, reprises, hors_limite]</span><span class="line">      <span class="key">formulas</span>:</span><span class="line hl">        <span class="key">taux</span>: { formula: <span class="str">&quot;round(reprises_current / premiers_current * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/40-analyseur-a-revoir.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-analyseur-a-revoir.yaml — tell the laboratory supervisor when an analyser ENTERS « more than 8 repeats for 100</span></span><span class="line hl"><span class="comment"># analyses, at least 30 analyses, every run typed » over the last complete week. `roll: continue`: still inside the next</span></span><span class="line"><span class="comment"># week, nothing new.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: reprises-analyseur-a-revoir-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: reprises-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_reprises_analyseur_a</span><span class="line">  <span class="key">when</span>:</span><span class="line hl">    - sem_taux&gt;8</span><span class="line hl">    - sem_premiers_current&gt;=30</span><span class="line hl">    - <span class="str">&quot;sem_types_current&gt;={sem_passages_current}&quot;</span></span><span class="line hl">  <span class="key">roll</span>: continue</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.reprises-analyseur-a-revoir</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{analyseur} : {sem_taux} % de reprises sur la dernière semaine complète ({sem_reprises_current} reprises pour {sem_premiers_current} analyses, {sem_hors_limite_current} résultat hors limite)&quot;</span></span></code></pre><div class="file"><span class="filename">manifests/41-passages-sans-type.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 41-passages-sans-type.yaml — say why an analyser&#x27;s rate is not judged: some runs came without their type.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: reprises-passages-sans-type-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: reprises-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_reprises_analyseur_a</span><span class="line">  <span class="key">when</span>:</span><span class="line hl">    - <span class="str">&quot;sem_types_current&lt;{sem_passages_current}&quot;</span></span><span class="line hl">  <span class="key">roll</span>: continue</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.reprises-passages-sans-type</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{analyseur} : {sem_types_current} passages sur {sem_passages_current} ont un type, taux de reprises non jugé&quot;</span></span></code></pre><div class="file"><span class="filename">manifests/50-app.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 50-app.yaml — the laboratory supervisor&#x27;s app: the scope&#x27;s decisions.</span></span><span class="line"><span class="key">kind</span>: App</span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: reprises-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">title</span>: Laboratoire</span><span class="line">  <span class="key">scope</span>: reprises-a</span><span class="line">  <span class="key">icon</span>: stock</span><span class="line">  <span class="key">tabs</span>: [inbox]</span></code></pre><div class="file"><span class="filename">manifests/60-dossier-an03.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 60-dossier-an03.yaml — AN-03&#x27;s week, by method and reagent lot, for the quality team: sent by hand when the analyser</span></span><span class="line"><span class="comment"># is under review. One Export per analyser: a filter names it.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Export</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: reprises-dossier-an03-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: reprises-a</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">metric</span>: scenario_reprises_lots_a</span><span class="line">  <span class="key">columns</span>: [analyseur, methode, lot_reactif, sem_premiers_current, sem_reprises_current, sem_taux, sem_hors_limite_current]</span><span class="line">  <span class="key">filter</span>:</span><span class="line hl">    - { column: analyseur, equals: AN-03 }</span><span class="line">  <span class="key">order</span>: [methode, lot_reactif]</span><span class="line">  <span class="key">format</span>: { kind: csv }</span><span class="line">  <span class="key">mode</span>: snapshot</span><span class="line">  <span class="key">destination</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2382</span><span class="line">    <span class="key">user</span>: lims</span><span class="line">    <span class="key">path</span>: /exports/dossiers/an-03-${generation}.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_REPRISES_A_SFTP</span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-passages.yaml</span>
+<span class="out">Applied connector &quot;scenario-reprises-passages-c1225b&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-reprises-passages-c1225b</span>
+<span class="out">run scheduled: e05bfb55-2b22-4122-a3ef-5842a42f00ee</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get e05bfb55-2b22-4122-a3ef-5842a42f00ee</span>
+<span class="out">ID        CONNECTOR                          ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+e05bfb55  scenario-reprises-passages-c1225b  default   Completed  2590  2590  0        0             2026-12-25 18:40  2026-12-25 18:40  2026-10-05 07:00</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-passage.yaml</span>
+<span class="out">Applied entity &quot;ScenarioReprisesPassageC1225b&quot; → connector.&quot;v_scenarioreprisespassagec1225b&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-taux.yaml</span>
+<span class="out">Applied metric &quot;scenario_reprises_analyseur_c1225b&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 31-lots.yaml</span>
+<span class="out">Applied metric &quot;scenario_reprises_lots_c1225b&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_reprises_analyseur_c1225b</span>
+<span class="out">Taux de reprises par analyseur, dernière semaine complète
+
+ANALYSEUR  PASSAGES  TYPES  PREMIERS  REPRISES  HORS_LIMITE  SEM_PASSAGES_CURRENT  SEM_PASSAGES_PREVIOUS  SEM_TYPES_CURRENT  SEM_TYPES_PREVIOUS  SEM_PREMIERS_CURRENT  SEM_PREMIERS_PREVIOUS  SEM_REPRISES_CURRENT  SEM_REPRISES_PREVIOUS  SEM_HORS_LIMITE_CURRENT  SEM_HORS_LIMITE_PREVIOUS  SEM_TAUX  SEM_TAUX_AVANT  SEM_CURRENT_START  SEM_CURRENT_END  SEM_PREVIOUS_START  SEM_PREVIOUS_END  SEM_DAYS  SEM_COVERAGE_AS_OF    _DISPUTED
+AN-01      500       500    480       20        0            98                    99                     98                 99                  94                    95                     4                     4                      0                        0                         4.3       4.2             2026-09-28         2026-10-05       2026-09-21          2026-09-28        7         2026-10-05T05:00:00Z  0
+AN-02      1058      1058   1019      39        1            213                   209                    213                209                 206                   200                    7                     9                      1                        0                         3.4       4.5             2026-09-28         2026-10-05       2026-09-21          2026-09-28        7         2026-10-05T05:00:00Z  0
+AN-03      558       558    538       20        0            111                   113                    111                113                 107                   108                    4                     5                      0                        0                         3.7       4.6             2026-09-28         2026-10-05       2026-09-21          2026-09-28        7         2026-10-05T05:00:00Z  0
+AN-04      474       474    457       17        0            91                    100                    91                 100                 88                    96                     3                     4                      0                        0                         3.4       4.2             2026-09-28         2026-10-05       2026-09-21          2026-09-28        7         2026-10-05T05:00:00Z  0
+
+  sem_taux: %
+  sem_taux_avant: %
+  sem_days: days
+  passages = count(rows), by analyseur
+  types = count(type), by analyseur
+  premiers = count(rows) filter (type=premier), by analyseur
+  reprises = count(rows) filter (type=reprise), by analyseur
+  hors_limite = count(rows) filter (conforme=N), by analyseur
+  sem = over passe_le, the last complete week against the complete week before (Europe/Paris)
+  sem: current [2026-09-28, 2026-10-05), previous [2026-09-21, 2026-09-28), 7 complete days
+  data as of: 2026-10-05T05:00:00Z (held by scenario-reprises-passages-c1225b/default)
+  computed 2026-12-25T17:40:52.422887Z
+  coverage 2026-10-05T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 40-analyseur-a-revoir.yaml</span>
+<span class="out">Applied process &quot;reprises-analyseur-a-revoir-c1225b&quot; → metric scenario_reprises_analyseur_c1225b, emits decision.reprises-analyseur-a-revoir</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 41-passages-sans-type.yaml</span>
+<span class="out">Applied process &quot;reprises-passages-sans-type-c1225b&quot; → metric scenario_reprises_analyseur_c1225b, emits decision.reprises-passages-sans-type</span>
+
+<span class="cmd"><span class="prompt">$</span> lm app apply -f 50-app.yaml</span>
+<span class="out">Applied app &quot;reprises-c1225b&quot; → scope reprises-c1225b
+  tabs: inbox</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export apply -f 60-dossier-an03.yaml</span>
+<span class="out">Applied export &quot;reprises-dossier-an03-c1225b&quot; → metric scenario_reprises_lots_c1225b, scope reprises-c1225b</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>run</dt><dd>Completed · IN 2590 · OUT 2590</dd><dt>AN-01, 2026-09-28 to 2026-10-05</dt><dd>4 repeats / 94 analyses = 4.3 % (week before 4.2 %) · 0 over the limit</dd><dt>AN-02, 2026-09-28 to 2026-10-05</dt><dd>7 repeats / 206 analyses = 3.4 % (week before 4.5 %) · 1 over the limit</dd><dt>AN-03, 2026-09-28 to 2026-10-05</dt><dd>4 repeats / 107 analyses = 3.7 % (week before 4.6 %) · 0 over the limit</dd><dt>AN-04, 2026-09-28 to 2026-10-05</dt><dd>3 repeats / 88 analyses = 3.4 % (week before 4.2 %) · 0 over the limit</dd><dt>new decision</dt><dd>none</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-lots.json, 91-inbox-reprises.json, 91-inbox-type.json, 92-dossiers.json, export-w42-runs.json, export-w46-runs.json, export-reapply-runs.json, export-w42-again.txt, w41-metric.json, w41-lots.json, w41-run.json, w42-metric.json, w42-lots.json, w42-run.json, w43-metric.json, w43-lots.json, w43-run.json, w44-metric.json, w44-lots.json, w44-run.json, w45-metric.json, w45-lots.json, w45-run.json, w46-metric.json, w46-lots.json, w46-run.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-drift" aria-labelledby="drift-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="drift-title">Deux analyseurs font 9 reprises chacun: un seul est à revoir</h2>
+      <p>L&#x27;AN-02 en fait 9 pour 205 analyses: 4,4%. L&#x27;AN-03 en fait 9 pour 106: 8,5%.</p><ul class="prose-list"><li>une décision pour l&#x27;AN-03, avec les deux nombres</li><li>0 résultat hors limite: le verdict du LIMS ne signale rien</li><li>lm export run envoie sa semaine, par méthode et lot de réactif</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Le dossier montre où regarder</strong><p>6 des 9 reprises sont sur l&#x27;ammonium, avec le lot de réactif R-AMM-121. Les autres méthodes en ont une chacune.</p></div></li><li><span class="n">2</span><div><strong>Même résultat, pas de second envoi</strong><p>La même demande juste après est refusée: déjà livré, avec le nom du fichier.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Compter les reprises ne suffit pas: il faut savoir sur combien d&#x27;analyses.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="La dérive"><button type="button" role="tab" id="drift-source-tab" data-view="source" aria-controls="drift-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="drift-commands-tab" data-view="commands" aria-controls="drift-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="drift-result-tab" data-view="result" aria-controls="drift-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="drift-source" aria-labelledby="drift-source-tab" tabindex="0"><figure class="source"><figcaption>reprises-an-03-semaine-41.csv</figcaption><pre class="code">passage;analyse;analyseur;methode;lot_reactif;passe_le;type;resultat;limite;conforme
+P02807-1;A02807;AN-03;Ammonium;R-AMM-121;2026-10-06;premier;0.283;0.5;O
+P02807-2;A02807;AN-03;Ammonium;R-AMM-121;2026-10-06;reprise;0.278;0.5;O
+P02808-1;A02808;AN-03;Ammonium;R-AMM-121;2026-10-06;premier;0.181;0.5;O
+P02808-2;A02808;AN-03;Ammonium;R-AMM-121;2026-10-06;reprise;0.185;0.5;O
+P02816-1;A02816;AN-03;Ammonium;R-AMM-121;2026-10-07;premier;0.056;0.5;O
+P02816-2;A02816;AN-03;Ammonium;R-AMM-121;2026-10-07;reprise;0.058;0.5;O
+P02817-1;A02817;AN-03;Ammonium;R-AMM-121;2026-10-07;premier;0.154;0.5;O
+P02817-2;A02817;AN-03;Ammonium;R-AMM-121;2026-10-07;reprise;0.163;0.5;O
+P02826-1;A02826;AN-03;Ammonium;R-AMM-121;2026-10-09;premier;0.147;0.5;O
+P02826-2;A02826;AN-03;Ammonium;R-AMM-121;2026-10-09;reprise;0.155;0.5;O
+P02828-1;A02828;AN-03;Ammonium;R-AMM-121;2026-10-09;premier;0.084;0.5;O
+P02828-2;A02828;AN-03;Ammonium;R-AMM-121;2026-10-09;reprise;0.088;0.5;O
+P02852-1;A02852;AN-03;Chlorures;R-CHL-342;2026-10-09;premier;33.0;250;O
+P02852-2;A02852;AN-03;Chlorures;R-CHL-342;2026-10-09;reprise;32.1;250;O
+P02854-1;A02854;AN-03;Nitrates;R-NIT-204;2026-10-05;premier;22.1;50;O
+P02854-2;A02854;AN-03;Nitrates;R-NIT-204;2026-10-05;reprise;22.0;50;O
+P02896-1;A02896;AN-03;Sulfates;R-SUL-87;2026-10-07;premier;30.9;250;O
+P02896-2;A02896;AN-03;Sulfates;R-SUL-87;2026-10-07;reprise;32.6;250;O</pre></figure><figure class="source"><figcaption>dossier-an-03-semaine-41.csv</figcaption><pre class="code">&quot;analyseur&quot;,&quot;methode&quot;,&quot;lot_reactif&quot;,&quot;sem_premiers_current&quot;,&quot;sem_reprises_current&quot;,&quot;sem_taux&quot;,&quot;sem_hors_limite_current&quot;
+&quot;AN-03&quot;,&quot;Ammonium&quot;,&quot;R-AMM-118&quot;,&quot;0&quot;,&quot;0&quot;,,&quot;0&quot;
+&quot;AN-03&quot;,&quot;Ammonium&quot;,&quot;R-AMM-121&quot;,&quot;29&quot;,&quot;6&quot;,&quot;20.7&quot;,&quot;0&quot;
+&quot;AN-03&quot;,&quot;Chlorures&quot;,&quot;R-CHL-342&quot;,&quot;25&quot;,&quot;1&quot;,&quot;4.0&quot;,&quot;0&quot;
+&quot;AN-03&quot;,&quot;Nitrates&quot;,&quot;R-NIT-204&quot;,&quot;28&quot;,&quot;1&quot;,&quot;3.6&quot;,&quot;0&quot;
+&quot;AN-03&quot;,&quot;Sulfates&quot;,&quot;R-SUL-87&quot;,&quot;24&quot;,&quot;1&quot;,&quot;4.2&quot;,&quot;0&quot;</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="drift-commands" aria-labelledby="drift-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-reprises-passages-c1225b</span>
+<span class="out">run scheduled: e22f0008-ae2e-4261-8568-26f3d0e231f1</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get e22f0008-ae2e-4261-8568-26f3d0e231f1</span>
+<span class="out">ID        CONNECTOR                          ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+e22f0008  scenario-reprises-passages-c1225b  default   Completed  3122  3122  0        0             2026-12-25 18:41  2026-12-25 18:41  2026-10-12 07:00</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_reprises_analyseur_c1225b</span>
+<span class="out">Taux de reprises par analyseur, dernière semaine complète
+
+ANALYSEUR  PASSAGES  TYPES  PREMIERS  REPRISES  HORS_LIMITE  SEM_PASSAGES_CURRENT  SEM_PASSAGES_PREVIOUS  SEM_TYPES_CURRENT  SEM_TYPES_PREVIOUS  SEM_PREMIERS_CURRENT  SEM_PREMIERS_PREVIOUS  SEM_REPRISES_CURRENT  SEM_REPRISES_PREVIOUS  SEM_HORS_LIMITE_CURRENT  SEM_HORS_LIMITE_PREVIOUS  SEM_TAUX  SEM_TAUX_AVANT  SEM_CURRENT_START  SEM_CURRENT_END  SEM_PREVIOUS_START  SEM_PREVIOUS_END  SEM_DAYS  SEM_COVERAGE_AS_OF    _DISPUTED
+AN-01      605       605    580       25        0            105                   98                     105                98                  100                   94                     5                     4                      0                        0                         5.0       4.3             2026-10-05         2026-10-12       2026-09-28          2026-10-05        7         2026-10-12T05:00:00Z  0
+AN-02      1272      1272   1224      48        1            214                   213                    214                213                 205                   206                    9                     7                      0                        1                         4.4       3.4             2026-10-05         2026-10-12       2026-09-28          2026-10-05        7         2026-10-12T05:00:00Z  0
+AN-03      673       673    644       29        0            115                   111                    115                111                 106                   107                    9                     4                      0                        0                         8.5       3.7             2026-10-05         2026-10-12       2026-09-28          2026-10-05        7         2026-10-12T05:00:00Z  0
+AN-04      572       572    551       21        0            98                    91                     98                 91                  94                    88                     4                     3                      0                        0                         4.3       3.4             2026-10-05         2026-10-12       2026-09-28          2026-10-05        7         2026-10-12T05:00:00Z  0
+
+  sem_taux: %
+  sem_taux_avant: %
+  sem_days: days
+  passages = count(rows), by analyseur
+  types = count(type), by analyseur
+  premiers = count(rows) filter (type=premier), by analyseur
+  reprises = count(rows) filter (type=reprise), by analyseur
+  hors_limite = count(rows) filter (conforme=N), by analyseur
+  sem = over passe_le, the last complete week against the complete week before (Europe/Paris)
+  sem: current [2026-10-05, 2026-10-12), previous [2026-09-28, 2026-10-05), 7 complete days
+  data as of: 2026-10-12T05:00:00Z (held by scenario-reprises-passages-c1225b/default)
+  computed 2026-12-25T17:41:12.358755Z
+  coverage 2026-10-12T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process reprises-analyseur-a-revoir-c1225b</span>
+<span class="out">ID     WHEN      PROCESS                             MESSAGE                                                                                                            ENTITY_KEY
+52833  just now  reprises-analyseur-a-revoir-c1225b  AN-03 : 8.5 % de reprises sur la dernière semaine complète (9 reprises pour 106 analyses, 0 résultat hors limite)  {&quot;analyseur&quot;:&quot;AN-03&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 52833</span>
+<span class="out">DECISION   52833 · reprises-analyseur-a-revoir-c1225b · 2026-12-25 18:41 · open
+MESSAGE    AN-03 : 8.5 % de reprises sur la dernière semaine complète (9 reprises pour 106 analyses, 0 résultat hors limite)
+METRIC     Taux de reprises par analyseur, dernière semaine complète · result 876 · as of 2026-10-12 07:00 (held by scenario-reprises-passages-c1225b/default)
+SUBJECT    analyseur AN-03
+WHY        sem_taux &gt; 8: 8.5 %  (formula(round((sem_reprises_current / sem_premiers_current) * 100, 1)); sem_reprises_current = reprises over the current window; sem_premiers_current = premiers over the current window; reprises = count(rows) filter (type=reprise); premiers = count(rows) filter (type=premier); over: by analyseur; over passe_le, the last complete week against the complete week before (Europe/Paris); current [2026-10-05, 2026-10-12), previous [2026-09-28, 2026-10-05), 7 complete days, coverage 2026-10-12T05:00:00Z)
+           sem_premiers_current &gt;= 30: 106  (count(rows) filter (type=premier), by analyseur; over passe_le, the last complete week (Europe/Paris): premiers over the current window; current [2026-10-05, 2026-10-12), previous [2026-09-28, 2026-10-05), 7 complete days, coverage 2026-10-12T05:00:00Z)
+           sem_types_current &gt;= sem_passages_current: 115  (count(type), by analyseur; over passe_le, the last complete week (Europe/Paris): types over the current window; current [2026-10-05, 2026-10-12), previous [2026-09-28, 2026-10-05), 7 complete days, coverage 2026-10-12T05:00:00Z)
+CITED      sem_reprises_current: 9  (count(rows) filter (type=reprise), by analyseur; over passe_le, the last complete week (Europe/Paris): reprises over the current window; current [2026-10-05, 2026-10-12), previous [2026-09-28, 2026-10-05), 7 complete days, coverage 2026-10-12T05:00:00Z)
+           sem_hors_limite_current: 0  (count(rows) filter (conforme=N), by analyseur; over passe_le, the last complete week (Europe/Paris): hors_limite over the current window; current [2026-10-05, 2026-10-12), previous [2026-09-28, 2026-10-05), 7 complete days, coverage 2026-10-12T05:00:00Z)
+SINCE      not met at result 874
+ENDS WHEN  sem_taux &lt;= 8 or sem_premiers_current &lt; 30 or sem_types_current &lt; sem_passages_current
+DISPUTED   0</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run reprises-dossier-an03-c1225b --wait</span>
+<span class="out">Run           2c14c9b0-c2ae-4c40-9b6d-1d18cf70ef56
+Export        reprises-dossier-an03-c1225b
+Metric        scenario_reprises_lots_c1225b
+Scope         reprises-c1225b
+Destination   sftp
+Status        Completed
+Trigger       metric
+Attempt       1
+Started       2026-12-25 18:41:30
+Ended         2026-12-25 18:41:30
+Rows          5
+Bytes         370
+SHA-256       62c8f588969333b75ffe36844432f5168b0c42fe629d50128c237d2a6bf93f02
+Location      /exports/dossiers/an-03-877.csv
+Generation    877</span>
+<span class="note">• delivery 8773995f accepted — waiting for the run that takes it</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run reprises-dossier-an03-c1225b --wait</span>
+<span class="note">Error: API error 409: already delivered: /exports/dossiers/an-03-877.csv</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="drift-result" aria-labelledby="drift-result-tab" tabindex="0" hidden><dl class="facts"><dt>run</dt><dd>Completed · IN 3122 · OUT 3122</dd><dt>AN-03, 2026-10-05 to 2026-10-12</dt><dd>9 repeats / 106 analyses = 8.5 % (week before 3.7 %) · 0 over the limit</dd><dt>AN-02, 2026-10-05 to 2026-10-12</dt><dd>9 repeats / 205 analyses = 4.4 % (week before 3.4 %) · 0 over the limit</dd><dt>decision</dt><dd>52833 · AN-03 : 8.5 % de reprises sur la dernière semaine complète (9 reprises pour 106 analyses, 0 résultat hors limite)</dd><dt>AN-03&#x27;s methods and lots</dt><dd>Completed · 5 rows · /exports/dossiers/an-03-877.csv</dd><dt>asked twice</dt><dd>Error: API error 409: already delivered: /exports/dossiers/an-03-877.csv</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-lots.json, 91-inbox-reprises.json, 91-inbox-type.json, 92-dossiers.json, export-w42-runs.json, export-w46-runs.json, export-reapply-runs.json, export-w42-again.txt, w41-metric.json, w41-lots.json, w41-run.json, w42-metric.json, w42-lots.json, w42-run.json, w43-metric.json, w43-lots.json, w43-run.json, w44-metric.json, w44-lots.json, w44-run.json, w45-metric.json, w45-lots.json, w45-run.json, w46-metric.json, w46-lots.json, w46-run.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-steady" aria-labelledby="steady-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="steady-title">L&#x27;AN-03 monte à 9,8% et reste muet: il est déjà signalé</h2>
+      <p>11 reprises pour 112 analyses.</p><ul class="prose-list"><li>l&#x27;analyseur était déjà dans la règle: aucune nouvelle décision</li><li>la première reste ouverte, avec ses chiffres</li></ul>
+    </div>
+    <ol class="points"></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une décision par dérive, pas une par semaine.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Toujours au-dessus"><button type="button" role="tab" id="steady-commands-tab" data-view="commands" aria-controls="steady-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="steady-result-tab" data-view="result" aria-controls="steady-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="steady-commands" aria-labelledby="steady-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-reprises-passages-c1225b</span>
+<span class="out">run scheduled: 83c58477-a588-41d8-89c6-dbb50fd2eafa</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 83c58477-a588-41d8-89c6-dbb50fd2eafa</span>
+<span class="out">ID        CONNECTOR                          ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+83c58477  scenario-reprises-passages-c1225b  default   Completed  3649  3649  0        0             2026-12-25 18:41  2026-12-25 18:41  2026-10-19 07:00</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_reprises_analyseur_c1225b</span>
+<span class="out">Taux de reprises par analyseur, dernière semaine complète
+
+ANALYSEUR  PASSAGES  TYPES  PREMIERS  REPRISES  HORS_LIMITE  SEM_PASSAGES_CURRENT  SEM_PASSAGES_PREVIOUS  SEM_TYPES_CURRENT  SEM_TYPES_PREVIOUS  SEM_PREMIERS_CURRENT  SEM_PREMIERS_PREVIOUS  SEM_REPRISES_CURRENT  SEM_REPRISES_PREVIOUS  SEM_HORS_LIMITE_CURRENT  SEM_HORS_LIMITE_PREVIOUS  SEM_TAUX  SEM_TAUX_AVANT  SEM_CURRENT_START  SEM_CURRENT_END  SEM_PREVIOUS_START  SEM_PREVIOUS_END  SEM_DAYS  SEM_COVERAGE_AS_OF    _DISPUTED
+AN-01      701       701    672       29        0            96                    105                    96                 105                 92                    100                    4                     5                      0                        0                         4.3       5.0             2026-10-12         2026-10-19       2026-10-05          2026-10-12        7         2026-10-19T05:00:00Z  0
+AN-02      1484      1484   1428      56        1            212                   214                    212                214                 204                   205                    8                     9                      0                        0                         3.9       4.4             2026-10-12         2026-10-19       2026-10-05          2026-10-12        7         2026-10-19T05:00:00Z  0
+AN-03      796       796    756       40        0            123                   115                    123                115                 112                   106                    11                    9                      0                        0                         9.8       8.5             2026-10-12         2026-10-19       2026-10-05          2026-10-12        7         2026-10-19T05:00:00Z  0
+AN-04      668       668    644       24        0            96                    98                     96                 98                  93                    94                     3                     4                      0                        0                         3.2       4.3             2026-10-12         2026-10-19       2026-10-05          2026-10-12        7         2026-10-19T05:00:00Z  0
+
+  sem_taux: %
+  sem_taux_avant: %
+  sem_days: days
+  passages = count(rows), by analyseur
+  types = count(type), by analyseur
+  premiers = count(rows) filter (type=premier), by analyseur
+  reprises = count(rows) filter (type=reprise), by analyseur
+  hors_limite = count(rows) filter (conforme=N), by analyseur
+  sem = over passe_le, the last complete week against the complete week before (Europe/Paris)
+  sem: current [2026-10-12, 2026-10-19), previous [2026-10-05, 2026-10-12), 7 complete days
+  data as of: 2026-10-19T05:00:00Z (held by scenario-reprises-passages-c1225b/default)
+  computed 2026-12-25T17:41:37.349926Z
+  coverage 2026-10-19T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process reprises-analyseur-a-revoir-c1225b</span>
+<span class="out">ID     WHEN      PROCESS                             MESSAGE                                                                                                            ENTITY_KEY
+52833  just now  reprises-analyseur-a-revoir-c1225b  AN-03 : 8.5 % de reprises sur la dernière semaine complète (9 reprises pour 106 analyses, 0 résultat hors limite)  {&quot;analyseur&quot;:&quot;AN-03&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="steady-result" aria-labelledby="steady-result-tab" tabindex="0" hidden><dl class="facts"><dt>run</dt><dd>Completed · IN 3649 · OUT 3649</dd><dt>AN-03, 2026-10-12 to 2026-10-19</dt><dd>11 repeats / 112 analyses = 9.8 % (week before 8.5 %) · 0 over the limit</dd><dt>new decision</dt><dd>none</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-lots.json, 91-inbox-reprises.json, 91-inbox-type.json, 92-dossiers.json, export-w42-runs.json, export-w46-runs.json, export-reapply-runs.json, export-w42-again.txt, w41-metric.json, w41-lots.json, w41-run.json, w42-metric.json, w42-lots.json, w42-run.json, w43-metric.json, w43-lots.json, w43-run.json, w44-metric.json, w44-lots.json, w44-run.json, w45-metric.json, w45-lots.json, w45-run.json, w46-metric.json, w46-lots.json, w46-run.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-blind" aria-labelledby="blind-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="blind-title">L&#x27;AN-01 semble à 9,8% de reprises: 57 passages n&#x27;ont plus de type et le taux n&#x27;est pas jugé</h2>
+      <p>À partir du mercredi, le LIMS n&#x27;écrit plus le type des premiers passages de l&#x27;AN-01.</p><ul class="prose-list"><li>il reste 41 analyses typées sur 98, et 4 reprises</li><li>une décision: 45 passages sur 102 ont un type</li><li>aucune décision sur ses reprises</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Le taux est affiché, pas jugé</strong><p>9,8% est au-dessus du seuil. Sans la condition sur les types, l&#x27;AN-01 partait en revue à tort.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Quand il manque des données, lumnik dit lesquelles au lieu de conclure.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Type perdu"><button type="button" role="tab" id="blind-source-tab" data-view="source" aria-controls="blind-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="blind-commands-tab" data-view="commands" aria-controls="blind-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="blind-result-tab" data-view="result" aria-controls="blind-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="blind-source" aria-labelledby="blind-source-tab" tabindex="0"><figure class="source"><figcaption>passages-an-01-semaine-43.csv</figcaption><pre class="code">passage;analyse;analyseur;methode;lot_reactif;passe_le;type;resultat;limite;conforme
+P03501-1;A03501;AN-01;Ammonium;R-AMM-118;2026-10-19;premier;0.237;0.5;O
+P03502-1;A03502;AN-01;Ammonium;R-AMM-118;2026-10-19;premier;0.069;0.5;O
+P03503-1;A03503;AN-01;Ammonium;R-AMM-118;2026-10-19;premier;0.123;0.5;O
+P03504-1;A03504;AN-01;Ammonium;R-AMM-118;2026-10-19;premier;0.052;0.5;O
+P03505-1;A03505;AN-01;Ammonium;R-AMM-118;2026-10-19;premier;0.088;0.5;O
+P03506-1;A03506;AN-01;Ammonium;R-AMM-118;2026-10-19;premier;0.231;0.5;O
+P03507-1;A03507;AN-01;Ammonium;R-AMM-118;2026-10-20;premier;0.245;0.5;O
+P03508-1;A03508;AN-01;Ammonium;R-AMM-118;2026-10-20;premier;0.284;0.5;O
+P03509-1;A03509;AN-01;Ammonium;R-AMM-118;2026-10-20;premier;0.147;0.5;O
+P03510-1;A03510;AN-01;Ammonium;R-AMM-118;2026-10-20;premier;0.106;0.5;O
+P03511-1;A03511;AN-01;Ammonium;R-AMM-118;2026-10-20;premier;0.114;0.5;O
+P03512-1;A03512;AN-01;Ammonium;R-AMM-118;2026-10-21;;0.153;0.5;O
+P03513-1;A03513;AN-01;Ammonium;R-AMM-118;2026-10-21;;0.095;0.5;O
+P03514-1;A03514;AN-01;Ammonium;R-AMM-118;2026-10-21;;0.112;0.5;O
+P03515-1;A03515;AN-01;Ammonium;R-AMM-118;2026-10-21;;0.205;0.5;O
+P03516-1;A03516;AN-01;Ammonium;R-AMM-118;2026-10-21;;0.064;0.5;O
+P03517-1;A03517;AN-01;Ammonium;R-AMM-118;2026-10-21;;0.107;0.5;O
+P03518-1;A03518;AN-01;Ammonium;R-AMM-118;2026-10-22;;0.173;0.5;O
+P03519-1;A03519;AN-01;Ammonium;R-AMM-118;2026-10-22;;0.121;0.5;O</pre><p class="source-more">… 9 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="blind-commands" aria-labelledby="blind-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-reprises-passages-c1225b</span>
+<span class="out">run scheduled: 72aace50-d76a-4883-9a44-66f3da02c831</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 72aace50-d76a-4883-9a44-66f3da02c831</span>
+<span class="out">ID        CONNECTOR                          ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+72aace50  scenario-reprises-passages-c1225b  default   Completed  4173  4173  0        0             2026-12-25 18:41  2026-12-25 18:41  2026-10-26 06:00</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_reprises_analyseur_c1225b</span>
+<span class="out">Taux de reprises par analyseur, dernière semaine complète
+
+ANALYSEUR  PASSAGES  TYPES  PREMIERS  REPRISES  HORS_LIMITE  SEM_PASSAGES_CURRENT  SEM_PASSAGES_PREVIOUS  SEM_TYPES_CURRENT  SEM_TYPES_PREVIOUS  SEM_PREMIERS_CURRENT  SEM_PREMIERS_PREVIOUS  SEM_REPRISES_CURRENT  SEM_REPRISES_PREVIOUS  SEM_HORS_LIMITE_CURRENT  SEM_HORS_LIMITE_PREVIOUS  SEM_TAUX  SEM_TAUX_AVANT  SEM_CURRENT_START  SEM_CURRENT_END  SEM_PREVIOUS_START  SEM_PREVIOUS_END  SEM_DAYS  SEM_COVERAGE_AS_OF    _DISPUTED
+AN-01      803       746    713       33        0            102                   96                     45                 96                  41                    92                     4                     4                      0                        0                         9.8       4.3             2026-10-19         2026-10-26       2026-10-12          2026-10-19        7         2026-10-26T05:00:00Z  0
+AN-02      1696      1696   1631      65        1            212                   212                    212                212                 203                   204                    9                     8                      0                        0                         4.4       3.9             2026-10-19         2026-10-26       2026-10-12          2026-10-19        7         2026-10-26T05:00:00Z  0
+AN-03      910       910    860       50        0            114                   123                    114                123                 104                   112                    10                    11                     0                        0                         9.6       9.8             2026-10-19         2026-10-26       2026-10-12          2026-10-19        7         2026-10-26T05:00:00Z  0
+AN-04      764       764    736       28        0            96                    96                     96                 96                  92                    93                     4                     3                      0                        0                         4.3       3.2             2026-10-19         2026-10-26       2026-10-12          2026-10-19        7         2026-10-26T05:00:00Z  0
+
+  sem_taux: %
+  sem_taux_avant: %
+  sem_days: days
+  passages = count(rows), by analyseur
+  types = count(type), by analyseur
+  premiers = count(rows) filter (type=premier), by analyseur
+  reprises = count(rows) filter (type=reprise), by analyseur
+  hors_limite = count(rows) filter (conforme=N), by analyseur
+  sem = over passe_le, the last complete week against the complete week before (Europe/Paris)
+  sem: current [2026-10-19, 2026-10-26), previous [2026-10-12, 2026-10-19), 7 complete days
+  data as of: 2026-10-26T05:00:00Z (held by scenario-reprises-passages-c1225b/default)
+  computed 2026-12-25T17:41:57.349468Z
+  coverage 2026-10-26T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process reprises-analyseur-a-revoir-c1225b</span>
+<span class="out">ID     WHEN      PROCESS                             MESSAGE                                                                                                            ENTITY_KEY
+52833  just now  reprises-analyseur-a-revoir-c1225b  AN-03 : 8.5 % de reprises sur la dernière semaine complète (9 reprises pour 106 analyses, 0 résultat hors limite)  {&quot;analyseur&quot;:&quot;AN-03&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process reprises-passages-sans-type-c1225b</span>
+<span class="out">ID     WHEN      PROCESS                             MESSAGE                                                             ENTITY_KEY
+52843  just now  reprises-passages-sans-type-c1225b  AN-01 : 45 passages sur 102 ont un type, taux de reprises non jugé  {&quot;analyseur&quot;:&quot;AN-01&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 52843</span>
+<span class="out">DECISION   52843 · reprises-passages-sans-type-c1225b · 2026-12-25 18:42 · open
+MESSAGE    AN-01 : 45 passages sur 102 ont un type, taux de reprises non jugé
+METRIC     Taux de reprises par analyseur, dernière semaine complète · result 880 · as of 2026-10-26 06:00 (held by scenario-reprises-passages-c1225b/default)
+SUBJECT    analyseur AN-01
+WHY        sem_types_current &lt; sem_passages_current: 45  (count(type), by analyseur; over passe_le, the last complete week (Europe/Paris): types over the current window; current [2026-10-19, 2026-10-26), previous [2026-10-12, 2026-10-19), 7 complete days, coverage 2026-10-26T05:00:00Z)
+SINCE      not met at result 878
+ENDS WHEN  sem_types_current &gt;= sem_passages_current
+DISPUTED   0</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="blind-result" aria-labelledby="blind-result-tab" tabindex="0" hidden><dl class="facts"><dt>run</dt><dd>Completed · IN 4173 · OUT 4173</dd><dt>AN-01, 2026-10-19 to 2026-10-26</dt><dd>4 repeats / 41 analyses = 9.8 % (week before 4.3 %) · 0 over the limit · 45 runs out of 102 have a type</dd><dt>AN-03, 2026-10-19 to 2026-10-26</dt><dd>10 repeats / 104 analyses = 9.6 % (week before 9.8 %) · 0 over the limit</dd><dt>decision</dt><dd>52843 · AN-01 : 45 passages sur 102 ont un type, taux de reprises non jugé</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-lots.json, 91-inbox-reprises.json, 91-inbox-type.json, 92-dossiers.json, export-w42-runs.json, export-w46-runs.json, export-reapply-runs.json, export-w42-again.txt, w41-metric.json, w41-lots.json, w41-run.json, w42-metric.json, w42-lots.json, w42-run.json, w43-metric.json, w43-lots.json, w43-run.json, w44-metric.json, w44-lots.json, w44-run.json, w45-metric.json, w45-lots.json, w45-run.json, w46-metric.json, w46-lots.json, w46-run.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-leave" aria-labelledby="leave-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="leave-title">Les types sont revenus et l&#x27;AN-03 redescend à 3,6%: aucune décision</h2>
+      <p>Le nouvel export porte les 57 types manquants.</p><ul class="prose-list"><li>la semaine perdue de l&#x27;AN-01 se lit maintenant: 4 reprises pour 98 analyses, 4,1%</li><li>l&#x27;AN-03 a repris le lot R-AMM-118: 4 reprises pour 110 analyses</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Sortir réarme</strong><p>Si l&#x27;AN-03 repasse au-dessus de 8%, ce sera une nouvelle décision.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Le verdict retenu était le bon choix: l&#x27;AN-01 allait bien.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Retour à la normale"><button type="button" role="tab" id="leave-commands-tab" data-view="commands" aria-controls="leave-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="leave-result-tab" data-view="result" aria-controls="leave-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="leave-commands" aria-labelledby="leave-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-reprises-passages-c1225b</span>
+<span class="out">run scheduled: f9634c87-2779-403d-8954-95b91f4658a3</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get f9634c87-2779-403d-8954-95b91f4658a3</span>
+<span class="out">ID        CONNECTOR                          ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+f9634c87  scenario-reprises-passages-c1225b  default   Completed  4693  4693  0        0             2026-12-25 18:42  2026-12-25 18:42  2026-11-02 06:00</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_reprises_analyseur_c1225b</span>
+<span class="out">Taux de reprises par analyseur, dernière semaine complète
+
+ANALYSEUR  PASSAGES  TYPES  PREMIERS  REPRISES  HORS_LIMITE  SEM_PASSAGES_CURRENT  SEM_PASSAGES_PREVIOUS  SEM_TYPES_CURRENT  SEM_TYPES_PREVIOUS  SEM_PREMIERS_CURRENT  SEM_PREMIERS_PREVIOUS  SEM_REPRISES_CURRENT  SEM_REPRISES_PREVIOUS  SEM_HORS_LIMITE_CURRENT  SEM_HORS_LIMITE_PREVIOUS  SEM_TAUX  SEM_TAUX_AVANT  SEM_CURRENT_START  SEM_CURRENT_END  SEM_PREVIOUS_START  SEM_PREVIOUS_END  SEM_DAYS  SEM_COVERAGE_AS_OF    _DISPUTED
+AN-01      905       905    867       38        0            102                   102                    102                102                 97                    98                     5                     4                      0                        0                         5.2       4.1             2026-10-26         2026-11-02       2026-10-19          2026-10-26        7         2026-11-02T05:00:00Z  0
+AN-02      1905      1905   1833      72        1            209                   212                    209                212                 202                   203                    7                     9                      0                        0                         3.5       4.4             2026-10-26         2026-11-02       2026-10-19          2026-10-26        7         2026-11-02T05:00:00Z  0
+AN-03      1024      1024   970       54        0            114                   114                    114                114                 110                   104                    4                     10                     0                        0                         3.6       9.6             2026-10-26         2026-11-02       2026-10-19          2026-10-26        7         2026-11-02T05:00:00Z  0
+AN-04      859       859    827       32        0            95                    96                     95                 96                  91                    92                     4                     4                      0                        0                         4.4       4.3             2026-10-26         2026-11-02       2026-10-19          2026-10-26        7         2026-11-02T05:00:00Z  0
+
+  sem_taux: %
+  sem_taux_avant: %
+  sem_days: days
+  passages = count(rows), by analyseur
+  types = count(type), by analyseur
+  premiers = count(rows) filter (type=premier), by analyseur
+  reprises = count(rows) filter (type=reprise), by analyseur
+  hors_limite = count(rows) filter (conforme=N), by analyseur
+  sem = over passe_le, the last complete week against the complete week before (Europe/Paris)
+  sem: current [2026-10-26, 2026-11-02), previous [2026-10-19, 2026-10-26), 7 complete days
+  data as of: 2026-11-02T05:00:00Z (held by scenario-reprises-passages-c1225b/default)
+  computed 2026-12-25T17:42:22.369064Z
+  coverage 2026-11-02T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process reprises-analyseur-a-revoir-c1225b</span>
+<span class="out">ID     WHEN  PROCESS                             MESSAGE                                                                                                            ENTITY_KEY
+52833  1min  reprises-analyseur-a-revoir-c1225b  AN-03 : 8.5 % de reprises sur la dernière semaine complète (9 reprises pour 106 analyses, 0 résultat hors limite)  {&quot;analyseur&quot;:&quot;AN-03&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="leave-result" aria-labelledby="leave-result-tab" tabindex="0" hidden><dl class="facts"><dt>run</dt><dd>Completed · IN 4693 · OUT 4693</dd><dt>AN-01, 2026-10-26 to 2026-11-02</dt><dd>5 repeats / 97 analyses = 5.2 % (week before 4.1 %) · 0 over the limit</dd><dt>AN-03, 2026-10-26 to 2026-11-02</dt><dd>4 repeats / 110 analyses = 3.6 % (week before 9.6 %) · 0 over the limit</dd><dt>new decision</dt><dd>none</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-lots.json, 91-inbox-reprises.json, 91-inbox-type.json, 92-dossiers.json, export-w42-runs.json, export-w46-runs.json, export-reapply-runs.json, export-w42-again.txt, w41-metric.json, w41-lots.json, w41-run.json, w42-metric.json, w42-lots.json, w42-run.json, w43-metric.json, w43-lots.json, w43-run.json, w44-metric.json, w44-lots.json, w44-run.json, w45-metric.json, w45-lots.json, w45-run.json, w46-metric.json, w46-lots.json, w46-run.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-again" aria-labelledby="again-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="again-title">L&#x27;AN-03 repasse à 8,3% sur une autre méthode: une nouvelle décision</h2>
+      <p>9 reprises pour 109 analyses.</p><ul class="prose-list"><li>cette fois, 6 reprises sont sur les nitrates, avec le lot R-NIT-207</li><li>toujours 0 résultat hors limite</li><li>un nouveau dossier part</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Deux dérives, deux dossiers</strong><p>Même analyseur, mais pas la même méthode ni le même lot: chaque décision garde sa semaine.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une rechute est une nouvelle, pas une répétition.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Rechute"><button type="button" role="tab" id="again-source-tab" data-view="source" aria-controls="again-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="again-commands-tab" data-view="commands" aria-controls="again-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="again-result-tab" data-view="result" aria-controls="again-result" aria-selected="false" tabindex="-1">Résultat</button><button type="button" role="tab" id="again-screenshots-tab" data-view="screenshots" aria-controls="again-screenshots" aria-selected="false" tabindex="-1">Captures</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="again-source" aria-labelledby="again-source-tab" tabindex="0"><figure class="source"><figcaption>reprises-an-03-semaine-45.csv</figcaption><pre class="code">passage;analyse;analyseur;methode;lot_reactif;passe_le;type;resultat;limite;conforme
+P04816-1;A04816;AN-03;Ammonium;R-AMM-118;2026-11-04;premier;0.221;0.5;O
+P04816-2;A04816;AN-03;Ammonium;R-AMM-118;2026-11-04;reprise;0.228;0.5;O
+P04833-1;A04833;AN-03;Chlorures;R-CHL-342;2026-11-02;premier;108.2;250;O
+P04833-2;A04833;AN-03;Chlorures;R-CHL-342;2026-11-02;reprise;110.4;250;O
+P04857-1;A04857;AN-03;Nitrates;R-NIT-207;2026-11-02;premier;34.9;50;O
+P04857-2;A04857;AN-03;Nitrates;R-NIT-207;2026-11-02;reprise;33.3;50;O
+P04861-1;A04861;AN-03;Nitrates;R-NIT-207;2026-11-03;premier;21.0;50;O
+P04861-2;A04861;AN-03;Nitrates;R-NIT-207;2026-11-03;reprise;20.6;50;O
+P04863-1;A04863;AN-03;Nitrates;R-NIT-207;2026-11-03;premier;32.5;50;O
+P04863-2;A04863;AN-03;Nitrates;R-NIT-207;2026-11-03;reprise;32.8;50;O
+P04872-1;A04872;AN-03;Nitrates;R-NIT-207;2026-11-05;premier;11.8;50;O
+P04872-2;A04872;AN-03;Nitrates;R-NIT-207;2026-11-05;reprise;12.3;50;O
+P04878-1;A04878;AN-03;Nitrates;R-NIT-207;2026-11-06;premier;7.5;50;O
+P04878-2;A04878;AN-03;Nitrates;R-NIT-207;2026-11-06;reprise;7.6;50;O
+P04879-1;A04879;AN-03;Nitrates;R-NIT-207;2026-11-06;premier;24.8;50;O
+P04879-2;A04879;AN-03;Nitrates;R-NIT-207;2026-11-06;reprise;26.0;50;O
+P04906-1;A04906;AN-03;Sulfates;R-SUL-87;2026-11-06;premier;61.6;250;O
+P04906-2;A04906;AN-03;Sulfates;R-SUL-87;2026-11-06;reprise;63.5;250;O</pre></figure><figure class="source"><figcaption>dossier-an-03-semaine-45.csv</figcaption><pre class="code">&quot;analyseur&quot;,&quot;methode&quot;,&quot;lot_reactif&quot;,&quot;sem_premiers_current&quot;,&quot;sem_reprises_current&quot;,&quot;sem_taux&quot;,&quot;sem_hors_limite_current&quot;
+&quot;AN-03&quot;,&quot;Ammonium&quot;,&quot;R-AMM-118&quot;,&quot;28&quot;,&quot;1&quot;,&quot;3.6&quot;,&quot;0&quot;
+&quot;AN-03&quot;,&quot;Ammonium&quot;,&quot;R-AMM-121&quot;,&quot;0&quot;,&quot;0&quot;,,&quot;0&quot;
+&quot;AN-03&quot;,&quot;Chlorures&quot;,&quot;R-CHL-342&quot;,&quot;24&quot;,&quot;1&quot;,&quot;4.2&quot;,&quot;0&quot;
+&quot;AN-03&quot;,&quot;Nitrates&quot;,&quot;R-NIT-204&quot;,&quot;0&quot;,&quot;0&quot;,,&quot;0&quot;
+&quot;AN-03&quot;,&quot;Nitrates&quot;,&quot;R-NIT-207&quot;,&quot;27&quot;,&quot;6&quot;,&quot;22.2&quot;,&quot;0&quot;
+&quot;AN-03&quot;,&quot;Sulfates&quot;,&quot;R-SUL-87&quot;,&quot;30&quot;,&quot;1&quot;,&quot;3.3&quot;,&quot;0&quot;</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="again-commands" aria-labelledby="again-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-reprises-passages-c1225b</span>
+<span class="out">run scheduled: 0acdd910-63bc-4c16-8410-cec4625d8d48</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 0acdd910-63bc-4c16-8410-cec4625d8d48</span>
+<span class="out">ID        CONNECTOR                          ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+0acdd910  scenario-reprises-passages-c1225b  default   Completed  5220  5220  0        0             2026-12-25 18:42  2026-12-25 18:42  2026-11-09 06:00</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_reprises_analyseur_c1225b</span>
+<span class="out">Taux de reprises par analyseur, dernière semaine complète
+
+ANALYSEUR  PASSAGES  TYPES  PREMIERS  REPRISES  HORS_LIMITE  SEM_PASSAGES_CURRENT  SEM_PASSAGES_PREVIOUS  SEM_TYPES_CURRENT  SEM_TYPES_PREVIOUS  SEM_PREMIERS_CURRENT  SEM_PREMIERS_PREVIOUS  SEM_REPRISES_CURRENT  SEM_REPRISES_PREVIOUS  SEM_HORS_LIMITE_CURRENT  SEM_HORS_LIMITE_PREVIOUS  SEM_TAUX  SEM_TAUX_AVANT  SEM_CURRENT_START  SEM_CURRENT_END  SEM_PREVIOUS_START  SEM_PREVIOUS_END  SEM_DAYS  SEM_COVERAGE_AS_OF    _DISPUTED
+AN-01      1005      1005   963       42        0            100                   102                    100                102                 96                    97                     4                     5                      0                        0                         4.2       5.2             2026-11-02         2026-11-09       2026-10-26          2026-11-02        7         2026-11-09T05:00:00Z  0
+AN-02      2121      2121   2041      80        1            216                   209                    216                209                 208                   202                    8                     7                      0                        0                         3.8       3.5             2026-11-02         2026-11-09       2026-10-26          2026-11-02        7         2026-11-09T05:00:00Z  0
+AN-03      1142      1142   1079      63        0            118                   114                    118                114                 109                   110                    9                     4                      0                        0                         8.3       3.6             2026-11-02         2026-11-09       2026-10-26          2026-11-02        7         2026-11-09T05:00:00Z  0
+AN-04      952       952    917       35        0            93                    95                     93                 95                  90                    91                     3                     4                      0                        0                         3.3       4.4             2026-11-02         2026-11-09       2026-10-26          2026-11-02        7         2026-11-09T05:00:00Z  0
+
+  sem_taux: %
+  sem_taux_avant: %
+  sem_days: days
+  passages = count(rows), by analyseur
+  types = count(type), by analyseur
+  premiers = count(rows) filter (type=premier), by analyseur
+  reprises = count(rows) filter (type=reprise), by analyseur
+  hors_limite = count(rows) filter (conforme=N), by analyseur
+  sem = over passe_le, the last complete week against the complete week before (Europe/Paris)
+  sem: current [2026-11-02, 2026-11-09), previous [2026-10-26, 2026-11-02), 7 complete days
+  data as of: 2026-11-09T05:00:00Z (held by scenario-reprises-passages-c1225b/default)
+  computed 2026-12-25T17:42:42.334127Z
+  coverage 2026-11-09T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process reprises-analyseur-a-revoir-c1225b</span>
+<span class="out">ID     WHEN      PROCESS                             MESSAGE                                                                                                            ENTITY_KEY
+52852  just now  reprises-analyseur-a-revoir-c1225b  AN-03 : 8.3 % de reprises sur la dernière semaine complète (9 reprises pour 109 analyses, 0 résultat hors limite)  {&quot;analyseur&quot;:&quot;AN-03&quot;}
+52833  1min      reprises-analyseur-a-revoir-c1225b  AN-03 : 8.5 % de reprises sur la dernière semaine complète (9 reprises pour 106 analyses, 0 résultat hors limite)  {&quot;analyseur&quot;:&quot;AN-03&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 52852</span>
+<span class="out">DECISION   52852 · reprises-analyseur-a-revoir-c1225b · 2026-12-25 18:42 · open
+MESSAGE    AN-03 : 8.3 % de reprises sur la dernière semaine complète (9 reprises pour 109 analyses, 0 résultat hors limite)
+METRIC     Taux de reprises par analyseur, dernière semaine complète · result 884 · as of 2026-11-09 06:00 (held by scenario-reprises-passages-c1225b/default)
+SUBJECT    analyseur AN-03
+WHY        sem_taux &gt; 8: 8.3 %  (formula(round((sem_reprises_current / sem_premiers_current) * 100, 1)); sem_reprises_current = reprises over the current window; sem_premiers_current = premiers over the current window; reprises = count(rows) filter (type=reprise); premiers = count(rows) filter (type=premier); over: by analyseur; over passe_le, the last complete week against the complete week before (Europe/Paris); current [2026-11-02, 2026-11-09), previous [2026-10-26, 2026-11-02), 7 complete days, coverage 2026-11-09T05:00:00Z)
+           sem_premiers_current &gt;= 30: 109  (count(rows) filter (type=premier), by analyseur; over passe_le, the last complete week (Europe/Paris): premiers over the current window; current [2026-11-02, 2026-11-09), previous [2026-10-26, 2026-11-02), 7 complete days, coverage 2026-11-09T05:00:00Z)
+           sem_types_current &gt;= sem_passages_current: 118  (count(type), by analyseur; over passe_le, the last complete week (Europe/Paris): types over the current window; current [2026-11-02, 2026-11-09), previous [2026-10-26, 2026-11-02), 7 complete days, coverage 2026-11-09T05:00:00Z)
+CITED      sem_reprises_current: 9  (count(rows) filter (type=reprise), by analyseur; over passe_le, the last complete week (Europe/Paris): reprises over the current window; current [2026-11-02, 2026-11-09), previous [2026-10-26, 2026-11-02), 7 complete days, coverage 2026-11-09T05:00:00Z)
+           sem_hors_limite_current: 0  (count(rows) filter (conforme=N), by analyseur; over passe_le, the last complete week (Europe/Paris): hors_limite over the current window; current [2026-11-02, 2026-11-09), previous [2026-10-26, 2026-11-02), 7 complete days, coverage 2026-11-09T05:00:00Z)
+SINCE      not met at result 882
+ENDS WHEN  sem_taux &lt;= 8 or sem_premiers_current &lt; 30 or sem_types_current &lt; sem_passages_current
+DISPUTED   0</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run reprises-dossier-an03-c1225b --wait</span>
+<span class="out">Run           81355a86-5771-4507-bdec-9b7e6fdcc3f2
+Export        reprises-dossier-an03-c1225b
+Metric        scenario_reprises_lots_c1225b
+Scope         reprises-c1225b
+Destination   sftp
+Status        Completed
+Trigger       metric
+Attempt       1
+Started       2026-12-25 18:43:00
+Ended         2026-12-25 18:43:02
+Rows          6
+Bytes         415
+SHA-256       350ad70a527f651831be810d7b078f2b99aacc9fc17562683ac46c80c5379fb6
+Location      /exports/dossiers/an-03-885.csv
+Generation    885</span>
+<span class="note">• delivery 4285c15c accepted — waiting for the run that takes it</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="again-result" aria-labelledby="again-result-tab" tabindex="0" hidden><dl class="facts"><dt>run</dt><dd>Completed · IN 5220 · OUT 5220</dd><dt>AN-03, 2026-11-02 to 2026-11-09</dt><dd>9 repeats / 109 analyses = 8.3 % (week before 3.6 %) · 0 over the limit</dd><dt>decision</dt><dd>52852 · AN-03 : 8.3 % de reprises sur la dernière semaine complète (9 reprises pour 109 analyses, 0 résultat hors limite)</dd><dt>AN-03&#x27;s methods and lots</dt><dd>Completed · 6 rows · /exports/dossiers/an-03-885.csv</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-lots.json, 91-inbox-reprises.json, 91-inbox-type.json, 92-dossiers.json, export-w42-runs.json, export-w46-runs.json, export-reapply-runs.json, export-w42-again.txt, w41-metric.json, w41-lots.json, w41-run.json, w42-metric.json, w42-lots.json, w42-run.json, w43-metric.json, w43-lots.json, w43-run.json, w44-metric.json, w44-lots.json, w44-run.json, w45-metric.json, w45-lots.json, w45-run.json, w46-metric.json, w46-lots.json, w46-run.json · transform v1</p></div><div role="tabpanel" class="view-panel view-panel-screenshots" id="again-screenshots" aria-labelledby="again-screenshots-tab" tabindex="0" hidden><figure class="shot"><img src="evidence/screenshots/01-decisions.jpg" alt="L&#x27;app Laboratoire à la fin du rejeu: les deux décisions de l&#x27;AN-03 et celle des passages sans type" loading="lazy"><figcaption>L&#x27;app Laboratoire à la fin du rejeu: les deux décisions de l&#x27;AN-03 et celle des passages sans type</figcaption></figure></div>
+  </div>
+</section>
+<section class="step" id="step-reapply" aria-labelledby="reapply-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="reapply-title">Tout est réappliqué sans changement: aucune décision, aucun fichier</h2>
+      <p>Les mêmes manifestes sont appliqués une seconde fois. Les métriques sont recalculées.</p><ul class="prose-list"><li>mêmes chiffres</li><li>l&#x27;Export compare son fichier au dernier livré: Unchanged</li></ul>
+    </div>
+    <ol class="points"></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Réappliquer une configuration ne réveille pas le laboratoire.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Réappliquer"><button type="button" role="tab" id="reapply-commands-tab" data-view="commands" aria-controls="reapply-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="reapply-result-tab" data-view="result" aria-controls="reapply-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="reapply-commands" aria-labelledby="reapply-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-passages.yaml</span>
+<span class="out">Applied connector &quot;scenario-reprises-passages-c1225b&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-passage.yaml</span>
+<span class="out">Applied entity &quot;ScenarioReprisesPassageC1225b&quot; → connector.&quot;v_scenarioreprisespassagec1225b&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-taux.yaml</span>
+<span class="out">Applied metric &quot;scenario_reprises_analyseur_c1225b&quot; (definition version 3)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 31-lots.yaml</span>
+<span class="out">Applied metric &quot;scenario_reprises_lots_c1225b&quot; (definition version 3)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 40-analyseur-a-revoir.yaml</span>
+<span class="out">Applied process &quot;reprises-analyseur-a-revoir-c1225b&quot; → metric scenario_reprises_analyseur_c1225b, emits decision.reprises-analyseur-a-revoir</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 41-passages-sans-type.yaml</span>
+<span class="out">Applied process &quot;reprises-passages-sans-type-c1225b&quot; → metric scenario_reprises_analyseur_c1225b, emits decision.reprises-passages-sans-type</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run reprises-dossier-an03-c1225b --wait</span>
+<span class="out">Run           6bd6f94c-fe0a-46ba-be34-4c7b293b3efd
+Export        reprises-dossier-an03-c1225b
+Metric        scenario_reprises_lots_c1225b
+Scope         reprises-c1225b
+Destination   sftp
+Status        Unchanged
+Trigger       metric
+Attempt       1
+Started       2026-12-25 18:43:21
+Ended         2026-12-25 18:43:21
+Rows          6
+Bytes         415
+SHA-256       350ad70a527f651831be810d7b078f2b99aacc9fc17562683ac46c80c5379fb6
+Generation    887
+Same as       /exports/dossiers/an-03-885.csv</span>
+<span class="note">• delivery 9eba6aa5 accepted — waiting for the run that takes it</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process reprises-analyseur-a-revoir-c1225b</span>
+<span class="out">ID     WHEN      PROCESS                             MESSAGE                                                                                                            ENTITY_KEY
+52852  just now  reprises-analyseur-a-revoir-c1225b  AN-03 : 8.3 % de reprises sur la dernière semaine complète (9 reprises pour 109 analyses, 0 résultat hors limite)  {&quot;analyseur&quot;:&quot;AN-03&quot;}
+52833  2min      reprises-analyseur-a-revoir-c1225b  AN-03 : 8.5 % de reprises sur la dernière semaine complète (9 reprises pour 106 analyses, 0 résultat hors limite)  {&quot;analyseur&quot;:&quot;AN-03&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="reapply-result" aria-labelledby="reapply-result-tab" tabindex="0" hidden><dl class="facts"><dt>figures</dt><dd>the same, every analyser, method and reagent lot</dd><dt>new decision</dt><dd>none</dd><dt>AN-03&#x27;s methods and lots</dt><dd>Unchanged · 6 rows · same bytes as /exports/dossiers/an-03-885.csv</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-lots.json, 91-inbox-reprises.json, 91-inbox-type.json, 92-dossiers.json, export-w42-runs.json, export-w46-runs.json, export-reapply-runs.json, export-w42-again.txt, w41-metric.json, w41-lots.json, w41-run.json, w42-metric.json, w42-lots.json, w42-run.json, w43-metric.json, w43-lots.json, w43-run.json, w44-metric.json, w44-lots.json, w44-run.json, w45-metric.json, w45-lots.json, w45-run.json, w46-metric.json, w46-lots.json, w46-run.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>Pas un avis sur l&#x27;eau: les résultats viennent du LIMS, avec son propre verdict. Le signal porte sur le travail de l&#x27;analyseur.</li><li>Pas une cause: le dossier montre les méthodes et les lots de réactif. Il ne dit pas pourquoi l&#x27;analyseur refait.</li><li>Aucune action sur l&#x27;appareil ni sur les résultats: le responsable du laboratoire décide.</li><li>Le seuil de 8% et le minimum de 30 analyses sont déclarés pour ce scénario. Ce n&#x27;est pas une norme.</li><li>La semaine en cours n&#x27;est pas jugée. Un Export par analyseur, envoyé à la main.</li><li>Rejoué le 25 décembre 2026 sur le hub self-host, lumnik main de ce jour, instance c1225b. Les six lundis d&#x27;octobre et novembre sont joués en quelques minutes. Le laboratoire, les analyses et les lots sont inventés.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>
