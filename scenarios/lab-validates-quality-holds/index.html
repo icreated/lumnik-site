@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legacy LIMS: le labo valide le lot et le registre qualité le bloque — lumnik</title>
+<meta name="description" content="Une décision quand le LIMS et le registre qualité disent le contraire du même lot, et un fichier de tous les lots à rapprocher. Un fabricant de peintures. Le LIMS dit si le labo a validé un lot. Le registre qualité dit si le lot peut partir. Les deux fichiers ne se croisent jamais. Une Entity met les deux statuts côte à côte, sans choisir. Un Process décide quand un lot est validé d&#x27;un côté et bloqué de l&#x27;autre. Un autre Process lit le cas inverse: refusé au labo, libéré au registre. Un Export envoie tous les lots validés et bloqués. Six soirs: quatre décisions.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/lab-validates-quality-holds/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/lab-validates-quality-holds/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>Legacy LIMS: le labo valide le lot et le registre qualité le bloque</h1>
+    <p class="goal"><strong>Objectif</strong> Une décision quand le LIMS et le registre qualité disent le contraire du même lot, et un fichier de tous les lots à rapprocher.</p>
+    <p class="lede">Un fabricant de peintures. Le LIMS dit si le labo a validé un lot. Le registre qualité dit si le lot peut partir. Les deux fichiers ne se croisent jamais.</p><ul class="lede-list"><li>une Entity met les deux statuts côte à côte, sans choisir</li><li>un Process décide quand un lot est validé d&#x27;un côté et bloqué de l&#x27;autre</li><li>un autre Process lit le cas inverse: refusé au labo, libéré au registre</li><li>un Export envoie tous les lots validés et bloqués</li><li>six soirs: quatre décisions</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Laboratoire</li><li class="tag">Qualité</li><li class="tag">Peinture</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Metric</li><li class="tag kind">Process</li><li class="tag kind">App</li><li class="tag kind">Export</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-declare" data-step="declare" aria-current="step"><span class="num">1 · Déclarer</span><span class="sub">Premier soir, deux exports</span></a><a href="#step-contradiction" data-step="contradiction"><span class="num">2 · Le désaccord</span><span class="sub">Deuxième soir</span></a><a href="#step-file" data-step="file"><span class="num">3 · Le fichier</span><span class="sub">Troisième soir</span></a><a href="#step-late" data-step="late"><span class="num">4 · Le registre en retard</span><span class="sub">Quatrième soir</span></a><a href="#step-reverse" data-step="reverse"><span class="num">5 · Le cas inverse</span><span class="sub">Cinquième soir</span></a><a href="#step-again" data-step="again"><span class="num">6 · Bloqué à nouveau</span><span class="sub">Sixième soir</span></a><a href="#step-reapply" data-step="reapply"><span class="num">7 · Réappliquer</span><span class="sub">Le même soir</span></a></nav>
+  <section class="step" id="step-declare" aria-labelledby="declare-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="declare-title">Le LIMS dit 16 lots validés, le registre 14 lots libérés: les deux chiffres restent côte à côte</h2>
+      <p>Chaque soir, chaque système dépose son fichier.</p><ul class="prose-list"><li>statut: statut_lims et etat: statut_registre: une colonne par système</li><li>match: [lot]: une fiche par lot</li><li>deux Process: validé et bloqué, refusé et libéré</li><li>d_accord: les lots que les deux systèmes disent bons</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Déjà contradictoire</strong><p>Le lot PT-2611-07 est validé et bloqué avant la règle. C&#x27;est le point de départ: aucune décision.</p></div></li><li><span class="n">2</span><div><strong>Inconnu du registre</strong><p>Le lot PT-2611-12 est validé, mais le registre ne le connaît pas. lumnik ne conclut rien.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Fusionner deux statuts en un seul cacherait le désaccord.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-source-tab" data-view="source" aria-controls="declare-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="declare-source" aria-labelledby="declare-source-tab" tabindex="0"><figure class="source"><figcaption>lims-soir-1.csv</figcaption><pre class="code">lot;produit;statut;statut_le
+PT-2611-06;Bois satiné;Validé;2026-11-16
+PT-2611-07;Sol gris;Validé;2026-11-16
+PT-2611-12;Façade blanc;Validé;2026-11-16
+PT-2611-19;Sol gris;En cours;2026-11-16
+PT-2611-24;Façade blanc;En cours;2026-11-16</pre></figure><figure class="source"><figcaption>registre-soir-1.csv</figcaption><pre class="code">lot;etat;etat_le;motif
+PT-2611-06;Libéré;2026-11-16;
+PT-2611-07;Bloqué;2026-11-16;étiquette sans pictogramme
+PT-2611-19;En attente;2026-11-16;
+PT-2611-24;En attente;2026-11-16;</pre></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-lims.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-lims.yaml — the LIMS export, every evening: one line per lot, with the laboratory&#x27;s status.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-lots-lims-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [lots-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2383</span><span class="line">    <span class="key">user</span>: atelier</span><span class="line">    <span class="key">path</span>: /exports/lims.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_LOTS_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">refresh</span>:</span><span class="line">    <span class="key">snapshot</span>: true</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-date: { column: statut_le, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/11-registre.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 11-registre.yaml — the quality register, every evening: one line per lot, with its own status and the reason of a hold.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-lots-registre-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [lots-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2383</span><span class="line">    <span class="key">user</span>: atelier</span><span class="line">    <span class="key">path</span>: /exports/registre.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_LOTS_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">refresh</span>:</span><span class="line">    <span class="key">snapshot</span>: true</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-date: { column: etat_le, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/20-lot.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-lot.yaml — one lot, matched on its number. Each system&#x27;s status has its own column: neither one wins, so what they</span></span><span class="line"><span class="comment"># say of the same lot can be compared.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioLotA</span><span class="line hl"><span class="key">match</span>: [lot]</span><span class="line"><span class="key">scopes</span>: [lots-a]</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_lots_lims_a</span><span class="line hl">    <span class="key">map</span>: { lot: lot, produit: produit, statut: statut_lims, statut_le: lims_le }</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_lots_registre_a</span><span class="line hl">    <span class="key">map</span>: { lot: lot, etat: statut_registre, etat_le: registre_le, motif: motif }</span></code></pre><div class="file"><span class="filename">manifests/30-accord.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-accord.yaml — how many lots each system calls good, and how many both do. No single &quot;validated&quot; figure: the three</span></span><span class="line"><span class="comment"># counts stand side by side.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_lots_accord_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: lots-a</span><span class="line">  <span class="key">title</span>: Lots validés au LIMS et libérés au registre</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioLotA</span><span class="line">  <span class="key">measures</span>:</span><span class="line hl">    <span class="key">valides_lims</span>: { count: rows, where: [statut_lims=Validé] }</span><span class="line hl">    <span class="key">liberes_registre</span>: { count: rows, where: [statut_registre=Libéré] }</span><span class="line hl">    <span class="key">d_accord</span>: { count: rows, where: [statut_lims=Validé, statut_registre=Libéré] }</span><span class="line hl">    <span class="key">valides_bloques</span>: { count: rows, where: [statut_lims=Validé, statut_registre=Bloqué] }</span><span class="line hl">    <span class="key">refuses_liberes</span>: { count: rows, where: [statut_lims=Refusé, statut_registre=Libéré] }</span></code></pre><div class="file"><span class="filename">manifests/40-valide-bloque.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-valide-bloque.yaml — tell quality when a lot ENTERS « validated by the laboratory, held by the register ».</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: lots-valide-bloque-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: lots-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: data.row.changed</span><span class="line">    <span class="key">table</span>: connector.v_scenariolota</span><span class="line">  <span class="key">when</span>:</span><span class="line hl">    - statut_lims=Validé</span><span class="line hl">    - statut_registre=Bloqué</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.lots-valide-bloque</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{lot} ({produit}) : validé au LIMS, bloqué au registre qualité, {motif}&quot;</span></span></code></pre><div class="file"><span class="filename">manifests/41-refuse-libere.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 41-refuse-libere.yaml — the other way round: refused by the laboratory, released by the register.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: lots-refuse-libere-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: lots-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: data.row.changed</span><span class="line">    <span class="key">table</span>: connector.v_scenariolota</span><span class="line">  <span class="key">when</span>:</span><span class="line hl">    - statut_lims=Refusé</span><span class="line hl">    - statut_registre=Libéré</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.lots-refuse-libere</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{lot} ({produit}) : refusé au LIMS, libéré au registre qualité&quot;</span></span></code></pre><div class="file"><span class="filename">manifests/50-app.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 50-app.yaml — the quality team&#x27;s app: the scope&#x27;s decisions.</span></span><span class="line"><span class="key">kind</span>: App</span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: lots-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">title</span>: Qualité des lots</span><span class="line">  <span class="key">scope</span>: lots-a</span><span class="line">  <span class="key">icon</span>: stock</span><span class="line">  <span class="key">tabs</span>: [inbox]</span></code></pre><div class="file"><span class="filename">manifests/60-a-rapprocher.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 60-a-rapprocher.yaml — every lot validated and held right now, for the people who reconcile the two systems. It reads</span></span><span class="line"><span class="comment"># the lots, not the decisions: a contradiction older than the rule is in the file too.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Export</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: lots-a-rapprocher-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: lots-a</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioLotA</span><span class="line">  <span class="key">columns</span>: [lot, produit, statut_lims, lims_le, statut_registre, registre_le, motif]</span><span class="line">  <span class="key">filter</span>:</span><span class="line hl">    - { column: statut_lims, equals: Validé }</span><span class="line hl">    - { column: statut_registre, equals: Bloqué }</span><span class="line">  <span class="key">order</span>: [lot]</span><span class="line">  <span class="key">format</span>: { kind: csv }</span><span class="line">  <span class="key">mode</span>: snapshot</span><span class="line">  <span class="key">destination</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2383</span><span class="line">    <span class="key">user</span>: atelier</span><span class="line">    <span class="key">path</span>: /exports/dossiers/a-rapprocher-${timestamp}.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_LOTS_A_SFTP</span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-lims.yaml</span>
+<span class="out">Applied connector &quot;scenario-lots-lims-c1225&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f 11-registre.yaml</span>
+<span class="out">Applied connector &quot;scenario-lots-registre-c1225&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-lots-lims-c1225</span>
+<span class="out">run scheduled: c096eb47-eda2-47b5-8b10-083eaca50b95</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get c096eb47-eda2-47b5-8b10-083eaca50b95</span>
+<span class="out">ID        CONNECTOR                 ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+c096eb47  scenario-lots-lims-c1225  default   Completed  23  23   0        0             2026-12-25 19:43  2026-12-25 19:43  2026-11-16 20:00</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-lots-registre-c1225</span>
+<span class="out">run scheduled: 423c1846-f593-4f14-905c-63a3d744baf6</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 423c1846-f593-4f14-905c-63a3d744baf6</span>
+<span class="out">ID        CONNECTOR                     ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+423c1846  scenario-lots-registre-c1225  default   Completed  22  22   0        0             2026-12-25 19:43  2026-12-25 19:43  2026-11-16 20:00</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-lot.yaml</span>
+<span class="out">Applied entity &quot;ScenarioLotC1225&quot; → connector.&quot;v_scenariolotc1225&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-accord.yaml</span>
+<span class="out">Applied metric &quot;scenario_lots_accord_c1225&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 40-valide-bloque.yaml</span>
+<span class="out">Applied process &quot;lots-valide-bloque-c1225&quot; → table connector.v_scenariolotc1225, emits decision.lots-valide-bloque</span>
+<span class="note">warning: managed index on connector.t_scenario_lots_lims_c1225 is pending; Entity Process reads may be slower until it is ready</span>
+<span class="note">warning: managed index on connector.t_scenario_lots_registre_c1225 is pending; Entity Process reads may be slower until it is ready</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 41-refuse-libere.yaml</span>
+<span class="out">Applied process &quot;lots-refuse-libere-c1225&quot; → table connector.v_scenariolotc1225, emits decision.lots-refuse-libere</span>
+
+<span class="cmd"><span class="prompt">$</span> lm app apply -f 50-app.yaml</span>
+<span class="out">Applied app &quot;lots-c1225&quot; → scope lots-c1225
+  tabs: inbox</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export apply -f 60-a-rapprocher.yaml</span>
+<span class="out">Applied export &quot;lots-a-rapprocher-c1225&quot; → entity ScenarioLotC1225, scope lots-c1225</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_lots_accord_c1225</span>
+<span class="out">Lots validés au LIMS et libérés au registre
+
+VALIDES_LIMS  LIBERES_REGISTRE  D_ACCORD  VALIDES_BLOQUES  REFUSES_LIBERES  _DISPUTED
+16            14                14        1                0                0
+
+  valides_lims = count(rows) filter (statut_lims=Validé)
+  liberes_registre = count(rows) filter (statut_registre=Libéré)
+  d_accord = count(rows) filter (statut_lims=Validé and statut_registre=Libéré)
+  valides_bloques = count(rows) filter (statut_lims=Validé and statut_registre=Bloqué)
+  refuses_liberes = count(rows) filter (statut_lims=Refusé and statut_registre=Libéré)
+  data as of: 2026-11-16T19:00:00Z (held by scenario-lots-lims-c1225/default)</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>lims run</dt><dd>Completed · IN 23 · OUT 23</dd><dt>registre run</dt><dd>Completed · IN 22 · OUT 22</dd><dt>lots</dt><dd>16 validated by the LIMS · 14 released by the register · 14 both · 1 validated and held · 0 refused and released</dd><dt>new decision</dt><dd>none</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-lots.json, 99-lims-run.json, 99-registre-run.json, 91-inbox-bloque.json, 91-inbox-refuse.json, 92-dossiers.json, dossier-n3-runs.json, dossier-n6-runs.json, dossier-reapply-runs.json, n1-metric.json, n1-lims-run.json, n1-registre-run.json, n2-metric.json, n2-lims-run.json, n2-registre-run.json, n3-metric.json, n3-lims-run.json, n3-registre-run.json, n4-metric.json, n4-lims-run.json, n4-registre-run.json, n5-metric.json, n5-lims-run.json, n5-registre-run.json, n6-metric.json, n6-lims-run.json, n6-registre-run.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-contradiction" aria-labelledby="contradiction-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="contradiction-title">Le labo valide le PT-2611-19 et le registre le bloque le même soir: une décision</h2>
+      <p>Le registre donne sa raison: couvercle mal serti.</p><ul class="prose-list"><li>la décision cite les deux statuts et la raison</li><li>elle affiche la date des données</li><li>le lot PT-2611-07 reste silencieux</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Aucun des deux ne se trompe</strong><p>Le labo a jugé la peinture. Le registre parle du couvercle. Il faut que quelqu&#x27;un voie les deux.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Le désaccord est la décision. Il n&#x27;a pas fallu comparer les fichiers à la main.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Le désaccord"><button type="button" role="tab" id="contradiction-source-tab" data-view="source" aria-controls="contradiction-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="contradiction-commands-tab" data-view="commands" aria-controls="contradiction-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="contradiction-result-tab" data-view="result" aria-controls="contradiction-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="contradiction-source" aria-labelledby="contradiction-source-tab" tabindex="0"><figure class="source"><figcaption>lims-soir-2.csv</figcaption><pre class="code">lot;produit;statut;statut_le
+PT-2611-19;Sol gris;Validé;2026-11-17
+PT-2611-22;Bois satiné;En cours;2026-11-17</pre></figure><figure class="source"><figcaption>registre-soir-2.csv</figcaption><pre class="code">lot;etat;etat_le;motif
+PT-2611-19;Bloqué;2026-11-17;couvercle mal serti</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="contradiction-commands" aria-labelledby="contradiction-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-lots-lims-c1225</span>
+<span class="out">run scheduled: ac45e24e-6d76-40dc-bdea-e114ff02dfb3</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get ac45e24e-6d76-40dc-bdea-e114ff02dfb3 --wait-evaluated</span>
+<span class="out">ID        CONNECTOR                 ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+ac45e24e  scenario-lots-lims-c1225  default   Completed  24  24   0        0             2026-12-25 19:44  2026-12-25 19:44  2026-11-17 20:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-lots-registre-c1225</span>
+<span class="out">run scheduled: 6e1e298c-48f3-40e8-a219-2534e314fe15</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 6e1e298c-48f3-40e8-a219-2534e314fe15 --wait-evaluated</span>
+<span class="out">ID        CONNECTOR                     ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+6e1e298c  scenario-lots-registre-c1225  default   Completed  22  22   0        0             2026-12-25 19:44  2026-12-25 19:44  2026-11-17 20:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_lots_accord_c1225</span>
+<span class="out">Lots validés au LIMS et libérés au registre
+
+VALIDES_LIMS  LIBERES_REGISTRE  D_ACCORD  VALIDES_BLOQUES  REFUSES_LIBERES  _DISPUTED
+18            15                15        2                0                0
+
+  valides_lims = count(rows) filter (statut_lims=Validé)
+  liberes_registre = count(rows) filter (statut_registre=Libéré)
+  d_accord = count(rows) filter (statut_lims=Validé and statut_registre=Libéré)
+  valides_bloques = count(rows) filter (statut_lims=Validé and statut_registre=Bloqué)
+  refuses_liberes = count(rows) filter (statut_lims=Refusé and statut_registre=Libéré)
+  data as of: 2026-11-17T19:00:00Z (held by scenario-lots-lims-c1225/default)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 53056</span>
+<span class="out">DECISION   53056 · lots-valide-bloque-c1225 · 2026-12-25 19:44 · open
+MESSAGE    PT-2611-19 (Sol gris) : validé au LIMS, bloqué au registre qualité, couvercle mal serti
+KEY        1|10:PT-2611-19
+READ       statut_lims: Validé
+           statut_registre: Bloqué
+           lot: PT-2611-19
+           produit: Sol gris
+           motif: couvercle mal serti
+DATA AS OF 2026-11-17 20:00 (held by scenario-lots-lims-c1225/default)</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="contradiction-result" aria-labelledby="contradiction-result-tab" tabindex="0" hidden><dl class="facts"><dt>lims run</dt><dd>Completed · IN 24 · OUT 24</dd><dt>registre run</dt><dd>Completed · IN 22 · OUT 22</dd><dt>lots</dt><dd>18 validated by the LIMS · 15 released by the register · 15 both · 2 validated and held · 0 refused and released</dd><dt>decision</dt><dd>53056 · PT-2611-19 (Sol gris) : validé au LIMS, bloqué au registre qualité, couvercle mal serti</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-lots.json, 99-lims-run.json, 99-registre-run.json, 91-inbox-bloque.json, 91-inbox-refuse.json, 92-dossiers.json, dossier-n3-runs.json, dossier-n6-runs.json, dossier-reapply-runs.json, n1-metric.json, n1-lims-run.json, n1-registre-run.json, n2-metric.json, n2-lims-run.json, n2-registre-run.json, n3-metric.json, n3-lims-run.json, n3-registre-run.json, n4-metric.json, n4-lims-run.json, n4-registre-run.json, n5-metric.json, n5-lims-run.json, n5-registre-run.json, n6-metric.json, n6-lims-run.json, n6-registre-run.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-file" aria-labelledby="file-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="file-title">Le fichier liste trois lots à rapprocher, dont deux sans décision</h2>
+      <p>Le registre bloque le PT-2611-12, qu&#x27;il ne connaissait pas au départ.</p><ul class="prose-list"><li>pas de décision: lumnik n&#x27;avait jamais vu ce lot hors de la règle</li><li>lm export run envoie tous les lots validés et bloqués</li><li>le PT-2611-07 et le PT-2611-12 y sont</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>La décision dit ce qui change</strong><p>Le fichier dit ce qui est. Au démarrage, il faut lire le fichier.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Ce qui était là avant la règle n&#x27;est pas perdu.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Le fichier"><button type="button" role="tab" id="file-source-tab" data-view="source" aria-controls="file-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="file-commands-tab" data-view="commands" aria-controls="file-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="file-result-tab" data-view="result" aria-controls="file-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="file-source" aria-labelledby="file-source-tab" tabindex="0"><figure class="source"><figcaption>a-rapprocher-soir-3.csv</figcaption><pre class="code">&quot;lot&quot;,&quot;produit&quot;,&quot;statut_lims&quot;,&quot;lims_le&quot;,&quot;statut_registre&quot;,&quot;registre_le&quot;,&quot;motif&quot;
+&quot;PT-2611-07&quot;,&quot;Sol gris&quot;,&quot;Validé&quot;,&quot;2026-11-16&quot;,&quot;Bloqué&quot;,&quot;2026-11-16&quot;,&quot;étiquette sans pictogramme&quot;
+&quot;PT-2611-12&quot;,&quot;Façade blanc&quot;,&quot;Validé&quot;,&quot;2026-11-16&quot;,&quot;Bloqué&quot;,&quot;2026-11-18&quot;,&quot;fût bosselé&quot;
+&quot;PT-2611-19&quot;,&quot;Sol gris&quot;,&quot;Validé&quot;,&quot;2026-11-17&quot;,&quot;Bloqué&quot;,&quot;2026-11-17&quot;,&quot;couvercle mal serti&quot;</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="file-commands" aria-labelledby="file-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-lots-lims-c1225</span>
+<span class="out">run scheduled: c7167554-d4fa-458a-839f-711df327fe4e</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get c7167554-d4fa-458a-839f-711df327fe4e --wait-evaluated</span>
+<span class="out">ID        CONNECTOR                 ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+c7167554  scenario-lots-lims-c1225  default   Completed  24  24   0        0             2026-12-25 19:44  2026-12-25 19:44  2026-11-18 20:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-lots-registre-c1225</span>
+<span class="out">run scheduled: b864a61b-9c97-4362-87df-60af90cbdf2b</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get b864a61b-9c97-4362-87df-60af90cbdf2b --wait-evaluated</span>
+<span class="out">ID        CONNECTOR                     ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+b864a61b  scenario-lots-registre-c1225  default   Completed  23  23   0        0             2026-12-25 19:44  2026-12-25 19:44  2026-11-18 20:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_lots_accord_c1225</span>
+<span class="out">Lots validés au LIMS et libérés au registre
+
+VALIDES_LIMS  LIBERES_REGISTRE  D_ACCORD  VALIDES_BLOQUES  REFUSES_LIBERES  _DISPUTED
+20            16                16        3                0                0
+
+  valides_lims = count(rows) filter (statut_lims=Validé)
+  liberes_registre = count(rows) filter (statut_registre=Libéré)
+  d_accord = count(rows) filter (statut_lims=Validé and statut_registre=Libéré)
+  valides_bloques = count(rows) filter (statut_lims=Validé and statut_registre=Bloqué)
+  refuses_liberes = count(rows) filter (statut_lims=Refusé and statut_registre=Libéré)
+  data as of: 2026-11-18T19:00:00Z (held by scenario-lots-lims-c1225/default)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run lots-a-rapprocher-c1225 --wait</span>
+<span class="out">Run           cc7351a6-8788-4418-b884-4f0568d0d7a3
+Export        lots-a-rapprocher-c1225
+Entity        ScenarioLotC1225
+Scope         lots-c1225
+Destination   sftp
+Status        Completed
+Trigger       manual
+Attempt       1
+Started       2026-12-25 19:44:23
+Ended         2026-12-25 19:44:24
+Rows          3
+Bytes         367
+SHA-256       2229a83b24fad32b389d8035405ede65e18639fd67e77743cb0e29f2c9ae2632
+Location      /exports/dossiers/a-rapprocher-20261225T184423Z.csv</span>
+<span class="note">• export run cc7351a6-8788-4418-b884-4f0568d0d7a3 accepted — waiting for the hub to record its outcome</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="file-result" aria-labelledby="file-result-tab" tabindex="0" hidden><dl class="facts"><dt>lims run</dt><dd>Completed · IN 24 · OUT 24</dd><dt>registre run</dt><dd>Completed · IN 23 · OUT 23</dd><dt>lots</dt><dd>20 validated by the LIMS · 16 released by the register · 16 both · 3 validated and held · 0 refused and released</dd><dt>new decision</dt><dd>none</dd><dt>lots to reconcile</dt><dd>Completed · 3 rows · /exports/dossiers/a-rapprocher-20261225T184423Z.csv</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-lots.json, 99-lims-run.json, 99-registre-run.json, 91-inbox-bloque.json, 91-inbox-refuse.json, 92-dossiers.json, dossier-n3-runs.json, dossier-n6-runs.json, dossier-reapply-runs.json, n1-metric.json, n1-lims-run.json, n1-registre-run.json, n2-metric.json, n2-lims-run.json, n2-registre-run.json, n3-metric.json, n3-lims-run.json, n3-registre-run.json, n4-metric.json, n4-lims-run.json, n4-registre-run.json, n5-metric.json, n5-lims-run.json, n5-registre-run.json, n6-metric.json, n6-lims-run.json, n6-registre-run.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-late" aria-labelledby="late-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="late-title">Le PT-2611-22 arrive au registre deux soirs après le LIMS: la décision part quand même</h2>
+      <p>Le LIMS le connaît depuis le deuxième soir et le valide au troisième.</p><ul class="prose-list"><li>tant que le registre se tait: aucune décision</li><li>le registre arrive avec Bloqué: une décision</li><li>le registre libère le PT-2611-19: rien à dire</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>L&#x27;ordre d&#x27;arrivée ne compte pas</strong><p>Un lot apparu après la règle décide dès que les deux statuts se contredisent.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un statut absent n&#x27;est jamais lu comme un accord.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Le registre en retard"><button type="button" role="tab" id="late-source-tab" data-view="source" aria-controls="late-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="late-commands-tab" data-view="commands" aria-controls="late-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="late-result-tab" data-view="result" aria-controls="late-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="late-source" aria-labelledby="late-source-tab" tabindex="0"><figure class="source"><figcaption>lims-soir-4.csv</figcaption><pre class="code">lot;produit;statut;statut_le
+PT-2611-22;Bois satiné;Validé;2026-11-18</pre></figure><figure class="source"><figcaption>registre-soir-4.csv</figcaption><pre class="code">lot;etat;etat_le;motif
+PT-2611-22;Bloqué;2026-11-19;certificat du fournisseur absent</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="late-commands" aria-labelledby="late-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-lots-lims-c1225</span>
+<span class="out">run scheduled: 784aa41c-de7d-4f5b-9a1b-148146db7529</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 784aa41c-de7d-4f5b-9a1b-148146db7529 --wait-evaluated</span>
+<span class="out">ID        CONNECTOR                 ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+784aa41c  scenario-lots-lims-c1225  default   Completed  24  24   0        0             2026-12-25 19:44  2026-12-25 19:44  2026-11-19 20:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-lots-registre-c1225</span>
+<span class="out">run scheduled: 5b62f5d8-52ad-4703-ae51-46481c19167e</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 5b62f5d8-52ad-4703-ae51-46481c19167e --wait-evaluated</span>
+<span class="out">ID        CONNECTOR                     ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+5b62f5d8  scenario-lots-registre-c1225  default   Completed  24  24   0        0             2026-12-25 19:44  2026-12-25 19:44  2026-11-19 20:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_lots_accord_c1225</span>
+<span class="out">Lots validés au LIMS et libérés au registre
+
+VALIDES_LIMS  LIBERES_REGISTRE  D_ACCORD  VALIDES_BLOQUES  REFUSES_LIBERES  _DISPUTED
+21            18                18        3                0                0
+
+  valides_lims = count(rows) filter (statut_lims=Validé)
+  liberes_registre = count(rows) filter (statut_registre=Libéré)
+  d_accord = count(rows) filter (statut_lims=Validé and statut_registre=Libéré)
+  valides_bloques = count(rows) filter (statut_lims=Validé and statut_registre=Bloqué)
+  refuses_liberes = count(rows) filter (statut_lims=Refusé and statut_registre=Libéré)
+  data as of: 2026-11-19T19:00:00Z (held by scenario-lots-lims-c1225/default)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 53073</span>
+<span class="out">DECISION   53073 · lots-valide-bloque-c1225 · 2026-12-25 19:44 · open
+MESSAGE    PT-2611-22 (Bois satiné) : validé au LIMS, bloqué au registre qualité, certificat du fournisseur absent
+KEY        1|10:PT-2611-22
+READ       statut_lims: Validé
+           statut_registre: Bloqué
+           lot: PT-2611-22
+           produit: Bois satiné
+           motif: certificat du fournisseur absent
+DATA AS OF 2026-11-19 20:00 (held by scenario-lots-lims-c1225/default)</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="late-result" aria-labelledby="late-result-tab" tabindex="0" hidden><dl class="facts"><dt>lims run</dt><dd>Completed · IN 24 · OUT 24</dd><dt>registre run</dt><dd>Completed · IN 24 · OUT 24</dd><dt>lots</dt><dd>21 validated by the LIMS · 18 released by the register · 18 both · 3 validated and held · 0 refused and released</dd><dt>decision</dt><dd>53073 · PT-2611-22 (Bois satiné) : validé au LIMS, bloqué au registre qualité, certificat du fournisseur absent</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-lots.json, 99-lims-run.json, 99-registre-run.json, 91-inbox-bloque.json, 91-inbox-refuse.json, 92-dossiers.json, dossier-n3-runs.json, dossier-n6-runs.json, dossier-reapply-runs.json, n1-metric.json, n1-lims-run.json, n1-registre-run.json, n2-metric.json, n2-lims-run.json, n2-registre-run.json, n3-metric.json, n3-lims-run.json, n3-registre-run.json, n4-metric.json, n4-lims-run.json, n4-registre-run.json, n5-metric.json, n5-lims-run.json, n5-registre-run.json, n6-metric.json, n6-lims-run.json, n6-registre-run.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-reverse" aria-labelledby="reverse-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="reverse-title">Le PT-2611-24 est refusé au labo et libéré au registre: une décision</h2>
+      <p>C&#x27;est l&#x27;autre règle qui parle.</p><ul class="prose-list"><li>le LIMS dit Refusé, le registre dit Libéré</li><li>le registre libère aussi le PT-2611-07: il sort du fichier</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Trois chiffres, pas un</strong><p>22 lots validés au LIMS, 21 libérés au registre, 20 d&#x27;accord. Un seul total aurait caché ce lot.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Le total peut sembler bon alors qu&#x27;un lot refusé est libéré.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Le cas inverse"><button type="button" role="tab" id="reverse-source-tab" data-view="source" aria-controls="reverse-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="reverse-commands-tab" data-view="commands" aria-controls="reverse-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="reverse-result-tab" data-view="result" aria-controls="reverse-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="reverse-source" aria-labelledby="reverse-source-tab" tabindex="0"><figure class="source"><figcaption>lims-soir-5.csv</figcaption><pre class="code">lot;produit;statut;statut_le
+PT-2611-07;Sol gris;Validé;2026-11-16
+PT-2611-24;Façade blanc;Refusé;2026-11-20</pre></figure><figure class="source"><figcaption>registre-soir-5.csv</figcaption><pre class="code">lot;etat;etat_le;motif
+PT-2611-07;Libéré;2026-11-20;
+PT-2611-24;Libéré;2026-11-20;</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="reverse-commands" aria-labelledby="reverse-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-lots-lims-c1225</span>
+<span class="out">run scheduled: 4f358e59-1616-4649-ae46-e7425c1156e5</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 4f358e59-1616-4649-ae46-e7425c1156e5 --wait-evaluated</span>
+<span class="out">ID        CONNECTOR                 ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+4f358e59  scenario-lots-lims-c1225  default   Completed  24  24   0        0             2026-12-25 19:44  2026-12-25 19:44  2026-11-20 20:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-lots-registre-c1225</span>
+<span class="out">run scheduled: d13436dc-6c67-4d88-a2cf-9a864335db4f</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get d13436dc-6c67-4d88-a2cf-9a864335db4f --wait-evaluated</span>
+<span class="out">ID        CONNECTOR                     ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+d13436dc  scenario-lots-registre-c1225  default   Completed  24  24   0        0             2026-12-25 19:44  2026-12-25 19:44  2026-11-20 20:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_lots_accord_c1225</span>
+<span class="out">Lots validés au LIMS et libérés au registre
+
+VALIDES_LIMS  LIBERES_REGISTRE  D_ACCORD  VALIDES_BLOQUES  REFUSES_LIBERES  _DISPUTED
+22            21                20        2                1                0
+
+  valides_lims = count(rows) filter (statut_lims=Validé)
+  liberes_registre = count(rows) filter (statut_registre=Libéré)
+  d_accord = count(rows) filter (statut_lims=Validé and statut_registre=Libéré)
+  valides_bloques = count(rows) filter (statut_lims=Validé and statut_registre=Bloqué)
+  refuses_liberes = count(rows) filter (statut_lims=Refusé and statut_registre=Libéré)
+  data as of: 2026-11-20T19:00:00Z (held by scenario-lots-lims-c1225/default)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 53083</span>
+<span class="out">DECISION   53083 · lots-refuse-libere-c1225 · 2026-12-25 19:44 · open
+MESSAGE    PT-2611-24 (Façade blanc) : refusé au LIMS, libéré au registre qualité
+KEY        1|10:PT-2611-24
+READ       statut_lims: Refusé
+           statut_registre: Libéré
+           lot: PT-2611-24
+           produit: Façade blanc
+DATA AS OF 2026-11-20 20:00 (held by scenario-lots-lims-c1225/default)</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="reverse-result" aria-labelledby="reverse-result-tab" tabindex="0" hidden><dl class="facts"><dt>lims run</dt><dd>Completed · IN 24 · OUT 24</dd><dt>registre run</dt><dd>Completed · IN 24 · OUT 24</dd><dt>lots</dt><dd>22 validated by the LIMS · 21 released by the register · 20 both · 2 validated and held · 1 refused and released</dd><dt>decision</dt><dd>53083 · PT-2611-24 (Façade blanc) : refusé au LIMS, libéré au registre qualité</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-lots.json, 99-lims-run.json, 99-registre-run.json, 91-inbox-bloque.json, 91-inbox-refuse.json, 92-dossiers.json, dossier-n3-runs.json, dossier-n6-runs.json, dossier-reapply-runs.json, n1-metric.json, n1-lims-run.json, n1-registre-run.json, n2-metric.json, n2-lims-run.json, n2-registre-run.json, n3-metric.json, n3-lims-run.json, n3-registre-run.json, n4-metric.json, n4-lims-run.json, n4-registre-run.json, n5-metric.json, n5-lims-run.json, n5-registre-run.json, n6-metric.json, n6-lims-run.json, n6-registre-run.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-again" aria-labelledby="again-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="again-title">Le PT-2611-19 est bloqué une seconde fois: une nouvelle décision, avec sa nouvelle raison</h2>
+      <p>Il avait été libéré au quatrième soir. Cette fois: fuite au stockage.</p><ul class="prose-list"><li>deux décisions pour ce lot, chacune avec sa raison</li><li>le nouveau fichier liste trois lots</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une décision par désaccord</strong><p>Le lot est sorti de la règle, puis il y est revenu. C&#x27;est un nouveau fait.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>L&#x27;historique garde les deux blocages.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Bloqué à nouveau"><button type="button" role="tab" id="again-source-tab" data-view="source" aria-controls="again-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="again-commands-tab" data-view="commands" aria-controls="again-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="again-result-tab" data-view="result" aria-controls="again-result" aria-selected="false" tabindex="-1">Résultat</button><button type="button" role="tab" id="again-screenshots-tab" data-view="screenshots" aria-controls="again-screenshots" aria-selected="false" tabindex="-1">Captures</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="again-source" aria-labelledby="again-source-tab" tabindex="0"><figure class="source"><figcaption>a-rapprocher-soir-6.csv</figcaption><pre class="code">&quot;lot&quot;,&quot;produit&quot;,&quot;statut_lims&quot;,&quot;lims_le&quot;,&quot;statut_registre&quot;,&quot;registre_le&quot;,&quot;motif&quot;
+&quot;PT-2611-12&quot;,&quot;Façade blanc&quot;,&quot;Validé&quot;,&quot;2026-11-16&quot;,&quot;Bloqué&quot;,&quot;2026-11-18&quot;,&quot;fût bosselé&quot;
+&quot;PT-2611-19&quot;,&quot;Sol gris&quot;,&quot;Validé&quot;,&quot;2026-11-17&quot;,&quot;Bloqué&quot;,&quot;2026-11-23&quot;,&quot;fuite au stockage&quot;
+&quot;PT-2611-22&quot;,&quot;Bois satiné&quot;,&quot;Validé&quot;,&quot;2026-11-18&quot;,&quot;Bloqué&quot;,&quot;2026-11-19&quot;,&quot;certificat du fournisseur absent&quot;</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="again-commands" aria-labelledby="again-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-lots-lims-c1225</span>
+<span class="out">run scheduled: d5be5bc8-1f94-4fcc-8e5a-fd677e02c63e</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get d5be5bc8-1f94-4fcc-8e5a-fd677e02c63e --wait-evaluated</span>
+<span class="out">ID        CONNECTOR                 ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+d5be5bc8  scenario-lots-lims-c1225  default   Completed  24  24   0        0             2026-12-25 19:44  2026-12-25 19:44  2026-11-23 20:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-lots-registre-c1225</span>
+<span class="out">run scheduled: eea4e653-5cf8-43bf-b05e-d1ae283ea9e3</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get eea4e653-5cf8-43bf-b05e-d1ae283ea9e3 --wait-evaluated</span>
+<span class="out">ID        CONNECTOR                     ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+eea4e653  scenario-lots-registre-c1225  default   Completed  24  24   0        0             2026-12-25 19:44  2026-12-25 19:44  2026-11-23 20:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_lots_accord_c1225</span>
+<span class="out">Lots validés au LIMS et libérés au registre
+
+VALIDES_LIMS  LIBERES_REGISTRE  D_ACCORD  VALIDES_BLOQUES  REFUSES_LIBERES  _DISPUTED
+23            21                20        3                1                0
+
+  valides_lims = count(rows) filter (statut_lims=Validé)
+  liberes_registre = count(rows) filter (statut_registre=Libéré)
+  d_accord = count(rows) filter (statut_lims=Validé and statut_registre=Libéré)
+  valides_bloques = count(rows) filter (statut_lims=Validé and statut_registre=Bloqué)
+  refuses_liberes = count(rows) filter (statut_lims=Refusé and statut_registre=Libéré)
+  data as of: 2026-11-23T19:00:00Z (held by scenario-lots-lims-c1225/default)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process lots-valide-bloque-c1225</span>
+<span class="out">ID     WHEN      PROCESS                   MESSAGE                                                                                                  ENTITY_KEY
+53091  just now  lots-valide-bloque-c1225  PT-2611-19 (Sol gris) : validé au LIMS, bloqué au registre qualité, fuite au stockage                    1|10:PT-2611-19
+53073  just now  lots-valide-bloque-c1225  PT-2611-22 (Bois satiné) : validé au LIMS, bloqué au registre qualité, certificat du fournisseur absent  1|10:PT-2611-22
+53056  just now  lots-valide-bloque-c1225  PT-2611-19 (Sol gris) : validé au LIMS, bloqué au registre qualité, couvercle mal serti                  1|10:PT-2611-19</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run lots-a-rapprocher-c1225 --wait</span>
+<span class="out">Run           63878e8b-04a1-4db3-ba1a-ca56b630f5f5
+Export        lots-a-rapprocher-c1225
+Entity        ScenarioLotC1225
+Scope         lots-c1225
+Destination   sftp
+Status        Completed
+Trigger       manual
+Attempt       1
+Started       2026-12-25 19:44:59
+Ended         2026-12-25 19:45:00
+Rows          3
+Bytes         374
+SHA-256       86711196fbc428374b5bf8fbc402ab1fe54dc5b5f36244fcc6c290be31616a2f
+Location      /exports/dossiers/a-rapprocher-20261225T184459Z.csv</span>
+<span class="note">• export run 63878e8b-04a1-4db3-ba1a-ca56b630f5f5 accepted — waiting for the hub to record its outcome</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="again-result" aria-labelledby="again-result-tab" tabindex="0" hidden><dl class="facts"><dt>lims run</dt><dd>Completed · IN 24 · OUT 24</dd><dt>registre run</dt><dd>Completed · IN 24 · OUT 24</dd><dt>lots</dt><dd>23 validated by the LIMS · 21 released by the register · 20 both · 3 validated and held · 1 refused and released</dd><dt>decision</dt><dd>53091 · PT-2611-19 (Sol gris) : validé au LIMS, bloqué au registre qualité, fuite au stockage</dd><dt>lots to reconcile</dt><dd>Completed · 3 rows · /exports/dossiers/a-rapprocher-20261225T184459Z.csv</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-lots.json, 99-lims-run.json, 99-registre-run.json, 91-inbox-bloque.json, 91-inbox-refuse.json, 92-dossiers.json, dossier-n3-runs.json, dossier-n6-runs.json, dossier-reapply-runs.json, n1-metric.json, n1-lims-run.json, n1-registre-run.json, n2-metric.json, n2-lims-run.json, n2-registre-run.json, n3-metric.json, n3-lims-run.json, n3-registre-run.json, n4-metric.json, n4-lims-run.json, n4-registre-run.json, n5-metric.json, n5-lims-run.json, n5-registre-run.json, n6-metric.json, n6-lims-run.json, n6-registre-run.json · transform v1</p></div><div role="tabpanel" class="view-panel view-panel-screenshots" id="again-screenshots" aria-labelledby="again-screenshots-tab" tabindex="0" hidden><figure class="shot"><img src="evidence/screenshots/01-decisions.jpg" alt="L&#x27;app Qualité des lots à la fin du rejeu: quatre décisions, deux pour le PT-2611-19" loading="lazy"><figcaption>L&#x27;app Qualité des lots à la fin du rejeu: quatre décisions, deux pour le PT-2611-19</figcaption></figure></div>
+  </div>
+</section>
+<section class="step" id="step-reapply" aria-labelledby="reapply-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="reapply-title">Tout est réappliqué et les deux fichiers sont relus: aucune décision</h2>
+      <p>Les mêmes manifestes, puis les mêmes fichiers déposés une heure plus tard.</p><ul class="prose-list"><li>24 lignes relues de chaque côté</li><li>le fichier à rapprocher a la même empreinte SHA-256</li></ul>
+    </div>
+    <ol class="points"></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Relire les mêmes données ne crée pas de désaccord.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Réappliquer"><button type="button" role="tab" id="reapply-commands-tab" data-view="commands" aria-controls="reapply-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="reapply-result-tab" data-view="result" aria-controls="reapply-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="reapply-commands" aria-labelledby="reapply-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-lims.yaml</span>
+<span class="out">Applied connector &quot;scenario-lots-lims-c1225&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f 11-registre.yaml</span>
+<span class="out">Applied connector &quot;scenario-lots-registre-c1225&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-lot.yaml</span>
+<span class="out">Applied entity &quot;ScenarioLotC1225&quot; → connector.&quot;v_scenariolotc1225&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-accord.yaml</span>
+<span class="out">Applied metric &quot;scenario_lots_accord_c1225&quot; (definition version 3)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 40-valide-bloque.yaml</span>
+<span class="out">Applied process &quot;lots-valide-bloque-c1225&quot; → table connector.v_scenariolotc1225, emits decision.lots-valide-bloque</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 41-refuse-libere.yaml</span>
+<span class="out">Applied process &quot;lots-refuse-libere-c1225&quot; → table connector.v_scenariolotc1225, emits decision.lots-refuse-libere</span>
+
+<span class="cmd"><span class="prompt">$</span> lm app apply -f 50-app.yaml</span>
+<span class="out">Applied app &quot;lots-c1225&quot; → scope lots-c1225
+  tabs: inbox</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export apply -f 60-a-rapprocher.yaml</span>
+<span class="out">Applied export &quot;lots-a-rapprocher-c1225&quot; → entity ScenarioLotC1225, scope lots-c1225</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-lots-lims-c1225</span>
+<span class="out">run scheduled: 076080bf-5c4d-417d-a562-6beb7e8c8ba2</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 076080bf-5c4d-417d-a562-6beb7e8c8ba2 --wait-evaluated</span>
+<span class="out">ID        CONNECTOR                 ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+076080bf  scenario-lots-lims-c1225  default   Completed  24  24   0        0             2026-12-25 19:45  2026-12-25 19:45  2026-11-23 21:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-lots-registre-c1225</span>
+<span class="out">run scheduled: 810c1d18-4c0e-447e-a4a6-6a2c3f070712</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 810c1d18-4c0e-447e-a4a6-6a2c3f070712 --wait-evaluated</span>
+<span class="out">ID        CONNECTOR                     ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE          EVALUATED
+810c1d18  scenario-lots-registre-c1225  default   Completed  24  24   0        0             2026-12-25 19:45  2026-12-25 19:45  2026-11-23 21:00  yes</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run lots-a-rapprocher-c1225 --wait</span>
+<span class="out">Run           67dfbea5-c5b4-41eb-b38d-321266d5be36
+Export        lots-a-rapprocher-c1225
+Entity        ScenarioLotC1225
+Scope         lots-c1225
+Destination   sftp
+Status        Completed
+Trigger       manual
+Attempt       1
+Started       2026-12-25 19:45:13
+Ended         2026-12-25 19:45:13
+Rows          3
+Bytes         374
+SHA-256       86711196fbc428374b5bf8fbc402ab1fe54dc5b5f36244fcc6c290be31616a2f
+Location      /exports/dossiers/a-rapprocher-20261225T184513Z.csv</span>
+<span class="note">• export run 67dfbea5-c5b4-41eb-b38d-321266d5be36 accepted — waiting for the hub to record its outcome</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process lots-valide-bloque-c1225</span>
+<span class="out">ID     WHEN      PROCESS                   MESSAGE                                                                                                  ENTITY_KEY
+53091  just now  lots-valide-bloque-c1225  PT-2611-19 (Sol gris) : validé au LIMS, bloqué au registre qualité, fuite au stockage                    1|10:PT-2611-19
+53073  just now  lots-valide-bloque-c1225  PT-2611-22 (Bois satiné) : validé au LIMS, bloqué au registre qualité, certificat du fournisseur absent  1|10:PT-2611-22
+53056  1min      lots-valide-bloque-c1225  PT-2611-19 (Sol gris) : validé au LIMS, bloqué au registre qualité, couvercle mal serti                  1|10:PT-2611-19</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="reapply-result" aria-labelledby="reapply-result-tab" tabindex="0" hidden><dl class="facts"><dt>lims run</dt><dd>Completed · IN 24 · OUT 24</dd><dt>registre run</dt><dd>Completed · IN 24 · OUT 24</dd><dt>lots</dt><dd>23 validated by the LIMS · 21 released by the register · 20 both · 3 validated and held · 1 refused and released</dd><dt>new decision</dt><dd>none</dd><dt>lots to reconcile</dt><dd>Completed · 3 rows · /exports/dossiers/a-rapprocher-20261225T184513Z.csv</dd><dt>same bytes as before</dt><dd>86711196fbc428374b5bf8fbc402ab1fe54dc5b5f36244fcc6c290be31616a2f</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-lots.json, 99-lims-run.json, 99-registre-run.json, 91-inbox-bloque.json, 91-inbox-refuse.json, 92-dossiers.json, dossier-n3-runs.json, dossier-n6-runs.json, dossier-reapply-runs.json, n1-metric.json, n1-lims-run.json, n1-registre-run.json, n2-metric.json, n2-lims-run.json, n2-registre-run.json, n3-metric.json, n3-lims-run.json, n3-registre-run.json, n4-metric.json, n4-lims-run.json, n4-registre-run.json, n5-metric.json, n5-lims-run.json, n5-registre-run.json, n6-metric.json, n6-lims-run.json, n6-registre-run.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>lumnik ne dit pas quel système a raison. Les deux peuvent l&#x27;être: le labo juge la peinture, le registre peut bloquer pour une étiquette.</li><li>Aucun lot n&#x27;est libéré ni bloqué par lumnik. Rien n&#x27;est écrit dans le LIMS ni dans le registre.</li><li>Un lot absent d&#x27;un des deux systèmes n&#x27;est pas une contradiction. Aucune règle ne le signale ici.</li><li>Une contradiction plus ancienne que la règle ne fait pas de décision. Elle est dans le fichier.</li><li>Le fichier porte les lots validés et bloqués. Le cas inverse arrive en décision, pas dans le fichier.</li><li>Si un export n&#x27;arrive pas, lumnik compare avec le dernier reçu. La décision affiche la date des données.</li><li>Rejoué le 25 décembre 2026 sur le hub self-host, lumnik main de ce jour, instance c1225. Les six soirs de novembre sont joués en quelques minutes. L&#x27;atelier et les lots sont inventés.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>

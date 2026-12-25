@@ -1328,6 +1328,30 @@
       "evidenceDigest": "sha256:26c755d59429711eada4823f2ddcbb4a3257906b77336a8d158754ffcc0326f8"
     },
     {
+      "slug": "lab-validates-quality-holds",
+      "title": "Legacy LIMS: le labo valide le lot et le registre qualité le bloque",
+      "goal": "Une décision quand le LIMS et le registre qualité disent le contraire du même lot, et un fichier de tous les lots à rapprocher.",
+      "lede": "Un fabricant de peintures. Le LIMS dit si le labo a validé un lot. Le registre qualité dit si le lot peut partir. Les deux fichiers ne se croisent jamais.\n- une Entity met les deux statuts côte à côte, sans choisir\n- un Process décide quand un lot est validé d'un côté et bloqué de l'autre\n- un autre Process lit le cas inverse: refusé au labo, libéré au registre\n- un Export envoie tous les lots validés et bloqués\n- six soirs: quatre décisions",
+      "tags": {
+        "domain": [
+          "Laboratoire",
+          "Qualité",
+          "Peinture"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Process",
+          "App",
+          "Export"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-25",
+      "evidenceDigest": "sha256:a2c0aafbdf2849ca204b8fc8ebc9fd4bb67f970ec5da34027478681a66b02aad"
+    },
+    {
       "slug": "late-orders-in-the-dead-letters",
       "title": "WMS legacy: le retard était dans les lignes perdues",
       "goal": "Montrer un chiffre vert que Lux refuse de confirmer, le geste qui relit les lignes perdues, et le vrai chiffre: rouge.",
