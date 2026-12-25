@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legacy MES: toutes les pièces sont bonnes et elles se ressemblent de moins en moins — lumnik</title>
+<meta name="description" content="Une décision quand les pièces d&#x27;un tour varient trop entre elles sur la dernière semaine complète, même si aucune n&#x27;est hors tolérance. Un atelier de tournage, quatre tours, des axes de 25 mm. À chaque prélèvement, trois pièces sont mesurées. Le MES dit si elles sont dans la tolérance. Il ne dit pas qu&#x27;elles s&#x27;écartent les unes des autres. L&#x27;étendue d&#x27;un prélèvement: la plus grande pièce moins la plus petite. Une métrique stockée: l&#x27;étendue moyenne, par tour et par semaine complète. Un Process décide quand un tour dépasse 0,040 mm. S&#x27;il manque trop de mesures, la dispersion n&#x27;est pas jugée, et une décision le dit. Cinq lundis: deux décisions.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/parts-in-tolerance-spread-grows/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/parts-in-tolerance-spread-grows/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>Legacy MES: toutes les pièces sont bonnes et elles se ressemblent de moins en moins</h1>
+    <p class="goal"><strong>Objectif</strong> Une décision quand les pièces d&#x27;un tour varient trop entre elles sur la dernière semaine complète, même si aucune n&#x27;est hors tolérance.</p>
+    <p class="lede">Un atelier de tournage, quatre tours, des axes de 25 mm. À chaque prélèvement, trois pièces sont mesurées. Le MES dit si elles sont dans la tolérance. Il ne dit pas qu&#x27;elles s&#x27;écartent les unes des autres.</p><ul class="lede-list"><li>l&#x27;étendue d&#x27;un prélèvement: la plus grande pièce moins la plus petite</li><li>une métrique stockée: l&#x27;étendue moyenne, par tour et par semaine complète</li><li>un Process décide quand un tour dépasse 0,040 mm</li><li>s&#x27;il manque trop de mesures, la dispersion n&#x27;est pas jugée, et une décision le dit</li><li>cinq lundis: deux décisions</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Atelier</li><li class="tag">Qualité</li><li class="tag">Usinage</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Metric</li><li class="tag kind">Process</li><li class="tag kind">App</li><li class="tag kind">Export</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-declare" data-step="declare" aria-current="step"><span class="num">1 · Déclarer</span><span class="sub">Premier lundi, cinq semaines de mesures</span></a><a href="#step-rising" data-step="rising"><span class="num">2 · Ça monte</span><span class="sub">Deuxième lundi</span></a><a href="#step-drift" data-step="drift"><span class="num">3 · La dérive</span><span class="sub">Troisième lundi</span></a><a href="#step-blind" data-step="blind"><span class="num">4 · Mesures manquantes</span><span class="sub">Quatrième lundi</span></a><a href="#step-leave" data-step="leave"><span class="num">5 · Outil changé</span><span class="sub">Cinquième lundi</span></a><a href="#step-reapply" data-step="reapply"><span class="num">6 · Réappliquer</span><span class="sub">Le même lundi</span></a></nav>
+  <section class="step" id="step-declare" aria-labelledby="declare-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="declare-title">Quatre tours autour de 0,02 mm d&#x27;étendue moyenne: aucune décision</h2>
+      <p>Le MES dépose prelevements.csv. Pour chaque prélèvement: tour, outil, trois diamètres, conforme ou non.</p><ul class="prose-list"><li>greatest(...) - least(...): l&#x27;étendue des trois pièces</li><li>complets: les prélèvements où les trois pièces sont mesurées</li><li>etendues_current / complets_current: l&#x27;étendue moyenne</li><li>compare: complete: la dernière semaine finie, du lundi au dimanche</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une pièce hors tolérance n&#x27;est pas ce signal</strong><p>Le T-04 a une pièce à 25,112 mm pour un maximum de 25,100. Le MES le dit déjà. Ses pièces se ressemblent: 0,022 mm.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>La dispersion se calcule dans chaque prélèvement, puis se moyenne sur la semaine.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-source-tab" data-view="source" aria-controls="declare-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="declare-source" aria-labelledby="declare-source-tab" tabindex="0"><figure class="source"><figcaption>t-03-semaine-40.csv</figcaption><pre class="code">prelevement;tour;outil;preleve_le;piece_1;piece_2;piece_3;conforme
+M00721;T-03;O-31;2026-09-28;25.007;24.998;24.991;O
+M00722;T-03;O-32;2026-09-28;25.013;25.009;24.986;O
+M00723;T-03;O-31;2026-09-28;25.005;25.013;24.994;O
+M00724;T-03;O-32;2026-09-28;24.986;24.999;25.010;O
+M00725;T-03;O-31;2026-09-28;25.014;25.002;24.995;O
+M00726;T-03;O-32;2026-09-28;25.008;25.006;24.983;O
+M00727;T-03;O-31;2026-09-28;24.991;25.005;24.989;O
+M00728;T-03;O-32;2026-09-28;24.985;25.008;25.000;O</pre></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-prelevements.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-prelevements.yaml — the MES export, every Monday: one line per sample since week 36, three parts measured one after</span></span><span class="line"><span class="comment"># the other. `conforme` is the MES&#x27;s own verdict against the drawing. Each file is the whole state.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-tours-prelevements-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [tours-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2384</span><span class="line">    <span class="key">user</span>: mes</span><span class="line">    <span class="key">path</span>: /exports/prelevements.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_TOURS_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">refresh</span>:</span><span class="line">    <span class="key">snapshot</span>: true</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-date: { column: preleve_le, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span><span class="line">      - parse-number: { column: piece_1, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-number: { column: piece_2, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-number: { column: piece_3, decimal-separator: <span class="str">&quot;.&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/20-prelevement.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-prelevement.yaml — one sample of three parts, matched on its number.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioToursPrelevementA</span><span class="line"><span class="key">match</span>: [prelevement]</span><span class="line"><span class="key">scopes</span>: [tours-a]</span><span class="line"><span class="key">zone</span>: Europe/Paris</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_tours_prelevements_a</span><span class="line">    <span class="key">map</span>: { prelevement: prelevement, tour: tour, outil: outil, preleve_le: preleve_le, piece_1: piece_1, piece_2: piece_2, piece_3: piece_3, conforme: conforme }</span></code></pre><div class="file"><span class="filename">manifests/30-dispersion.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-dispersion.yaml — per lathe, over the last complete week, how much the parts of one sample differ, on average.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># The range of a sample is its largest diameter minus its smallest. The ranges add up over the week, so a period can read</span></span><span class="line"><span class="comment"># them; divided by the complete samples, they give the mean range a control chart plots. A sample with a part not measured</span></span><span class="line"><span class="comment"># has no range: `complets` leaves it out of the divisor too.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_tours_dispersion_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: tours-a</span><span class="line">  <span class="key">title</span>: Étendue moyenne par tour, dernière semaine complète</span><span class="line">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioToursPrelevementA</span><span class="line">  <span class="key">by</span>: [tour]</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">prelevements</span>: { count: rows }</span><span class="line hl">    <span class="key">complets</span>: { count: rows, where: [piece_1&gt;0, piece_2&gt;0, piece_3&gt;0] }</span><span class="line hl">    <span class="key">etendues</span>: { sum: <span class="str">&quot;greatest(piece_1, piece_2, piece_3) - least(piece_1, piece_2, piece_3)&quot;</span>, unit: mm }</span><span class="line hl">    <span class="key">hors_tolerance</span>: { count: rows, where: [conforme=N] }</span><span class="line">  <span class="key">periods</span>:</span><span class="line">    <span class="key">sem</span>:</span><span class="line">      <span class="key">on</span>: preleve_le</span><span class="line">      <span class="key">period</span>: week</span><span class="line hl">      <span class="key">compare</span>: complete</span><span class="line">      <span class="key">measures</span>: [prelevements, complets, etendues, hors_tolerance]</span><span class="line">      <span class="key">formulas</span>:</span><span class="line hl">        <span class="key">etendue_moyenne</span>: { formula: <span class="str">&quot;round(etendues_current / complets_current, 3)&quot;</span>, unit: mm }</span><span class="line">        <span class="key">etendue_avant</span>: { formula: <span class="str">&quot;round(etendues_previous / complets_previous, 3)&quot;</span>, unit: mm }</span></code></pre><div class="file"><span class="filename">manifests/31-outils.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 31-outils.yaml — the same figure by lathe and tool: what a review opens.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_tours_outils_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: tours-a</span><span class="line">  <span class="key">title</span>: Étendue moyenne par tour et outil, dernière semaine complète</span><span class="line">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioToursPrelevementA</span><span class="line hl">  <span class="key">by</span>: [tour, outil]</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">prelevements</span>: { count: rows }</span><span class="line hl">    <span class="key">complets</span>: { count: rows, where: [piece_1&gt;0, piece_2&gt;0, piece_3&gt;0] }</span><span class="line hl">    <span class="key">etendues</span>: { sum: <span class="str">&quot;greatest(piece_1, piece_2, piece_3) - least(piece_1, piece_2, piece_3)&quot;</span>, unit: mm }</span><span class="line hl">    <span class="key">hors_tolerance</span>: { count: rows, where: [conforme=N] }</span><span class="line">  <span class="key">periods</span>:</span><span class="line">    <span class="key">sem</span>:</span><span class="line">      <span class="key">on</span>: preleve_le</span><span class="line">      <span class="key">period</span>: week</span><span class="line hl">      <span class="key">compare</span>: complete</span><span class="line">      <span class="key">measures</span>: [prelevements, complets, etendues, hors_tolerance]</span><span class="line">      <span class="key">formulas</span>:</span><span class="line hl">        <span class="key">etendue_moyenne</span>: { formula: <span class="str">&quot;round(etendues_current / complets_current, 3)&quot;</span>, unit: mm }</span></code></pre><div class="file"><span class="filename">manifests/40-tour-a-revoir.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-tour-a-revoir.yaml — tell the workshop when a lathe ENTERS « mean range above 0.040 mm, over at least 30 complete</span></span><span class="line hl"><span class="comment"># samples ». `roll: continue`: still inside the next week, nothing new.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: tours-dispersion-a-revoir-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: tours-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_tours_dispersion_a</span><span class="line">  <span class="key">when</span>:</span><span class="line hl">    - sem_etendue_moyenne&gt;0.040</span><span class="line hl">    - sem_complets_current&gt;=30</span><span class="line hl">  <span class="key">roll</span>: continue</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.tours-dispersion-a-revoir</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{tour} : étendue moyenne {sem_etendue_moyenne} mm sur la dernière semaine complète ({sem_complets_current} prélèvements, {sem_hors_tolerance_current} hors tolérance)&quot;</span></span></code></pre><div class="file"><span class="filename">manifests/41-prelevements-incomplets.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 41-prelevements-incomplets.yaml — say when a lathe&#x27;s spread is not judged: too few complete samples.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: tours-prelevements-incomplets-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: tours-a</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_tours_dispersion_a</span><span class="line">  <span class="key">when</span>:</span><span class="line hl">    - sem_complets_current&lt;30</span><span class="line hl">  <span class="key">roll</span>: continue</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.tours-prelevements-incomplets</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{tour} : {sem_complets_current} prélèvements complets sur {sem_prelevements_current}, dispersion non jugée&quot;</span></span></code></pre><div class="file"><span class="filename">manifests/50-app.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 50-app.yaml — the workshop&#x27;s app: the scope&#x27;s decisions.</span></span><span class="line"><span class="key">kind</span>: App</span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: tours-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">title</span>: Atelier tournage</span><span class="line">  <span class="key">scope</span>: tours-a</span><span class="line">  <span class="key">icon</span>: stock</span><span class="line">  <span class="key">tabs</span>: [inbox]</span></code></pre><div class="file"><span class="filename">manifests/60-dossier-t03.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 60-dossier-t03.yaml — T-03&#x27;s week, tool by tool, for the toolsetter: sent by hand when the lathe is under review. One</span></span><span class="line"><span class="comment"># Export per lathe: a filter names it.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Export</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: tours-dossier-t03-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: tours-a</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">metric</span>: scenario_tours_outils_a</span><span class="line">  <span class="key">columns</span>: [tour, outil, sem_prelevements_current, sem_complets_current, sem_etendue_moyenne, sem_hors_tolerance_current]</span><span class="line">  <span class="key">filter</span>:</span><span class="line hl">    - { column: tour, equals: T-03 }</span><span class="line">  <span class="key">order</span>: [outil]</span><span class="line">  <span class="key">format</span>: { kind: csv }</span><span class="line">  <span class="key">mode</span>: snapshot</span><span class="line">  <span class="key">destination</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2384</span><span class="line">    <span class="key">user</span>: mes</span><span class="line">    <span class="key">path</span>: /exports/dossiers/t-03-${generation}.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_TOURS_A_SFTP</span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-prelevements.yaml</span>
+<span class="out">Applied connector &quot;scenario-tours-prelevements-c1225&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-tours-prelevements-c1225</span>
+<span class="out">run scheduled: cb9eeb92-fa7a-4014-979b-771fe84908dd</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get cb9eeb92-fa7a-4014-979b-771fe84908dd</span>
+<span class="out">ID        CONNECTOR                          ENDPOINT  STATUS     IN   OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+cb9eeb92  scenario-tours-prelevements-c1225  default   Completed  800  800  0        0             2026-12-25 20:08  2026-12-25 20:08  2026-10-05 07:00</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-prelevement.yaml</span>
+<span class="out">Applied entity &quot;ScenarioToursPrelevementC1225&quot; → connector.&quot;v_scenariotoursprelevementc1225&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-dispersion.yaml</span>
+<span class="out">Applied metric &quot;scenario_tours_dispersion_c1225&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 31-outils.yaml</span>
+<span class="out">Applied metric &quot;scenario_tours_outils_c1225&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_tours_dispersion_c1225</span>
+<span class="out">Étendue moyenne par tour, dernière semaine complète
+
+TOUR  PRELEVEMENTS  COMPLETS  ETENDUES  HORS_TOLERANCE  SEM_PRELEVEMENTS_CURRENT  SEM_PRELEVEMENTS_PREVIOUS  SEM_COMPLETS_CURRENT  SEM_COMPLETS_PREVIOUS  SEM_ETENDUES_CURRENT  SEM_ETENDUES_PREVIOUS  SEM_HORS_TOLERANCE_CURRENT  SEM_HORS_TOLERANCE_PREVIOUS  SEM_ETENDUE_MOYENNE  SEM_ETENDUE_AVANT  SEM_CURRENT_START  SEM_CURRENT_END  SEM_PREVIOUS_START  SEM_PREVIOUS_END  SEM_DAYS  SEM_COVERAGE_AS_OF    _DISPUTED
+T-01  200           200       3.970     0               40                        40                         40                    40                     0.799                 0.809                  0                           0                            0.020                0.020              2026-09-28         2026-10-05       2026-09-21          2026-09-28        7         2026-10-05T05:00:00Z  0
+T-02  200           200       4.064     0               40                        40                         40                    40                     0.816                 0.806                  0                           0                            0.020                0.020              2026-09-28         2026-10-05       2026-09-21          2026-09-28        7         2026-10-05T05:00:00Z  0
+T-03  200           200       4.078     0               40                        40                         40                    40                     0.892                 0.809                  0                           0                            0.022                0.020              2026-09-28         2026-10-05       2026-09-21          2026-09-28        7         2026-10-05T05:00:00Z  0
+T-04  200           200       4.074     1               40                        40                         40                    40                     0.899                 0.785                  1                           0                            0.022                0.020              2026-09-28         2026-10-05       2026-09-21          2026-09-28        7         2026-10-05T05:00:00Z  0
+
+  etendues: mm
+  sem_etendues_current: mm
+  sem_etendues_previous: mm
+  sem_etendue_moyenne: mm
+  sem_etendue_avant: mm
+  sem_days: days
+  prelevements = count(rows), by tour
+  complets = count(rows) filter (piece_1&gt;0 and piece_2&gt;0 and piece_3&gt;0), by tour
+  etendues = sum(greatest(piece_1, piece_2, piece_3) - least(piece_1, piece_2, piece_3)), by tour
+  hors_tolerance = count(rows) filter (conforme=N), by tour
+  sem = over preleve_le, the last complete week against the complete week before (Europe/Paris)
+  sem: current [2026-09-28, 2026-10-05), previous [2026-09-21, 2026-09-28), 7 complete days
+  data as of: 2026-10-05T05:00:00Z (held by scenario-tours-prelevements-c1225/default)
+  computed 2026-12-25T19:08:27.347244Z
+  coverage 2026-10-05T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 40-tour-a-revoir.yaml</span>
+<span class="out">Applied process &quot;tours-dispersion-a-revoir-c1225&quot; → metric scenario_tours_dispersion_c1225, emits decision.tours-dispersion-a-revoir</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 41-prelevements-incomplets.yaml</span>
+<span class="out">Applied process &quot;tours-prelevements-incomplets-c1225&quot; → metric scenario_tours_dispersion_c1225, emits decision.tours-prelevements-incomplets</span>
+
+<span class="cmd"><span class="prompt">$</span> lm app apply -f 50-app.yaml</span>
+<span class="out">Applied app &quot;tours-c1225&quot; → scope tours-c1225
+  tabs: inbox</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export apply -f 60-dossier-t03.yaml</span>
+<span class="out">Applied export &quot;tours-dossier-t03-c1225&quot; → metric scenario_tours_outils_c1225, scope tours-c1225</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>run</dt><dd>Completed · IN 800 · OUT 800</dd><dt>T-01, 2026-09-28 to 2026-10-05</dt><dd>mean range 0.02 mm (week before 0.02 mm) · 40 complete samples out of 40 · 0 out of tolerance</dd><dt>T-02, 2026-09-28 to 2026-10-05</dt><dd>mean range 0.02 mm (week before 0.02 mm) · 40 complete samples out of 40 · 0 out of tolerance</dd><dt>T-03, 2026-09-28 to 2026-10-05</dt><dd>mean range 0.022 mm (week before 0.02 mm) · 40 complete samples out of 40 · 0 out of tolerance</dd><dt>T-04, 2026-09-28 to 2026-10-05</dt><dd>mean range 0.022 mm (week before 0.02 mm) · 40 complete samples out of 40 · 1 out of tolerance</dd><dt>new decision</dt><dd>none</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-tools.json, 91-inbox-dispersion.json, 91-inbox-incomplet.json, 92-dossiers.json, export-w43-runs.json, export-w45-runs.json, export-reapply-runs.json, export-w43-again.txt, w41-metric.json, w41-tools.json, w41-run.json, w42-metric.json, w42-tools.json, w42-run.json, w43-metric.json, w43-tools.json, w43-run.json, w44-metric.json, w44-tools.json, w44-run.json, w45-metric.json, w45-tools.json, w45-run.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-rising" aria-labelledby="rising-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="rising-title">Le T-03 passe de 0,022 à 0,031 mm: encore sous la limite, aucune décision</h2>
+      <p>Toutes ses pièces sont conformes.</p><ul class="prose-list"><li>la métrique montre la semaine et celle d&#x27;avant</li><li>la règle attend 0,040 mm</li></ul>
+    </div>
+    <ol class="points"></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Le chiffre bouge avant la décision, et il se lit.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Ça monte"><button type="button" role="tab" id="rising-commands-tab" data-view="commands" aria-controls="rising-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="rising-result-tab" data-view="result" aria-controls="rising-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="rising-commands" aria-labelledby="rising-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-tours-prelevements-c1225</span>
+<span class="out">run scheduled: d4d1f493-a31a-4cba-890f-87e1f1c79622</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get d4d1f493-a31a-4cba-890f-87e1f1c79622</span>
+<span class="out">ID        CONNECTOR                          ENDPOINT  STATUS     IN   OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+d4d1f493  scenario-tours-prelevements-c1225  default   Completed  960  960  0        0             2026-12-25 20:08  2026-12-25 20:08  2026-10-12 07:00</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_tours_dispersion_c1225</span>
+<span class="out">Étendue moyenne par tour, dernière semaine complète
+
+TOUR  PRELEVEMENTS  COMPLETS  ETENDUES  HORS_TOLERANCE  SEM_PRELEVEMENTS_CURRENT  SEM_PRELEVEMENTS_PREVIOUS  SEM_COMPLETS_CURRENT  SEM_COMPLETS_PREVIOUS  SEM_ETENDUES_CURRENT  SEM_ETENDUES_PREVIOUS  SEM_HORS_TOLERANCE_CURRENT  SEM_HORS_TOLERANCE_PREVIOUS  SEM_ETENDUE_MOYENNE  SEM_ETENDUE_AVANT  SEM_CURRENT_START  SEM_CURRENT_END  SEM_PREVIOUS_START  SEM_PREVIOUS_END  SEM_DAYS  SEM_COVERAGE_AS_OF    _DISPUTED
+T-01  240           240       4.737     0               40                        40                         40                    40                     0.767                 0.799                  0                           0                            0.019                0.020              2026-10-05         2026-10-12       2026-09-28          2026-10-05        7         2026-10-12T05:00:00Z  0
+T-02  240           240       4.865     0               40                        40                         40                    40                     0.801                 0.816                  0                           0                            0.020                0.020              2026-10-05         2026-10-12       2026-09-28          2026-10-05        7         2026-10-12T05:00:00Z  0
+T-03  240           240       5.304     0               40                        40                         40                    40                     1.226                 0.892                  0                           0                            0.031                0.022              2026-10-05         2026-10-12       2026-09-28          2026-10-05        7         2026-10-12T05:00:00Z  0
+T-04  240           240       4.886     1               40                        40                         40                    40                     0.812                 0.899                  0                           1                            0.020                0.022              2026-10-05         2026-10-12       2026-09-28          2026-10-05        7         2026-10-12T05:00:00Z  0
+
+  etendues: mm
+  sem_etendues_current: mm
+  sem_etendues_previous: mm
+  sem_etendue_moyenne: mm
+  sem_etendue_avant: mm
+  sem_days: days
+  prelevements = count(rows), by tour
+  complets = count(rows) filter (piece_1&gt;0 and piece_2&gt;0 and piece_3&gt;0), by tour
+  etendues = sum(greatest(piece_1, piece_2, piece_3) - least(piece_1, piece_2, piece_3)), by tour
+  hors_tolerance = count(rows) filter (conforme=N), by tour
+  sem = over preleve_le, the last complete week against the complete week before (Europe/Paris)
+  sem: current [2026-10-05, 2026-10-12), previous [2026-09-28, 2026-10-05), 7 complete days
+  data as of: 2026-10-12T05:00:00Z (held by scenario-tours-prelevements-c1225/default)
+  computed 2026-12-25T19:08:47.342428Z
+  coverage 2026-10-12T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process tours-dispersion-a-revoir-c1225</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="rising-result" aria-labelledby="rising-result-tab" tabindex="0" hidden><dl class="facts"><dt>run</dt><dd>Completed · IN 960 · OUT 960</dd><dt>T-03, 2026-10-05 to 2026-10-12</dt><dd>mean range 0.031 mm (week before 0.022 mm) · 40 complete samples out of 40 · 0 out of tolerance</dd><dt>new decision</dt><dd>none</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-tools.json, 91-inbox-dispersion.json, 91-inbox-incomplet.json, 92-dossiers.json, export-w43-runs.json, export-w45-runs.json, export-reapply-runs.json, export-w43-again.txt, w41-metric.json, w41-tools.json, w41-run.json, w42-metric.json, w42-tools.json, w42-run.json, w43-metric.json, w43-tools.json, w43-run.json, w44-metric.json, w44-tools.json, w44-run.json, w45-metric.json, w45-tools.json, w45-run.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-drift" aria-labelledby="drift-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="drift-title">Le T-03 atteint 0,046 mm avec 0 pièce hors tolérance: une décision</h2>
+      <p>40 prélèvements complets, 0 hors tolérance.</p><ul class="prose-list"><li>la décision cite l&#x27;étendue moyenne, le nombre de prélèvements et les pièces hors tolérance</li><li>lm export run envoie le tour, outil par outil</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Un seul outil</strong><p>L&#x27;outil O-31 est à 0,019 mm. L&#x27;outil O-32 est à 0,072. La moyenne du tour cachait l&#x27;écart.</p></div></li><li><span class="n">2</span><div><strong>Même résultat, pas de second envoi</strong><p>La même demande juste après est refusée: déjà livré, avec le nom du fichier.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Les pièces sont encore bonnes: il reste du temps pour agir.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="La dérive"><button type="button" role="tab" id="drift-source-tab" data-view="source" aria-controls="drift-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="drift-commands-tab" data-view="commands" aria-controls="drift-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="drift-result-tab" data-view="result" aria-controls="drift-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="drift-source" aria-labelledby="drift-source-tab" tabindex="0"><figure class="source"><figcaption>t-03-semaine-42.csv</figcaption><pre class="code">prelevement;tour;outil;preleve_le;piece_1;piece_2;piece_3;conforme
+M01041;T-03;O-31;2026-10-12;24.992;25.008;24.988;O
+M01042;T-03;O-32;2026-10-12;25.039;25.001;24.968;O
+M01043;T-03;O-31;2026-10-12;25.011;24.987;24.991;O
+M01044;T-03;O-32;2026-10-12;24.970;25.031;24.963;O
+M01045;T-03;O-31;2026-10-12;24.988;24.994;25.007;O
+M01046;T-03;O-32;2026-10-12;25.032;25.002;24.964;O
+M01047;T-03;O-31;2026-10-12;24.985;25.005;25.008;O
+M01048;T-03;O-32;2026-10-12;24.994;25.031;24.963;O</pre></figure><figure class="source"><figcaption>dossier-t-03-semaine-42.csv</figcaption><pre class="code">&quot;tour&quot;,&quot;outil&quot;,&quot;sem_prelevements_current&quot;,&quot;sem_complets_current&quot;,&quot;sem_etendue_moyenne&quot;,&quot;sem_hors_tolerance_current&quot;
+&quot;T-03&quot;,&quot;O-31&quot;,&quot;20&quot;,&quot;20&quot;,&quot;0.019&quot;,&quot;0&quot;
+&quot;T-03&quot;,&quot;O-32&quot;,&quot;20&quot;,&quot;20&quot;,&quot;0.072&quot;,&quot;0&quot;</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="drift-commands" aria-labelledby="drift-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-tours-prelevements-c1225</span>
+<span class="out">run scheduled: 2c56f2dd-4f21-438f-ab65-f9d33da852d2</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 2c56f2dd-4f21-438f-ab65-f9d33da852d2</span>
+<span class="out">ID        CONNECTOR                          ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+2c56f2dd  scenario-tours-prelevements-c1225  default   Completed  1120  1120  0        0             2026-12-25 20:09  2026-12-25 20:09  2026-10-19 07:00</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_tours_dispersion_c1225</span>
+<span class="out">Étendue moyenne par tour, dernière semaine complète
+
+TOUR  PRELEVEMENTS  COMPLETS  ETENDUES  HORS_TOLERANCE  SEM_PRELEVEMENTS_CURRENT  SEM_PRELEVEMENTS_PREVIOUS  SEM_COMPLETS_CURRENT  SEM_COMPLETS_PREVIOUS  SEM_ETENDUES_CURRENT  SEM_ETENDUES_PREVIOUS  SEM_HORS_TOLERANCE_CURRENT  SEM_HORS_TOLERANCE_PREVIOUS  SEM_ETENDUE_MOYENNE  SEM_ETENDUE_AVANT  SEM_CURRENT_START  SEM_CURRENT_END  SEM_PREVIOUS_START  SEM_PREVIOUS_END  SEM_DAYS  SEM_COVERAGE_AS_OF    _DISPUTED
+T-01  280           280       5.536     0               40                        40                         40                    40                     0.799                 0.767                  0                           0                            0.020                0.019              2026-10-12         2026-10-19       2026-10-05          2026-10-12        7         2026-10-19T05:00:00Z  0
+T-02  280           280       5.684     0               40                        40                         40                    40                     0.819                 0.801                  0                           0                            0.020                0.020              2026-10-12         2026-10-19       2026-10-05          2026-10-12        7         2026-10-19T05:00:00Z  0
+T-03  280           280       7.132     0               40                        40                         40                    40                     1.828                 1.226                  0                           0                            0.046                0.031              2026-10-12         2026-10-19       2026-10-05          2026-10-12        7         2026-10-19T05:00:00Z  0
+T-04  280           280       5.701     1               40                        40                         40                    40                     0.815                 0.812                  0                           0                            0.020                0.020              2026-10-12         2026-10-19       2026-10-05          2026-10-12        7         2026-10-19T05:00:00Z  0
+
+  etendues: mm
+  sem_etendues_current: mm
+  sem_etendues_previous: mm
+  sem_etendue_moyenne: mm
+  sem_etendue_avant: mm
+  sem_days: days
+  prelevements = count(rows), by tour
+  complets = count(rows) filter (piece_1&gt;0 and piece_2&gt;0 and piece_3&gt;0), by tour
+  etendues = sum(greatest(piece_1, piece_2, piece_3) - least(piece_1, piece_2, piece_3)), by tour
+  hors_tolerance = count(rows) filter (conforme=N), by tour
+  sem = over preleve_le, the last complete week against the complete week before (Europe/Paris)
+  sem: current [2026-10-12, 2026-10-19), previous [2026-10-05, 2026-10-12), 7 complete days
+  data as of: 2026-10-19T05:00:00Z (held by scenario-tours-prelevements-c1225/default)
+  computed 2026-12-25T19:09:07.339248Z
+  coverage 2026-10-19T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process tours-dispersion-a-revoir-c1225</span>
+<span class="out">ID     WHEN      PROCESS                          MESSAGE                                                                                               ENTITY_KEY
+53151  just now  tours-dispersion-a-revoir-c1225  T-03 : étendue moyenne 0.046 mm sur la dernière semaine complète (40 prélèvements, 0 hors tolérance)  {&quot;tour&quot;:&quot;T-03&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 53151</span>
+<span class="out">DECISION   53151 · tours-dispersion-a-revoir-c1225 · 2026-12-25 20:09 · open
+MESSAGE    T-03 : étendue moyenne 0.046 mm sur la dernière semaine complète (40 prélèvements, 0 hors tolérance)
+METRIC     Étendue moyenne par tour, dernière semaine complète · result 905 · as of 2026-10-19 07:00 (held by scenario-tours-prelevements-c1225/default)
+SUBJECT    tour T-03
+WHY        sem_etendue_moyenne &gt; 0.040: 0.046 mm  (formula(round(sem_etendues_current / sem_complets_current, 3)); sem_etendues_current = etendues over the current window; sem_complets_current = complets over the current window; etendues = sum(greatest(piece_1, piece_2, piece_3) - least(piece_1, piece_2, piece_3)); complets = count(rows) filter (piece_1&gt;0 and piece_2&gt;0 and piece_3&gt;0); over: by tour; over preleve_le, the last complete week against the complete week before (Europe/Paris); current [2026-10-12, 2026-10-19), previous [2026-10-05, 2026-10-12), 7 complete days, coverage 2026-10-19T05:00:00Z)
+           sem_complets_current &gt;= 30: 40  (count(rows) filter (piece_1&gt;0 and piece_2&gt;0 and piece_3&gt;0), by tour; over preleve_le, the last complete week (Europe/Paris): complets over the current window; current [2026-10-12, 2026-10-19), previous [2026-10-05, 2026-10-12), 7 complete days, coverage 2026-10-19T05:00:00Z)
+CITED      sem_hors_tolerance_current: 0  (count(rows) filter (conforme=N), by tour; over preleve_le, the last complete week (Europe/Paris): hors_tolerance over the current window; current [2026-10-12, 2026-10-19), previous [2026-10-05, 2026-10-12), 7 complete days, coverage 2026-10-19T05:00:00Z)
+SINCE      not met at result 903
+ENDS WHEN  sem_etendue_moyenne &lt;= 0.040 or sem_complets_current &lt; 30
+DISPUTED   0</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run tours-dossier-t03-c1225 --wait</span>
+<span class="out">Run           d833d67a-4e05-4a42-8aff-b5670d3d2c33
+Export        tours-dossier-t03-c1225
+Metric        scenario_tours_outils_c1225
+Scope         tours-c1225
+Destination   sftp
+Status        Completed
+Trigger       metric
+Attempt       1
+Started       2026-12-25 20:09:24
+Ended         2026-12-25 20:09:25
+Rows          2
+Bytes         191
+SHA-256       aa31e13e929ce5533da3b335362c4220cecc7df4bbdbc9da32c9fa31234fbf43
+Location      /exports/dossiers/t-03-906.csv
+Generation    906</span>
+<span class="note">• delivery d60ea722 accepted — waiting for the run that takes it</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run tours-dossier-t03-c1225 --wait</span>
+<span class="note">Error: API error 409: already delivered: /exports/dossiers/t-03-906.csv</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="drift-result" aria-labelledby="drift-result-tab" tabindex="0" hidden><dl class="facts"><dt>run</dt><dd>Completed · IN 1120 · OUT 1120</dd><dt>T-03, 2026-10-12 to 2026-10-19</dt><dd>mean range 0.046 mm (week before 0.031 mm) · 40 complete samples out of 40 · 0 out of tolerance</dd><dt>decision</dt><dd>53151 · T-03 : étendue moyenne 0.046 mm sur la dernière semaine complète (40 prélèvements, 0 hors tolérance)</dd><dt>T-03&#x27;s tools</dt><dd>Completed · 2 rows · /exports/dossiers/t-03-906.csv</dd><dt>asked twice</dt><dd>Error: API error 409: already delivered: /exports/dossiers/t-03-906.csv</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-tools.json, 91-inbox-dispersion.json, 91-inbox-incomplet.json, 92-dossiers.json, export-w43-runs.json, export-w45-runs.json, export-reapply-runs.json, export-w43-again.txt, w41-metric.json, w41-tools.json, w41-run.json, w42-metric.json, w42-tools.json, w42-run.json, w43-metric.json, w43-tools.json, w43-run.json, w44-metric.json, w44-tools.json, w44-run.json, w45-metric.json, w45-tools.json, w45-run.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-blind" aria-labelledby="blind-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="blind-title">Le T-01 affiche 0,020 mm mais 18 prélèvements sur 40 sont incomplets: il n&#x27;est pas jugé</h2>
+      <p>La troisième pièce n&#x27;a pas été enregistrée.</p><ul class="prose-list"><li>il reste 22 prélèvements complets, il en faut 30</li><li>une décision le dit: 22 sur 40, dispersion non jugée</li><li>le T-03 monte à 0,052 mm et reste muet: il est déjà signalé</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Un bon chiffre n&#x27;est pas une preuve</strong><p>0,020 mm est normal. Mais presque la moitié des prélèvements manque au calcul.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un chiffre rassurant sur trop peu de mesures n&#x27;est pas présenté comme bon.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Mesures manquantes"><button type="button" role="tab" id="blind-source-tab" data-view="source" aria-controls="blind-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="blind-commands-tab" data-view="commands" aria-controls="blind-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="blind-result-tab" data-view="result" aria-controls="blind-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="blind-source" aria-labelledby="blind-source-tab" tabindex="0"><figure class="source"><figcaption>t-01-semaine-43.csv</figcaption><pre class="code">prelevement;tour;outil;preleve_le;piece_1;piece_2;piece_3;conforme
+M01121;T-01;O-11;2026-10-19;24.998;25.013;24.993;O
+M01122;T-01;O-12;2026-10-19;24.994;25.015;;O
+M01123;T-01;O-11;2026-10-19;25.008;24.986;24.984;O
+M01124;T-01;O-12;2026-10-19;24.990;25.007;25.009;O
+M01125;T-01;O-11;2026-10-19;24.987;24.990;25.005;O
+M01126;T-01;O-12;2026-10-19;25.007;24.992;;O
+M01127;T-01;O-11;2026-10-19;25.001;24.990;;O
+M01128;T-01;O-12;2026-10-19;25.002;25.017;;O
+M01129;T-01;O-11;2026-10-20;25.005;24.994;;O
+M01130;T-01;O-12;2026-10-20;25.004;25.009;24.992;O
+M01131;T-01;O-11;2026-10-20;25.010;25.003;;O
+M01132;T-01;O-12;2026-10-20;25.009;24.995;25.012;O
+M01133;T-01;O-11;2026-10-20;25.003;25.014;;O
+M01134;T-01;O-12;2026-10-20;24.994;25.005;24.988;O
+M01135;T-01;O-11;2026-10-20;24.999;25.007;24.983;O
+M01136;T-01;O-12;2026-10-20;25.008;24.996;25.015;O</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="blind-commands" aria-labelledby="blind-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-tours-prelevements-c1225</span>
+<span class="out">run scheduled: f862960f-a535-4406-9fe7-5b6263b3abe3</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get f862960f-a535-4406-9fe7-5b6263b3abe3</span>
+<span class="out">ID        CONNECTOR                          ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+f862960f  scenario-tours-prelevements-c1225  default   Completed  1280  1280  0        0             2026-12-25 20:09  2026-12-25 20:09  2026-10-26 06:00</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_tours_dispersion_c1225</span>
+<span class="out">Étendue moyenne par tour, dernière semaine complète
+
+TOUR  PRELEVEMENTS  COMPLETS  ETENDUES  HORS_TOLERANCE  SEM_PRELEVEMENTS_CURRENT  SEM_PRELEVEMENTS_PREVIOUS  SEM_COMPLETS_CURRENT  SEM_COMPLETS_PREVIOUS  SEM_ETENDUES_CURRENT  SEM_ETENDUES_PREVIOUS  SEM_HORS_TOLERANCE_CURRENT  SEM_HORS_TOLERANCE_PREVIOUS  SEM_ETENDUE_MOYENNE  SEM_ETENDUE_AVANT  SEM_CURRENT_START  SEM_CURRENT_END  SEM_PREVIOUS_START  SEM_PREVIOUS_END  SEM_DAYS  SEM_COVERAGE_AS_OF    _DISPUTED
+T-01  320           302       5.976     0               40                        40                         22                    40                     0.440                 0.799                  0                           0                            0.020                0.020              2026-10-19         2026-10-26       2026-10-12          2026-10-19        7         2026-10-26T05:00:00Z  0
+T-02  320           320       6.510     0               40                        40                         40                    40                     0.826                 0.819                  0                           0                            0.021                0.020              2026-10-19         2026-10-26       2026-10-12          2026-10-19        7         2026-10-26T05:00:00Z  0
+T-03  320           320       9.203     0               40                        40                         40                    40                     2.071                 1.828                  0                           0                            0.052                0.046              2026-10-19         2026-10-26       2026-10-12          2026-10-19        7         2026-10-26T05:00:00Z  0
+T-04  320           320       6.483     1               40                        40                         40                    40                     0.782                 0.815                  0                           0                            0.020                0.020              2026-10-19         2026-10-26       2026-10-12          2026-10-19        7         2026-10-26T05:00:00Z  0
+
+  etendues: mm
+  sem_etendues_current: mm
+  sem_etendues_previous: mm
+  sem_etendue_moyenne: mm
+  sem_etendue_avant: mm
+  sem_days: days
+  prelevements = count(rows), by tour
+  complets = count(rows) filter (piece_1&gt;0 and piece_2&gt;0 and piece_3&gt;0), by tour
+  etendues = sum(greatest(piece_1, piece_2, piece_3) - least(piece_1, piece_2, piece_3)), by tour
+  hors_tolerance = count(rows) filter (conforme=N), by tour
+  sem = over preleve_le, the last complete week against the complete week before (Europe/Paris)
+  sem: current [2026-10-19, 2026-10-26), previous [2026-10-12, 2026-10-19), 7 complete days
+  data as of: 2026-10-26T05:00:00Z (held by scenario-tours-prelevements-c1225/default)
+  computed 2026-12-25T19:09:32.368443Z
+  coverage 2026-10-26T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process tours-dispersion-a-revoir-c1225</span>
+<span class="out">ID     WHEN      PROCESS                          MESSAGE                                                                                               ENTITY_KEY
+53151  just now  tours-dispersion-a-revoir-c1225  T-03 : étendue moyenne 0.046 mm sur la dernière semaine complète (40 prélèvements, 0 hors tolérance)  {&quot;tour&quot;:&quot;T-03&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process tours-prelevements-incomplets-c1225</span>
+<span class="out">ID     WHEN      PROCESS                              MESSAGE                                                       ENTITY_KEY
+53156  just now  tours-prelevements-incomplets-c1225  T-01 : 22 prélèvements complets sur 40, dispersion non jugée  {&quot;tour&quot;:&quot;T-01&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 53156</span>
+<span class="out">DECISION   53156 · tours-prelevements-incomplets-c1225 · 2026-12-25 20:09 · open
+MESSAGE    T-01 : 22 prélèvements complets sur 40, dispersion non jugée
+METRIC     Étendue moyenne par tour, dernière semaine complète · result 907 · as of 2026-10-26 06:00 (held by scenario-tours-prelevements-c1225/default)
+SUBJECT    tour T-01
+WHY        sem_complets_current &lt; 30: 22, 8 inside  (count(rows) filter (piece_1&gt;0 and piece_2&gt;0 and piece_3&gt;0), by tour; over preleve_le, the last complete week (Europe/Paris): complets over the current window; current [2026-10-19, 2026-10-26), previous [2026-10-12, 2026-10-19), 7 complete days, coverage 2026-10-26T05:00:00Z)
+CITED      sem_prelevements_current: 40  (count(rows), by tour; over preleve_le, the last complete week (Europe/Paris): prelevements over the current window; current [2026-10-19, 2026-10-26), previous [2026-10-12, 2026-10-19), 7 complete days, coverage 2026-10-26T05:00:00Z)
+SINCE      not met at result 905
+ENDS WHEN  sem_complets_current &gt;= 30
+DISPUTED   0</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="blind-result" aria-labelledby="blind-result-tab" tabindex="0" hidden><dl class="facts"><dt>run</dt><dd>Completed · IN 1280 · OUT 1280</dd><dt>T-01, 2026-10-19 to 2026-10-26</dt><dd>mean range 0.02 mm (week before 0.02 mm) · 22 complete samples out of 40 · 0 out of tolerance</dd><dt>T-03, 2026-10-19 to 2026-10-26</dt><dd>mean range 0.052 mm (week before 0.046 mm) · 40 complete samples out of 40 · 0 out of tolerance</dd><dt>decision</dt><dd>53156 · T-01 : 22 prélèvements complets sur 40, dispersion non jugée</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-tools.json, 91-inbox-dispersion.json, 91-inbox-incomplet.json, 92-dossiers.json, export-w43-runs.json, export-w45-runs.json, export-reapply-runs.json, export-w43-again.txt, w41-metric.json, w41-tools.json, w41-run.json, w42-metric.json, w42-tools.json, w42-run.json, w43-metric.json, w43-tools.json, w43-run.json, w44-metric.json, w44-tools.json, w44-run.json, w45-metric.json, w45-tools.json, w45-run.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-leave" aria-labelledby="leave-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="leave-title">L&#x27;O-32 a laissé la place à l&#x27;O-33 et le T-03 revient à 0,020 mm: aucune décision</h2>
+      <p>Le T-01 est de nouveau complet: 40 prélèvements sur 40.</p><ul class="prose-list"><li>un nouveau dossier du T-03 part</li><li>l&#x27;O-33 est à 0,020 mm, comme l&#x27;O-31</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Sortir réarme</strong><p>Si le T-03 repasse au-dessus de 0,040 mm, ce sera une nouvelle décision.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Le retour à la normale se lit avec les mêmes chiffres que la dérive.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Outil changé"><button type="button" role="tab" id="leave-source-tab" data-view="source" aria-controls="leave-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="leave-commands-tab" data-view="commands" aria-controls="leave-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="leave-result-tab" data-view="result" aria-controls="leave-result" aria-selected="false" tabindex="-1">Résultat</button><button type="button" role="tab" id="leave-screenshots-tab" data-view="screenshots" aria-controls="leave-screenshots" aria-selected="false" tabindex="-1">Captures</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="leave-source" aria-labelledby="leave-source-tab" tabindex="0"><figure class="source"><figcaption>dossier-t-03-semaine-44.csv</figcaption><pre class="code">&quot;tour&quot;,&quot;outil&quot;,&quot;sem_prelevements_current&quot;,&quot;sem_complets_current&quot;,&quot;sem_etendue_moyenne&quot;,&quot;sem_hors_tolerance_current&quot;
+&quot;T-03&quot;,&quot;O-31&quot;,&quot;20&quot;,&quot;20&quot;,&quot;0.020&quot;,&quot;0&quot;
+&quot;T-03&quot;,&quot;O-32&quot;,&quot;0&quot;,&quot;0&quot;,,&quot;0&quot;
+&quot;T-03&quot;,&quot;O-33&quot;,&quot;20&quot;,&quot;20&quot;,&quot;0.020&quot;,&quot;0&quot;</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="leave-commands" aria-labelledby="leave-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-tours-prelevements-c1225</span>
+<span class="out">run scheduled: 9e36eb3c-188f-4f15-95dd-46dcc52dd4bd</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 9e36eb3c-188f-4f15-95dd-46dcc52dd4bd</span>
+<span class="out">ID        CONNECTOR                          ENDPOINT  STATUS     IN    OUT   SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+9e36eb3c  scenario-tours-prelevements-c1225  default   Completed  1440  1440  0        0             2026-12-25 20:09  2026-12-25 20:09  2026-11-02 06:00</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_tours_dispersion_c1225</span>
+<span class="out">Étendue moyenne par tour, dernière semaine complète
+
+TOUR  PRELEVEMENTS  COMPLETS  ETENDUES  HORS_TOLERANCE  SEM_PRELEVEMENTS_CURRENT  SEM_PRELEVEMENTS_PREVIOUS  SEM_COMPLETS_CURRENT  SEM_COMPLETS_PREVIOUS  SEM_ETENDUES_CURRENT  SEM_ETENDUES_PREVIOUS  SEM_HORS_TOLERANCE_CURRENT  SEM_HORS_TOLERANCE_PREVIOUS  SEM_ETENDUE_MOYENNE  SEM_ETENDUE_AVANT  SEM_CURRENT_START  SEM_CURRENT_END  SEM_PREVIOUS_START  SEM_PREVIOUS_END  SEM_DAYS  SEM_COVERAGE_AS_OF    _DISPUTED
+T-01  360           342       6.773     0               40                        40                         40                    22                     0.797                 0.440                  0                           0                            0.020                0.020              2026-10-26         2026-11-02       2026-10-19          2026-10-26        7         2026-11-02T05:00:00Z  0
+T-02  360           360       7.311     0               40                        40                         40                    40                     0.801                 0.826                  0                           0                            0.020                0.021              2026-10-26         2026-11-02       2026-10-19          2026-10-26        7         2026-11-02T05:00:00Z  0
+T-03  360           360       10.011    0               40                        40                         40                    40                     0.808                 2.071                  0                           0                            0.020                0.052              2026-10-26         2026-11-02       2026-10-19          2026-10-26        7         2026-11-02T05:00:00Z  0
+T-04  360           360       7.247     1               40                        40                         40                    40                     0.764                 0.782                  0                           0                            0.019                0.020              2026-10-26         2026-11-02       2026-10-19          2026-10-26        7         2026-11-02T05:00:00Z  0
+
+  etendues: mm
+  sem_etendues_current: mm
+  sem_etendues_previous: mm
+  sem_etendue_moyenne: mm
+  sem_etendue_avant: mm
+  sem_days: days
+  prelevements = count(rows), by tour
+  complets = count(rows) filter (piece_1&gt;0 and piece_2&gt;0 and piece_3&gt;0), by tour
+  etendues = sum(greatest(piece_1, piece_2, piece_3) - least(piece_1, piece_2, piece_3)), by tour
+  hors_tolerance = count(rows) filter (conforme=N), by tour
+  sem = over preleve_le, the last complete week against the complete week before (Europe/Paris)
+  sem: current [2026-10-26, 2026-11-02), previous [2026-10-19, 2026-10-26), 7 complete days
+  data as of: 2026-11-02T05:00:00Z (held by scenario-tours-prelevements-c1225/default)
+  computed 2026-12-25T19:09:57.348694Z
+  coverage 2026-11-02T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process tours-dispersion-a-revoir-c1225</span>
+<span class="out">ID     WHEN      PROCESS                          MESSAGE                                                                                               ENTITY_KEY
+53151  just now  tours-dispersion-a-revoir-c1225  T-03 : étendue moyenne 0.046 mm sur la dernière semaine complète (40 prélèvements, 0 hors tolérance)  {&quot;tour&quot;:&quot;T-03&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run tours-dossier-t03-c1225 --wait</span>
+<span class="out">Run           7180c365-4008-4ae6-acc2-e088ff2ffd92
+Export        tours-dossier-t03-c1225
+Metric        scenario_tours_outils_c1225
+Scope         tours-c1225
+Destination   sftp
+Status        Completed
+Trigger       metric
+Attempt       1
+Started       2026-12-25 20:10:10
+Ended         2026-12-25 20:10:11
+Rows          3
+Bytes         219
+SHA-256       b9e33083462c673c201ba1b6c105c8445c9b72391bf93156cf310ab95ed77715
+Location      /exports/dossiers/t-03-910.csv
+Generation    910</span>
+<span class="note">• delivery 2fc8991b accepted — waiting for the run that takes it</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="leave-result" aria-labelledby="leave-result-tab" tabindex="0" hidden><dl class="facts"><dt>run</dt><dd>Completed · IN 1440 · OUT 1440</dd><dt>T-01, 2026-10-26 to 2026-11-02</dt><dd>mean range 0.02 mm (week before 0.02 mm) · 40 complete samples out of 40 · 0 out of tolerance</dd><dt>T-03, 2026-10-26 to 2026-11-02</dt><dd>mean range 0.02 mm (week before 0.052 mm) · 40 complete samples out of 40 · 0 out of tolerance</dd><dt>new decision</dt><dd>none</dd><dt>T-03&#x27;s tools</dt><dd>Completed · 3 rows · /exports/dossiers/t-03-910.csv</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-tools.json, 91-inbox-dispersion.json, 91-inbox-incomplet.json, 92-dossiers.json, export-w43-runs.json, export-w45-runs.json, export-reapply-runs.json, export-w43-again.txt, w41-metric.json, w41-tools.json, w41-run.json, w42-metric.json, w42-tools.json, w42-run.json, w43-metric.json, w43-tools.json, w43-run.json, w44-metric.json, w44-tools.json, w44-run.json, w45-metric.json, w45-tools.json, w45-run.json · transform v1</p></div><div role="tabpanel" class="view-panel view-panel-screenshots" id="leave-screenshots" aria-labelledby="leave-screenshots-tab" tabindex="0" hidden><figure class="shot"><img src="evidence/screenshots/01-decisions.jpg" alt="L&#x27;app Atelier tournage à la fin du rejeu: la décision du T-03 et celle des prélèvements incomplets" loading="lazy"><figcaption>L&#x27;app Atelier tournage à la fin du rejeu: la décision du T-03 et celle des prélèvements incomplets</figcaption></figure></div>
+  </div>
+</section>
+<section class="step" id="step-reapply" aria-labelledby="reapply-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="reapply-title">Tout est réappliqué sans changement: aucune décision, aucun fichier</h2>
+      <p>Les mêmes manifestes sont appliqués une seconde fois. Les métriques sont recalculées.</p><ul class="prose-list"><li>mêmes chiffres</li><li>l&#x27;Export compare son fichier au dernier livré: Unchanged</li></ul>
+    </div>
+    <ol class="points"></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Réappliquer une configuration ne réveille pas l&#x27;atelier.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Réappliquer"><button type="button" role="tab" id="reapply-commands-tab" data-view="commands" aria-controls="reapply-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="reapply-result-tab" data-view="result" aria-controls="reapply-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="reapply-commands" aria-labelledby="reapply-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-prelevements.yaml</span>
+<span class="out">Applied connector &quot;scenario-tours-prelevements-c1225&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-prelevement.yaml</span>
+<span class="out">Applied entity &quot;ScenarioToursPrelevementC1225&quot; → connector.&quot;v_scenariotoursprelevementc1225&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-dispersion.yaml</span>
+<span class="out">Applied metric &quot;scenario_tours_dispersion_c1225&quot; (definition version 3)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 31-outils.yaml</span>
+<span class="out">Applied metric &quot;scenario_tours_outils_c1225&quot; (definition version 3)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 40-tour-a-revoir.yaml</span>
+<span class="out">Applied process &quot;tours-dispersion-a-revoir-c1225&quot; → metric scenario_tours_dispersion_c1225, emits decision.tours-dispersion-a-revoir</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 41-prelevements-incomplets.yaml</span>
+<span class="out">Applied process &quot;tours-prelevements-incomplets-c1225&quot; → metric scenario_tours_dispersion_c1225, emits decision.tours-prelevements-incomplets</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run tours-dossier-t03-c1225 --wait</span>
+<span class="out">Run           75f8f70f-5d23-47db-b963-e6829f4b1815
+Export        tours-dossier-t03-c1225
+Metric        scenario_tours_outils_c1225
+Scope         tours-c1225
+Destination   sftp
+Status        Unchanged
+Trigger       metric
+Attempt       1
+Started       2026-12-25 20:10:30
+Ended         2026-12-25 20:10:30
+Rows          3
+Bytes         219
+SHA-256       b9e33083462c673c201ba1b6c105c8445c9b72391bf93156cf310ab95ed77715
+Generation    912
+Same as       /exports/dossiers/t-03-910.csv</span>
+<span class="note">• delivery 624469af accepted — waiting for the run that takes it</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process tours-dispersion-a-revoir-c1225</span>
+<span class="out">ID     WHEN  PROCESS                          MESSAGE                                                                                               ENTITY_KEY
+53151  1min  tours-dispersion-a-revoir-c1225  T-03 : étendue moyenne 0.046 mm sur la dernière semaine complète (40 prélèvements, 0 hors tolérance)  {&quot;tour&quot;:&quot;T-03&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="reapply-result" aria-labelledby="reapply-result-tab" tabindex="0" hidden><dl class="facts"><dt>figures</dt><dd>the same, every lathe and tool</dd><dt>new decision</dt><dd>none</dd><dt>T-03&#x27;s tools</dt><dd>Unchanged · 3 rows · same bytes as /exports/dossiers/t-03-910.csv</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-tools.json, 91-inbox-dispersion.json, 91-inbox-incomplet.json, 92-dossiers.json, export-w43-runs.json, export-w45-runs.json, export-reapply-runs.json, export-w43-again.txt, w41-metric.json, w41-tools.json, w41-run.json, w42-metric.json, w42-tools.json, w42-run.json, w43-metric.json, w43-tools.json, w43-run.json, w44-metric.json, w44-tools.json, w44-run.json, w45-metric.json, w45-tools.json, w45-run.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>Pas un diagnostic: le dossier montre les outils. Il ne dit pas pourquoi les pièces varient.</li><li>Aucune action sur la machine. L&#x27;atelier décide.</li><li>Ce n&#x27;est pas une carte de contrôle complète: une seule limite, déclarée, pas de limites calculées ni de règles de séries.</li><li>La règle lit la dispersion, pas le centre. Des pièces toutes trop grandes de la même façon ne la déclenchent pas.</li><li>lumnik ne fait pas l&#x27;étendue de toute une semaine: elle se lit dans chaque prélèvement, puis se moyenne.</li><li>Le seuil de 0,040 mm et le minimum de 30 prélèvements sont déclarés pour ce scénario. Ce n&#x27;est pas une norme.</li><li>Rejoué le 25 décembre 2026 sur le hub self-host, lumnik main de ce jour, instance c1225. Les cinq lundis d&#x27;octobre et novembre sont joués en quelques minutes. L&#x27;atelier et les mesures sont inventés.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>
