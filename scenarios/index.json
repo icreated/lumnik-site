@@ -107,6 +107,30 @@
       "evidenceDigest": "sha256:6995e7ad6affbfaa5079b4244e881a22a6d4a617c9a20b68c9c78f2fe0bf252b"
     },
     {
+      "slug": "analyser-repeats-more-tests",
+      "title": "Legacy LIMS: un analyseur refait plus d'analyses et tous ses résultats restent dans les limites",
+      "goal": "Une décision quand un analyseur dépasse 8 reprises pour 100 analyses sur la dernière semaine complète, avec ses méthodes et ses lots de réactif, même si aucun résultat ne sort des limites.",
+      "lede": "Un laboratoire d'eau potable, quatre analyseurs, quatre méthodes. Le LIMS note chaque passage: premier ou reprise. Il signale un résultat hors limite. Une analyse refaite ne se voit pas.\n- une métrique stockée: reprises divisées par analyses, par analyseur et par semaine complète\n- un Process décide quand un analyseur passe au-dessus de 8%\n- si des passages arrivent sans type, le taux n'est pas jugé, et une décision le dit\n- un Export envoie la semaine de l'AN-03, par méthode et lot de réactif\n- six lundis: trois décisions",
+      "tags": {
+        "domain": [
+          "Laboratoire",
+          "Qualité",
+          "Eau potable"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Process",
+          "App",
+          "Export"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-25",
+      "evidenceDigest": "sha256:66c9cc6f0e8138db649294a6c0ef9dae9ef20e048d3ea8fe148bc0d4728bf568"
+    },
+    {
       "slug": "app-inventory-urls",
       "title": "Un inventaire applicatif aux URLs tapées à la main",
       "goal": "Découper chaque URL en serveur, port et environnement, pour savoir ce qui tourne sur un serveur et ce qui est encore en recette.",
