@@ -1522,6 +1522,30 @@
       "evidenceDigest": "sha256:b2a7b1957e5154ba20f0c57d83199c45c5113241b54008421ed33974ec7b9a3a"
     },
     {
+      "slug": "maintenance-order-sleeps-machine-fails-again",
+      "title": "Legacy GMAO: un ordre de travail dort et la même machine retombe en panne",
+      "goal": "Une alerte quand un ordre de travail ne bouge plus, avec le nombre de pannes récentes de sa machine dans la même phrase.",
+      "lede": "Un atelier, une vieille GMAO. Elle montre le statut du jour d'un ordre, pas depuis quand il attend. Les pannes sont dans un autre écran.\n- deux exports: les ordres et les pannes\n- une métrique compte les pannes de chaque machine sur les 4 dernières semaines complètes\n- chaque ordre reçoit le chiffre de sa machine\n- un Workflow alerte quand un ordre ouvert n'a pas bougé\n- deux ordres dorment: 3 pannes pour l'un, 0 pour l'autre",
+      "tags": {
+        "domain": [
+          "Atelier",
+          "Maintenance",
+          "GMAO"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Workflow",
+          "App",
+          "Export"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-25",
+      "evidenceDigest": "sha256:58e8d9e92cebb9547531306b8333d73a44d25db52cb4c9671a7504b1bfaff41f"
+    },
+    {
       "slug": "maintenance-store-four-quadrants",
       "title": "Sorties de magasin legacy : chaque pièce dans son quadrant, avec les deux nombres qui l'y mettent",
       "goal": "Montrer au magasin de maintenance comment sort chacune de ses pièces, en quatre quadrants lus sur 26 semaines, avec la politique qu'il a déclarée pour chacun, et une décision le jour où une pièce change de quadrant.",

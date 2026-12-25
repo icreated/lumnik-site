@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legacy GMAO: un ordre de travail dort et la même machine retombe en panne — lumnik</title>
+<meta name="description" content="Une alerte quand un ordre de travail ne bouge plus, avec le nombre de pannes récentes de sa machine dans la même phrase. Un atelier, une vieille GMAO. Elle montre le statut du jour d&#x27;un ordre, pas depuis quand il attend. Les pannes sont dans un autre écran. Deux exports: les ordres et les pannes. Une métrique compte les pannes de chaque machine sur les 4 dernières semaines complètes. Chaque ordre reçoit le chiffre de sa machine. Un Workflow alerte quand un ordre ouvert n&#x27;a pas bougé. Deux ordres dorment: 3 pannes pour l&#x27;un, 0 pour l&#x27;autre.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/maintenance-order-sleeps-machine-fails-again/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/maintenance-order-sleeps-machine-fails-again/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>Legacy GMAO: un ordre de travail dort et la même machine retombe en panne</h1>
+    <p class="goal"><strong>Objectif</strong> Une alerte quand un ordre de travail ne bouge plus, avec le nombre de pannes récentes de sa machine dans la même phrase.</p>
+    <p class="lede">Un atelier, une vieille GMAO. Elle montre le statut du jour d&#x27;un ordre, pas depuis quand il attend. Les pannes sont dans un autre écran.</p><ul class="lede-list"><li>deux exports: les ordres et les pannes</li><li>une métrique compte les pannes de chaque machine sur les 4 dernières semaines complètes</li><li>chaque ordre reçoit le chiffre de sa machine</li><li>un Workflow alerte quand un ordre ouvert n&#x27;a pas bougé</li><li>deux ordres dorment: 3 pannes pour l&#x27;un, 0 pour l&#x27;autre</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Atelier</li><li class="tag">Maintenance</li><li class="tag">GMAO</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Metric</li><li class="tag kind">Workflow</li><li class="tag kind">App</li><li class="tag kind">Export</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-declare" data-step="declare" aria-current="step"><span class="num">1 · Déclarer</span><span class="sub">Premier export</span></a><a href="#step-move" data-step="move"><span class="num">2 · Un ordre bouge</span><span class="sub">Deuxième export</span></a><a href="#step-asleep" data-step="asleep"><span class="num">3 · Deux ordres dorment</span><span class="sub">Même export, plus tard</span></a><a href="#step-woken" data-step="woken"><span class="num">4 · L&#x27;ordre repart</span><span class="sub">Troisième export</span></a><a href="#step-reapply" data-step="reapply"><span class="num">5 · Réappliquer</span><span class="sub">Le même export</span></a></nav>
+  <section class="step" id="step-declare" aria-labelledby="declare-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="declare-title">Trois ordres ouverts, dont un depuis un mois: aucune alerte</h2>
+      <p>La GMAO dépose ordres.csv et pannes.csv.</p><ul class="prose-list"><li>span: 4: les 4 dernières semaines finies, du lundi au dimanche</li><li>l&#x27;ordre OT-2311 reçoit les pannes de la M-07: 2</li><li>le Workflow déclare trois états. Clos est la fin</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>L&#x27;horloge part maintenant</strong><p>L&#x27;OT-2311 n&#x27;a pas bougé depuis novembre dans la GMAO. lumnik le voit pour la première fois: il compte à partir de là.</p></div></li><li><span class="n">2</span><div><strong>Zéro est écrit</strong><p>La M-12 n&#x27;a aucune panne. Son ordre affiche 0, pas une case vide.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Le chiffre d&#x27;un écran arrive à côté du statut de l&#x27;autre.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-source-tab" data-view="source" aria-controls="declare-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="declare-source" aria-labelledby="declare-source-tab" tabindex="0"><figure class="source"><figcaption>ordres-1.csv</figcaption><pre class="code">ordre;machine;objet;statut;maj_le
+OT-2298;M-03;Graisser les paliers;Clos;2026-11-06
+OT-2305;M-07;Changer le filtre;Clos;2026-11-13
+OT-2311;M-07;Remplacer le joint de pompe;Planifié;2026-11-20
+OT-2318;M-12;Repeindre le capot;En cours;2026-12-01
+OT-2320;M-03;Remplacer la courroie;Planifié;2026-12-09</pre></figure><figure class="source"><figcaption>pannes-1.csv</figcaption><pre class="code">panne;machine;survenue_le
+P-801;M-07;2026-11-11
+P-806;M-07;2026-11-27
+P-809;M-03;2026-12-05
+P-812;M-07;2026-12-10</pre></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-ordres.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-ordres.yaml — the CMMS export of work orders: one line per order, with its status of the day only.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-gmao-ordres-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [gmao-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2385</span><span class="line">    <span class="key">user</span>: gmao</span><span class="line">    <span class="key">path</span>: /exports/ordres.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_GMAO_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">refresh</span>:</span><span class="line">    <span class="key">snapshot</span>: true</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-date: { column: maj_le, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/11-pannes.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 11-pannes.yaml — the CMMS export of breakdowns: one line per breakdown, its machine and its day.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-gmao-pannes-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [gmao-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2385</span><span class="line">    <span class="key">user</span>: gmao</span><span class="line">    <span class="key">path</span>: /exports/pannes.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_GMAO_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">refresh</span>:</span><span class="line">    <span class="key">snapshot</span>: true</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-date: { column: survenue_le, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span></code></pre><div class="file"><span class="filename">manifests/20-panne.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-panne.yaml — one breakdown, matched on its number.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioGmaoPanneA</span><span class="line"><span class="key">match</span>: [panne]</span><span class="line"><span class="key">scopes</span>: [gmao-a]</span><span class="line"><span class="key">zone</span>: Europe/Paris</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_gmao_pannes_a</span><span class="line">    <span class="key">map</span>: { panne: panne, machine: machine, survenue_le: survenue_le }</span></code></pre><div class="file"><span class="filename">manifests/30-pannes-par-machine.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-pannes-par-machine.yaml — per machine, the breakdowns of the last 4 complete weeks, Monday to Sunday.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_gmao_pannes_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: gmao-a</span><span class="line">  <span class="key">title</span>: Pannes par machine, 4 dernières semaines complètes</span><span class="line">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioGmaoPanneA</span><span class="line">  <span class="key">by</span>: [machine]</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">pannes</span>: { count: rows }</span><span class="line">  <span class="key">periods</span>:</span><span class="line hl">    <span class="key">recent</span>: { on: survenue_le, period: week, compare: complete, span: 4, measures: [pannes] }</span></code></pre><div class="file"><span class="filename">manifests/40-ordre.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-ordre.yaml — one work order, and beside it the breakdowns of its machine. A machine with none reads 0.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioGmaoOrdreA</span><span class="line"><span class="key">match</span>: [ordre]</span><span class="line"><span class="key">scopes</span>: [gmao-a]</span><span class="line"><span class="key">zone</span>: Europe/Paris</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_gmao_ordres_a</span><span class="line">    <span class="key">map</span>: { ordre: ordre, machine: machine, objet: objet, statut: statut, maj_le: maj_le }</span><span class="line"><span class="key">joins</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">metric</span>: scenario_gmao_pannes_a</span><span class="line">    <span class="key">on</span>: { machine: machine }</span><span class="line hl">    <span class="key">map</span>: { recent_pannes_current: pannes_recentes, recent_current_start: pannes_du, recent_current_end: pannes_au }</span></code></pre><div class="file"><span class="filename">manifests/50-ordre-qui-dort.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 50-ordre-qui-dort.yaml — the life of a work order, and an alert when one has not moved. The Workflow judges the stillness</span></span><span class="line"><span class="comment"># only: the breakdowns inform the reader, they do not trigger anything.</span></span><span class="line"><span class="comment">#</span></span><span class="line hl"><span class="comment"># `after: 20m` is this replay&#x27;s threshold. A workshop writes days: `after: 10d`.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Workflow</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: gmao-ordre-qui-dort-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: gmao-a</span><span class="line">  <span class="key">provenance</span>: declared</span><span class="line">  <span class="key">on</span>:</span><span class="line">    <span class="key">table</span>: connector.v_scenariogmaoordrea</span><span class="line">    <span class="key">column</span>: statut</span><span class="line">    <span class="key">key</span>: ordre</span><span class="line hl">    <span class="key">order</span>: maj_le</span><span class="line">  <span class="key">dormancy</span>:</span><span class="line hl">    <span class="key">after</span>: 20m</span><span class="line hl">    <span class="key">message</span>: <span class="str">&quot;{doc_key} : « {state_label} » sans mouvement observé depuis le {since}. Pannes de {machine} du {pannes_du} au {pannes_au} (exclu) : {pannes_recentes}&quot;</span></span><span class="line">    <span class="key">fields</span>: [objet, maj_le]</span><span class="line">  <span class="key">states</span>:</span><span class="line">    - { code: PLANIFIE, label: Planifié, aliases: [Planifié], initial: true }</span><span class="line">    - { code: EN_COURS, label: En cours, aliases: [En cours] }</span><span class="line hl">    - { code: CLOS, label: Clos, terminal: true }</span><span class="line">  <span class="key">transitions</span>:</span><span class="line">    - { from: [PLANIFIE], to: EN_COURS }</span><span class="line">    - { from: [EN_COURS], to: CLOS }</span></code></pre><div class="file"><span class="filename">manifests/60-app.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 60-app.yaml — the planner&#x27;s app: the scope&#x27;s decisions.</span></span><span class="line"><span class="key">kind</span>: App</span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: gmao-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">title</span>: Atelier maintenance</span><span class="line">  <span class="key">scope</span>: gmao-a</span><span class="line">  <span class="key">icon</span>: stock</span><span class="line">  <span class="key">tabs</span>: [inbox]</span></code></pre><div class="file"><span class="filename">manifests/70-ordres-ouverts.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 70-ordres-ouverts.yaml — every order still open, with its machine&#x27;s breakdowns, for the maintenance review: sent by hand.</span></span><span class="line"><span class="comment"># It lists the orders, asleep or not.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Export</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: gmao-ordres-ouverts-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: gmao-a</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioGmaoOrdreA</span><span class="line">  <span class="key">columns</span>: [ordre, machine, objet, statut, maj_le, pannes_recentes]</span><span class="line">  <span class="key">filter</span>:</span><span class="line hl">    - { column: statut, in: [Planifié, En cours] }</span><span class="line">  <span class="key">order</span>: [ordre]</span><span class="line">  <span class="key">format</span>: { kind: csv }</span><span class="line">  <span class="key">mode</span>: snapshot</span><span class="line">  <span class="key">destination</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2385</span><span class="line">    <span class="key">user</span>: gmao</span><span class="line">    <span class="key">path</span>: /exports/revue/ordres-ouverts-${timestamp}.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_GMAO_A_SFTP</span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-ordres.yaml</span>
+<span class="out">Applied connector &quot;scenario-gmao-ordres-c1225&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f 11-pannes.yaml</span>
+<span class="out">Applied connector &quot;scenario-gmao-pannes-c1225&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-gmao-pannes-c1225</span>
+<span class="out">run scheduled: 8c72a086-4be1-4130-90d4-a9dd5940af4e</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 8c72a086-4be1-4130-90d4-a9dd5940af4e</span>
+<span class="out">ID        CONNECTOR                   ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+8c72a086  scenario-gmao-pannes-c1225  default   Completed  4   4    0        0             2026-12-25 21:18  2026-12-25 21:18  2026-12-25 21:18</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-gmao-ordres-c1225</span>
+<span class="out">run scheduled: 1d834d78-d454-46ff-976f-b3e3d52bd3e7</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 1d834d78-d454-46ff-976f-b3e3d52bd3e7</span>
+<span class="out">ID        CONNECTOR                   ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+1d834d78  scenario-gmao-ordres-c1225  default   Completed  5   5    0        0             2026-12-25 21:18  2026-12-25 21:18  2026-12-25 21:18</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-panne.yaml</span>
+<span class="out">Applied entity &quot;ScenarioGmaoPanneC1225&quot; → connector.&quot;v_scenariogmaopannec1225&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-pannes-par-machine.yaml</span>
+<span class="out">Applied metric &quot;scenario_gmao_pannes_c1225&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 40-ordre.yaml</span>
+<span class="out">Applied entity &quot;ScenarioGmaoOrdreC1225&quot; → connector.&quot;v_scenariogmaoordrec1225&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm workflow apply -f 50-ordre-qui-dort.yaml</span>
+<span class="out">Applied workflow &quot;gmao-ordre-qui-dort-c1225&quot; → connector.v_scenariogmaoordrec1225.statut, scope gmao-c1225
+  the data matches the declaration</span>
+
+<span class="cmd"><span class="prompt">$</span> lm app apply -f 60-app.yaml</span>
+<span class="out">Applied app &quot;gmao-c1225&quot; → scope gmao-c1225
+  tabs: inbox</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export apply -f 70-ordres-ouverts.yaml</span>
+<span class="out">Applied export &quot;gmao-ordres-ouverts-c1225&quot; → entity ScenarioGmaoOrdreC1225, scope gmao-c1225</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioGmaoOrdreC1225</span>
+<span class="out">ORDRE    MACHINE  OBJET                        STATUT    MAJ_LE      PANNES_RECENTES  PANNES_DU   PANNES_AU   _CONFLICTS
+OT-2298  M-03     Graisser les paliers         Clos      2026-11-06  1                2026-11-23  2026-12-21  {}
+OT-2305  M-07     Changer le filtre            Clos      2026-11-13  2                2026-11-23  2026-12-21  {}
+OT-2311  M-07     Remplacer le joint de pompe  Planifié  2026-11-20  2                2026-11-23  2026-12-21  {}
+OT-2318  M-12     Repeindre le capot           En cours  2026-12-01  0                2026-11-23  2026-12-21  {}
+OT-2320  M-03     Remplacer la courroie        Planifié  2026-12-09  1                2026-11-23  2026-12-21  {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm observations list --workflow gmao-ordre-qui-dort-c1225</span>
+<span class="out">WORKFLOW                   DOC      STATE     SINCE             ALERTED
+gmao-ordre-qui-dort-c1225  OT-2298  CLOS      2026-12-25 21:31  
+gmao-ordre-qui-dort-c1225  OT-2305  CLOS      2026-12-25 21:31  
+gmao-ordre-qui-dort-c1225  OT-2311  PLANIFIE  2026-12-25 21:31  
+gmao-ordre-qui-dort-c1225  OT-2318  EN_COURS  2026-12-25 21:31  
+gmao-ordre-qui-dort-c1225  OT-2320  PLANIFIE  2026-12-25 21:31  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>pannes run</dt><dd>Completed · IN 4 · OUT 4</dd><dt>ordres run</dt><dd>Completed · IN 5 · OUT 5</dd><dt>OT-2311</dt><dd>M-07 · Planifié · 2 breakdown(s) from 2026-11-23 to 2026-12-21, excluded</dd><dt>OT-2318</dt><dd>M-12 · En cours · 0 breakdown(s) from 2026-11-23 to 2026-12-21, excluded</dd><dt>OT-2320</dt><dd>M-03 · Planifié · 1 breakdown(s) from 2026-11-23 to 2026-12-21, excluded</dd><dt>seen OT-2311</dt><dd>PLANIFIE since 20:31 UTC · no alert</dd><dt>seen OT-2318</dt><dd>EN_COURS since 20:31 UTC · no alert</dd><dt>seen OT-2320</dt><dd>PLANIFIE since 20:31 UTC · no alert</dd><dt>new decision</dt><dd>none</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, e1-orders.json, e1-ordres-run.json, e1-pannes-run.json, e2-orders.json, e2-ordres-run.json, e2-pannes-run.json, e3-orders.json, e3-ordres-run.json, e3-pannes-run.json, e9-orders.json, e9-ordres-run.json, e9-pannes-run.json, t1-tape.json, t1-inbox.json, t2-tape.json, t2-inbox.json, t3-tape.json, t3-inbox.json, t4-tape.json, t4-inbox.json, t5-tape.json, t5-inbox.json, decision-OT-2311.json, decision-OT-2318.json, 90-journal.json, 91-inbox.json, dossier-t3.csv, dossier-t3-runs.json, dossier-t4.csv, dossier-t4-runs.json, dossier-t5.csv, dossier-t5-runs.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-move" aria-labelledby="move-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="move-title">L&#x27;OT-2320 passe en cours et une panne de la M-07 est saisie en retard: 3</h2>
+      <p>Aucune alerte: le seuil n&#x27;est pas atteint.</p><ul class="prose-list"><li>l&#x27;horloge de l&#x27;OT-2320 repart</li><li>celle des deux autres continue</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Seulement les semaines finies</strong><p>L&#x27;export contient aussi une panne de ce lundi. Elle n&#x27;est pas comptée: la semaine n&#x27;est pas finie.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une saisie tardive corrige le chiffre sans toucher à l&#x27;horloge.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Un ordre bouge"><button type="button" role="tab" id="move-source-tab" data-view="source" aria-controls="move-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="move-commands-tab" data-view="commands" aria-controls="move-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="move-result-tab" data-view="result" aria-controls="move-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="move-source" aria-labelledby="move-source-tab" tabindex="0"><figure class="source"><figcaption>ordres-2.csv</figcaption><pre class="code">ordre;machine;objet;statut;maj_le
+OT-2298;M-03;Graisser les paliers;Clos;2026-11-06
+OT-2305;M-07;Changer le filtre;Clos;2026-11-13
+OT-2311;M-07;Remplacer le joint de pompe;Planifié;2026-11-20
+OT-2318;M-12;Repeindre le capot;En cours;2026-12-01
+OT-2320;M-03;Remplacer la courroie;En cours;2026-12-25</pre></figure><figure class="source"><figcaption>pannes-2.csv</figcaption><pre class="code">panne;machine;survenue_le
+P-801;M-07;2026-11-11
+P-806;M-07;2026-11-27
+P-809;M-03;2026-12-05
+P-812;M-07;2026-12-10
+P-815;M-07;2026-12-15
+P-817;M-07;2026-12-21</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="move-commands" aria-labelledby="move-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-gmao-pannes-c1225</span>
+<span class="out">run scheduled: ffbea6c4-2c44-4fa8-97ca-45e1bd7942be</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get ffbea6c4-2c44-4fa8-97ca-45e1bd7942be</span>
+<span class="out">ID        CONNECTOR                   ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+ffbea6c4  scenario-gmao-pannes-c1225  default   Completed  6   6    0        0             2026-12-25 21:31  2026-12-25 21:31  2026-12-25 21:31</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-gmao-ordres-c1225</span>
+<span class="out">run scheduled: 32580110-fb31-4d71-8a15-ff821e4ae79c</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 32580110-fb31-4d71-8a15-ff821e4ae79c</span>
+<span class="out">ID        CONNECTOR                   ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+32580110  scenario-gmao-ordres-c1225  default   Completed  5   5    0        0             2026-12-25 21:31  2026-12-25 21:31  2026-12-25 21:31</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioGmaoOrdreC1225</span>
+<span class="out">ORDRE    MACHINE  OBJET                        STATUT    MAJ_LE      PANNES_RECENTES  PANNES_DU   PANNES_AU   _CONFLICTS
+OT-2298  M-03     Graisser les paliers         Clos      2026-11-06  1                2026-11-23  2026-12-21  {}
+OT-2305  M-07     Changer le filtre            Clos      2026-11-13  3                2026-11-23  2026-12-21  {}
+OT-2311  M-07     Remplacer le joint de pompe  Planifié  2026-11-20  3                2026-11-23  2026-12-21  {}
+OT-2318  M-12     Repeindre le capot           En cours  2026-12-01  0                2026-11-23  2026-12-21  {}
+OT-2320  M-03     Remplacer la courroie        En cours  2026-12-25  1                2026-11-23  2026-12-21  {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm observations list --workflow gmao-ordre-qui-dort-c1225</span>
+<span class="out">WORKFLOW                   DOC      STATE     SINCE             ALERTED
+gmao-ordre-qui-dort-c1225  OT-2298  CLOS      2026-12-25 21:31  
+gmao-ordre-qui-dort-c1225  OT-2305  CLOS      2026-12-25 21:31  
+gmao-ordre-qui-dort-c1225  OT-2311  PLANIFIE  2026-12-25 21:31  
+gmao-ordre-qui-dort-c1225  OT-2318  EN_COURS  2026-12-25 21:31  
+gmao-ordre-qui-dort-c1225  OT-2320  EN_COURS  2026-12-25 21:46  </span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="move-result" aria-labelledby="move-result-tab" tabindex="0" hidden><dl class="facts"><dt>pannes run</dt><dd>Completed · IN 6 · OUT 6</dd><dt>ordres run</dt><dd>Completed · IN 5 · OUT 5</dd><dt>OT-2311</dt><dd>M-07 · Planifié · 3 breakdown(s) from 2026-11-23 to 2026-12-21, excluded</dd><dt>OT-2318</dt><dd>M-12 · En cours · 0 breakdown(s) from 2026-11-23 to 2026-12-21, excluded</dd><dt>OT-2320</dt><dd>M-03 · En cours · 1 breakdown(s) from 2026-11-23 to 2026-12-21, excluded</dd><dt>seen OT-2311</dt><dd>PLANIFIE since 20:31 UTC · no alert</dd><dt>seen OT-2318</dt><dd>EN_COURS since 20:31 UTC · no alert</dd><dt>seen OT-2320</dt><dd>EN_COURS since 20:46 UTC · no alert</dd><dt>new decision</dt><dd>none</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, e1-orders.json, e1-ordres-run.json, e1-pannes-run.json, e2-orders.json, e2-ordres-run.json, e2-pannes-run.json, e3-orders.json, e3-ordres-run.json, e3-pannes-run.json, e9-orders.json, e9-ordres-run.json, e9-pannes-run.json, t1-tape.json, t1-inbox.json, t2-tape.json, t2-inbox.json, t3-tape.json, t3-inbox.json, t4-tape.json, t4-inbox.json, t5-tape.json, t5-inbox.json, decision-OT-2311.json, decision-OT-2318.json, 90-journal.json, 91-inbox.json, dossier-t3.csv, dossier-t3-runs.json, dossier-t4.csv, dossier-t4-runs.json, dossier-t5.csv, dossier-t5-runs.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-asleep" aria-labelledby="asleep-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="asleep-title">Deux alertes: l&#x27;OT-2311 avec 3 pannes, l&#x27;OT-2318 avec 0</h2>
+      <p>La phrase donne l&#x27;état, la date de la première observation, la machine, la période et le nombre de pannes.</p><ul class="prose-list"><li>l&#x27;OT-2320 a bougé: rien</li><li>les ordres clos: rien</li><li>lm export run envoie les ordres encore ouverts</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Le même sommeil, pas la même urgence</strong><p>Un joint de pompe sur une machine tombée 3 fois. Un capot à repeindre sur une machine sans panne. Le responsable choisit.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Les deux faits tiennent dans une phrase, chacun avec ses dates.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Deux ordres dorment"><button type="button" role="tab" id="asleep-source-tab" data-view="source" aria-controls="asleep-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="asleep-commands-tab" data-view="commands" aria-controls="asleep-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="asleep-result-tab" data-view="result" aria-controls="asleep-result" aria-selected="false" tabindex="-1">Résultat</button><button type="button" role="tab" id="asleep-screenshots-tab" data-view="screenshots" aria-controls="asleep-screenshots" aria-selected="false" tabindex="-1">Captures</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="asleep-source" aria-labelledby="asleep-source-tab" tabindex="0"><figure class="source"><figcaption>ordres-ouverts-avant.csv</figcaption><pre class="code">&quot;ordre&quot;,&quot;machine&quot;,&quot;objet&quot;,&quot;statut&quot;,&quot;maj_le&quot;,&quot;pannes_recentes&quot;
+&quot;OT-2311&quot;,&quot;M-07&quot;,&quot;Remplacer le joint de pompe&quot;,&quot;Planifié&quot;,&quot;2026-11-20&quot;,&quot;3&quot;
+&quot;OT-2318&quot;,&quot;M-12&quot;,&quot;Repeindre le capot&quot;,&quot;En cours&quot;,&quot;2026-12-01&quot;,&quot;0&quot;
+&quot;OT-2320&quot;,&quot;M-03&quot;,&quot;Remplacer la courroie&quot;,&quot;En cours&quot;,&quot;2026-12-25&quot;,&quot;1&quot;</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="asleep-commands" aria-labelledby="asleep-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm observations list --workflow gmao-ordre-qui-dort-c1225</span>
+<span class="out">WORKFLOW                   DOC      STATE     SINCE             ALERTED
+gmao-ordre-qui-dort-c1225  OT-2298  CLOS      2026-12-25 21:31  
+gmao-ordre-qui-dort-c1225  OT-2305  CLOS      2026-12-25 21:31  
+gmao-ordre-qui-dort-c1225  OT-2311  PLANIFIE  2026-12-25 21:31  2026-12-25 22:01
+gmao-ordre-qui-dort-c1225  OT-2318  EN_COURS  2026-12-25 21:31  2026-12-25 22:01
+gmao-ordre-qui-dort-c1225  OT-2320  EN_COURS  2026-12-25 21:46  </span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process workflow:gmao-ordre-qui-dort-c1225</span>
+<span class="out">ID     WHEN      PROCESS                             MESSAGE                                                                                                                     ENTITY_KEY
+53235  just now  workflow:gmao-ordre-qui-dort-c1225  OT-2318 : « En cours » sans mouvement observé depuis le 2026-12-25. Pannes de M-12 du 2026-11-23 au 2026-12-21 (exclu) : 0  OT-2318
+53234  just now  workflow:gmao-ordre-qui-dort-c1225  OT-2311 : « Planifié » sans mouvement observé depuis le 2026-12-25. Pannes de M-07 du 2026-11-23 au 2026-12-21 (exclu) : 3  OT-2311</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 53234</span>
+<span class="out">DECISION   53234 · workflow:gmao-ordre-qui-dort-c1225 · 2026-12-25 22:01 · open
+MESSAGE    OT-2311 : « Planifié » sans mouvement observé depuis le 2026-12-25. Pannes de M-07 du 2026-11-23 au 2026-12-21 (exclu) : 3
+KEY        OT-2311
+STATE      PLANIFIE · Planifié
+UNMOVED    since 2026-12-25 20:31 UTC · first observed 2026-12-25 20:31 UTC · threshold 20m
+FIELDS     machine: M-07
+           maj_le: 2026-11-20
+           objet: Remplacer le joint de pompe
+           pannes_au: 2026-12-21
+           pannes_du: 2026-11-23
+           pannes_recentes: 3
+SOURCES    no delivery declared</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 53235</span>
+<span class="out">DECISION   53235 · workflow:gmao-ordre-qui-dort-c1225 · 2026-12-25 22:01 · open
+MESSAGE    OT-2318 : « En cours » sans mouvement observé depuis le 2026-12-25. Pannes de M-12 du 2026-11-23 au 2026-12-21 (exclu) : 0
+KEY        OT-2318
+STATE      EN_COURS · En cours
+UNMOVED    since 2026-12-25 20:31 UTC · first observed 2026-12-25 20:31 UTC · threshold 20m
+FIELDS     machine: M-12
+           maj_le: 2026-12-01
+           objet: Repeindre le capot
+           pannes_au: 2026-12-21
+           pannes_du: 2026-11-23
+           pannes_recentes: 0
+SOURCES    no delivery declared</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run gmao-ordres-ouverts-c1225 --wait</span>
+<span class="out">Run           70501e4c-2cd5-4fe1-a031-4edde5b90555
+Export        gmao-ordres-ouverts-c1225
+Entity        ScenarioGmaoOrdreC1225
+Scope         gmao-c1225
+Destination   sftp
+Status        Completed
+Trigger       manual
+Attempt       1
+Started       2026-12-25 22:01:42
+Ended         2026-12-25 22:01:43
+Rows          3
+Bytes         277
+SHA-256       540f04aae89f56ab0cbeae3f3465f04c66f9ac81835dddb848b199b2eff39e68
+Location      /exports/revue/ordres-ouverts-20261225T210142Z.csv
+Read          scenario_gmao_pannes_c1225 · result 916 · as of 2026-12-25 21:31</span>
+<span class="note">• export run 70501e4c-2cd5-4fe1-a031-4edde5b90555 accepted — waiting for the hub to record its outcome</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="asleep-result" aria-labelledby="asleep-result-tab" tabindex="0" hidden><dl class="facts"><dt>seen OT-2311</dt><dd>PLANIFIE since 20:31 UTC · alerted 21:01 UTC</dd><dt>seen OT-2318</dt><dd>EN_COURS since 20:31 UTC · alerted 21:01 UTC</dd><dt>seen OT-2320</dt><dd>EN_COURS since 20:46 UTC · no alert</dd><dt>decision</dt><dd>53234 · OT-2311 : « Planifié » sans mouvement observé depuis le 2026-12-25. Pannes de M-07 du 2026-11-23 au 2026-12-21 (exclu) : 3</dd><dt>decision</dt><dd>53235 · OT-2318 : « En cours » sans mouvement observé depuis le 2026-12-25. Pannes de M-12 du 2026-11-23 au 2026-12-21 (exclu) : 0</dd><dt>orders still open</dt><dd>Completed · 3 rows · /exports/revue/ordres-ouverts-20261225T210142Z.csv</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, e1-orders.json, e1-ordres-run.json, e1-pannes-run.json, e2-orders.json, e2-ordres-run.json, e2-pannes-run.json, e3-orders.json, e3-ordres-run.json, e3-pannes-run.json, e9-orders.json, e9-ordres-run.json, e9-pannes-run.json, t1-tape.json, t1-inbox.json, t2-tape.json, t2-inbox.json, t3-tape.json, t3-inbox.json, t4-tape.json, t4-inbox.json, t5-tape.json, t5-inbox.json, decision-OT-2311.json, decision-OT-2318.json, 90-journal.json, 91-inbox.json, dossier-t3.csv, dossier-t3-runs.json, dossier-t4.csv, dossier-t4-runs.json, dossier-t5.csv, dossier-t5-runs.json · transform v1</p></div><div role="tabpanel" class="view-panel view-panel-screenshots" id="asleep-screenshots" aria-labelledby="asleep-screenshots-tab" tabindex="0" hidden><figure class="shot"><img src="evidence/screenshots/01-decisions.jpg" alt="L&#x27;app Atelier maintenance à la fin du rejeu: les deux alertes, chacune avec les pannes de la machine" loading="lazy"><figcaption>L&#x27;app Atelier maintenance à la fin du rejeu: les deux alertes, chacune avec les pannes de la machine</figcaption></figure></div>
+  </div>
+</section>
+<section class="step" id="step-woken" aria-labelledby="woken-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="woken-title">L&#x27;OT-2311 passe en cours, l&#x27;OT-2320 est clos: aucune nouvelle alerte</h2>
+      <p>Le journal garde les trois mouvements observés.</p><ul class="prose-list"><li>l&#x27;horloge de l&#x27;OT-2311 repart</li><li>le fichier de revue passe de trois ordres à deux</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Déjà signalé</strong><p>L&#x27;OT-2318 dort toujours. Il a déjà son alerte: elle n&#x27;est pas répétée.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Le journal montre ce qui a bougé, et rien d&#x27;autre.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="L&#x27;ordre repart"><button type="button" role="tab" id="woken-source-tab" data-view="source" aria-controls="woken-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="woken-commands-tab" data-view="commands" aria-controls="woken-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="woken-result-tab" data-view="result" aria-controls="woken-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="woken-source" aria-labelledby="woken-source-tab" tabindex="0"><figure class="source"><figcaption>ordres-3.csv</figcaption><pre class="code">ordre;machine;objet;statut;maj_le
+OT-2298;M-03;Graisser les paliers;Clos;2026-11-06
+OT-2305;M-07;Changer le filtre;Clos;2026-11-13
+OT-2311;M-07;Remplacer le joint de pompe;En cours;2026-12-25
+OT-2318;M-12;Repeindre le capot;En cours;2026-12-01
+OT-2320;M-03;Remplacer la courroie;Clos;2026-12-25</pre></figure><figure class="source"><figcaption>ordres-ouverts-apres.csv</figcaption><pre class="code">&quot;ordre&quot;,&quot;machine&quot;,&quot;objet&quot;,&quot;statut&quot;,&quot;maj_le&quot;,&quot;pannes_recentes&quot;
+&quot;OT-2311&quot;,&quot;M-07&quot;,&quot;Remplacer le joint de pompe&quot;,&quot;En cours&quot;,&quot;2026-12-25&quot;,&quot;3&quot;
+&quot;OT-2318&quot;,&quot;M-12&quot;,&quot;Repeindre le capot&quot;,&quot;En cours&quot;,&quot;2026-12-01&quot;,&quot;0&quot;</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="woken-commands" aria-labelledby="woken-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-gmao-pannes-c1225</span>
+<span class="out">run scheduled: 6b40ac15-b05f-4273-9dfb-8cf53293b3b2</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 6b40ac15-b05f-4273-9dfb-8cf53293b3b2</span>
+<span class="out">ID        CONNECTOR                   ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+6b40ac15  scenario-gmao-pannes-c1225  default   Completed  6   6    0        0             2026-12-25 22:01  2026-12-25 22:01  2026-12-25 22:01</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-gmao-ordres-c1225</span>
+<span class="out">run scheduled: d9866125-6b6e-411c-854e-8fdecfaf24b4</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get d9866125-6b6e-411c-854e-8fdecfaf24b4</span>
+<span class="out">ID        CONNECTOR                   ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+d9866125  scenario-gmao-ordres-c1225  default   Completed  5   5    0        0             2026-12-25 22:01  2026-12-25 22:01  2026-12-25 22:01</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioGmaoOrdreC1225</span>
+<span class="out">ORDRE    MACHINE  OBJET                        STATUT    MAJ_LE      PANNES_RECENTES  PANNES_DU   PANNES_AU   _CONFLICTS
+OT-2298  M-03     Graisser les paliers         Clos      2026-11-06  1                2026-11-23  2026-12-21  {}
+OT-2305  M-07     Changer le filtre            Clos      2026-11-13  3                2026-11-23  2026-12-21  {}
+OT-2311  M-07     Remplacer le joint de pompe  En cours  2026-12-25  3                2026-11-23  2026-12-21  {}
+OT-2318  M-12     Repeindre le capot           En cours  2026-12-01  0                2026-11-23  2026-12-21  {}
+OT-2320  M-03     Remplacer la courroie        Clos      2026-12-25  1                2026-11-23  2026-12-21  {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm observations list --workflow gmao-ordre-qui-dort-c1225</span>
+<span class="out">WORKFLOW                   DOC      STATE     SINCE             ALERTED
+gmao-ordre-qui-dort-c1225  OT-2298  CLOS      2026-12-25 21:31  
+gmao-ordre-qui-dort-c1225  OT-2305  CLOS      2026-12-25 21:31  
+gmao-ordre-qui-dort-c1225  OT-2318  EN_COURS  2026-12-25 21:31  2026-12-25 22:01
+gmao-ordre-qui-dort-c1225  OT-2311  EN_COURS  2026-12-25 22:16  
+gmao-ordre-qui-dort-c1225  OT-2320  CLOS      2026-12-25 22:16  </span>
+
+<span class="cmd"><span class="prompt">$</span> lm observations transitions --workflow gmao-ordre-qui-dort-c1225</span>
+<span class="out">WORKFLOW                   DOC      FROM      TO        ENTERED           OBSERVED          IN_FROM_S
+gmao-ordre-qui-dort-c1225  OT-2320  EN_COURS  CLOS      2026-12-25 21:46  2026-12-25 22:16  1799
+gmao-ordre-qui-dort-c1225  OT-2311  PLANIFIE  EN_COURS  2026-12-25 21:31  2026-12-25 22:16  2700
+gmao-ordre-qui-dort-c1225  OT-2320  PLANIFIE  EN_COURS  2026-12-25 21:31  2026-12-25 21:46  900</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run gmao-ordres-ouverts-c1225 --wait</span>
+<span class="out">Run           81e97ff8-3a65-43f3-abda-2e98b4c377d3
+Export        gmao-ordres-ouverts-c1225
+Entity        ScenarioGmaoOrdreC1225
+Scope         gmao-c1225
+Destination   sftp
+Status        Completed
+Trigger       manual
+Attempt       1
+Started       2026-12-25 22:16:45
+Ended         2026-12-25 22:16:46
+Rows          2
+Bytes         206
+SHA-256       1887106736bc8bf128f20eb3760f13d6b29e3717c90d1a088f212ef8c6744599
+Location      /exports/revue/ordres-ouverts-20261225T211645Z.csv
+Read          scenario_gmao_pannes_c1225 · result 916 · as of 2026-12-25 22:01</span>
+<span class="note">• export run 81e97ff8-3a65-43f3-abda-2e98b4c377d3 accepted — waiting for the hub to record its outcome</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="woken-result" aria-labelledby="woken-result-tab" tabindex="0" hidden><dl class="facts"><dt>pannes run</dt><dd>Completed · IN 6 · OUT 6</dd><dt>ordres run</dt><dd>Completed · IN 5 · OUT 5</dd><dt>seen OT-2311</dt><dd>EN_COURS since 21:16 UTC · no alert</dd><dt>seen OT-2318</dt><dd>EN_COURS since 20:31 UTC · alerted 21:01 UTC</dd><dt>move</dt><dd>OT-2320 · PLANIFIE to EN_COURS</dd><dt>move</dt><dd>OT-2311 · PLANIFIE to EN_COURS</dd><dt>move</dt><dd>OT-2320 · EN_COURS to CLOS</dd><dt>new decision</dt><dd>none</dd><dt>orders still open</dt><dd>Completed · 2 rows · /exports/revue/ordres-ouverts-20261225T211645Z.csv</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, e1-orders.json, e1-ordres-run.json, e1-pannes-run.json, e2-orders.json, e2-ordres-run.json, e2-pannes-run.json, e3-orders.json, e3-ordres-run.json, e3-pannes-run.json, e9-orders.json, e9-ordres-run.json, e9-pannes-run.json, t1-tape.json, t1-inbox.json, t2-tape.json, t2-inbox.json, t3-tape.json, t3-inbox.json, t4-tape.json, t4-inbox.json, t5-tape.json, t5-inbox.json, decision-OT-2311.json, decision-OT-2318.json, 90-journal.json, 91-inbox.json, dossier-t3.csv, dossier-t3-runs.json, dossier-t4.csv, dossier-t4-runs.json, dossier-t5.csv, dossier-t5-runs.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-reapply" aria-labelledby="reapply-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="reapply-title">Tout est réappliqué sans changement: aucune alerte, le même fichier</h2>
+      <p>Les mêmes manifestes et les mêmes données, puis un passage de plus.</p><ul class="prose-list"><li>mêmes états, mêmes horloges</li><li>le fichier de revue est identique, octet pour octet</li></ul>
+    </div>
+    <ol class="points"></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Réappliquer une configuration ne réveille pas l&#x27;atelier.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Réappliquer"><button type="button" role="tab" id="reapply-commands-tab" data-view="commands" aria-controls="reapply-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="reapply-result-tab" data-view="result" aria-controls="reapply-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="reapply-commands" aria-labelledby="reapply-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-ordres.yaml</span>
+<span class="out">Applied connector &quot;scenario-gmao-ordres-c1225&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm apply -f 11-pannes.yaml</span>
+<span class="out">Applied connector &quot;scenario-gmao-pannes-c1225&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-gmao-pannes-c1225</span>
+<span class="out">run scheduled: d01ee296-055f-4685-ad30-87a4995a3679</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get d01ee296-055f-4685-ad30-87a4995a3679</span>
+<span class="out">ID        CONNECTOR                   ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+d01ee296  scenario-gmao-pannes-c1225  default   Completed  6   6    0        0             2026-12-25 22:16  2026-12-25 22:16  2026-12-25 22:16</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-gmao-ordres-c1225</span>
+<span class="out">run scheduled: 442a584b-fbb3-47c1-838c-a7404fa4aa81</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 442a584b-fbb3-47c1-838c-a7404fa4aa81</span>
+<span class="out">ID        CONNECTOR                   ENDPOINT  STATUS     IN  OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+442a584b  scenario-gmao-ordres-c1225  default   Completed  5   5    0        0             2026-12-25 22:16  2026-12-25 22:16  2026-12-25 22:16</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-panne.yaml</span>
+<span class="out">Applied entity &quot;ScenarioGmaoPanneC1225&quot; → connector.&quot;v_scenariogmaopannec1225&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-pannes-par-machine.yaml</span>
+<span class="out">Applied metric &quot;scenario_gmao_pannes_c1225&quot; (definition version 3)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 40-ordre.yaml</span>
+<span class="out">Applied entity &quot;ScenarioGmaoOrdreC1225&quot; → connector.&quot;v_scenariogmaoordrec1225&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm workflow apply -f 50-ordre-qui-dort.yaml</span>
+<span class="out">Applied workflow &quot;gmao-ordre-qui-dort-c1225&quot; → connector.v_scenariogmaoordrec1225.statut, scope gmao-c1225
+  declared, not in the data: PLANIFIE</span>
+
+<span class="cmd"><span class="prompt">$</span> lm app apply -f 60-app.yaml</span>
+<span class="out">Applied app &quot;gmao-c1225&quot; → scope gmao-c1225
+  tabs: inbox</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export apply -f 70-ordres-ouverts.yaml</span>
+<span class="out">Applied export &quot;gmao-ordres-ouverts-c1225&quot; → entity ScenarioGmaoOrdreC1225, scope gmao-c1225</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity get ScenarioGmaoOrdreC1225</span>
+<span class="out">ORDRE    MACHINE  OBJET                        STATUT    MAJ_LE      PANNES_RECENTES  PANNES_DU   PANNES_AU   _CONFLICTS
+OT-2298  M-03     Graisser les paliers         Clos      2026-11-06  1                2026-11-23  2026-12-21  {}
+OT-2305  M-07     Changer le filtre            Clos      2026-11-13  3                2026-11-23  2026-12-21  {}
+OT-2311  M-07     Remplacer le joint de pompe  En cours  2026-12-25  3                2026-11-23  2026-12-21  {}
+OT-2318  M-12     Repeindre le capot           En cours  2026-12-01  0                2026-11-23  2026-12-21  {}
+OT-2320  M-03     Remplacer la courroie        Clos      2026-12-25  1                2026-11-23  2026-12-21  {}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm observations list --workflow gmao-ordre-qui-dort-c1225</span>
+<span class="out">WORKFLOW                   DOC      STATE     SINCE             ALERTED
+gmao-ordre-qui-dort-c1225  OT-2298  CLOS      2026-12-25 21:31  
+gmao-ordre-qui-dort-c1225  OT-2305  CLOS      2026-12-25 21:31  
+gmao-ordre-qui-dort-c1225  OT-2318  EN_COURS  2026-12-25 21:31  2026-12-25 22:01
+gmao-ordre-qui-dort-c1225  OT-2311  EN_COURS  2026-12-25 22:16  
+gmao-ordre-qui-dort-c1225  OT-2320  CLOS      2026-12-25 22:16  </span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process workflow:gmao-ordre-qui-dort-c1225</span>
+<span class="out">ID     WHEN   PROCESS                             MESSAGE                                                                                                                     ENTITY_KEY
+53235  31min  workflow:gmao-ordre-qui-dort-c1225  OT-2318 : « En cours » sans mouvement observé depuis le 2026-12-25. Pannes de M-12 du 2026-11-23 au 2026-12-21 (exclu) : 0  OT-2318
+53234  31min  workflow:gmao-ordre-qui-dort-c1225  OT-2311 : « Planifié » sans mouvement observé depuis le 2026-12-25. Pannes de M-07 du 2026-11-23 au 2026-12-21 (exclu) : 3  OT-2311</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run gmao-ordres-ouverts-c1225 --wait</span>
+<span class="out">Run           8b27541f-4d75-4c4c-ae04-0dad0982fef4
+Export        gmao-ordres-ouverts-c1225
+Entity        ScenarioGmaoOrdreC1225
+Scope         gmao-c1225
+Destination   sftp
+Status        Completed
+Trigger       manual
+Attempt       1
+Started       2026-12-25 22:32:34
+Ended         2026-12-25 22:32:34
+Rows          2
+Bytes         206
+SHA-256       1887106736bc8bf128f20eb3760f13d6b29e3717c90d1a088f212ef8c6744599
+Location      /exports/revue/ordres-ouverts-20261225T213234Z.csv
+Read          scenario_gmao_pannes_c1225 · result 917 · as of 2026-12-25 22:16</span>
+<span class="note">• export run 8b27541f-4d75-4c4c-ae04-0dad0982fef4 accepted — waiting for the hub to record its outcome</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="reapply-result" aria-labelledby="reapply-result-tab" tabindex="0" hidden><dl class="facts"><dt>pannes run</dt><dd>Completed · IN 6 · OUT 6</dd><dt>ordres run</dt><dd>Completed · IN 5 · OUT 5</dd><dt>seen OT-2311</dt><dd>EN_COURS since 21:16 UTC · no alert</dd><dt>seen OT-2318</dt><dd>EN_COURS since 20:31 UTC · alerted 21:01 UTC</dd><dt>new decision</dt><dd>none</dd><dt>orders still open</dt><dd>Completed · 2 rows · /exports/revue/ordres-ouverts-20261225T213234Z.csv</dd><dt>same bytes as before</dt><dd>1887106736bc8bf128f20eb3760f13d6b29e3717c90d1a088f212ef8c6744599</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, e1-orders.json, e1-ordres-run.json, e1-pannes-run.json, e2-orders.json, e2-ordres-run.json, e2-pannes-run.json, e3-orders.json, e3-ordres-run.json, e3-pannes-run.json, e9-orders.json, e9-ordres-run.json, e9-pannes-run.json, t1-tape.json, t1-inbox.json, t2-tape.json, t2-inbox.json, t3-tape.json, t3-inbox.json, t4-tape.json, t4-inbox.json, t5-tape.json, t5-inbox.json, decision-OT-2311.json, decision-OT-2318.json, 90-journal.json, 91-inbox.json, dossier-t3.csv, dossier-t3-runs.json, dossier-t4.csv, dossier-t4-runs.json, dossier-t5.csv, dossier-t5-runs.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>Deux faits, pas une cause: lumnik ne dit pas que la panne vient de l&#x27;ordre en attente.</li><li>Les pannes ne déclenchent rien. Un ordre qui dort alerte aussi avec 0 panne.</li><li>L&#x27;horloge part de la première observation. Un ordre ouvert depuis un mois n&#x27;alerte pas le premier jour.</li><li>La semaine en cours n&#x27;est pas comptée: la panne de ce lundi n&#x27;est pas dans le chiffre.</li><li>La décision garde le chiffre du moment où elle est prise.</li><li>Le seuil du rejeu est de 20 minutes, pour tenir en une soirée. Un atelier écrit 10d: dix jours. Le hub regarde les ordres toutes les 15 minutes.</li><li>Le fichier de revue liste les ordres ouverts, endormis ou non. Une liste d&#x27;alertes de Workflow ne s&#x27;exporte pas encore.</li><li>Rejoué le 25 décembre 2026 sur le hub self-host, lumnik main de ce jour, instance c1225. L&#x27;atelier, les ordres et les pannes sont inventés.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>
