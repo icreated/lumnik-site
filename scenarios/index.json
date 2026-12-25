@@ -1771,6 +1771,30 @@
       "evidenceDigest": "sha256:bf844190c0757633c0c3a620c60531dac5918c74568a06953eb43e90672bad08"
     },
     {
+      "slug": "parts-in-tolerance-spread-grows",
+      "title": "Legacy MES: toutes les pièces sont bonnes et elles se ressemblent de moins en moins",
+      "goal": "Une décision quand les pièces d'un tour varient trop entre elles sur la dernière semaine complète, même si aucune n'est hors tolérance.",
+      "lede": "Un atelier de tournage, quatre tours, des axes de 25 mm. À chaque prélèvement, trois pièces sont mesurées. Le MES dit si elles sont dans la tolérance. Il ne dit pas qu'elles s'écartent les unes des autres.\n- l'étendue d'un prélèvement: la plus grande pièce moins la plus petite\n- une métrique stockée: l'étendue moyenne, par tour et par semaine complète\n- un Process décide quand un tour dépasse 0,040 mm\n- s'il manque trop de mesures, la dispersion n'est pas jugée, et une décision le dit\n- cinq lundis: deux décisions",
+      "tags": {
+        "domain": [
+          "Atelier",
+          "Qualité",
+          "Usinage"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Process",
+          "App",
+          "Export"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-25",
+      "evidenceDigest": "sha256:b96b862586a96224f3cc2dfce478ee6fc6b6c9a50c5bcbf0ca8ece0c12e96b71"
+    },
+    {
       "slug": "pool-filter-pressure",
       "title": "La pression du filtre monte pompe en marche: lumnik dit où aller et quoi vérifier",
       "goal": "Recevoir une visite à faire, avec le client, le dernier lavage et le modèle de filtre, quand la pression d'un filtre de piscine dépasse la limite de ce filtre pendant la filtration.",
