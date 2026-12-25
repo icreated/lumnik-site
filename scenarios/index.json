@@ -2033,6 +2033,30 @@
       "evidenceDigest": "sha256:5cab750c69cb060dcd56b8a2d542201654aee655ff9146676e14be710a3dcf21"
     },
     {
+      "slug": "reject-rate-rises-on-one-line",
+      "title": "Quatre lignes de production: le taux de rebut monte sur une seule",
+      "goal": "Une décision quand le taux de rebut d'une ligne dépasse 3% sur la dernière semaine complète, avec les rebuts et les pièces contrôlées, et le dossier des lots de cette ligne.",
+      "lede": "Un atelier injecte des bouchons plastiques sur quatre lignes. Chaque lundi, le logiciel qualité écrase son export des lots contrôlés. Le nombre de rebuts bouge toutes les semaines: souvent, c'est le volume.\n- une métrique stockée: rebuts divisés par pièces contrôlées, par ligne et par semaine complète\n- un Process décide quand une ligne passe au-dessus de 3%\n- un second Process signale les rebuts sans nombre contrôlé\n- un Export envoie les lots de la ligne 4\n- six lundis: trois décisions",
+      "tags": {
+        "domain": [
+          "Qualité",
+          "Production",
+          "Injection plastique"
+        ],
+        "kinds": [
+          "Connector",
+          "Entity",
+          "Metric",
+          "Process",
+          "App",
+          "Export"
+        ]
+      },
+      "edition": "open",
+      "replayedAt": "2026-12-25",
+      "evidenceDigest": "sha256:bef69b6bc64a5b00b0fc22c8965e5d49ec1eb6400878235112753db5bc26131e"
+    },
+    {
       "slug": "request-type-enters-time-class-a",
       "title": "Guichet legacy: une décision pour la nature de demande qui entre en classe A du temps de traitement et aucune pour celles qui y sont déjà",
       "goal": "Être prévenu le mois où une nature de demande entre en classe A du temps de traitement, avec la raison et ce qui y mettrait fin, et rien pour celles qui y sont déjà.",

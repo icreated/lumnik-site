@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quatre lignes de production: le taux de rebut monte sur une seule — lumnik</title>
+<meta name="description" content="Une décision quand le taux de rebut d&#x27;une ligne dépasse 3% sur la dernière semaine complète, avec les rebuts et les pièces contrôlées, et le dossier des lots de cette ligne. Un atelier injecte des bouchons plastiques sur quatre lignes. Chaque lundi, le logiciel qualité écrase son export des lots contrôlés. Le nombre de rebuts bouge toutes les semaines: souvent, c&#x27;est le volume. Une métrique stockée: rebuts divisés par pièces contrôlées, par ligne et par semaine complète. Un Process décide quand une ligne passe au-dessus de 3%. Un second Process signale les rebuts sans nombre contrôlé. Un Export envoie les lots de la ligne 4. Six lundis: trois décisions.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&amp;family=Fraunces:opsz,wght@9..144,400..600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/scenario.css">
+<link rel="canonical" href="https://lumnik.fr/scenarios/reject-rate-rises-on-one-line/">
+<link rel="alternate" hreflang="fr" href="https://lumnik.fr/scenarios/reject-rate-rises-on-one-line/">
+</head>
+<body>
+<header class="top"><a class="brand" href="../../index.html">lumnik<span class="dot">.</span> <span class="crumb">/ scénarios</span></a>
+<span class="meta"><a href="../">Tous les scénarios</a></span></header>
+<main>
+  <section class="hero">
+    <h1>Quatre lignes de production: le taux de rebut monte sur une seule</h1>
+    <p class="goal"><strong>Objectif</strong> Une décision quand le taux de rebut d&#x27;une ligne dépasse 3% sur la dernière semaine complète, avec les rebuts et les pièces contrôlées, et le dossier des lots de cette ligne.</p>
+    <p class="lede">Un atelier injecte des bouchons plastiques sur quatre lignes. Chaque lundi, le logiciel qualité écrase son export des lots contrôlés. Le nombre de rebuts bouge toutes les semaines: souvent, c&#x27;est le volume.</p><ul class="lede-list"><li>une métrique stockée: rebuts divisés par pièces contrôlées, par ligne et par semaine complète</li><li>un Process décide quand une ligne passe au-dessus de 3%</li><li>un second Process signale les rebuts sans nombre contrôlé</li><li>un Export envoie les lots de la ligne 4</li><li>six lundis: trois décisions</li></ul>
+    <ul class="tags"><li class="tag edition edition-open"><a href="https://docs.lumnik.io/editions/">lumnik Open</a></li><li class="tag">Qualité</li><li class="tag">Production</li><li class="tag">Injection plastique</li><li class="tag kind">Connector</li><li class="tag kind">Entity</li><li class="tag kind">Metric</li><li class="tag kind">Process</li><li class="tag kind">App</li><li class="tag kind">Export</li></ul>
+  </section>
+  <nav class="steps-nav" aria-label="Étapes"><a href="#step-declare" data-step="declare" aria-current="step"><span class="num">1 · Déclarer</span><span class="sub">Premier lundi, cinq semaines de lots</span></a><a href="#step-volume" data-step="volume"><span class="num">2 · Le volume double</span><span class="sub">Deuxième lundi</span></a><a href="#step-drift" data-step="drift"><span class="num">3 · La dérive</span><span class="sub">Troisième lundi</span></a><a href="#step-blind" data-step="blind"><span class="num">4 · Nombre manquant</span><span class="sub">Quatrième lundi</span></a><a href="#step-leave" data-step="leave"><span class="num">5 · Retour sous le seuil</span><span class="sub">Cinquième lundi</span></a><a href="#step-again" data-step="again"><span class="num">6 · Rechute</span><span class="sub">Sixième lundi</span></a><a href="#step-reapply" data-step="reapply"><span class="num">7 · Réappliquer</span><span class="sub">Le même lundi</span></a></nav>
+  <section class="step" id="step-declare" aria-labelledby="declare-title">
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="declare-title">Quatre lignes entre 1,2 et 1,4% de rebuts: aucune décision</h2>
+      <p>Le logiciel qualité dépose controles.csv. Pour chaque lot: pièces contrôlées, rebuts, moule.</p><ul class="prose-list"><li>snapshot: true: chaque fichier est l&#x27;état complet</li><li>match: [lot]: un lot corrigé plus tard reste le même lot</li><li>compare: complete: la dernière semaine finie, du lundi au dimanche</li><li>where: [controles&gt;=1]: un lot sans nombre contrôlé n&#x27;entre pas dans le taux</li><li>sem_controles_current&gt;=2000: pas de verdict sur un petit volume</li><li>roll: continue: une ligne déjà signalée ne l&#x27;est pas de nouveau la semaine suivante</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Pourquoi deux comptes de rebuts</strong><p>rebuts ne prend que les lots dont le nombre contrôlé est connu; rebuts_tous les prend tous. L&#x27;écart est ce que le taux ne voit pas.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>La règle tient en deux conditions: un taux et un volume minimum.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Déclarer"><button type="button" role="tab" id="declare-source-tab" data-view="source" aria-controls="declare-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="declare-manifest-tab" data-view="manifest" aria-controls="declare-manifest" aria-selected="false" tabindex="-1">Manifestes</button><button type="button" role="tab" id="declare-commands-tab" data-view="commands" aria-controls="declare-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="declare-result-tab" data-view="result" aria-controls="declare-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="declare-source" aria-labelledby="declare-source-tab" tabindex="0"><figure class="source"><figcaption>controles-semaine-40.csv</figcaption><pre class="code">lot;ligne;produit;moule;controle_le;controles;rebuts
+L1-2640-1;L1;Bouchon 28 mm;M-04;2026-09-28;1800;24
+L1-2640-2;L1;Bouchon 28 mm;M-04;2026-09-29;2200;29
+L1-2640-3;L1;Bouchon 28 mm;M-04;2026-09-30;2000;27
+L1-2640-4;L1;Bouchon 28 mm;M-04;2026-10-01;2100;28
+L1-2640-5;L1;Bouchon 28 mm;M-04;2026-10-02;1900;27
+L2-2640-1;L2;Bouchon 38 mm;M-09;2026-09-28;2160;30
+L2-2640-2;L2;Bouchon 38 mm;M-09;2026-09-29;2640;36
+L2-2640-3;L2;Bouchon 38 mm;M-09;2026-09-30;2400;33
+L2-2640-4;L2;Bouchon 38 mm;M-09;2026-10-01;2520;35
+L2-2640-5;L2;Bouchon 38 mm;M-09;2026-10-02;2280;34
+L3-2640-1;L3;Capsule sport;M-12;2026-09-28;1620;20
+L3-2640-2;L3;Capsule sport;M-12;2026-09-29;1980;24
+L3-2640-3;L3;Capsule sport;M-12;2026-09-30;1800;22
+L3-2640-4;L3;Capsule sport;M-12;2026-10-01;1890;23
+L3-2640-5;L3;Capsule sport;M-12;2026-10-02;1710;23
+L4-2640-1;L4;Bouchon 24 mm;M-16;2026-09-28;1800;23
+L4-2640-2;L4;Bouchon 24 mm;M-16;2026-09-29;2200;29
+L4-2640-3;L4;Bouchon 24 mm;M-16;2026-09-30;2000;26
+L4-2640-4;L4;Bouchon 24 mm;M-16;2026-10-01;2100;27</pre><p class="source-more">… 1 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-manifest" id="declare-manifest" aria-labelledby="declare-manifest-tab" tabindex="0" hidden><div class="file"><span class="filename">manifests/10-controles.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 10-controles.yaml — the quality software&#x27;s export, every Monday: one line per lot inspected since week 36.</span></span><span class="line"><span class="comment"># `controles` is empty when the inspector did not type how many caps were inspected. Each file is the whole state.</span></span><span class="line"><span class="key">apiVersion</span>: connectors.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Connector</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario-rebuts-controles-a</span><span class="line">  <span class="key">connector_type</span>: csv-file</span><span class="line">  <span class="key">scopes</span>: [rebuts-a]</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">transport</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2381</span><span class="line">    <span class="key">user</span>: qualite</span><span class="line">    <span class="key">path</span>: /exports/controles.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_REBUTS_A_SFTP</span><span class="line">    <span class="comment"># The fingerprint the export server presents, read out of band (ssh-keyscan | ssh-keygen -lf -).</span></span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span><span class="line">  <span class="key">parser</span>:</span><span class="line">    <span class="key">has_header</span>: true</span><span class="line">    <span class="key">delimiter</span>: <span class="str">&quot;;&quot;</span></span><span class="line">    <span class="key">encoding</span>: UTF-8</span><span class="line">  <span class="key">after_process</span>: none</span><span class="line">  <span class="key">refresh</span>:</span><span class="line hl">    <span class="key">snapshot</span>: true</span><span class="line">  <span class="key">mapping</span>:</span><span class="line">    <span class="key">cell</span>:</span><span class="line">      - parse-date: { column: controle_le, formats: [<span class="str">&quot;yyyy-MM-dd&quot;</span>] }</span><span class="line">      - parse-number: { column: controles, decimal-separator: <span class="str">&quot;.&quot;</span> }</span><span class="line">      - parse-number: { column: rebuts, decimal-separator: <span class="str">&quot;.&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/20-lot.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 20-lot.yaml — one inspected lot, matched on its number: a lot corrected in a later export is the same lot.</span></span><span class="line"><span class="key">kind</span>: Entity</span><span class="line"><span class="key">name</span>: ScenarioRebutsLotA</span><span class="line hl"><span class="key">match</span>: [lot]</span><span class="line"><span class="key">scopes</span>: [rebuts-a]</span><span class="line"><span class="key">zone</span>: Europe/Paris</span><span class="line"><span class="key">sources</span>:</span><span class="line">  <span class="dash">-</span> <span class="key">table</span>: t_scenario_rebuts_controles_a</span><span class="line">    <span class="key">map</span>: { lot: lot, ligne: ligne, produit: produit, moule: moule, controle_le: controle_le, controles: controles, rebuts: rebuts }</span></code></pre><div class="file"><span class="filename">manifests/30-taux.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 30-taux.yaml — per line, over the last complete week, the rejected caps out of the inspected ones.</span></span><span class="line"><span class="comment">#</span></span><span class="line"><span class="comment"># A count alone follows the volume: twice the caps, twice the rejects. The rate divides by what was inspected, and</span></span><span class="line"><span class="comment"># keeps both counts beside it. A lot whose inspected count was not typed has no denominator: its rejects stay out of</span></span><span class="line"><span class="comment"># the rate (`where: controles&gt;=1`) and are counted apart, in sem_hors_taux.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_rebuts_ligne_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: rebuts-a</span><span class="line">  <span class="key">title</span>: Taux de rebut par ligne, dernière semaine complète</span><span class="line">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioRebutsLotA</span><span class="line">  <span class="key">by</span>: [ligne]</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">controles</span>: { sum: controles, unit: pièces }</span><span class="line hl">    <span class="key">rebuts</span>: { sum: rebuts, unit: pièces, where: [controles&gt;=1] }</span><span class="line hl">    <span class="key">rebuts_tous</span>: { sum: rebuts, unit: pièces }</span><span class="line">    <span class="key">lots</span>: { count: rows }</span><span class="line">    <span class="key">lots_lus</span>: { count: controles }</span><span class="line">  <span class="key">periods</span>:</span><span class="line">    <span class="key">sem</span>:</span><span class="line">      <span class="key">on</span>: controle_le</span><span class="line">      <span class="key">period</span>: week</span><span class="line hl">      <span class="key">compare</span>: complete</span><span class="line">      <span class="key">measures</span>: [controles, rebuts, rebuts_tous, lots, lots_lus]</span><span class="line">      <span class="key">formulas</span>:</span><span class="line hl">        <span class="key">taux</span>: { formula: <span class="str">&quot;round(rebuts_current / controles_current * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span><span class="line">        <span class="key">taux_avant</span>: { formula: <span class="str">&quot;round(rebuts_previous / controles_previous * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span><span class="line hl">        <span class="key">hors_taux</span>: { formula: <span class="str">&quot;rebuts_tous_current - rebuts_current&quot;</span>, unit: pièces }</span></code></pre><div class="file"><span class="filename">manifests/31-lots.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 31-lots.yaml — the same rate lot by lot, with the mould: what a line&#x27;s review opens.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Metric</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: scenario_rebuts_lots_a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: rebuts-a</span><span class="line">  <span class="key">title</span>: Rebuts lot par lot</span><span class="line">  <span class="key">materialize</span>: true</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">entity</span>: ScenarioRebutsLotA</span><span class="line">  <span class="key">by</span>: [ligne, lot, moule]</span><span class="line">  <span class="key">measures</span>:</span><span class="line">    <span class="key">controles</span>: { sum: controles, unit: pièces }</span><span class="line">    <span class="key">rebuts</span>: { sum: rebuts, unit: pièces }</span><span class="line">    <span class="key">taux</span>: { formula: <span class="str">&quot;round(rebuts / controles * 100, 1)&quot;</span>, unit: <span class="str">&quot;%&quot;</span> }</span></code></pre><div class="file"><span class="filename">manifests/40-ligne-a-revoir.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 40-ligne-a-revoir.yaml — tell the quality manager when a line ENTERS « more than 3 % rejected, at least 2,000</span></span><span class="line hl"><span class="comment"># inspected » over the last complete week. `roll: continue`: a line still inside the next week decides nothing.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: rebuts-ligne-a-revoir-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: rebuts-a</span><span class="line">  <span class="key">on</span>:</span><span class="line hl">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_rebuts_ligne_a</span><span class="line">  <span class="key">when</span>:</span><span class="line hl">    - sem_taux&gt;3</span><span class="line hl">    - sem_controles_current&gt;=2000</span><span class="line hl">  <span class="key">roll</span>: continue</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.rebuts-ligne-a-revoir</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{ligne} : {sem_taux} % de rebuts sur la dernière semaine complète ({sem_rebuts_current} sur {sem_controles_current} contrôlées)&quot;</span></span></code></pre><div class="file"><span class="filename">manifests/41-nombre-non-saisi.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 41-nombre-non-saisi.yaml — tell whoever types the inspections when a line&#x27;s rate leaves rejects out: a lot has</span></span><span class="line"><span class="comment"># rejects and no inspected count.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Process</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: rebuts-nombre-non-saisi-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: rebuts-a</span><span class="line">  <span class="key">on</span>:</span><span class="line hl">    <span class="key">event</span>: metric.published</span><span class="line">    <span class="key">metric</span>: scenario_rebuts_ligne_a</span><span class="line">  <span class="key">when</span>:</span><span class="line hl">    - sem_hors_taux&gt;0</span><span class="line hl">  <span class="key">roll</span>: continue</span><span class="line">  <span class="key">emit</span>:</span><span class="line">    <span class="key">type</span>: decision.rebuts-nombre-non-saisi</span><span class="line">    <span class="key">message</span>: <span class="str">&quot;{ligne} : {sem_hors_taux} rebuts hors du taux, nombre contrôlé non saisi ({sem_lots_lus_current} lots lus sur {sem_lots_current})&quot;</span></span></code></pre><div class="file"><span class="filename">manifests/50-app.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 50-app.yaml — the quality manager&#x27;s app: the scope&#x27;s decisions.</span></span><span class="line"><span class="key">kind</span>: App</span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: rebuts-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">title</span>: Qualité</span><span class="line">  <span class="key">scope</span>: rebuts-a</span><span class="line">  <span class="key">icon</span>: stock</span><span class="line">  <span class="key">tabs</span>: [inbox]</span></code></pre><div class="file"><span class="filename">manifests/60-dossier-l4.yaml</span><button type="button" class="copy" data-copy>Copier</button></div><pre class="code yaml"><code><span class="line"><span class="comment"># 60-dossier-l4.yaml — line 4&#x27;s lots, oldest first, for the quality team: sent by hand when the line is under review.</span></span><span class="line"><span class="comment"># One Export per line: a filter names its line. The file with the same bytes as the last one is not sent again.</span></span><span class="line"><span class="key">apiVersion</span>: apps.lumnik.io/v1</span><span class="line"><span class="key">kind</span>: Export</span><span class="line"><span class="key">metadata</span>:</span><span class="line">  <span class="key">name</span>: rebuts-dossier-l4-a</span><span class="line"><span class="key">spec</span>:</span><span class="line">  <span class="key">scope</span>: rebuts-a</span><span class="line">  <span class="key">source</span>:</span><span class="line">    <span class="key">metric</span>: scenario_rebuts_lots_a</span><span class="line">  <span class="key">columns</span>: [ligne, lot, moule, controles, rebuts, taux]</span><span class="line">  <span class="key">filter</span>:</span><span class="line hl">    - { column: ligne, equals: L4 }</span><span class="line">  <span class="key">order</span>: [lot]</span><span class="line">  <span class="key">format</span>: { kind: csv }</span><span class="line">  <span class="key">mode</span>: snapshot</span><span class="line">  <span class="key">destination</span>:</span><span class="line">    <span class="key">kind</span>: sftp</span><span class="line">    <span class="key">host</span>: host.docker.internal</span><span class="line">    <span class="key">port</span>: 2381</span><span class="line">    <span class="key">user</span>: qualite</span><span class="line">    <span class="key">path</span>: /exports/dossiers/ligne-4-${generation}.csv</span><span class="line">    <span class="key">password_env</span>: SCENARIO_REBUTS_A_SFTP</span><span class="line">    <span class="key">host_key_fingerprint</span>: <span class="str">&quot;SHA256:FINGERPRINT_READ_AT_REPLAY&quot;</span></span></code></pre></div><div role="tabpanel" class="view-panel view-panel-commands" id="declare-commands" aria-labelledby="declare-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-controles.yaml</span>
+<span class="out">Applied connector &quot;scenario-rebuts-controles-c1225b&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm connector run scenario-rebuts-controles-c1225b</span>
+<span class="out">run scheduled: 57dbaaad-138e-45f9-866c-e8de1360e290</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 57dbaaad-138e-45f9-866c-e8de1360e290</span>
+<span class="out">ID        CONNECTOR                         ENDPOINT  STATUS     IN   OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+57dbaaad  scenario-rebuts-controles-c1225b  default   Completed  100  100  0        0             2026-12-25 17:01  2026-12-25 17:01  2026-10-05 07:00</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-lot.yaml</span>
+<span class="out">Applied entity &quot;ScenarioRebutsLotC1225b&quot; → connector.&quot;v_scenariorebutslotc1225b&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-taux.yaml</span>
+<span class="out">Applied metric &quot;scenario_rebuts_ligne_c1225b&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 31-lots.yaml</span>
+<span class="out">Applied metric &quot;scenario_rebuts_lots_c1225b&quot; (definition version 1)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_rebuts_ligne_c1225b</span>
+<span class="out">Taux de rebut par ligne, dernière semaine complète
+
+LIGNE  CONTROLES  REBUTS  REBUTS_TOUS  LOTS  LOTS_LUS  SEM_CONTROLES_CURRENT  SEM_CONTROLES_PREVIOUS  SEM_REBUTS_CURRENT  SEM_REBUTS_PREVIOUS  SEM_REBUTS_TOUS_CURRENT  SEM_REBUTS_TOUS_PREVIOUS  SEM_LOTS_CURRENT  SEM_LOTS_PREVIOUS  SEM_LOTS_LUS_CURRENT  SEM_LOTS_LUS_PREVIOUS  SEM_TAUX  SEM_TAUX_AVANT  SEM_HORS_TAUX  SEM_CURRENT_START  SEM_CURRENT_END  SEM_PREVIOUS_START  SEM_PREVIOUS_END  SEM_DAYS  SEM_COVERAGE_AS_OF    _DISPUTED
+L1     50000      650     650          25    25        10000                  10000                   135                 120                  135                      120                       5                 5                  5                     5                      1.4       1.2             0              2026-09-28         2026-10-05       2026-09-21          2026-09-28        7         2026-10-05T05:00:00Z  0
+L2     60000      835     835          25    25        12000                  12000                   168                 170                  168                      170                       5                 5                  5                     5                      1.4       1.4             0              2026-09-28         2026-10-05       2026-09-21          2026-09-28        7         2026-10-05T05:00:00Z  0
+L3     45000      575     575          25    25        9000                   9000                    112                 118                  112                      118                       5                 5                  5                     5                      1.2       1.3             0              2026-09-28         2026-10-05       2026-09-21          2026-09-28        7         2026-10-05T05:00:00Z  0
+L4     50000      651     651          25    25        10000                  10000                   132                 126                  132                      126                       5                 5                  5                     5                      1.3       1.3             0              2026-09-28         2026-10-05       2026-09-21          2026-09-28        7         2026-10-05T05:00:00Z  0
+
+  controles: pièces
+  rebuts: pièces
+  rebuts_tous: pièces
+  sem_controles_current: pièces
+  sem_controles_previous: pièces
+  sem_rebuts_current: pièces
+  sem_rebuts_previous: pièces
+  sem_rebuts_tous_current: pièces
+  sem_rebuts_tous_previous: pièces
+  sem_taux: %
+  sem_taux_avant: %
+  sem_hors_taux: pièces
+  sem_days: days
+  controles = sum(controles), by ligne
+  rebuts = sum(rebuts) filter (controles&gt;=1), by ligne
+  rebuts_tous = sum(rebuts), by ligne
+  lots = count(rows), by ligne
+  lots_lus = count(controles), by ligne
+  sem = over controle_le, the last complete week against the complete week before (Europe/Paris)
+  sem: current [2026-09-28, 2026-10-05), previous [2026-09-21, 2026-09-28), 7 complete days
+  data as of: 2026-10-05T05:00:00Z (held by scenario-rebuts-controles-c1225b/default)
+  computed 2026-12-25T16:01:41.044175Z
+  coverage 2026-10-05T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 40-ligne-a-revoir.yaml</span>
+<span class="out">Applied process &quot;rebuts-ligne-a-revoir-c1225b&quot; → metric scenario_rebuts_ligne_c1225b, emits decision.rebuts-ligne-a-revoir</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 41-nombre-non-saisi.yaml</span>
+<span class="out">Applied process &quot;rebuts-nombre-non-saisi-c1225b&quot; → metric scenario_rebuts_ligne_c1225b, emits decision.rebuts-nombre-non-saisi</span>
+
+<span class="cmd"><span class="prompt">$</span> lm app apply -f 50-app.yaml</span>
+<span class="out">Applied app &quot;rebuts-c1225b&quot; → scope rebuts-c1225b
+  tabs: inbox</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export apply -f 60-dossier-l4.yaml</span>
+<span class="out">Applied export &quot;rebuts-dossier-l4-c1225b&quot; → metric scenario_rebuts_lots_c1225b, scope rebuts-c1225b</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="declare-result" aria-labelledby="declare-result-tab" tabindex="0" hidden><dl class="facts"><dt>run</dt><dd>Completed · IN 100 · OUT 100</dd><dt>L1, 2026-09-28 to 2026-10-05</dt><dd>135 / 10000 = 1.4 % (week before 1.2 %)</dd><dt>L2, 2026-09-28 to 2026-10-05</dt><dd>168 / 12000 = 1.4 % (week before 1.4 %)</dd><dt>L3, 2026-09-28 to 2026-10-05</dt><dd>112 / 9000 = 1.2 % (week before 1.3 %)</dd><dt>L4, 2026-09-28 to 2026-10-05</dt><dd>132 / 10000 = 1.3 % (week before 1.3 %)</dd><dt>new decision</dt><dd>none</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-lots.json, 91-inbox-taux.json, 91-inbox-saisie.json, 92-dossiers.json, export-w43-runs.json, export-w46-runs.json, export-reapply-runs.json, export-w43-again.txt, w41-metric.json, w41-lots.json, w41-run.json, w42-metric.json, w42-lots.json, w42-run.json, w43-metric.json, w43-lots.json, w43-run.json, w44-metric.json, w44-lots.json, w44-run.json, w45-metric.json, w45-lots.json, w45-run.json, w46-metric.json, w46-lots.json, w46-run.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-volume" aria-labelledby="volume-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="volume-title">La ligne 2 passe de 168 à 336 rebuts: aucune décision</h2>
+      <p>Une grosse commande: 24 000 pièces contrôlées au lieu de 12 000.</p><ul class="prose-list"><li>deux fois plus de rebuts</li><li>deux fois plus de pièces</li><li>le taux reste à 1,4%</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Un seuil sur le nombre aurait alerté</strong><p>336 est le plus grand nombre de rebuts de la semaine, sur la ligne qui va bien.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Plus de rebuts ne veut pas dire moins de qualité.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Le volume double"><button type="button" role="tab" id="volume-source-tab" data-view="source" aria-controls="volume-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="volume-commands-tab" data-view="commands" aria-controls="volume-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="volume-result-tab" data-view="result" aria-controls="volume-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="volume-source" aria-labelledby="volume-source-tab" tabindex="0"><figure class="source"><figcaption>controles-semaine-41.csv</figcaption><pre class="code">lot;ligne;produit;moule;controle_le;controles;rebuts
+L1-2641-1;L1;Bouchon 28 mm;M-04;2026-10-05;1800;23
+L1-2641-2;L1;Bouchon 28 mm;M-04;2026-10-06;2200;28
+L1-2641-3;L1;Bouchon 28 mm;M-04;2026-10-07;2000;26
+L1-2641-4;L1;Bouchon 28 mm;M-04;2026-10-08;2100;27
+L1-2641-5;L1;Bouchon 28 mm;M-04;2026-10-09;1900;26
+L2-2641-1;L2;Bouchon 38 mm;M-09;2026-10-05;4320;60
+L2-2641-2;L2;Bouchon 38 mm;M-09;2026-10-06;5280;73
+L2-2641-3;L2;Bouchon 38 mm;M-09;2026-10-07;4800;67
+L2-2641-4;L2;Bouchon 38 mm;M-09;2026-10-08;5040;70
+L2-2641-5;L2;Bouchon 38 mm;M-09;2026-10-09;4560;66
+L3-2641-1;L3;Capsule sport;M-12;2026-10-05;1620;21
+L3-2641-2;L3;Capsule sport;M-12;2026-10-06;1980;26
+L3-2641-3;L3;Capsule sport;M-12;2026-10-07;1800;24
+L3-2641-4;L3;Capsule sport;M-12;2026-10-08;1890;25
+L3-2641-5;L3;Capsule sport;M-12;2026-10-09;1710;24
+L4-2641-1;L4;Bouchon 24 mm;M-16;2026-10-05;1800;25
+L4-2641-2;L4;Bouchon 24 mm;M-16;2026-10-06;2200;30
+L4-2641-3;L4;Bouchon 24 mm;M-16;2026-10-07;2000;28
+L4-2641-4;L4;Bouchon 24 mm;M-16;2026-10-08;2100;29</pre><p class="source-more">… 1 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="volume-commands" aria-labelledby="volume-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-rebuts-controles-c1225b</span>
+<span class="out">run scheduled: 0a97b762-4864-4a23-a100-8e0abe335797</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 0a97b762-4864-4a23-a100-8e0abe335797</span>
+<span class="out">ID        CONNECTOR                         ENDPOINT  STATUS     IN   OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+0a97b762  scenario-rebuts-controles-c1225b  default   Completed  120  120  0        0             2026-12-25 17:02  2026-12-25 17:02  2026-10-12 07:00</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_rebuts_ligne_c1225b</span>
+<span class="out">Taux de rebut par ligne, dernière semaine complète
+
+LIGNE  CONTROLES  REBUTS  REBUTS_TOUS  LOTS  LOTS_LUS  SEM_CONTROLES_CURRENT  SEM_CONTROLES_PREVIOUS  SEM_REBUTS_CURRENT  SEM_REBUTS_PREVIOUS  SEM_REBUTS_TOUS_CURRENT  SEM_REBUTS_TOUS_PREVIOUS  SEM_LOTS_CURRENT  SEM_LOTS_PREVIOUS  SEM_LOTS_LUS_CURRENT  SEM_LOTS_LUS_PREVIOUS  SEM_TAUX  SEM_TAUX_AVANT  SEM_HORS_TAUX  SEM_CURRENT_START  SEM_CURRENT_END  SEM_PREVIOUS_START  SEM_PREVIOUS_END  SEM_DAYS  SEM_COVERAGE_AS_OF    _DISPUTED
+L1     60000      780     780          30    30        10000                  10000                   130                 135                  130                      135                       5                 5                  5                     5                      1.3       1.4             0              2026-10-05         2026-10-12       2026-09-28          2026-10-05        7         2026-10-12T05:00:00Z  0
+L2     84000      1171    1171         30    30        24000                  12000                   336                 168                  336                      168                       5                 5                  5                     5                      1.4       1.4             0              2026-10-05         2026-10-12       2026-09-28          2026-10-05        7         2026-10-12T05:00:00Z  0
+L3     54000      695     695          30    30        9000                   9000                    120                 112                  120                      112                       5                 5                  5                     5                      1.3       1.2             0              2026-10-05         2026-10-12       2026-09-28          2026-10-05        7         2026-10-12T05:00:00Z  0
+L4     60000      791     791          30    30        10000                  10000                   140                 132                  140                      132                       5                 5                  5                     5                      1.4       1.3             0              2026-10-05         2026-10-12       2026-09-28          2026-10-05        7         2026-10-12T05:00:00Z  0
+
+  controles: pièces
+  rebuts: pièces
+  rebuts_tous: pièces
+  sem_controles_current: pièces
+  sem_controles_previous: pièces
+  sem_rebuts_current: pièces
+  sem_rebuts_previous: pièces
+  sem_rebuts_tous_current: pièces
+  sem_rebuts_tous_previous: pièces
+  sem_taux: %
+  sem_taux_avant: %
+  sem_hors_taux: pièces
+  sem_days: days
+  controles = sum(controles), by ligne
+  rebuts = sum(rebuts) filter (controles&gt;=1), by ligne
+  rebuts_tous = sum(rebuts), by ligne
+  lots = count(rows), by ligne
+  lots_lus = count(controles), by ligne
+  sem = over controle_le, the last complete week against the complete week before (Europe/Paris)
+  sem: current [2026-10-05, 2026-10-12), previous [2026-09-28, 2026-10-05), 7 complete days
+  data as of: 2026-10-12T05:00:00Z (held by scenario-rebuts-controles-c1225b/default)
+  computed 2026-12-25T16:02:11.037044Z
+  coverage 2026-10-12T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process rebuts-ligne-a-revoir-c1225b</span>
+<span class="out">ID  WHEN  PROCESS  MESSAGE  ENTITY_KEY</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="volume-result" aria-labelledby="volume-result-tab" tabindex="0" hidden><dl class="facts"><dt>run</dt><dd>Completed · IN 120 · OUT 120</dd><dt>L2, 2026-10-05 to 2026-10-12</dt><dd>336 / 24000 = 1.4 % (week before 1.4 %)</dd><dt>new decision</dt><dd>none</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-lots.json, 91-inbox-taux.json, 91-inbox-saisie.json, 92-dossiers.json, export-w43-runs.json, export-w46-runs.json, export-reapply-runs.json, export-w43-again.txt, w41-metric.json, w41-lots.json, w41-run.json, w42-metric.json, w42-lots.json, w42-run.json, w43-metric.json, w43-lots.json, w43-run.json, w44-metric.json, w44-lots.json, w44-run.json, w45-metric.json, w45-lots.json, w45-run.json, w46-metric.json, w46-lots.json, w46-run.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-drift" aria-labelledby="drift-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="drift-title">La ligne 4 passe à 3,8% de rebuts: une décision et un dossier</h2>
+      <p>La ligne 4 n&#x27;a produit que 5 000 pièces, la moitié de son volume.</p><ul class="prose-list"><li>190 rebuts, moins que les 350 de la ligne 2</li><li>la décision donne le taux, les rebuts et les pièces contrôlées</li><li>lm export run envoie les 35 lots de la ligne 4, avec leur moule</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Le dossier montre où regarder</strong><p>Les lots au-dessus de 5% sortent tous du moule M-17; ceux du moule M-16 ne dépassent pas 1,5%.</p></div></li><li><span class="n">2</span><div><strong>Même résultat, pas de second envoi</strong><p>La même demande juste après est refusée: déjà livré, avec le nom du fichier.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>La ligne qui dérive n&#x27;est pas celle qui a le plus de rebuts.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="La dérive"><button type="button" role="tab" id="drift-source-tab" data-view="source" aria-controls="drift-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="drift-commands-tab" data-view="commands" aria-controls="drift-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="drift-result-tab" data-view="result" aria-controls="drift-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="drift-source" aria-labelledby="drift-source-tab" tabindex="0"><figure class="source"><figcaption>controles-semaine-42.csv</figcaption><pre class="code">lot;ligne;produit;moule;controle_le;controles;rebuts
+L1-2642-1;L1;Bouchon 28 mm;M-04;2026-10-12;1800;22
+L1-2642-2;L1;Bouchon 28 mm;M-04;2026-10-13;2200;27
+L1-2642-3;L1;Bouchon 28 mm;M-04;2026-10-14;2000;25
+L1-2642-4;L1;Bouchon 28 mm;M-04;2026-10-15;2100;26
+L1-2642-5;L1;Bouchon 28 mm;M-04;2026-10-16;1900;25
+L2-2642-1;L2;Bouchon 38 mm;M-09;2026-10-12;4320;63
+L2-2642-2;L2;Bouchon 38 mm;M-09;2026-10-13;5280;77
+L2-2642-3;L2;Bouchon 38 mm;M-09;2026-10-14;4800;70
+L2-2642-4;L2;Bouchon 38 mm;M-09;2026-10-15;5040;73
+L2-2642-5;L2;Bouchon 38 mm;M-09;2026-10-16;4560;67
+L3-2642-1;L3;Capsule sport;M-12;2026-10-12;1620;20
+L3-2642-2;L3;Capsule sport;M-12;2026-10-13;1980;25
+L3-2642-3;L3;Capsule sport;M-12;2026-10-14;1800;23
+L3-2642-4;L3;Capsule sport;M-12;2026-10-15;1890;24
+L3-2642-5;L3;Capsule sport;M-12;2026-10-16;1710;23
+L4-2642-1;L4;Bouchon 24 mm;M-16;2026-10-12;1000;13
+L4-2642-2;L4;Bouchon 24 mm;M-17;2026-10-13;1000;57
+L4-2642-3;L4;Bouchon 24 mm;M-17;2026-10-14;1000;52
+L4-2642-4;L4;Bouchon 24 mm;M-16;2026-10-15;1000;12</pre><p class="source-more">… 1 lignes de plus</p></figure><figure class="source"><figcaption>dossier-ligne-4-semaine-42.csv</figcaption><pre class="code">&quot;ligne&quot;,&quot;lot&quot;,&quot;moule&quot;,&quot;controles&quot;,&quot;rebuts&quot;,&quot;taux&quot;
+&quot;L4&quot;,&quot;L4-2641-1&quot;,&quot;M-16&quot;,&quot;1800&quot;,&quot;25&quot;,&quot;1.4&quot;
+&quot;L4&quot;,&quot;L4-2641-2&quot;,&quot;M-16&quot;,&quot;2200&quot;,&quot;30&quot;,&quot;1.4&quot;
+&quot;L4&quot;,&quot;L4-2641-3&quot;,&quot;M-16&quot;,&quot;2000&quot;,&quot;28&quot;,&quot;1.4&quot;
+&quot;L4&quot;,&quot;L4-2641-4&quot;,&quot;M-16&quot;,&quot;2100&quot;,&quot;29&quot;,&quot;1.4&quot;
+&quot;L4&quot;,&quot;L4-2641-5&quot;,&quot;M-16&quot;,&quot;1900&quot;,&quot;28&quot;,&quot;1.5&quot;
+&quot;L4&quot;,&quot;L4-2642-1&quot;,&quot;M-16&quot;,&quot;1000&quot;,&quot;13&quot;,&quot;1.3&quot;
+&quot;L4&quot;,&quot;L4-2642-2&quot;,&quot;M-17&quot;,&quot;1000&quot;,&quot;57&quot;,&quot;5.7&quot;
+&quot;L4&quot;,&quot;L4-2642-3&quot;,&quot;M-17&quot;,&quot;1000&quot;,&quot;52&quot;,&quot;5.2&quot;
+&quot;L4&quot;,&quot;L4-2642-4&quot;,&quot;M-16&quot;,&quot;1000&quot;,&quot;12&quot;,&quot;1.2&quot;
+&quot;L4&quot;,&quot;L4-2642-5&quot;,&quot;M-17&quot;,&quot;1000&quot;,&quot;56&quot;,&quot;5.6&quot;</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="drift-commands" aria-labelledby="drift-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-rebuts-controles-c1225b</span>
+<span class="out">run scheduled: 40f73587-9e7c-4a6b-b2c5-a2c02b716940</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 40f73587-9e7c-4a6b-b2c5-a2c02b716940</span>
+<span class="out">ID        CONNECTOR                         ENDPOINT  STATUS     IN   OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+40f73587  scenario-rebuts-controles-c1225b  default   Completed  140  140  0        0             2026-12-25 17:02  2026-12-25 17:02  2026-10-19 07:00</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_rebuts_ligne_c1225b</span>
+<span class="out">Taux de rebut par ligne, dernière semaine complète
+
+LIGNE  CONTROLES  REBUTS  REBUTS_TOUS  LOTS  LOTS_LUS  SEM_CONTROLES_CURRENT  SEM_CONTROLES_PREVIOUS  SEM_REBUTS_CURRENT  SEM_REBUTS_PREVIOUS  SEM_REBUTS_TOUS_CURRENT  SEM_REBUTS_TOUS_PREVIOUS  SEM_LOTS_CURRENT  SEM_LOTS_PREVIOUS  SEM_LOTS_LUS_CURRENT  SEM_LOTS_LUS_PREVIOUS  SEM_TAUX  SEM_TAUX_AVANT  SEM_HORS_TAUX  SEM_CURRENT_START  SEM_CURRENT_END  SEM_PREVIOUS_START  SEM_PREVIOUS_END  SEM_DAYS  SEM_COVERAGE_AS_OF    _DISPUTED
+L1     70000      905     905          35    35        10000                  10000                   125                 130                  125                      130                       5                 5                  5                     5                      1.3       1.3             0              2026-10-12         2026-10-19       2026-10-05          2026-10-12        7         2026-10-19T05:00:00Z  0
+L2     108000     1521    1521         35    35        24000                  24000                   350                 336                  350                      336                       5                 5                  5                     5                      1.5       1.4             0              2026-10-12         2026-10-19       2026-10-05          2026-10-12        7         2026-10-19T05:00:00Z  0
+L3     63000      810     810          35    35        9000                   9000                    115                 120                  115                      120                       5                 5                  5                     5                      1.3       1.3             0              2026-10-12         2026-10-19       2026-10-05          2026-10-12        7         2026-10-19T05:00:00Z  0
+L4     65000      981     981          35    35        5000                   10000                   190                 140                  190                      140                       5                 5                  5                     5                      3.8       1.4             0              2026-10-12         2026-10-19       2026-10-05          2026-10-12        7         2026-10-19T05:00:00Z  0
+
+  controles: pièces
+  rebuts: pièces
+  rebuts_tous: pièces
+  sem_controles_current: pièces
+  sem_controles_previous: pièces
+  sem_rebuts_current: pièces
+  sem_rebuts_previous: pièces
+  sem_rebuts_tous_current: pièces
+  sem_rebuts_tous_previous: pièces
+  sem_taux: %
+  sem_taux_avant: %
+  sem_hors_taux: pièces
+  sem_days: days
+  controles = sum(controles), by ligne
+  rebuts = sum(rebuts) filter (controles&gt;=1), by ligne
+  rebuts_tous = sum(rebuts), by ligne
+  lots = count(rows), by ligne
+  lots_lus = count(controles), by ligne
+  sem = over controle_le, the last complete week against the complete week before (Europe/Paris)
+  sem: current [2026-10-12, 2026-10-19), previous [2026-10-05, 2026-10-12), 7 complete days
+  data as of: 2026-10-19T05:00:00Z (held by scenario-rebuts-controles-c1225b/default)
+  computed 2026-12-25T16:02:36.050583Z
+  coverage 2026-10-19T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process rebuts-ligne-a-revoir-c1225b</span>
+<span class="out">ID     WHEN      PROCESS                       MESSAGE                                                                          ENTITY_KEY
+52697  just now  rebuts-ligne-a-revoir-c1225b  L4 : 3.8 % de rebuts sur la dernière semaine complète (190 sur 5000 contrôlées)  {&quot;ligne&quot;:&quot;L4&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 52697</span>
+<span class="out">DECISION   52697 · rebuts-ligne-a-revoir-c1225b · 2026-12-25 17:02 · open
+MESSAGE    L4 : 3.8 % de rebuts sur la dernière semaine complète (190 sur 5000 contrôlées)
+METRIC     Taux de rebut par ligne, dernière semaine complète · result 836 · as of 2026-10-19 07:00 (held by scenario-rebuts-controles-c1225b/default)
+SUBJECT    ligne L4
+WHY        sem_taux &gt; 3: 3.8 %  (formula(round((sem_rebuts_current / sem_controles_current) * 100, 1)); sem_rebuts_current = rebuts over the current window; sem_controles_current = controles over the current window; rebuts = sum(rebuts) filter (controles&gt;=1); controles = sum(controles); over: by ligne; over controle_le, the last complete week against the complete week before (Europe/Paris); current [2026-10-12, 2026-10-19), previous [2026-10-05, 2026-10-12), 7 complete days, coverage 2026-10-19T05:00:00Z)
+           sem_controles_current &gt;= 2000: 5000 pièces  (sum(controles), by ligne; over controle_le, the last complete week (Europe/Paris): controles over the current window; current [2026-10-12, 2026-10-19), previous [2026-10-05, 2026-10-12), 7 complete days, coverage 2026-10-19T05:00:00Z)
+CITED      sem_rebuts_current: 190 pièces  (sum(rebuts) filter (controles&gt;=1), by ligne; over controle_le, the last complete week (Europe/Paris): rebuts over the current window; current [2026-10-12, 2026-10-19), previous [2026-10-05, 2026-10-12), 7 complete days, coverage 2026-10-19T05:00:00Z)
+SINCE      not met at result 834
+ENDS WHEN  sem_taux &lt;= 3 or sem_controles_current &lt; 2000
+DISPUTED   0</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run rebuts-dossier-l4-c1225b --wait</span>
+<span class="out">Run           d566b522-3a43-4d4e-a721-d9b49c74eb91
+Export        rebuts-dossier-l4-c1225b
+Metric        scenario_rebuts_lots_c1225b
+Scope         rebuts-c1225b
+Destination   sftp
+Status        Completed
+Trigger       metric
+Attempt       1
+Started       2026-12-25 17:03:02
+Ended         2026-12-25 17:03:02
+Rows          35
+Bytes         1556
+SHA-256       acb9e79e0755d7663bd659feacc163a1ea6c425929b19880abac558722cf7652
+Location      /exports/dossiers/ligne-4-837.csv
+Generation    837</span>
+<span class="note">• delivery 2b7af8a0 accepted — waiting for the run that takes it</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run rebuts-dossier-l4-c1225b --wait</span>
+<span class="note">Error: API error 409: already delivered: /exports/dossiers/ligne-4-837.csv</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="drift-result" aria-labelledby="drift-result-tab" tabindex="0" hidden><dl class="facts"><dt>run</dt><dd>Completed · IN 140 · OUT 140</dd><dt>L4, 2026-10-12 to 2026-10-19</dt><dd>190 / 5000 = 3.8 % (week before 1.4 %)</dd><dt>decision</dt><dd>52697 · L4 : 3.8 % de rebuts sur la dernière semaine complète (190 sur 5000 contrôlées)</dd><dt>line 4&#x27;s lots</dt><dd>Completed · 35 rows · /exports/dossiers/ligne-4-837.csv</dd><dt>asked twice</dt><dd>Error: API error 409: already delivered: /exports/dossiers/ligne-4-837.csv</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-lots.json, 91-inbox-taux.json, 91-inbox-saisie.json, 92-dossiers.json, export-w43-runs.json, export-w46-runs.json, export-reapply-runs.json, export-w43-again.txt, w41-metric.json, w41-lots.json, w41-run.json, w42-metric.json, w42-lots.json, w42-run.json, w43-metric.json, w43-lots.json, w43-run.json, w44-metric.json, w44-lots.json, w44-run.json, w45-metric.json, w45-lots.json, w45-run.json, w46-metric.json, w46-lots.json, w46-run.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-blind" aria-labelledby="blind-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="blind-title">Un lot de 420 rebuts arrive sans son nombre contrôlé: il est signalé à part</h2>
+      <p>Le lot L3-2643-3 a ses rebuts, pas ses pièces contrôlées.</p><ul class="prose-list"><li>le taux de la ligne 3 porte sur les quatre autres lots: 1,3%</li><li>une décision: 420 rebuts hors du taux, 4 lots lus sur 5</li><li>la ligne 4 est à 4,4%: déjà signalée, rien de nouveau</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Le calcul naïf aurait accusé la ligne 3</strong><p>514 rebuts sur 7 200 pièces: 7,1%. Les rebuts du lot y seraient, ses pièces non.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Un nombre absent reste inconnu. Il ne devient ni zéro ni un faux taux.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Nombre manquant"><button type="button" role="tab" id="blind-source-tab" data-view="source" aria-controls="blind-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="blind-commands-tab" data-view="commands" aria-controls="blind-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="blind-result-tab" data-view="result" aria-controls="blind-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="blind-source" aria-labelledby="blind-source-tab" tabindex="0"><figure class="source"><figcaption>controles-semaine-43.csv</figcaption><pre class="code">lot;ligne;produit;moule;controle_le;controles;rebuts
+L1-2643-1;L1;Bouchon 28 mm;M-04;2026-10-19;1800;25
+L1-2643-2;L1;Bouchon 28 mm;M-04;2026-10-20;2200;30
+L1-2643-3;L1;Bouchon 28 mm;M-04;2026-10-21;2000;28
+L1-2643-4;L1;Bouchon 28 mm;M-04;2026-10-22;2100;29
+L1-2643-5;L1;Bouchon 28 mm;M-04;2026-10-23;1900;28
+L2-2643-1;L2;Bouchon 38 mm;M-09;2026-10-19;4320;59
+L2-2643-2;L2;Bouchon 38 mm;M-09;2026-10-20;5280;72
+L2-2643-3;L2;Bouchon 38 mm;M-09;2026-10-21;4800;66
+L2-2643-4;L2;Bouchon 38 mm;M-09;2026-10-22;5040;69
+L2-2643-5;L2;Bouchon 38 mm;M-09;2026-10-23;4560;64
+L3-2643-1;L3;Capsule sport;M-12;2026-10-19;1800;24
+L3-2643-2;L3;Capsule sport;M-12;2026-10-20;1800;22
+L3-2643-3;L3;Capsule sport;M-12;2026-10-21;;420
+L3-2643-4;L3;Capsule sport;M-12;2026-10-22;1800;25
+L3-2643-5;L3;Capsule sport;M-12;2026-10-23;1800;23
+L4-2643-1;L4;Bouchon 24 mm;M-17;2026-10-19;1000;62
+L4-2643-2;L4;Bouchon 24 mm;M-17;2026-10-20;1000;59
+L4-2643-3;L4;Bouchon 24 mm;M-16;2026-10-21;1000;14
+L4-2643-4;L4;Bouchon 24 mm;M-17;2026-10-22;1000;71</pre><p class="source-more">… 1 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="blind-commands" aria-labelledby="blind-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-rebuts-controles-c1225b</span>
+<span class="out">run scheduled: 358733dd-d978-484a-af33-cc4277f7eb5d</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 358733dd-d978-484a-af33-cc4277f7eb5d</span>
+<span class="out">ID        CONNECTOR                         ENDPOINT  STATUS     IN   OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+358733dd  scenario-rebuts-controles-c1225b  default   Completed  160  160  0        0             2026-12-25 17:03  2026-12-25 17:03  2026-10-26 06:00</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_rebuts_ligne_c1225b</span>
+<span class="out">Taux de rebut par ligne, dernière semaine complète
+
+LIGNE  CONTROLES  REBUTS  REBUTS_TOUS  LOTS  LOTS_LUS  SEM_CONTROLES_CURRENT  SEM_CONTROLES_PREVIOUS  SEM_REBUTS_CURRENT  SEM_REBUTS_PREVIOUS  SEM_REBUTS_TOUS_CURRENT  SEM_REBUTS_TOUS_PREVIOUS  SEM_LOTS_CURRENT  SEM_LOTS_PREVIOUS  SEM_LOTS_LUS_CURRENT  SEM_LOTS_LUS_PREVIOUS  SEM_TAUX  SEM_TAUX_AVANT  SEM_HORS_TAUX  SEM_CURRENT_START  SEM_CURRENT_END  SEM_PREVIOUS_START  SEM_PREVIOUS_END  SEM_DAYS  SEM_COVERAGE_AS_OF    _DISPUTED
+L1     80000      1045    1045         40    40        10000                  10000                   140                 125                  140                      125                       5                 5                  5                     5                      1.4       1.3             0              2026-10-19         2026-10-26       2026-10-12          2026-10-19        7         2026-10-26T05:00:00Z  0
+L2     132000     1851    1851         40    40        24000                  24000                   330                 350                  330                      350                       5                 5                  5                     5                      1.4       1.5             0              2026-10-19         2026-10-26       2026-10-12          2026-10-19        7         2026-10-26T05:00:00Z  0
+L3     70200      904     1324         40    39        7200                   9000                    94                  115                  514                      115                       5                 5                  4                     5                      1.3       1.3             420            2026-10-19         2026-10-26       2026-10-12          2026-10-19        7         2026-10-26T05:00:00Z  0
+L4     70000      1201    1201         40    40        5000                   5000                    220                 190                  220                      190                       5                 5                  5                     5                      4.4       3.8             0              2026-10-19         2026-10-26       2026-10-12          2026-10-19        7         2026-10-26T05:00:00Z  0
+
+  controles: pièces
+  rebuts: pièces
+  rebuts_tous: pièces
+  sem_controles_current: pièces
+  sem_controles_previous: pièces
+  sem_rebuts_current: pièces
+  sem_rebuts_previous: pièces
+  sem_rebuts_tous_current: pièces
+  sem_rebuts_tous_previous: pièces
+  sem_taux: %
+  sem_taux_avant: %
+  sem_hors_taux: pièces
+  sem_days: days
+  controles = sum(controles), by ligne
+  rebuts = sum(rebuts) filter (controles&gt;=1), by ligne
+  rebuts_tous = sum(rebuts), by ligne
+  lots = count(rows), by ligne
+  lots_lus = count(controles), by ligne
+  sem = over controle_le, the last complete week against the complete week before (Europe/Paris)
+  sem: current [2026-10-19, 2026-10-26), previous [2026-10-12, 2026-10-19), 7 complete days
+  data as of: 2026-10-26T05:00:00Z (held by scenario-rebuts-controles-c1225b/default)
+  computed 2026-12-25T16:03:11.103519Z
+  coverage 2026-10-26T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process rebuts-ligne-a-revoir-c1225b</span>
+<span class="out">ID     WHEN      PROCESS                       MESSAGE                                                                          ENTITY_KEY
+52697  just now  rebuts-ligne-a-revoir-c1225b  L4 : 3.8 % de rebuts sur la dernière semaine complète (190 sur 5000 contrôlées)  {&quot;ligne&quot;:&quot;L4&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process rebuts-nombre-non-saisi-c1225b</span>
+<span class="out">ID     WHEN      PROCESS                         MESSAGE                                                                     ENTITY_KEY
+52702  just now  rebuts-nombre-non-saisi-c1225b  L3 : 420 rebuts hors du taux, nombre contrôlé non saisi (4 lots lus sur 5)  {&quot;ligne&quot;:&quot;L3&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 52702</span>
+<span class="out">DECISION   52702 · rebuts-nombre-non-saisi-c1225b · 2026-12-25 17:03 · open
+MESSAGE    L3 : 420 rebuts hors du taux, nombre contrôlé non saisi (4 lots lus sur 5)
+METRIC     Taux de rebut par ligne, dernière semaine complète · result 838 · as of 2026-10-26 06:00 (held by scenario-rebuts-controles-c1225b/default)
+SUBJECT    ligne L3
+WHY        sem_hors_taux &gt; 0: 420 pièces, 420 inside  (formula(sem_rebuts_tous_current - sem_rebuts_current); sem_rebuts_tous_current = rebuts_tous over the current window; sem_rebuts_current = rebuts over the current window; rebuts_tous = sum(rebuts); rebuts = sum(rebuts) filter (controles&gt;=1); over: by ligne; over controle_le, the last complete week against the complete week before (Europe/Paris); current [2026-10-19, 2026-10-26), previous [2026-10-12, 2026-10-19), 7 complete days, coverage 2026-10-26T05:00:00Z)
+CITED      sem_lots_lus_current: 4  (count(controles), by ligne; over controle_le, the last complete week (Europe/Paris): lots_lus over the current window; current [2026-10-19, 2026-10-26), previous [2026-10-12, 2026-10-19), 7 complete days, coverage 2026-10-26T05:00:00Z)
+           sem_lots_current: 5  (count(rows), by ligne; over controle_le, the last complete week (Europe/Paris): lots over the current window; current [2026-10-19, 2026-10-26), previous [2026-10-12, 2026-10-19), 7 complete days, coverage 2026-10-26T05:00:00Z)
+SINCE      not met at result 836
+ENDS WHEN  sem_hors_taux &lt;= 0
+DISPUTED   0</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="blind-result" aria-labelledby="blind-result-tab" tabindex="0" hidden><dl class="facts"><dt>run</dt><dd>Completed · IN 160 · OUT 160</dd><dt>L4, 2026-10-19 to 2026-10-26</dt><dd>220 / 5000 = 4.4 % (week before 3.8 %)</dd><dt>L3, 2026-10-19 to 2026-10-26</dt><dd>94 / 7200 = 1.3 % (week before 1.3 %) · 420 rejects left out, count missing</dd><dt>decision</dt><dd>52702 · L3 : 420 rebuts hors du taux, nombre contrôlé non saisi (4 lots lus sur 5)</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-lots.json, 91-inbox-taux.json, 91-inbox-saisie.json, 92-dossiers.json, export-w43-runs.json, export-w46-runs.json, export-reapply-runs.json, export-w43-again.txt, w41-metric.json, w41-lots.json, w41-run.json, w42-metric.json, w42-lots.json, w42-run.json, w43-metric.json, w43-lots.json, w43-run.json, w44-metric.json, w44-lots.json, w44-run.json, w45-metric.json, w45-lots.json, w45-run.json, w46-metric.json, w46-lots.json, w46-run.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-leave" aria-labelledby="leave-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="leave-title">Le nombre est saisi et la ligne 4 revient à 1,9%: aucune décision</h2>
+      <p>Le nouvel export porte les 28 000 pièces du lot manquant.</p><ul class="prose-list"><li>plus aucun rebut hors du taux</li><li>la ligne 4 n&#x27;a tourné qu&#x27;avec le moule M-16: elle sort de la règle</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Sortir réarme</strong><p>Si la ligne repasse au-dessus de 3%, ce sera une nouvelle décision.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Le retour à la normale ne demande rien au responsable.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Retour sous le seuil"><button type="button" role="tab" id="leave-source-tab" data-view="source" aria-controls="leave-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="leave-commands-tab" data-view="commands" aria-controls="leave-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="leave-result-tab" data-view="result" aria-controls="leave-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="leave-source" aria-labelledby="leave-source-tab" tabindex="0"><figure class="source"><figcaption>controles-semaine-44.csv</figcaption><pre class="code">lot;ligne;produit;moule;controle_le;controles;rebuts
+L1-2644-1;L1;Bouchon 28 mm;M-04;2026-10-26;1800;23
+L1-2644-2;L1;Bouchon 28 mm;M-04;2026-10-27;2200;28
+L1-2644-3;L1;Bouchon 28 mm;M-04;2026-10-28;2000;26
+L1-2644-4;L1;Bouchon 28 mm;M-04;2026-10-29;2100;27
+L1-2644-5;L1;Bouchon 28 mm;M-04;2026-10-30;1900;26
+L2-2644-1;L2;Bouchon 38 mm;M-09;2026-10-26;2160;30
+L2-2644-2;L2;Bouchon 38 mm;M-09;2026-10-27;2640;37
+L2-2644-3;L2;Bouchon 38 mm;M-09;2026-10-28;2400;34
+L2-2644-4;L2;Bouchon 38 mm;M-09;2026-10-29;2520;35
+L2-2644-5;L2;Bouchon 38 mm;M-09;2026-10-30;2280;34
+L3-2644-1;L3;Capsule sport;M-12;2026-10-26;1620;20
+L3-2644-2;L3;Capsule sport;M-12;2026-10-27;1980;25
+L3-2644-3;L3;Capsule sport;M-12;2026-10-28;1800;23
+L3-2644-4;L3;Capsule sport;M-12;2026-10-29;1890;24
+L3-2644-5;L3;Capsule sport;M-12;2026-10-30;1710;24
+L4-2644-1;L4;Bouchon 24 mm;M-16;2026-10-26;2000;36
+L4-2644-2;L4;Bouchon 24 mm;M-16;2026-10-27;2000;41
+L4-2644-3;L4;Bouchon 24 mm;M-16;2026-10-28;2000;38
+L4-2644-4;L4;Bouchon 24 mm;M-16;2026-10-29;2000;37</pre><p class="source-more">… 1 lignes de plus</p></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="leave-commands" aria-labelledby="leave-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-rebuts-controles-c1225b</span>
+<span class="out">run scheduled: 6e25b9d3-0697-4c7f-8d91-e9bcfc495fef</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get 6e25b9d3-0697-4c7f-8d91-e9bcfc495fef</span>
+<span class="out">ID        CONNECTOR                         ENDPOINT  STATUS     IN   OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+6e25b9d3  scenario-rebuts-controles-c1225b  default   Completed  180  180  0        0             2026-12-25 17:03  2026-12-25 17:03  2026-11-02 06:00</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_rebuts_ligne_c1225b</span>
+<span class="out">Taux de rebut par ligne, dernière semaine complète
+
+LIGNE  CONTROLES  REBUTS  REBUTS_TOUS  LOTS  LOTS_LUS  SEM_CONTROLES_CURRENT  SEM_CONTROLES_PREVIOUS  SEM_REBUTS_CURRENT  SEM_REBUTS_PREVIOUS  SEM_REBUTS_TOUS_CURRENT  SEM_REBUTS_TOUS_PREVIOUS  SEM_LOTS_CURRENT  SEM_LOTS_PREVIOUS  SEM_LOTS_LUS_CURRENT  SEM_LOTS_LUS_PREVIOUS  SEM_TAUX  SEM_TAUX_AVANT  SEM_HORS_TAUX  SEM_CURRENT_START  SEM_CURRENT_END  SEM_PREVIOUS_START  SEM_PREVIOUS_END  SEM_DAYS  SEM_COVERAGE_AS_OF    _DISPUTED
+L1     90000      1175    1175         45    45        10000                  10000                   130                 140                  130                      140                       5                 5                  5                     5                      1.3       1.4             0              2026-10-26         2026-11-02       2026-10-19          2026-10-26        7         2026-11-02T05:00:00Z  0
+L2     144000     2021    2021         45    45        12000                  24000                   170                 330                  170                      330                       5                 5                  5                     5                      1.4       1.4             0              2026-10-26         2026-11-02       2026-10-19          2026-10-26        7         2026-11-02T05:00:00Z  0
+L3     107200     1440    1440         45    45        9000                   35200                   116                 514                  116                      514                       5                 5                  5                     5                      1.3       1.5             0              2026-10-26         2026-11-02       2026-10-19          2026-10-26        7         2026-11-02T05:00:00Z  0
+L4     80000      1391    1391         45    45        10000                  5000                    190                 220                  190                      220                       5                 5                  5                     5                      1.9       4.4             0              2026-10-26         2026-11-02       2026-10-19          2026-10-26        7         2026-11-02T05:00:00Z  0
+
+  controles: pièces
+  rebuts: pièces
+  rebuts_tous: pièces
+  sem_controles_current: pièces
+  sem_controles_previous: pièces
+  sem_rebuts_current: pièces
+  sem_rebuts_previous: pièces
+  sem_rebuts_tous_current: pièces
+  sem_rebuts_tous_previous: pièces
+  sem_taux: %
+  sem_taux_avant: %
+  sem_hors_taux: pièces
+  sem_days: days
+  controles = sum(controles), by ligne
+  rebuts = sum(rebuts) filter (controles&gt;=1), by ligne
+  rebuts_tous = sum(rebuts), by ligne
+  lots = count(rows), by ligne
+  lots_lus = count(controles), by ligne
+  sem = over controle_le, the last complete week against the complete week before (Europe/Paris)
+  sem: current [2026-10-26, 2026-11-02), previous [2026-10-19, 2026-10-26), 7 complete days
+  data as of: 2026-11-02T05:00:00Z (held by scenario-rebuts-controles-c1225b/default)
+  computed 2026-12-25T16:03:41.032372Z
+  coverage 2026-11-02T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process rebuts-ligne-a-revoir-c1225b</span>
+<span class="out">ID     WHEN  PROCESS                       MESSAGE                                                                          ENTITY_KEY
+52697  1min  rebuts-ligne-a-revoir-c1225b  L4 : 3.8 % de rebuts sur la dernière semaine complète (190 sur 5000 contrôlées)  {&quot;ligne&quot;:&quot;L4&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="leave-result" aria-labelledby="leave-result-tab" tabindex="0" hidden><dl class="facts"><dt>run</dt><dd>Completed · IN 180 · OUT 180</dd><dt>L3, 2026-10-26 to 2026-11-02</dt><dd>116 / 9000 = 1.3 % (week before 1.5 %)</dd><dt>L4, 2026-10-26 to 2026-11-02</dt><dd>190 / 10000 = 1.9 % (week before 4.4 %)</dd><dt>new decision</dt><dd>none</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-lots.json, 91-inbox-taux.json, 91-inbox-saisie.json, 92-dossiers.json, export-w43-runs.json, export-w46-runs.json, export-reapply-runs.json, export-w43-again.txt, w41-metric.json, w41-lots.json, w41-run.json, w42-metric.json, w42-lots.json, w42-run.json, w43-metric.json, w43-lots.json, w43-run.json, w44-metric.json, w44-lots.json, w44-run.json, w45-metric.json, w45-lots.json, w45-run.json, w46-metric.json, w46-lots.json, w46-run.json · transform v1</p></div>
+  </div>
+</section>
+<section class="step" id="step-again" aria-labelledby="again-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="again-title">Le moule M-17 revient et la ligne 4 repasse à 3,5%: une nouvelle décision</h2>
+      <p>350 rebuts sur 10 000 pièces.</p><ul class="prose-list"><li>une deuxième décision, avec les chiffres de sa semaine</li><li>la première reste dans la liste, avec les siens</li><li>le dossier repart: 50 lots</li></ul>
+    </div>
+    <ol class="points"><li><span class="n">1</span><div><strong>Une décision par entrée</strong><p>La ligne est entrée deux fois dans la règle: deux décisions.</p></div></li></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Une rechute est une nouvelle, pas une répétition.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Rechute"><button type="button" role="tab" id="again-source-tab" data-view="source" aria-controls="again-source" aria-selected="true" tabindex="0">Données</button><button type="button" role="tab" id="again-commands-tab" data-view="commands" aria-controls="again-commands" aria-selected="false" tabindex="-1">Commandes</button><button type="button" role="tab" id="again-result-tab" data-view="result" aria-controls="again-result" aria-selected="false" tabindex="-1">Résultat</button><button type="button" role="tab" id="again-screenshots-tab" data-view="screenshots" aria-controls="again-screenshots" aria-selected="false" tabindex="-1">Captures</button></div>
+    <div role="tabpanel" class="view-panel view-panel-source" id="again-source" aria-labelledby="again-source-tab" tabindex="0"><figure class="source"><figcaption>controles-semaine-45.csv</figcaption><pre class="code">lot;ligne;produit;moule;controle_le;controles;rebuts
+L1-2645-1;L1;Bouchon 28 mm;M-04;2026-11-02;1800;22
+L1-2645-2;L1;Bouchon 28 mm;M-04;2026-11-03;2200;27
+L1-2645-3;L1;Bouchon 28 mm;M-04;2026-11-04;2000;25
+L1-2645-4;L1;Bouchon 28 mm;M-04;2026-11-05;2100;26
+L1-2645-5;L1;Bouchon 28 mm;M-04;2026-11-06;1900;25
+L2-2645-1;L2;Bouchon 38 mm;M-09;2026-11-02;2160;28
+L2-2645-2;L2;Bouchon 38 mm;M-09;2026-11-03;2640;35
+L2-2645-3;L2;Bouchon 38 mm;M-09;2026-11-04;2400;32
+L2-2645-4;L2;Bouchon 38 mm;M-09;2026-11-05;2520;33
+L2-2645-5;L2;Bouchon 38 mm;M-09;2026-11-06;2280;32
+L3-2645-1;L3;Capsule sport;M-12;2026-11-02;1620;21
+L3-2645-2;L3;Capsule sport;M-12;2026-11-03;1980;26
+L3-2645-3;L3;Capsule sport;M-12;2026-11-04;1800;24
+L3-2645-4;L3;Capsule sport;M-12;2026-11-05;1890;25
+L3-2645-5;L3;Capsule sport;M-12;2026-11-06;1710;25
+L4-2645-1;L4;Bouchon 24 mm;M-16;2026-11-02;2000;31
+L4-2645-2;L4;Bouchon 24 mm;M-17;2026-11-03;2000;108
+L4-2645-3;L4;Bouchon 24 mm;M-17;2026-11-04;2000;97
+L4-2645-4;L4;Bouchon 24 mm;M-16;2026-11-05;2000;29</pre><p class="source-more">… 1 lignes de plus</p></figure><figure class="source"><figcaption>dossier-ligne-4-semaine-45.csv</figcaption><pre class="code">&quot;ligne&quot;,&quot;lot&quot;,&quot;moule&quot;,&quot;controles&quot;,&quot;rebuts&quot;,&quot;taux&quot;
+&quot;L4&quot;,&quot;L4-2644-1&quot;,&quot;M-16&quot;,&quot;2000&quot;,&quot;36&quot;,&quot;1.8&quot;
+&quot;L4&quot;,&quot;L4-2644-2&quot;,&quot;M-16&quot;,&quot;2000&quot;,&quot;41&quot;,&quot;2.1&quot;
+&quot;L4&quot;,&quot;L4-2644-3&quot;,&quot;M-16&quot;,&quot;2000&quot;,&quot;38&quot;,&quot;1.9&quot;
+&quot;L4&quot;,&quot;L4-2644-4&quot;,&quot;M-16&quot;,&quot;2000&quot;,&quot;37&quot;,&quot;1.9&quot;
+&quot;L4&quot;,&quot;L4-2644-5&quot;,&quot;M-16&quot;,&quot;2000&quot;,&quot;38&quot;,&quot;1.9&quot;
+&quot;L4&quot;,&quot;L4-2645-1&quot;,&quot;M-16&quot;,&quot;2000&quot;,&quot;31&quot;,&quot;1.6&quot;
+&quot;L4&quot;,&quot;L4-2645-2&quot;,&quot;M-17&quot;,&quot;2000&quot;,&quot;108&quot;,&quot;5.4&quot;
+&quot;L4&quot;,&quot;L4-2645-3&quot;,&quot;M-17&quot;,&quot;2000&quot;,&quot;97&quot;,&quot;4.9&quot;
+&quot;L4&quot;,&quot;L4-2645-4&quot;,&quot;M-16&quot;,&quot;2000&quot;,&quot;29&quot;,&quot;1.5&quot;
+&quot;L4&quot;,&quot;L4-2645-5&quot;,&quot;M-17&quot;,&quot;2000&quot;,&quot;85&quot;,&quot;4.3&quot;</pre></figure></div><div role="tabpanel" class="view-panel view-panel-commands" id="again-commands" aria-labelledby="again-commands-tab" tabindex="0" hidden><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm connector run scenario-rebuts-controles-c1225b</span>
+<span class="out">run scheduled: ec80e109-5f62-4c6d-85a3-0fabdff10d84</span>
+
+<span class="cmd"><span class="prompt">$</span> lm run get ec80e109-5f62-4c6d-85a3-0fabdff10d84</span>
+<span class="out">ID        CONNECTOR                         ENDPOINT  STATUS     IN   OUT  SKIPPED  DEAD-LETTERS  STARTED           ENDED             COVERAGE
+ec80e109  scenario-rebuts-controles-c1225b  default   Completed  200  200  0        0             2026-12-25 17:04  2026-12-25 17:04  2026-11-09 06:00</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric get scenario_rebuts_ligne_c1225b</span>
+<span class="out">Taux de rebut par ligne, dernière semaine complète
+
+LIGNE  CONTROLES  REBUTS  REBUTS_TOUS  LOTS  LOTS_LUS  SEM_CONTROLES_CURRENT  SEM_CONTROLES_PREVIOUS  SEM_REBUTS_CURRENT  SEM_REBUTS_PREVIOUS  SEM_REBUTS_TOUS_CURRENT  SEM_REBUTS_TOUS_PREVIOUS  SEM_LOTS_CURRENT  SEM_LOTS_PREVIOUS  SEM_LOTS_LUS_CURRENT  SEM_LOTS_LUS_PREVIOUS  SEM_TAUX  SEM_TAUX_AVANT  SEM_HORS_TAUX  SEM_CURRENT_START  SEM_CURRENT_END  SEM_PREVIOUS_START  SEM_PREVIOUS_END  SEM_DAYS  SEM_COVERAGE_AS_OF    _DISPUTED
+L1     100000     1300    1300         50    50        10000                  10000                   125                 130                  125                      130                       5                 5                  5                     5                      1.3       1.3             0              2026-11-02         2026-11-09       2026-10-26          2026-11-02        7         2026-11-09T05:00:00Z  0
+L2     156000     2181    2181         50    50        12000                  12000                   160                 170                  160                      170                       5                 5                  5                     5                      1.3       1.4             0              2026-11-02         2026-11-09       2026-10-26          2026-11-02        7         2026-11-09T05:00:00Z  0
+L3     116200     1561    1561         50    50        9000                   9000                    121                 116                  121                      116                       5                 5                  5                     5                      1.3       1.3             0              2026-11-02         2026-11-09       2026-10-26          2026-11-02        7         2026-11-09T05:00:00Z  0
+L4     90000      1741    1741         50    50        10000                  10000                   350                 190                  350                      190                       5                 5                  5                     5                      3.5       1.9             0              2026-11-02         2026-11-09       2026-10-26          2026-11-02        7         2026-11-09T05:00:00Z  0
+
+  controles: pièces
+  rebuts: pièces
+  rebuts_tous: pièces
+  sem_controles_current: pièces
+  sem_controles_previous: pièces
+  sem_rebuts_current: pièces
+  sem_rebuts_previous: pièces
+  sem_rebuts_tous_current: pièces
+  sem_rebuts_tous_previous: pièces
+  sem_taux: %
+  sem_taux_avant: %
+  sem_hors_taux: pièces
+  sem_days: days
+  controles = sum(controles), by ligne
+  rebuts = sum(rebuts) filter (controles&gt;=1), by ligne
+  rebuts_tous = sum(rebuts), by ligne
+  lots = count(rows), by ligne
+  lots_lus = count(controles), by ligne
+  sem = over controle_le, the last complete week against the complete week before (Europe/Paris)
+  sem: current [2026-11-02, 2026-11-09), previous [2026-10-26, 2026-11-02), 7 complete days
+  data as of: 2026-11-09T05:00:00Z (held by scenario-rebuts-controles-c1225b/default)
+  computed 2026-12-25T16:04:06.047636Z
+  coverage 2026-11-09T05:00:00Z</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process rebuts-ligne-a-revoir-c1225b</span>
+<span class="out">ID     WHEN      PROCESS                       MESSAGE                                                                           ENTITY_KEY
+52711  just now  rebuts-ligne-a-revoir-c1225b  L4 : 3.5 % de rebuts sur la dernière semaine complète (350 sur 10000 contrôlées)  {&quot;ligne&quot;:&quot;L4&quot;}
+52697  1min      rebuts-ligne-a-revoir-c1225b  L4 : 3.8 % de rebuts sur la dernière semaine complète (190 sur 5000 contrôlées)   {&quot;ligne&quot;:&quot;L4&quot;}</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox get 52711</span>
+<span class="out">DECISION   52711 · rebuts-ligne-a-revoir-c1225b · 2026-12-25 17:04 · open
+MESSAGE    L4 : 3.5 % de rebuts sur la dernière semaine complète (350 sur 10000 contrôlées)
+METRIC     Taux de rebut par ligne, dernière semaine complète · result 842 · as of 2026-11-09 06:00 (held by scenario-rebuts-controles-c1225b/default)
+SUBJECT    ligne L4
+WHY        sem_taux &gt; 3: 3.5 %  (formula(round((sem_rebuts_current / sem_controles_current) * 100, 1)); sem_rebuts_current = rebuts over the current window; sem_controles_current = controles over the current window; rebuts = sum(rebuts) filter (controles&gt;=1); controles = sum(controles); over: by ligne; over controle_le, the last complete week against the complete week before (Europe/Paris); current [2026-11-02, 2026-11-09), previous [2026-10-26, 2026-11-02), 7 complete days, coverage 2026-11-09T05:00:00Z)
+           sem_controles_current &gt;= 2000: 10000 pièces  (sum(controles), by ligne; over controle_le, the last complete week (Europe/Paris): controles over the current window; current [2026-11-02, 2026-11-09), previous [2026-10-26, 2026-11-02), 7 complete days, coverage 2026-11-09T05:00:00Z)
+CITED      sem_rebuts_current: 350 pièces  (sum(rebuts) filter (controles&gt;=1), by ligne; over controle_le, the last complete week (Europe/Paris): rebuts over the current window; current [2026-11-02, 2026-11-09), previous [2026-10-26, 2026-11-02), 7 complete days, coverage 2026-11-09T05:00:00Z)
+SINCE      not met at result 840
+ENDS WHEN  sem_taux &lt;= 3 or sem_controles_current &lt; 2000
+DISPUTED   0</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run rebuts-dossier-l4-c1225b --wait</span>
+<span class="out">Run           43aecb3c-55fd-423f-b011-ddcc973967f6
+Export        rebuts-dossier-l4-c1225b
+Metric        scenario_rebuts_lots_c1225b
+Scope         rebuts-c1225b
+Destination   sftp
+Status        Completed
+Trigger       metric
+Attempt       1
+Started       2026-12-25 17:04:32
+Ended         2026-12-25 17:04:33
+Rows          50
+Bytes         2202
+SHA-256       272e5a1aa70180c8af9d3acbce7cbe944ca6fc2893fc493dba89774f2db5586f
+Location      /exports/dossiers/ligne-4-843.csv
+Generation    843</span>
+<span class="note">• delivery c33bba9f accepted — waiting for the run that takes it</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="again-result" aria-labelledby="again-result-tab" tabindex="0" hidden><dl class="facts"><dt>run</dt><dd>Completed · IN 200 · OUT 200</dd><dt>L4, 2026-11-02 to 2026-11-09</dt><dd>350 / 10000 = 3.5 % (week before 1.9 %)</dd><dt>decision</dt><dd>52711 · L4 : 3.5 % de rebuts sur la dernière semaine complète (350 sur 10000 contrôlées)</dd><dt>line 4&#x27;s lots</dt><dd>Completed · 50 rows · /exports/dossiers/ligne-4-843.csv</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-lots.json, 91-inbox-taux.json, 91-inbox-saisie.json, 92-dossiers.json, export-w43-runs.json, export-w46-runs.json, export-reapply-runs.json, export-w43-again.txt, w41-metric.json, w41-lots.json, w41-run.json, w42-metric.json, w42-lots.json, w42-run.json, w43-metric.json, w43-lots.json, w43-run.json, w44-metric.json, w44-lots.json, w44-run.json, w45-metric.json, w45-lots.json, w45-run.json, w46-metric.json, w46-lots.json, w46-run.json · transform v1</p></div><div role="tabpanel" class="view-panel view-panel-screenshots" id="again-screenshots" aria-labelledby="again-screenshots-tab" tabindex="0" hidden><figure class="shot"><img src="evidence/screenshots/01-decisions.jpg" alt="L&#x27;app Qualité à la fin du rejeu: les deux décisions de la ligne 4 et celle du nombre non saisi" loading="lazy"><figcaption>L&#x27;app Qualité à la fin du rejeu: les deux décisions de la ligne 4 et celle du nombre non saisi</figcaption></figure></div>
+  </div>
+</section>
+<section class="step" id="step-reapply" aria-labelledby="reapply-title" data-inactive>
+  <aside class="explain">
+    <div class="explain-intro">
+      <h2 id="reapply-title">Tout est réappliqué sans changement: aucune décision, aucun fichier</h2>
+      <p>Les mêmes manifestes sont appliqués une seconde fois. Les métriques sont recalculées.</p><ul class="prose-list"><li>mêmes chiffres</li><li>l&#x27;Export compare son fichier au dernier livré: Unchanged</li></ul>
+    </div>
+    <ol class="points"></ol>
+    <div class="proves"><h3>Ce que prouve cette étape</h3><p>Réappliquer une configuration ne réveille pas l&#x27;atelier.</p></div>
+  </aside>
+  <div class="views">
+    <div role="tablist" class="view-tabs" aria-label="Réappliquer"><button type="button" role="tab" id="reapply-commands-tab" data-view="commands" aria-controls="reapply-commands" aria-selected="true" tabindex="0">Commandes</button><button type="button" role="tab" id="reapply-result-tab" data-view="result" aria-controls="reapply-result" aria-selected="false" tabindex="-1">Résultat</button></div>
+    <div role="tabpanel" class="view-panel view-panel-commands" id="reapply-commands" aria-labelledby="reapply-commands-tab" tabindex="0"><pre class="code terminal"><code><span class="cmd"><span class="prompt">$</span> lm apply -f 10-controles.yaml</span>
+<span class="out">Applied connector &quot;scenario-rebuts-controles-c1225b&quot; — 1 endpoint</span>
+
+<span class="cmd"><span class="prompt">$</span> lm entity apply -f 20-lot.yaml</span>
+<span class="out">Applied entity &quot;ScenarioRebutsLotC1225b&quot; → connector.&quot;v_scenariorebutslotc1225b&quot;</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 30-taux.yaml</span>
+<span class="out">Applied metric &quot;scenario_rebuts_ligne_c1225b&quot; (definition version 3)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm metric apply -f 31-lots.yaml</span>
+<span class="out">Applied metric &quot;scenario_rebuts_lots_c1225b&quot; (definition version 3)</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 40-ligne-a-revoir.yaml</span>
+<span class="out">Applied process &quot;rebuts-ligne-a-revoir-c1225b&quot; → metric scenario_rebuts_ligne_c1225b, emits decision.rebuts-ligne-a-revoir</span>
+
+<span class="cmd"><span class="prompt">$</span> lm process apply -f 41-nombre-non-saisi.yaml</span>
+<span class="out">Applied process &quot;rebuts-nombre-non-saisi-c1225b&quot; → metric scenario_rebuts_ligne_c1225b, emits decision.rebuts-nombre-non-saisi</span>
+
+<span class="cmd"><span class="prompt">$</span> lm export run rebuts-dossier-l4-c1225b --wait</span>
+<span class="out">Run           6703d9ca-24d4-4ddd-8608-8d9911894eca
+Export        rebuts-dossier-l4-c1225b
+Metric        scenario_rebuts_lots_c1225b
+Scope         rebuts-c1225b
+Destination   sftp
+Status        Unchanged
+Trigger       metric
+Attempt       1
+Started       2026-12-25 17:04:57
+Ended         2026-12-25 17:04:57
+Rows          50
+Bytes         2202
+SHA-256       272e5a1aa70180c8af9d3acbce7cbe944ca6fc2893fc493dba89774f2db5586f
+Generation    845
+Same as       /exports/dossiers/ligne-4-843.csv</span>
+<span class="note">• delivery b4bd597e accepted — waiting for the run that takes it</span>
+
+<span class="cmd"><span class="prompt">$</span> lm inbox --process rebuts-ligne-a-revoir-c1225b</span>
+<span class="out">ID     WHEN      PROCESS                       MESSAGE                                                                           ENTITY_KEY
+52711  just now  rebuts-ligne-a-revoir-c1225b  L4 : 3.5 % de rebuts sur la dernière semaine complète (350 sur 10000 contrôlées)  {&quot;ligne&quot;:&quot;L4&quot;}
+52697  2min      rebuts-ligne-a-revoir-c1225b  L4 : 3.8 % de rebuts sur la dernière semaine complète (190 sur 5000 contrôlées)   {&quot;ligne&quot;:&quot;L4&quot;}</span></code></pre></div><div role="tabpanel" class="view-panel view-panel-result" id="reapply-result" aria-labelledby="reapply-result-tab" tabindex="0" hidden><dl class="facts"><dt>figures</dt><dd>the same, every line and every lot</dd><dt>new decision</dt><dd>none</dd><dt>line 4&#x27;s lots</dt><dd>Unchanged · 50 rows · same bytes as /exports/dossiers/ligne-4-843.csv</dd></dl><p class="sources">preuves: replay.log, 00-expected.json, 99-metric.json, 99-lots.json, 91-inbox-taux.json, 91-inbox-saisie.json, 92-dossiers.json, export-w43-runs.json, export-w46-runs.json, export-reapply-runs.json, export-w43-again.txt, w41-metric.json, w41-lots.json, w41-run.json, w42-metric.json, w42-lots.json, w42-run.json, w43-metric.json, w43-lots.json, w43-run.json, w44-metric.json, w44-lots.json, w44-run.json, w45-metric.json, w45-lots.json, w45-run.json, w46-metric.json, w46-lots.json, w46-run.json · transform v1</p></div>
+  </div>
+</section>
+  <section class="limits"><h2>Limites</h2><ul><li>Pas un diagnostic: le dossier montre les lots et leur moule. Il ne dit pas pourquoi le taux monte.</li><li>Aucune action sur la machine ni sur les lots: lumnik n&#x27;arrête pas une ligne et ne libère pas un lot. Le responsable qualité décide.</li><li>La semaine en cours n&#x27;est pas jugée: une dérive du mardi se voit le lundi suivant.</li><li>Un seul nombre contrôlé manquant n&#x27;empêche pas le taux: il porte sur les autres lots, et la décision dit combien de lots ont été lus.</li><li>Un Export par ligne: le filtre nomme la ligne 4. Il part à la main.</li><li>Rejoué le 25 décembre 2026 sur le hub self-host, lumnik main de ce jour, instance c1225b. Les six lundis d&#x27;octobre et novembre sont joués en quelques minutes. L&#x27;atelier, les lots et les chiffres sont inventés.</li></ul></section>
+  <section class="try"><p>Ce scénario tourne sur lumnik Open, gratuit et open source.</p><a class="try-button" href="../../essai.html">Essayer lumnik Open →</a></section>
+</main>
+<script src="../assets/scenario.js" defer></script>
+</body>
+</html>
