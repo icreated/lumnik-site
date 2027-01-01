@@ -8,9 +8,10 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 # The visitor's path (spec 2026-10-25): understand on the home, see a replayed scenario, try Open.
-PAGES = ("index.html", "essai.html", "offre.html", "architecture.html", "pourquoi.html")
+PAGES = ("index.html", "produit.html", "essai.html", "offre.html", "architecture.html", "pourquoi.html")
 ALL_PAGES = PAGES + ("mentions.html", "dossier.html")
 TARGET_NAV = (
+    ("Produit", "produit.html"),
     ("Scénarios", "scenarios/"),
     ("Sécurité", "architecture.html"),
     ("Offre", "offre.html"),
@@ -20,7 +21,6 @@ TARGET_NAV = (
 # GitHub Pages cannot redirect server-side: each retired page is a small relay. The fragments
 # listed are the ones its target still answers, so an old bookmark lands on its section.
 RELAYS = {
-    "produit.html": ("index.html", ("comment", "faits", "sens", "temps")),
     "situations.html": ("scenarios/", ()),
     "pour-qui.html": ("index.html", ("direction", "dsi", "integrateurs")),
     "gel.html": ("pourquoi.html", ()),
@@ -234,6 +234,7 @@ class SiteStructureTest(unittest.TestCase):
     def test_each_page_marks_its_own_link_as_current(self):
         current = {
             "index.html": ["index.html"],
+            "produit.html": ["produit.html"],
             "essai.html": ["essai.html"],
             "offre.html": ["offre.html"],
             "architecture.html": ["architecture.html"],
@@ -518,6 +519,39 @@ class TryPageTest(unittest.TestCase):
 
     def test_the_try_page_asks_for_nothing(self):
         self.assertNotIn("<form", text_of("essai.html"))
+
+
+class ProductPageTest(unittest.TestCase):
+    def test_the_page_answers_the_fragments_of_the_page_it_replaces(self):
+        """produit.html was a relay to the home: an old bookmark still lands on its section."""
+        for fragment in ("comment", "faits", "sens", "temps"):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, load_page("produit.html").ids)
+
+    def test_the_decision_comes_before_the_comparison_and_the_list(self):
+        self.assertEqual(["produit", "comment", "mesurer", "decider", "verifier", "se-situer", "capacites"],
+                         re.findall(r'<section[^>]*\bid="([^"]+)"', text_of("produit.html")))
+
+    def test_every_capability_names_its_edition(self):
+        items = re.findall(r"<li>(.*?)</li>", section("produit.html", "capacites"), re.S)
+        self.assertGreater(len(items), 30)
+        for item in items:
+            with self.subTest(item=visible(item)):
+                self.assertRegex(item, r'<span class="edition(?: edition-pro)?">(?:Open|Pro|Enterprise)</span>$')
+
+    def test_the_directory_and_kubernetes_stay_with_enterprise(self):
+        """As on the offer page: one capability, one tier."""
+        for name in ("Annuaire", "Kubernetes"):
+            row = next(i for i in re.findall(r"<li>(.*?)</li>", section("produit.html", "capacites"), re.S) if name in i)
+            with self.subTest(name=name):
+                self.assertIn(">Enterprise</span>", row)
+
+    def test_the_comparison_links_its_sources_and_says_it_is_not_affiliated(self):
+        compare = section("produit.html", "se-situer")
+        for host in ("https://www.palantir.com/docs/", "https://learn.microsoft.com/"):
+            with self.subTest(host=host):
+                self.assertIn(f'href="{host}', compare)
+        self.assertIn("marques de leurs propriétaires", compare)
 
 
 class OfferPageTest(unittest.TestCase):

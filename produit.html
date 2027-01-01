@@ -3,18 +3,428 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex">
-  <title>lumnik — Produit</title>
-  <link rel="canonical" href="https://lumnik.fr/">
-  <script>location.replace("index.html" + location.hash);</script>
-  <meta http-equiv="refresh" content="0; url=index.html">
+  <title>Produit — lumnik</title>
+  <meta name="description" content="La couche de décision entre vos logiciels&nbsp;: des chiffres déclarés une fois, des règles, des décisions avec leurs raisons. Tout ce que font lumnik Open et Pro.">
+  <link rel="canonical" href="https://lumnik.fr/produit.html">
+  <meta property="og:title" content="Produit — lumnik">
+  <meta property="og:description" content="L'application qui manque entre vos applications. Lire, rassembler, mesurer, décider, transmettre.">
+  <meta property="og:url" content="https://lumnik.fr/produit.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta name="twitter:card" content="summary">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='34' fill='%23ffd24a'/%3E%3C/svg%3E">
 </head>
 <body>
-<main id="contenu">
-  <div class="wrap relais">
-    <p>Cette page a déménagé&nbsp;: <a href="index.html">l'accueil</a>.</p>
+
+<a class="saut" href="#contenu">Aller au contenu</a>
+
+<div id="thermometre" aria-hidden="true"></div>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="index.html">lumnik<span class="dot" aria-hidden="true"></span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-principal">
+      <span class="menu-toggle-label">Menu</span>
+    </button>
+    <ul id="menu-principal">
+      <li><a href="produit.html" aria-current="page">Produit</a></li>
+      <li><a href="scenarios/">Scénarios</a></li>
+      <li><a href="architecture.html">Sécurité</a></li>
+      <li><a href="offre.html">Offre</a></li>
+      <li><a href="https://docs.lumnik.io" rel="noopener">Docs</a></li>
+      <li><a class="btn btn-lumiere nav-contact" href="essai.html">Essayer</a></li>
+    </ul>
   </div>
+</nav>
+
+<main id="contenu" class="page-produit">
+
+<section id="produit">
+  <div class="wrap">
+    <p class="kicker">Le produit</p>
+    <h1 class="h1-large">L'application qui manque <em>entre vos applications</em>.</h1>
+    <p class="lede">Chaque logiciel connaît sa part. Beaucoup de décisions se prennent entre deux logiciels. <strong>lumnik est la couche de décision qui se pose là.</strong> Il lit vos logiciels, calcule les chiffres que vous déclarez et ouvre une décision quand une situation l'exige, avec ses raisons.</p>
+    <ul class="heros-preuves">
+      <li>Lit sans écrire dans vos logiciels</li>
+      <li>Déclaré en YAML</li>
+      <li>Installé chez vous</li>
+      <li>lumnik Open sous Apache-2.0</li>
+    </ul>
+
+    <figure class="entre">
+      <div class="entre-apps">
+        <div class="entre-app">
+          <span class="entre-nom">LIMS du laboratoire</span>
+          <span class="entre-lot">Lot PT-2611-19 · Sol gris</span>
+          <span class="entre-statut">Validé</span>
+        </div>
+        <div class="entre-app">
+          <span class="entre-nom">Registre qualité</span>
+          <span class="entre-lot">Lot PT-2611-19 · couvercle mal serti</span>
+          <span class="entre-statut">Bloqué</span>
+        </div>
+      </div>
+      <div class="entre-lien" aria-hidden="true">lumnik lit les deux</div>
+      <div class="entre-decision">
+        <span class="entre-nom">Décision</span>
+        <p>PT-2611-19 (Sol gris)&nbsp;: validé au LIMS, bloqué au registre qualité, couvercle mal serti</p>
+      </div>
+      <figcaption>Aucun des deux logiciels ne se trompe&nbsp;: le labo a jugé la peinture, le registre parle du couvercle. Le désaccord n'apparaît que si l'on voit les deux. <a href="scenarios/lab-validates-quality-holds/">Lire ce scénario rejoué</a></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="temps" id="comment">
+  <div class="wrap reveal">
+    <p class="kicker">La chaîne</p>
+    <h2>D'une ligne d'export <em>à une décision</em>.</h2>
+    <p class="lede">Chaque étape est un fichier YAML. On le relit, on le garde dans git, on le rejoue sur un autre hub.</p>
+    <ol class="chaine">
+      <li id="faits">
+        <h3>Lire</h3>
+        <p>Fichiers, bases, API. Chaque ligne est comptée&nbsp;: écrite, ou écartée avec la cause.</p>
+        <code>kind: Connector</code>
+      </li>
+      <li id="sens">
+        <h3>Rassembler</h3>
+        <p>Une fiche par client, par lot, par article. Les désaccords entre sources restent visibles.</p>
+        <code>kind: Entity</code>
+      </li>
+      <li>
+        <h3>Mesurer</h3>
+        <p>Un chiffre avec sa formule, son unité et la date de ses données.</p>
+        <code>kind: Metric</code>
+      </li>
+      <li class="chaine-coeur" id="temps">
+        <h3>Décider</h3>
+        <p>Une règle surveille la fiche ou le chiffre. Une décision s'ouvre quand elle devient vraie.</p>
+        <code>kind: Process</code>
+        <code>kind: Workflow</code>
+      </li>
+      <li>
+        <h3>Transmettre</h3>
+        <p>Dans l'app de l'équipe, par email, par webhook signé ou en fichier pour un autre logiciel.</p>
+        <code>kind: App</code>
+        <code>kind: Export</code>
+      </li>
+    </ol>
+    <p class="note"><a href="https://docs.lumnik.io/integration-as-code/" rel="noopener">L'intégration comme du code</a>, dans la documentation.</p>
+  </div>
+</section>
+
+<section id="mesurer">
+  <div class="wrap reveal">
+    <p class="kicker">Mesurer</p>
+    <h2>Un chiffre, <em>une seule définition</em>.</h2>
+    <p class="lede">Une métrique donne un nom à un chiffre et dit comment il se calcule. L'app, l'export, l'alerte et les questions en langage naturel (Pro) lisent tous ce chiffre-là.</p>
+    <div class="duo">
+      <div>
+        <div class="fenetre fenetre-code">
+          <div class="barre"><span class="rond"></span><span class="rond"></span><span class="rond"></span>&nbsp;extrait du manifeste</div>
+          <pre><span class="cmd">kind: Metric</span>
+metadata:
+  name: product_value
+spec:
+  title: Valeur commandée par produit (suivie)
+  source: { entity: DeskOrder }
+  materialize: true
+  by: [code]
+  measures:
+    <span class="cmd">order_value: { sum: amount, unit: EUR }</span>
+  across:
+    <span class="cmd">abc_class: { preset: abc, of: order_value }</span></pre>
+        </div>
+        <ul class="sait-faire">
+          <li><strong>Compter et additionner</strong>, par client, par produit ou par mois. Moyennes et taux compris.</li>
+          <li><strong>Situer</strong>&nbsp;: part du total, rang, classe ABC, quartile.</li>
+          <li><strong>Juger la régularité</strong>&nbsp;: dispersion, classe XYZ, demande rare.</li>
+          <li><strong>Comparer</strong> une période à une autre.</li>
+          <li><strong>Mesurer un délai</strong>&nbsp;: retard, attente, temps de paiement.</li>
+          <li><strong>Composer</strong> une formule à partir de plusieurs métriques, sur la fiche du client.</li>
+        </ul>
+        <p class="regle">Un montant inconnu reste vide. Il ne devient pas zéro.</p>
+      </div>
+      <figure class="telephone">
+        <img src="images/fr/app-metrique-abc.png" width="724" height="1400" loading="lazy" alt="L'app lumnik sur un téléphone. Quatre produits de classe A, soit 36,4 % du nombre, portent 86,6 % de la valeur commandée.">
+        <figcaption>La classe ABC dans l'app. Données de démonstration.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="temps" id="decider">
+  <div class="wrap">
+    <p class="kicker">Décider</p>
+    <h2>Une décision s'ouvre <em>une fois</em>, avec ses raisons.</h2>
+    <p class="lede">Un tableau de bord attend qu'on l'ouvre. lumnik compare chaque nouveau résultat à votre règle. Un produit franchit le seuil&nbsp;: une décision s'ouvre. Il y reste&nbsp;: rien ne se répète. Il en sort puis y revient&nbsp;: une nouvelle décision.</p>
+    <div class="duo duo-inverse">
+      <figure class="telephone">
+        <img src="images/fr/app-decision.png" width="780" height="1688" loading="lazy" alt="Le détail d'une décision dans l'app&nbsp;: P-1003 dépasse 4 500 € commandés, 5 090 €. Pourquoi, résultat, groupe, depuis, prendrait fin, contesté.">
+        <figcaption>La décision telle que l'équipe la reçoit. Données de démonstration. Le bouton «&nbsp;Expliquer&nbsp;» est dans Pro.</figcaption>
+      </figure>
+      <div>
+        <div class="fenetre fenetre-code">
+          <div class="barre"><span class="rond"></span><span class="rond"></span><span class="rond"></span>&nbsp;extrait du manifeste</div>
+          <pre><span class="cmd">kind: Process</span>
+metadata:
+  name: product-over-4500
+spec:
+  on: { event: metric.published, metric: product_value }
+  <span class="cmd">when:
+    - order_value &gt; 4500</span>
+  emit:
+    type: decision.product-over-4500
+    message: "{code} dépasse 4 500 € commandés — {order_value} €"</pre>
+        </div>
+        <dl class="preuves">
+          <div><dt>Pourquoi</dt><dd>La condition, la valeur lue, l'écart au seuil et la formule du chiffre.</dd></div>
+          <div><dt>Résultat</dt><dd>Le calcul exact qui a déclenché la décision, et la date de ses données.</dd></div>
+          <div><dt>Depuis</dt><dd>Le dernier résultat où la condition n'était pas remplie.</dd></div>
+          <div><dt>Prendrait fin</dt><dd>Ce qui doit changer pour que la situation cesse.</dd></div>
+          <div><dt>Contesté</dt><dd>Si des sources se contredisent sur les données de ce chiffre.</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <h3 class="sous-titre" id="situations-de-decision">Six situations qui ouvrent une décision</h3>
+    <div class="portes-grille scenarios-grille">
+      <a class="porte" href="scenarios/lab-validates-quality-holds/">
+        <span class="porte-qui">Deux logiciels se contredisent</span>
+        <span class="porte-dit">Le labo valide un lot, le registre qualité le bloque.</span>
+        <span class="porte-lien">Voir le scénario →</span>
+      </a>
+      <a class="porte" href="scenarios/class-a-part-falls-below-cover/">
+        <span class="porte-qui">Un chiffre passe un seuil</span>
+        <span class="porte-dit">Une pièce de classe A passe sous quinze jours de stock en pleine saison.</span>
+        <span class="porte-lien">Voir le scénario →</span>
+      </a>
+      <a class="porte" href="scenarios/customer-enters-complaints-class-a/">
+        <span class="porte-qui">Un client change de classe</span>
+        <span class="porte-dit">Il entre parmi ceux qui concentrent les réclamations.</span>
+        <span class="porte-lien">Voir le scénario →</span>
+      </a>
+      <a class="porte" href="scenarios/maintenance-order-sleeps-machine-fails-again/">
+        <span class="porte-qui">Un dossier ne bouge plus</span>
+        <span class="porte-dit">Un ordre de travail dort et la même machine retombe en panne.</span>
+        <span class="porte-lien">Voir le scénario →</span>
+      </a>
+      <a class="porte" href="scenarios/promise-to-pay-not-kept/">
+        <span class="porte-qui">Une promesse n'est pas tenue</span>
+        <span class="porte-dit">Le paiement promis n'arrive pas, le dossier revient.</span>
+        <span class="porte-lien">Voir le scénario →</span>
+      </a>
+      <a class="porte" href="scenarios/expected-export-did-not-come/">
+        <span class="porte-qui">Un fichier n'arrive pas</span>
+        <span class="porte-dit">L'export attendu manque. C'est une décision, pas un zéro.</span>
+        <span class="porte-lien">Voir le scénario →</span>
+      </a>
+    </div>
+
+    <p class="serment"><b>La décision reste humaine.</b> lumnik ne bloque pas la commande et ne corrige pas l'ERP. Il montre la situation à l'équipe concernée, note qui l'a traitée et prévient vos outils. Les chiffres viennent de la métrique, jamais d'un modèle d'IA.</p>
+  </div>
+</section>
+
+<section id="verifier">
+  <div class="wrap reveal">
+    <p class="kicker">Vérifier</p>
+    <h2>Le chiffre est bon. <em>Peut-on le croire</em> ce matin&#8239;?</h2>
+    <p class="lede">Ce sont deux questions. <code>kind: Vital</code> leur donne deux réponses, sans les mélanger.</p>
+    <div class="fenetre terminal">
+      <div class="barre"><span class="rond"></span><span class="rond"></span><span class="rond"></span>&nbsp;le matin où l'export comptable n'est pas venu</div>
+      <pre><span class="cmd">$ lm status</span>
+RULE           BUSINESS  TRUST  CONFIRMED  DATA AS OF        REASON
+overdue-share  <span class="ok">healthy   late   no</span>         2026-12-27 18:48  accounting/default: expected by 18:53, not delivered</pre>
+    </div>
+    <p class="note">La part des créances en retard est saine, mais sur les données de la veille&nbsp;: lumnik ne la confirme pas. Aujourd'hui, seule une source par fichiers, avec une échéance déclarée, permet de confirmer un chiffre. Une base ou une API ne dit pas quand ses données sont dues. <a href="https://docs.lumnik.io/apps/lux/" rel="noopener">Comment lumnik en juge</a></p>
+  </div>
+</section>
+
+<section class="temps comparaison" id="se-situer">
+  <div class="wrap">
+    <p class="kicker">Se situer</p>
+    <h2>Si vous connaissez <em>Foundry ou Fabric</em>.</h2>
+    <p class="lede">L'idée est la même&nbsp;: décrire le métier une fois, puis décider dessus. lumnik y va par un autre chemin&nbsp;: un cœur open source, installé chez vous, utile dès que deux ou trois logiciels ne se parlent pas.</p>
+    <div class="table-scroll">
+      <table class="table-quatre">
+        <thead>
+          <tr><th scope="col">Le besoin</th><th scope="col">Palantir Foundry</th><th scope="col">Microsoft Fabric</th><th scope="col">lumnik</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Décrire les objets du métier</td>
+            <td data-label="Palantir Foundry"><a href="https://www.palantir.com/docs/foundry/ontology/overview/" rel="noopener">Ontology</a></td>
+            <td data-label="Microsoft Fabric"><a href="https://learn.microsoft.com/en-us/fabric/iq/overview" rel="noopener">Ontology de Fabric IQ</a>, en préversion</td>
+            <td class="lumnik-col" data-label="lumnik">Entity</td>
+          </tr>
+          <tr>
+            <td>Définir un chiffre</td>
+            <td data-label="Palantir Foundry"><a href="https://www.palantir.com/docs/foundry/functions/overview/" rel="noopener">Functions</a>, <a href="https://www.palantir.com/docs/foundry/object-link-types/derived-properties/" rel="noopener">propriétés dérivées</a> en bêta</td>
+            <td data-label="Microsoft Fabric"><a href="https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-measures" rel="noopener">Mesures DAX</a> de Power BI</td>
+            <td class="lumnik-col" data-label="lumnik">Metric</td>
+          </tr>
+          <tr>
+            <td>Réagir à une situation</td>
+            <td data-label="Palantir Foundry"><a href="https://www.palantir.com/docs/foundry/automate/overview/" rel="noopener">Automate</a></td>
+            <td data-label="Microsoft Fabric"><a href="https://learn.microsoft.com/en-us/fabric/real-time-intelligence/data-activator/activator-introduction" rel="noopener">Activator</a></td>
+            <td class="lumnik-col" data-label="lumnik">Process, Workflow</td>
+          </tr>
+          <tr>
+            <td>Montrer aux équipes</td>
+            <td data-label="Palantir Foundry"><a href="https://www.palantir.com/docs/foundry/workshop/overview/" rel="noopener">Workshop</a></td>
+            <td data-label="Microsoft Fabric"><a href="https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview" rel="noopener">Power BI</a></td>
+            <td class="lumnik-col" data-label="lumnik">App, View</td>
+          </tr>
+          <tr>
+            <td>Questionner en langage naturel</td>
+            <td data-label="Palantir Foundry"><a href="https://www.palantir.com/docs/foundry/aip/overview/" rel="noopener">AIP</a></td>
+            <td data-label="Microsoft Fabric"><a href="https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent" rel="noopener">Data agent</a></td>
+            <td class="lumnik-col" data-label="lumnik">Ask <span class="edition edition-pro">Pro</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="deux-listes">
+      <div class="editions">
+        <h3>À sa façon</h3>
+        <ul>
+          <li>Vos logiciels restent le centre. lumnik se pose entre eux.</li>
+          <li>Le modèle du métier est un dossier YAML, dans votre git.</li>
+          <li>Votre intégrateur l'écrit. Vous pouvez le reprendre.</li>
+          <li>Une machine avec Docker suffit pour commencer.</li>
+          <li>Les données restent dans des tables PostgreSQL ordinaires.</li>
+        </ul>
+      </div>
+      <div class="editions ne-fait-pas">
+        <h3>Ce que lumnik ne fait pas</h3>
+        <ul>
+          <li>Ni lac de données, ni calcul distribué, ni entraînement de modèles.</li>
+          <li>Pas d'éditeur de tableaux de bord&nbsp;: <a href="scenarios/legacy-sales-grafana/">Grafana lit ses tables</a>.</li>
+          <li>Pas d'écriture dans vos logiciels&nbsp;: il remet un fichier ou un webhook.</li>
+          <li>Pas d'affectation ni d'escalade&nbsp;: la boîte de décisions est celle de l'équipe.</li>
+          <li>Pas de réponse à la milliseconde&nbsp;: il suit le rythme de vos imports.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">D'après la documentation publique de Palantir et de Microsoft, consultée en janvier 2027. Ce tableau rapproche des rôles, pas des niveaux de fonctionnalité. Palantir Foundry et Microsoft Fabric sont des marques de leurs propriétaires. lumnik n'est lié ni à l'un ni à l'autre.</p>
+  </div>
+</section>
+
+<section id="capacites">
+  <div class="wrap">
+    <p class="kicker">Open et Pro</p>
+    <h2>Tout ce que fait lumnik, <em>et dans quelle édition</em>.</h2>
+    <p class="lede">Lire, rassembler, mesurer et décider&nbsp;: tout est dans lumnik Open. Pro ajoute surtout l'IA, Kafka, Oracle et la recherche.</p>
+    <p class="legende"><span><span class="edition">Open</span> gratuit, Apache-2.0, compris dans Pro</span> <span><span class="edition edition-pro">Pro</span> licence commerciale</span> <span><span class="edition edition-pro">Enterprise</span> Pro, plus l'annuaire et Kubernetes</span></p>
+    <div class="capacites-grille">
+
+      <div class="capacites">
+        <h3>Lire</h3>
+        <ul>
+          <li><span><a href="https://docs.lumnik.io/connectors/csv/" rel="noopener">Fichiers</a> CSV et largeur fixe, en local, SFTP ou S3</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/connectors/jdbc/" rel="noopener">PostgreSQL</a>, en entier ou par les seules nouveautés</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/connectors/rest/" rel="noopener">API REST, GraphQL et SOAP</a>, pagination et authentification comprises</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/connectors/transformers/" rel="noopener">Réparation des exports</a>&nbsp;: dates, montants, accents, codes</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/transparency/ingestion-honesty/" rel="noopener">Compte de chaque ligne</a>, lue, écrite ou écartée</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/connectors/expected-delivery/" rel="noopener">Fichier attendu</a>&nbsp;: son absence ouvre une décision</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/connectors/jdbc/oracle/" rel="noopener">Oracle</a>, pilote compris</span> <span class="edition edition-pro">Pro</span></li>
+          <li><span><a href="https://docs.lumnik.io/connectors/kafka/" rel="noopener">Kafka</a>, Redpanda et Azure Event Hubs</span> <span class="edition edition-pro">Pro</span></li>
+        </ul>
+      </div>
+
+      <div class="capacites">
+        <h3>Rassembler</h3>
+        <ul>
+          <li><span><a href="https://docs.lumnik.io/entities/" rel="noopener">Une fiche</a> depuis plusieurs sources, désaccords conservés</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/entities-resolution/" rel="noopener">Rapprochement sans clé commune</a>, les cas douteux laissés à une personne</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/entities-joins/" rel="noopener">Jointure</a> d'une table ou d'une métrique à chaque fiche</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/units/" rel="noopener">Unités</a> converties, les vôtres comprises</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/entities-readings/" rel="noopener">Relevés de capteurs</a>&nbsp;: dernière valeur, évolution, temps passé au-dessus d'une limite</span> <span class="edition">Open</span></li>
+        </ul>
+      </div>
+
+      <div class="capacites">
+        <h3>Mesurer</h3>
+        <ul>
+          <li><span><a href="https://docs.lumnik.io/apps/metrics/" rel="noopener">Métriques</a>&nbsp;: nombre, somme, moyenne, taux, formule</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/apps/metrics-across/" rel="noopener">Position</a>&nbsp;: part, rang, classe ABC, quartile</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/apps/metrics-over-time/" rel="noopener">Régularité</a>&nbsp;: dispersion, classe XYZ</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/apps/metrics-periods/" rel="noopener">Périodes comparées</a> et <a href="https://docs.lumnik.io/apps/metrics-durations/" rel="noopener">délais en jours</a></span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/apps/periods/" rel="noopener">Clôture</a>&nbsp;: les chiffres d'un trimestre, gardés tels qu'ils étaient</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/apps/lux/" rel="noopener">Confiance dans un chiffre</a>&nbsp;: Vital et <code>lm status</code></span> <span class="edition">Open</span></li>
+        </ul>
+      </div>
+
+      <div class="capacites">
+        <h3>Décider</h3>
+        <ul>
+          <li><span><a href="https://docs.lumnik.io/apps/processes/" rel="noopener">Règle sur une fiche</a> ou <a href="https://docs.lumnik.io/apps/processes-metrics/" rel="noopener">sur une métrique</a></span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/apps/processes-bands/" rel="noopener">Paliers</a>&nbsp;: une décision pour le niveau atteint</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/apps/processes-time/" rel="noopener">Temps</a>&nbsp;: un silence, un état qui dure</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/apps/workflows/" rel="noopener">Cycle de vie d'un document</a>&nbsp;: dossier immobile, échéance passée</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/apps/inbox/" rel="noopener">Boîte de décisions</a> par équipe, avec les raisons</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/apps/processes-metrics/#the-models-explanation" rel="noopener">Explication rédigée par l'IA</a>, à partir des preuves</span> <span class="edition edition-pro">Pro</span></li>
+        </ul>
+      </div>
+
+      <div class="capacites">
+        <h3>Transmettre</h3>
+        <ul>
+          <li><span><a href="https://docs.lumnik.io/apps/pwa/" rel="noopener">Apps d'équipe</a> sur téléphone et ordinateur&nbsp;: fiches, carte, métriques, décisions</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/outputs/" rel="noopener">Webhooks signés</a>, rejouables, et <a href="https://docs.lumnik.io/email/" rel="noopener">emails</a></span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/apps/exports/" rel="noopener">Exports CSV</a> vers SFTP ou S3, planifiés ou au changement d'état</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/recipes/analyze-the-database/" rel="noopener">SQL en lecture seule</a> pour vos outils d'analyse</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/transparency/ask-honesty/" rel="noopener">Questions en langage naturel</a>, avec le SQL exécuté ou un refus motivé</span> <span class="edition edition-pro">Pro</span></li>
+          <li><span><a href="https://docs.lumnik.io/search/querying/" rel="noopener">Recherche</a> tolérante aux fautes, sur PostgreSQL ou OpenSearch, en build optionnel</span> <span class="edition edition-pro">Pro</span></li>
+        </ul>
+      </div>
+
+      <div class="capacites">
+        <h3>Exploiter et protéger</h3>
+        <ul>
+          <li><span><a href="https://docs.lumnik.io/cli/lm-reference/" rel="noopener"><code>lm</code></a>, en ligne de commande et en <a href="https://docs.lumnik.io/cli/tui/" rel="noopener">console</a></span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/security/rls/" rel="noopener">Plusieurs organisations</a> sur un hub, cloisonnées par PostgreSQL</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/security/" rel="noopener">Accès par métier</a>, journal d'audit, secrets chiffrés</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/operations/backup-restore/" rel="noopener">Sauvegarde</a> par un <code>pg_dump</code> standard</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/rag/models/" rel="noopener">Modèles d'IA</a> au choix, sur vos serveurs avec Ollama</span> <span class="edition edition-pro">Pro</span></li>
+          <li><span><a href="https://docs.lumnik.io/security/scim/" rel="noopener">Annuaire d'identités</a>&nbsp;: arrivées et départs automatisés</span> <span class="edition edition-pro">Enterprise</span></li>
+          <li><span>Déploiement sur Kubernetes</span> <span class="edition edition-pro">Enterprise</span></li>
+        </ul>
+      </div>
+
+    </div>
+    <p class="confiance-liens">
+      <a href="offre.html">Comparer les offres</a>
+      <a href="https://docs.lumnik.io/how-it-works/" rel="noopener">Comment lumnik fonctionne</a>
+      <span class="badge-bientot">Beta</span>
+      <a href="https://docs.lumnik.io/where-lumnik-stands/" rel="noopener">Où en est lumnik</a>
+    </p>
+  </div>
+</section>
+
+<section class="manifeste">
+  <div class="wrap reveal">
+    <h2>Quelle décision se perd <em>entre deux de vos logiciels</em>&#8239;?</h2>
+    <div class="actions">
+      <a class="btn btn-lumiere" href="essai.html">Essayer lumnik Open</a>
+      <a class="btn btn-givre" href="scenarios/">Chercher votre cas</a>
+      <a class="btn btn-givre" href="offre.html#contact">Nous écrire</a>
+    </div>
+  </div>
+</section>
+
 </main>
+
+<footer>
+  <div class="wrap">
+    <div>lumnik — édité par icreated · Châtillon d'Azergues, France</div>
+    <div><a href="scenarios/">Scénarios</a> · <a href="essai.html">Essayer</a> · <a href="pourquoi.html">Pourquoi lumnik</a> · <a href="https://docs.lumnik.io" rel="noopener">Documentation</a> · <a href="mentions.html">Mentions légales</a></div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
 </body>
 </html>
