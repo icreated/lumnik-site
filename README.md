@@ -1,22 +1,23 @@
 # lumnik.fr — site vitrine
 
-Site statique, zéro framework, zéro build : sept pages HTML (cinq pour le parcours), six
+Site statique, zéro framework, zéro build : huit pages HTML (six pour le parcours), cinq
 relais, une feuille de style, un script. Se déploie sur n'importe quel hébergeur statique.
 
 Le parcours du visiteur (spec `docs/superpowers/specs/2026-10-25-sites-simplification-design.md`) :
-comprendre sur l'accueil, voir un scénario rejoué, installer lumnik Open. Aucune démo n'est proposée.
+comprendre sur l'accueil et la page Produit, voir un scénario rejoué, installer lumnik Open. Aucune démo n'est proposée.
 
 ## Structure
 
 ```
 index.html        l'accueil : le héros (fiche P-1008), six scénarios, cinq gestes, essayer, confiance
+produit.html      ce que fait lumnik : un lot suivi de bout en bout, la décision, la métrique, la liste Open / Pro, Foundry et Fabric
 essai.html        installer lumnik Open, pas à pas — aucun formulaire
 offre.html        Hub (lumnik Open, gratuit) · Pro · Enterprise, puis le formulaire de contact
 architecture.html « Sécurité » : les garanties qu'une DSI peut vérifier, et où
 pourquoi.html     le manifeste : gel → dégel → mouvement, et le nom (pied de page)
 mentions.html     mentions légales, hébergeur, données personnelles (RGPD)
 dossier.html      le questionnaire guidé (dossier de proposition, client seul) — servi, lié de nulle part
-produit.html, situations.html, pour-qui.html, gel.html, degel.html, mouvement.html
+situations.html, pour-qui.html, gel.html, degel.html, mouvement.html
                   relais vers l'accueil, les scénarios ou Pourquoi, fragment compris
 donnees/          p1008.json : la fiche de démonstration et sa provenance — seule source des valeurs du héros
 proposal/         les modules ES du questionnaire (.mjs, zéro build) ; page.mjs est le seul code DOM
