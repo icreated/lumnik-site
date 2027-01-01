@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Produit — lumnik</title>
-  <meta name="description" content="La couche de décision entre vos logiciels&nbsp;: des chiffres déclarés une fois, des règles, des décisions avec leurs raisons. Tout ce que font lumnik Open et Pro.">
+  <meta name="description" content="lumnik rassemble les faits de vos logiciels, calcule vos indicateurs et signale à l'équipe ce qui demande une décision. Tout ce que font lumnik Open et Pro.">
   <link rel="canonical" href="https://lumnik.fr/produit.html">
   <meta property="og:title" content="Produit — lumnik">
   <meta property="og:description" content="L'application qui manque entre vos applications. Lire, rassembler, mesurer, décider, transmettre.">
@@ -47,67 +47,75 @@
   <div class="wrap">
     <p class="kicker">Le produit</p>
     <h1 class="h1-large">L'application qui manque <em>entre vos applications</em>.</h1>
-    <p class="lede">Chaque logiciel connaît sa part. Beaucoup de décisions se prennent entre deux logiciels. <strong>lumnik est la couche de décision qui se pose là.</strong> Il lit vos logiciels, calcule les chiffres que vous déclarez et ouvre une décision quand une situation l'exige, avec ses raisons.</p>
+    <p class="lede">Vos logiciels détiennent chacun une partie des faits. lumnik les rassemble, calcule vos indicateurs selon vos règles et <strong>signale à l'équipe les situations qui demandent une décision</strong>. Chaque signalement indique ce qui l'a déclenché.</p>
     <ul class="heros-preuves">
       <li>Lit sans écrire dans vos logiciels</li>
       <li>Déclaré en YAML</li>
       <li>Installé chez vous</li>
       <li>lumnik Open sous Apache-2.0</li>
     </ul>
+    <p class="note"><a href="#capacites">Open et Pro&nbsp;: toutes les fonctions, ligne par ligne</a></p>
 
-    <figure class="entre">
-      <div class="entre-apps">
-        <div class="entre-app">
-          <span class="entre-nom">LIMS du laboratoire</span>
-          <span class="entre-lot">Lot PT-2611-19 · Sol gris</span>
-          <span class="entre-statut">Validé</span>
+    <div class="fil">
+      <h2>Le labo valide le lot. <em>La qualité le bloque.</em></h2>
+      <p class="lede">Le premier a vérifié la peinture, la seconde a repéré un défaut de sertissage. lumnik rapproche les deux constats sur la même fiche pour que l'équipe puisse décider de la suite.</p>
+      <figure class="entre">
+        <div class="entre-apps">
+          <div class="entre-app">
+            <span class="entre-nom">LIMS du laboratoire</span>
+            <span class="entre-lot">Lot PT-2611-19 · Sol gris</span>
+            <span class="entre-statut">Validé</span>
+          </div>
+          <div class="entre-app">
+            <span class="entre-nom">Registre qualité</span>
+            <span class="entre-lot">Lot PT-2611-19 · couvercle mal serti</span>
+            <span class="entre-statut">Bloqué</span>
+          </div>
         </div>
-        <div class="entre-app">
-          <span class="entre-nom">Registre qualité</span>
-          <span class="entre-lot">Lot PT-2611-19 · couvercle mal serti</span>
-          <span class="entre-statut">Bloqué</span>
-        </div>
-      </div>
-      <div class="entre-lien" aria-hidden="true">lumnik lit les deux</div>
-      <div class="entre-decision">
-        <span class="entre-nom">Décision</span>
-        <p>PT-2611-19 (Sol gris)&nbsp;: validé au LIMS, bloqué au registre qualité, couvercle mal serti</p>
-      </div>
-      <figcaption>Aucun des deux logiciels ne se trompe&nbsp;: le labo a jugé la peinture, le registre parle du couvercle. Le désaccord n'apparaît que si l'on voit les deux. <a href="scenarios/lab-validates-quality-holds/">Lire ce scénario rejoué</a></figcaption>
-    </figure>
+        <div class="entre-lien" aria-hidden="true">lumnik rapproche les deux</div>
+        <img class="entre-capture" src="images/fr/app-cas-lot.jpg" width="794" height="169" alt="Une carte dans l'app lumnik&nbsp;: PT-2611-19 (Sol gris), validé au LIMS, bloqué au registre qualité, couvercle mal serti. Un bouton Traiter.">
+        <figcaption>Ce que reçoit l'équipe qualité, dans l'app. Capture du scénario rejoué.</figcaption>
+      </figure>
+      <div class="actions"><a class="btn btn-givre" href="scenarios/lab-validates-quality-holds/">Voir le scénario rejoué</a></div>
+    </div>
   </div>
 </section>
 
 <section class="temps" id="comment">
-  <div class="wrap reveal">
+  <div class="wrap">
     <p class="kicker">La chaîne</p>
-    <h2>D'une ligne d'export <em>à une décision</em>.</h2>
-    <p class="lede">Chaque étape est un fichier YAML. On le relit, on le garde dans git, on le rejoue sur un autre hub.</p>
+    <h2>Le même lot, <em>étape par étape</em>.</h2>
+    <p class="lede">Chaque étape est un fichier YAML. On le relit, on le garde dans git, on le rejoue sur un autre hub. Voici ce que chacune donne dans le scénario.</p>
     <ol class="chaine">
       <li id="faits">
         <h3>Lire</h3>
-        <p>Fichiers, bases, API. Chaque ligne est comptée&nbsp;: écrite, ou écartée avec la cause.</p>
+        <p>Fichiers, bases, API. Chaque ligne est comptée.</p>
+        <p class="resultat">24 lignes lues au LIMS, 22 au registre. Aucune écartée.</p>
         <code>kind: Connector</code>
       </li>
       <li id="sens">
         <h3>Rassembler</h3>
-        <p>Une fiche par client, par lot, par article. Les désaccords entre sources restent visibles.</p>
+        <p>Une fiche par lot. Les désaccords restent visibles.</p>
+        <p class="resultat">Statut du labo&nbsp;: Validé. Statut du registre&nbsp;: Bloqué.</p>
         <code>kind: Entity</code>
       </li>
       <li>
         <h3>Mesurer</h3>
-        <p>Un chiffre avec sa formule, son unité et la date de ses données.</p>
+        <p>Un chiffre, sa formule et la date de ses données.</p>
+        <p class="resultat">18 lots validés au labo, 15 libérés au registre, 2 validés et bloqués.</p>
         <code>kind: Metric</code>
       </li>
       <li class="chaine-coeur" id="temps">
         <h3>Décider</h3>
-        <p>Une règle surveille la fiche ou le chiffre. Une décision s'ouvre quand elle devient vraie.</p>
+        <p>Une règle surveille la fiche ou le chiffre. L'équipe tranche.</p>
+        <p class="resultat">Le lot PT-2611-19 devient un cas à traiter.</p>
         <code>kind: Process</code>
         <code>kind: Workflow</code>
       </li>
       <li>
         <h3>Transmettre</h3>
-        <p>Dans l'app de l'équipe, par email, par webhook signé ou en fichier pour un autre logiciel.</p>
+        <p>Dans l'app, par email, par webhook signé ou en fichier.</p>
+        <p class="resultat">Le lendemain, un CSV de 3 lots à rapprocher est déposé en SFTP.</p>
         <code>kind: App</code>
         <code>kind: Export</code>
       </li>
@@ -116,95 +124,56 @@
   </div>
 </section>
 
-<section id="mesurer">
-  <div class="wrap reveal">
-    <p class="kicker">Mesurer</p>
-    <h2>Un chiffre, <em>une seule définition</em>.</h2>
-    <p class="lede">Une métrique donne un nom à un chiffre et dit comment il se calcule. L'app, l'export, l'alerte et les questions en langage naturel (Pro) lisent tous ce chiffre-là.</p>
-    <div class="duo">
-      <div>
-        <div class="fenetre fenetre-code">
-          <div class="barre"><span class="rond"></span><span class="rond"></span><span class="rond"></span>&nbsp;extrait du manifeste</div>
-          <pre><span class="cmd">kind: Metric</span>
-metadata:
-  name: product_value
-spec:
-  title: Valeur commandée par produit (suivie)
-  source: { entity: DeskOrder }
-  materialize: true
-  by: [code]
-  measures:
-    <span class="cmd">order_value: { sum: amount, unit: EUR }</span>
-  across:
-    <span class="cmd">abc_class: { preset: abc, of: order_value }</span></pre>
-        </div>
-        <ul class="sait-faire">
-          <li><strong>Compter et additionner</strong>, par client, par produit ou par mois. Moyennes et taux compris.</li>
-          <li><strong>Situer</strong>&nbsp;: part du total, rang, classe ABC, quartile.</li>
-          <li><strong>Juger la régularité</strong>&nbsp;: dispersion, classe XYZ, demande rare.</li>
-          <li><strong>Comparer</strong> une période à une autre.</li>
-          <li><strong>Mesurer un délai</strong>&nbsp;: retard, attente, temps de paiement.</li>
-          <li><strong>Composer</strong> une formule à partir de plusieurs métriques, sur la fiche du client.</li>
-        </ul>
-        <p class="regle">Un montant inconnu reste vide. Il ne devient pas zéro.</p>
-      </div>
-      <figure class="telephone">
-        <img src="images/fr/app-metrique-abc.png" width="724" height="1400" loading="lazy" alt="L'app lumnik sur un téléphone. Quatre produits de classe A, soit 36,4 % du nombre, portent 86,6 % de la valeur commandée.">
-        <figcaption>La classe ABC dans l'app. Données de démonstration.</figcaption>
-      </figure>
-    </div>
-  </div>
-</section>
-
-<section class="temps" id="decider">
+<section id="decider">
   <div class="wrap">
     <p class="kicker">Décider</p>
-    <h2>Une décision s'ouvre <em>une fois</em>, avec ses raisons.</h2>
-    <p class="lede">Un tableau de bord attend qu'on l'ouvre. lumnik compare chaque nouveau résultat à votre règle. Un produit franchit le seuil&nbsp;: une décision s'ouvre. Il y reste&nbsp;: rien ne se répète. Il en sort puis y revient&nbsp;: une nouvelle décision.</p>
-    <div class="duo duo-inverse">
-      <figure class="telephone">
-        <img src="images/fr/app-decision.png" width="780" height="1688" loading="lazy" alt="Le détail d'une décision dans l'app&nbsp;: P-1003 dépasse 4 500 € commandés, 5 090 €. Pourquoi, résultat, groupe, depuis, prendrait fin, contesté.">
-        <figcaption>La décision telle que l'équipe la reçoit. Données de démonstration. Le bouton «&nbsp;Expliquer&nbsp;» est dans Pro.</figcaption>
-      </figure>
-      <div>
-        <div class="fenetre fenetre-code">
-          <div class="barre"><span class="rond"></span><span class="rond"></span><span class="rond"></span>&nbsp;extrait du manifeste</div>
-          <pre><span class="cmd">kind: Process</span>
+    <h2>lumnik ouvre un cas. <em>L'équipe décide de la suite.</em></h2>
+    <p class="lede">Le cas arrive avec les faits qui l'ont déclenché. Tant que le lot reste validé et bloqué, rien ne se répète. S'il sort de la règle puis y revient, c'est un nouveau cas.</p>
+    <div class="duo duo-egal">
+      <div class="fenetre fenetre-code">
+        <div class="barre"><span class="rond"></span><span class="rond"></span><span class="rond"></span>&nbsp;la règle, extrait du manifeste</div>
+        <pre><span class="cmd">kind: Process</span>
 metadata:
-  name: product-over-4500
+  name: lots-valide-bloque
 spec:
-  on: { event: metric.published, metric: product_value }
+  on:
+    event: data.row.changed
+    table: connector.v_scenariolota
   <span class="cmd">when:
-    - order_value &gt; 4500</span>
+    - statut_lims=Validé
+    - statut_registre=Bloqué</span>
   emit:
-    type: decision.product-over-4500
-    message: "{code} dépasse 4 500 € commandés — {order_value} €"</pre>
-        </div>
-        <dl class="preuves">
-          <div><dt>Pourquoi</dt><dd>La condition, la valeur lue, l'écart au seuil et la formule du chiffre.</dd></div>
-          <div><dt>Résultat</dt><dd>Le calcul exact qui a déclenché la décision, et la date de ses données.</dd></div>
-          <div><dt>Depuis</dt><dd>Le dernier résultat où la condition n'était pas remplie.</dd></div>
-          <div><dt>Prendrait fin</dt><dd>Ce qui doit changer pour que la situation cesse.</dd></div>
-          <div><dt>Contesté</dt><dd>Si des sources se contredisent sur les données de ce chiffre.</dd></div>
-        </dl>
+    type: decision.lots-valide-bloque</pre>
+      </div>
+      <div class="fenetre fenetre-code">
+        <div class="barre"><span class="rond"></span><span class="rond"></span><span class="rond"></span>&nbsp;le cas et ses faits, au terminal</div>
+        <pre><span class="cmd">$ lm inbox get 53056</span>
+DECISION   53056 · lots-valide-bloque · open
+<span class="cmd">READ       statut_lims: Validé
+           statut_registre: Bloqué</span>
+           lot: PT-2611-19
+           produit: Sol gris
+           motif: couvercle mal serti
+DATA AS OF 2026-11-17 20:00</pre>
       </div>
     </div>
+    <p class="note">Extraits raccourcis. <a href="scenarios/lab-validates-quality-holds/">Le scénario</a> donne les fichiers et les sorties en entier.</p>
 
-    <h3 class="sous-titre" id="situations-de-decision">Six situations qui ouvrent une décision</h3>
+    <figure class="ecran">
+      <picture>
+        <source media="(max-width: 600px)" srcset="images/fr/app-cas-qualite-mobile.jpg" width="818" height="668">
+        <img src="images/fr/app-cas-qualite.jpg" width="1568" height="752" loading="lazy" alt="L'onglet Décisions de l'app «&nbsp;Qualité des lots&nbsp;»&nbsp;: quatre cas ouverts, dont deux pour le lot PT-2611-19, l'un pour couvercle mal serti, l'autre pour fuite au stockage.">
+      </picture>
+      <figcaption>L'onglet Décisions de l'équipe qualité, après six soirs d'imports&nbsp;: quatre cas. Le lot PT-2611-19 y est deux fois. Le registre l'avait libéré, puis l'a bloqué à nouveau pour une fuite au stockage.</figcaption>
+    </figure>
+
+    <p class="serment"><b>La décision reste humaine.</b> lumnik ne libère pas le lot et ne corrige aucun des deux logiciels. Il montre le cas à l'équipe concernée, note qui l'a traité et prévient vos outils.</p>
+
+    <h3 class="sous-titre" id="situations-de-decision">La même mécanique, ailleurs</h3>
     <div class="portes-grille scenarios-grille">
-      <a class="porte" href="scenarios/lab-validates-quality-holds/">
-        <span class="porte-qui">Deux logiciels se contredisent</span>
-        <span class="porte-dit">Le labo valide un lot, le registre qualité le bloque.</span>
-        <span class="porte-lien">Voir le scénario →</span>
-      </a>
       <a class="porte" href="scenarios/class-a-part-falls-below-cover/">
         <span class="porte-qui">Un chiffre passe un seuil</span>
         <span class="porte-dit">Une pièce de classe A passe sous quinze jours de stock en pleine saison.</span>
-        <span class="porte-lien">Voir le scénario →</span>
-      </a>
-      <a class="porte" href="scenarios/customer-enters-complaints-class-a/">
-        <span class="porte-qui">Un client change de classe</span>
-        <span class="porte-dit">Il entre parmi ceux qui concentrent les réclamations.</span>
         <span class="porte-lien">Voir le scénario →</span>
       </a>
       <a class="porte" href="scenarios/maintenance-order-sleeps-machine-fails-again/">
@@ -217,76 +186,95 @@ spec:
         <span class="porte-dit">Le paiement promis n'arrive pas, le dossier revient.</span>
         <span class="porte-lien">Voir le scénario →</span>
       </a>
-      <a class="porte" href="scenarios/expected-export-did-not-come/">
-        <span class="porte-qui">Un fichier n'arrive pas</span>
-        <span class="porte-dit">L'export attendu manque. C'est une décision, pas un zéro.</span>
-        <span class="porte-lien">Voir le scénario →</span>
-      </a>
+    </div>
+    <p class="note"><a href="scenarios/">Tous les scénarios, par métier</a></p>
+  </div>
+</section>
+
+<section class="temps" id="mesurer">
+  <div class="wrap">
+    <p class="kicker">Mesurer</p>
+    <h2>Un chiffre, <em>une seule définition</em>.</h2>
+    <p class="lede">Combien de lots sont validés&#8239;? Le labo dit 18, le registre en libère 15. Une métrique donne un nom à chaque chiffre et dit comment il se calcule. L'app, l'export, l'alerte et les questions en langage naturel (Pro) lisent tous cette définition.</p>
+    <div class="duo duo-egal">
+      <div class="fenetre fenetre-code">
+        <div class="barre"><span class="rond"></span><span class="rond"></span><span class="rond"></span>&nbsp;la métrique, extrait du manifeste</div>
+        <pre><span class="cmd">kind: Metric</span>
+spec:
+  source: { entity: ScenarioLotA }
+  measures:
+    valides_lims:
+      { count: rows, where: [statut_lims=Validé] }
+    liberes_registre:
+      { count: rows, where: [statut_registre=Libéré] }
+    <span class="cmd">valides_bloques:
+      count: rows
+      where:
+        - statut_lims=Validé
+        - statut_registre=Bloqué</span></pre>
+      </div>
+      <div>
+        <div class="fenetre fenetre-code">
+          <div class="barre"><span class="rond"></span><span class="rond"></span><span class="rond"></span>&nbsp;ce qu'elle donne, le même soir</div>
+          <pre><span class="cmd">$ lm metric get scenario_lots_accord</span>
+VALIDES_LIMS  LIBERES_REGISTRE  VALIDES_BLOQUES
+<span class="cmd">18            15                2</span>
+  data as of: 2026-11-17T19:00:00Z</pre>
+        </div>
+        <p class="regle">Un total unique aurait caché les deux lots en désaccord.</p>
+        <ul class="sait-faire">
+          <li><strong>Compter et additionner</strong>, par client, par produit ou par mois. Moyennes et taux compris.</li>
+          <li><strong>Situer</strong>&nbsp;: part du total, rang, classe ABC, quartile.</li>
+          <li><strong>Juger la régularité</strong>&nbsp;: dispersion, classe XYZ, demande rare.</li>
+          <li><strong>Comparer</strong> une période à une autre.</li>
+          <li><strong>Mesurer un délai</strong>&nbsp;: retard, attente, temps de paiement.</li>
+          <li><strong>Composer</strong> une formule à partir de plusieurs métriques, sur la fiche du client.</li>
+        </ul>
+      </div>
     </div>
 
-    <p class="serment"><b>La décision reste humaine.</b> lumnik ne bloque pas la commande et ne corrige pas l'ERP. Il montre la situation à l'équipe concernée, note qui l'a traitée et prévient vos outils. Les chiffres viennent de la métrique, jamais d'un modèle d'IA.</p>
+    <h3 class="sous-titre">Un chiffre aussi peut ouvrir un cas</h3>
+    <div class="duo duo-inverse">
+      <figure class="telephone">
+        <img src="images/fr/app-decision.png" width="780" height="1688" loading="lazy" alt="Le détail d'un cas dans l'app&nbsp;: P-1003 dépasse 4 500 € commandés, 5 090 €. Pourquoi, résultat, groupe, depuis, prendrait fin, contesté.">
+        <figcaption>Données de démonstration. Le bouton «&nbsp;Expliquer&nbsp;» est dans Pro.</figcaption>
+      </figure>
+      <div>
+        <p class="lede">La règle porte ici sur un montant&nbsp;: <code>order_value &gt; 4500</code>. Un produit passe la limite. Le cas explique le chiffre.</p>
+        <dl class="preuves">
+          <div><dt>Pourquoi</dt><dd>La condition, la valeur lue, l'écart au seuil et la formule du chiffre.</dd></div>
+          <div><dt>Résultat</dt><dd>Le calcul exact qui a déclenché le cas, et la date de ses données.</dd></div>
+          <div><dt>Depuis</dt><dd>Le dernier résultat où la condition n'était pas remplie.</dd></div>
+          <div><dt>Prendrait fin</dt><dd>Ce qui doit changer pour que la situation cesse.</dd></div>
+          <div><dt>Contesté</dt><dd>Si des sources se contredisent sur les données de ce chiffre.</dd></div>
+        </dl>
+        <p class="regle">Les chiffres viennent de la métrique, jamais d'un modèle d'IA. Un montant inconnu reste vide. Il ne devient pas zéro.</p>
+      </div>
+    </div>
   </div>
 </section>
 
 <section id="verifier">
   <div class="wrap reveal">
     <p class="kicker">Vérifier</p>
-    <h2>Le chiffre est bon. <em>Peut-on le croire</em> ce matin&#8239;?</h2>
-    <p class="lede">Ce sont deux questions. <code>kind: Vital</code> leur donne deux réponses, sans les mélanger.</p>
+    <h2>Le chiffre est bon. <em>Le fichier du matin n'est pas arrivé.</em></h2>
+    <p class="lede">La part des créances en retard reste dans les clous, mais sur les données de la veille. L'export comptable attendu n'est pas venu. lumnik le dit&nbsp;: <strong>ce matin, le chiffre n'est pas confirmé.</strong></p>
     <div class="fenetre terminal">
-      <div class="barre"><span class="rond"></span><span class="rond"></span><span class="rond"></span>&nbsp;le matin où l'export comptable n'est pas venu</div>
+      <div class="barre"><span class="rond"></span><span class="rond"></span><span class="rond"></span>&nbsp;ce que lumnik répond</div>
       <pre><span class="cmd">$ lm status</span>
 RULE           BUSINESS  TRUST  CONFIRMED  DATA AS OF        REASON
 overdue-share  <span class="ok">healthy   late   no</span>         2026-12-27 18:48  accounting/default: expected by 18:53, not delivered</pre>
     </div>
-    <p class="note">La part des créances en retard est saine, mais sur les données de la veille&nbsp;: lumnik ne la confirme pas. Aujourd'hui, seule une source par fichiers, avec une échéance déclarée, permet de confirmer un chiffre. Une base ou une API ne dit pas quand ses données sont dues. <a href="https://docs.lumnik.io/apps/lux/" rel="noopener">Comment lumnik en juge</a></p>
+    <p class="note">L'absence du fichier ouvre aussi un cas à traiter&nbsp;: <a href="scenarios/expected-export-did-not-come/">l'export comptable qui ne vient pas</a>.</p>
+    <p class="note">Aujourd'hui, seule une source par fichiers, avec une échéance déclarée, permet de confirmer un chiffre. Une base ou une API ne dit pas quand ses données sont dues. <a href="https://docs.lumnik.io/apps/lux/" rel="noopener">Comment lumnik en juge</a></p>
   </div>
 </section>
 
-<section class="temps comparaison" id="se-situer">
+<section class="temps" id="cadre">
   <div class="wrap">
-    <p class="kicker">Se situer</p>
-    <h2>Si vous connaissez <em>Foundry ou Fabric</em>.</h2>
-    <p class="lede">L'idée est la même&nbsp;: décrire le métier une fois, puis décider dessus. lumnik y va par un autre chemin&nbsp;: un cœur open source, installé chez vous, utile dès que deux ou trois logiciels ne se parlent pas.</p>
-    <div class="table-scroll">
-      <table class="table-quatre">
-        <thead>
-          <tr><th scope="col">Le besoin</th><th scope="col">Palantir Foundry</th><th scope="col">Microsoft Fabric</th><th scope="col">lumnik</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Décrire les objets du métier</td>
-            <td data-label="Palantir Foundry"><a href="https://www.palantir.com/docs/foundry/ontology/overview/" rel="noopener">Ontology</a></td>
-            <td data-label="Microsoft Fabric"><a href="https://learn.microsoft.com/en-us/fabric/iq/overview" rel="noopener">Ontology de Fabric IQ</a>, en préversion</td>
-            <td class="lumnik-col" data-label="lumnik">Entity</td>
-          </tr>
-          <tr>
-            <td>Définir un chiffre</td>
-            <td data-label="Palantir Foundry"><a href="https://www.palantir.com/docs/foundry/functions/overview/" rel="noopener">Functions</a>, <a href="https://www.palantir.com/docs/foundry/object-link-types/derived-properties/" rel="noopener">propriétés dérivées</a> en bêta</td>
-            <td data-label="Microsoft Fabric"><a href="https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-measures" rel="noopener">Mesures DAX</a> de Power BI</td>
-            <td class="lumnik-col" data-label="lumnik">Metric</td>
-          </tr>
-          <tr>
-            <td>Réagir à une situation</td>
-            <td data-label="Palantir Foundry"><a href="https://www.palantir.com/docs/foundry/automate/overview/" rel="noopener">Automate</a></td>
-            <td data-label="Microsoft Fabric"><a href="https://learn.microsoft.com/en-us/fabric/real-time-intelligence/data-activator/activator-introduction" rel="noopener">Activator</a></td>
-            <td class="lumnik-col" data-label="lumnik">Process, Workflow</td>
-          </tr>
-          <tr>
-            <td>Montrer aux équipes</td>
-            <td data-label="Palantir Foundry"><a href="https://www.palantir.com/docs/foundry/workshop/overview/" rel="noopener">Workshop</a></td>
-            <td data-label="Microsoft Fabric"><a href="https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview" rel="noopener">Power BI</a></td>
-            <td class="lumnik-col" data-label="lumnik">App, View</td>
-          </tr>
-          <tr>
-            <td>Questionner en langage naturel</td>
-            <td data-label="Palantir Foundry"><a href="https://www.palantir.com/docs/foundry/aip/overview/" rel="noopener">AIP</a></td>
-            <td data-label="Microsoft Fabric"><a href="https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent" rel="noopener">Data agent</a></td>
-            <td class="lumnik-col" data-label="lumnik">Ask <span class="edition edition-pro">Pro</span></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <p class="kicker">Le cadre</p>
+    <h2>Une couche posée <em>entre vos logiciels</em>.</h2>
+    <p class="lede">On décrit le métier une fois, puis on décide dessus. Le cœur est open source, installé chez vous, et utile dès que deux logiciels se contredisent.</p>
     <div class="deux-listes">
       <div class="editions">
         <h3>À sa façon</h3>
@@ -309,7 +297,7 @@ overdue-share  <span class="ok">healthy   late   no</span>         2026-12-27 18
         </ul>
       </div>
     </div>
-    <p class="note">D'après la documentation publique de Palantir et de Microsoft, consultée en janvier 2027. Ce tableau rapproche des rôles, pas des niveaux de fonctionnalité. Palantir Foundry et Microsoft Fabric sont des marques de leurs propriétaires. lumnik n'est lié ni à l'un ni à l'autre.</p>
+    <p class="note">Vous connaissez Palantir Foundry ou Microsoft Fabric&#8239;? <a href="#se-situer">La correspondance des rôles</a> est en bas de page.</p>
   </div>
 </section>
 
@@ -329,7 +317,7 @@ overdue-share  <span class="ok">healthy   late   no</span>         2026-12-27 18
           <li><span><a href="https://docs.lumnik.io/connectors/rest/" rel="noopener">API REST, GraphQL et SOAP</a>, pagination et authentification comprises</span> <span class="edition">Open</span></li>
           <li><span><a href="https://docs.lumnik.io/connectors/transformers/" rel="noopener">Réparation des exports</a>&nbsp;: dates, montants, accents, codes</span> <span class="edition">Open</span></li>
           <li><span><a href="https://docs.lumnik.io/transparency/ingestion-honesty/" rel="noopener">Compte de chaque ligne</a>, lue, écrite ou écartée</span> <span class="edition">Open</span></li>
-          <li><span><a href="https://docs.lumnik.io/connectors/expected-delivery/" rel="noopener">Fichier attendu</a>&nbsp;: son absence ouvre une décision</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/connectors/expected-delivery/" rel="noopener">Fichier attendu</a>&nbsp;: son absence ouvre un cas</span> <span class="edition">Open</span></li>
           <li><span><a href="https://docs.lumnik.io/connectors/jdbc/oracle/" rel="noopener">Oracle</a>, pilote compris</span> <span class="edition edition-pro">Pro</span></li>
           <li><span><a href="https://docs.lumnik.io/connectors/kafka/" rel="noopener">Kafka</a>, Redpanda et Azure Event Hubs</span> <span class="edition edition-pro">Pro</span></li>
         </ul>
@@ -362,7 +350,7 @@ overdue-share  <span class="ok">healthy   late   no</span>         2026-12-27 18
         <h3>Décider</h3>
         <ul>
           <li><span><a href="https://docs.lumnik.io/apps/processes/" rel="noopener">Règle sur une fiche</a> ou <a href="https://docs.lumnik.io/apps/processes-metrics/" rel="noopener">sur une métrique</a></span> <span class="edition">Open</span></li>
-          <li><span><a href="https://docs.lumnik.io/apps/processes-bands/" rel="noopener">Paliers</a>&nbsp;: une décision pour le niveau atteint</span> <span class="edition">Open</span></li>
+          <li><span><a href="https://docs.lumnik.io/apps/processes-bands/" rel="noopener">Paliers</a>&nbsp;: un cas pour le niveau atteint</span> <span class="edition">Open</span></li>
           <li><span><a href="https://docs.lumnik.io/apps/processes-time/" rel="noopener">Temps</a>&nbsp;: un silence, un état qui dure</span> <span class="edition">Open</span></li>
           <li><span><a href="https://docs.lumnik.io/apps/workflows/" rel="noopener">Cycle de vie d'un document</a>&nbsp;: dossier immobile, échéance passée</span> <span class="edition">Open</span></li>
           <li><span><a href="https://docs.lumnik.io/apps/inbox/" rel="noopener">Boîte de décisions</a> par équipe, avec les raisons</span> <span class="edition">Open</span></li>
@@ -402,6 +390,55 @@ overdue-share  <span class="ok">healthy   late   no</span>         2026-12-27 18
       <span class="badge-bientot">Beta</span>
       <a href="https://docs.lumnik.io/where-lumnik-stands/" rel="noopener">Où en est lumnik</a>
     </p>
+  </div>
+</section>
+
+<section class="temps comparaison" id="se-situer">
+  <div class="wrap">
+    <details>
+      <summary>Vous connaissez Palantir Foundry ou Microsoft Fabric&#8239;? La correspondance des rôles</summary>
+      <p class="lede">Même rôle, trois vocabulaires. lumnik a le sien, et un autre chemin&nbsp;: open source, installé chez vous, utile dès deux logiciels.</p>
+      <div class="table-scroll">
+        <table class="table-quatre">
+          <thead>
+            <tr><th scope="col">Le besoin</th><th scope="col">Palantir Foundry</th><th scope="col">Microsoft Fabric</th><th scope="col">lumnik</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Décrire les objets du métier</td>
+              <td data-label="Palantir Foundry"><a href="https://www.palantir.com/docs/foundry/ontology/overview/" rel="noopener">Ontology</a></td>
+              <td data-label="Microsoft Fabric"><a href="https://learn.microsoft.com/en-us/fabric/iq/overview" rel="noopener">Ontology de Fabric IQ</a>, en préversion</td>
+              <td class="lumnik-col" data-label="lumnik">Entity</td>
+            </tr>
+            <tr>
+              <td>Définir un chiffre</td>
+              <td data-label="Palantir Foundry"><a href="https://www.palantir.com/docs/foundry/functions/overview/" rel="noopener">Functions</a>, <a href="https://www.palantir.com/docs/foundry/object-link-types/derived-properties/" rel="noopener">propriétés dérivées</a> en bêta</td>
+              <td data-label="Microsoft Fabric"><a href="https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-measures" rel="noopener">Mesures DAX</a> de Power BI</td>
+              <td class="lumnik-col" data-label="lumnik">Metric</td>
+            </tr>
+            <tr>
+              <td>Réagir à une situation</td>
+              <td data-label="Palantir Foundry"><a href="https://www.palantir.com/docs/foundry/automate/overview/" rel="noopener">Automate</a></td>
+              <td data-label="Microsoft Fabric"><a href="https://learn.microsoft.com/en-us/fabric/real-time-intelligence/data-activator/activator-introduction" rel="noopener">Activator</a></td>
+              <td class="lumnik-col" data-label="lumnik">Process, Workflow</td>
+            </tr>
+            <tr>
+              <td>Montrer aux équipes</td>
+              <td data-label="Palantir Foundry"><a href="https://www.palantir.com/docs/foundry/workshop/overview/" rel="noopener">Workshop</a></td>
+              <td data-label="Microsoft Fabric"><a href="https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview" rel="noopener">Power BI</a></td>
+              <td class="lumnik-col" data-label="lumnik">App, View</td>
+            </tr>
+            <tr>
+              <td>Questionner en langage naturel</td>
+              <td data-label="Palantir Foundry"><a href="https://www.palantir.com/docs/foundry/aip/overview/" rel="noopener">AIP</a></td>
+              <td data-label="Microsoft Fabric"><a href="https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent" rel="noopener">Data agent</a></td>
+              <td class="lumnik-col" data-label="lumnik">Ask <span class="edition edition-pro">Pro</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">D'après la documentation publique de Palantir et de Microsoft, consultée en janvier 2027. Ce tableau rapproche des rôles, pas des niveaux de fonctionnalité. Palantir Foundry et Microsoft Fabric sont des marques de leurs propriétaires. lumnik n'est lié ni à l'un ni à l'autre.</p>
+    </details>
   </div>
 </section>
 

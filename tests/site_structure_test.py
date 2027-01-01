@@ -528,9 +528,20 @@ class ProductPageTest(unittest.TestCase):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, load_page("produit.html").ids)
 
-    def test_the_decision_comes_before_the_comparison_and_the_list(self):
-        self.assertEqual(["produit", "comment", "mesurer", "decider", "verifier", "se-situer", "capacites"],
+    def test_the_case_then_the_decision_then_the_list_and_the_comparison_last(self):
+        self.assertEqual(["produit", "comment", "decider", "mesurer", "verifier", "cadre", "capacites", "se-situer"],
                          re.findall(r'<section[^>]*\bid="([^"]+)"', text_of("produit.html")))
+
+    def test_the_first_screen_shows_the_case_its_replay_and_the_way_to_the_list(self):
+        first = section("produit.html", "produit")
+        for part in ("images/fr/app-cas-lot.jpg", 'href="scenarios/lab-validates-quality-holds/"', 'href="#capacites"'):
+            with self.subTest(part=part):
+                self.assertIn(part, first)
+
+    def test_the_software_opens_a_case_and_the_team_decides(self):
+        """« Une décision s'ouvre » reads as if the software settled the matter."""
+        self.assertNotIn("décision s'ouvre", text_of("produit.html"))
+        self.assertIn("L'équipe décide de la suite", section("produit.html", "decider"))
 
     def test_every_capability_names_its_edition(self):
         items = re.findall(r"<li>(.*?)</li>", section("produit.html", "capacites"), re.S)

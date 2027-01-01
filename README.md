@@ -10,7 +10,7 @@ comprendre sur l'accueil et la page Produit, voir un scénario rejoué, installe
 
 ```
 index.html        l'accueil : le héros (fiche P-1008), six scénarios, cinq gestes, essayer, confiance
-produit.html      ce que fait lumnik : la chaîne, la métrique, la décision, Foundry et Fabric, la liste Open / Pro
+produit.html      ce que fait lumnik : un lot suivi de bout en bout, la décision, la métrique, la liste Open / Pro, Foundry et Fabric
 essai.html        installer lumnik Open, pas à pas — aucun formulaire
 offre.html        Hub (lumnik Open, gratuit) · Pro · Enterprise, puis le formulaire de contact
 architecture.html « Sécurité » : les garanties qu'une DSI peut vérifier, et où

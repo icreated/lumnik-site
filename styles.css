@@ -1996,9 +1996,12 @@ h1 + .lede { margin-top: 22px; }
 .page-produit :is(.note, .entre, .table-quatre, .ne-fait-pas, .capacites) a:hover { color: var(--lumiere); }
 
 /* --- deux logiciels, une décision --- */
-.entre { margin-top: 56px; }
+.fil { margin-top: 72px; }
+.fil h2 { max-width: none; }
+.fil .entre { margin-top: 36px; }
+.fil .actions { margin-top: 28px; }
 .entre-apps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
-.entre-app, .entre-decision {
+.entre-app {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -2021,9 +2024,7 @@ h1 + .lede { margin-top: 22px; }
   color: var(--brume);
 }
 .entre-lien::before, .entre-lien::after { content: ""; width: 1px; height: 20px; background: var(--lumiere); opacity: 0.6; }
-.entre-decision { border-color: rgba(255, 210, 74, 0.45); background: rgba(255, 210, 74, 0.06); }
-.entre-decision .entre-nom { color: var(--lumiere); }
-.entre-decision p { font-size: 1.16rem; line-height: 1.45; }
+.entre-capture { display: block; width: 100%; max-width: 794px; height: auto; margin: 0 auto; border: 1px solid rgba(255, 210, 74, 0.45); border-radius: var(--radius); }
 .entre figcaption { margin-top: 18px; color: var(--brume); font-size: 0.95rem; max-width: 74ch; }
 
 /* --- la chaîne --- */
@@ -2041,6 +2042,7 @@ h1 + .lede { margin-top: 22px; }
 .chaine h3 { font-family: var(--serif); font-weight: 550; font-size: 1.25rem; }
 .chaine p { flex: 1; color: var(--brume); font-size: 0.92rem; line-height: 1.55; }
 .chaine code { font-family: var(--mono); font-size: 0.74rem; color: var(--lumiere); }
+.chaine .resultat { flex: none; align-self: stretch; padding-top: 10px; border-top: 1px solid rgba(143, 168, 189, 0.16); color: var(--neige); }
 .chaine .chaine-coeur { border-color: rgba(255, 210, 74, 0.45); background: rgba(255, 210, 74, 0.06); }
 
 /* --- la déclaration à côté de ce qu'elle donne --- */
@@ -2059,6 +2061,9 @@ h1 + .lede { margin-top: 22px; }
   color: var(--brume);
 }
 .page-produit .fenetre-code pre .cmd { color: var(--neige); }
+.ecran { margin-top: 48px; }
+.ecran img { display: block; width: 100%; height: auto; border: 1px solid var(--givre); border-radius: var(--radius); }
+.ecran figcaption { margin-top: 12px; color: var(--brume); font-size: 0.9rem; max-width: 74ch; }
 .telephone img {
   display: block;
   width: 100%;
@@ -2080,7 +2085,10 @@ h1 + .lede { margin-top: 22px; }
 .page-produit .portes-grille { margin-top: 24px; }
 .page-produit .serment { font-family: var(--sans); font-size: 1rem; margin-top: 44px; }
 
-/* --- se situer --- */
+/* --- se situer, replié sous la liste --- */
+.comparaison summary { cursor: pointer; font-family: var(--serif); font-size: 1.25rem; color: var(--neige); }
+.comparaison summary:hover { color: var(--lumiere); }
+.comparaison details .lede { margin-top: 24px; }
 .table-quatre th:first-child, .table-quatre td:first-child { width: 26%; }
 .deux-listes { margin-top: 48px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
 .ne-fait-pas li::before { content: "–"; color: var(--brume); font-size: 1em; top: 0; }
